@@ -1,0 +1,106 @@
+# Zero Gen3 Relay (Android) – v0.6.2
+
+Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
+
+## Ce qu'il fait
+
+- **Liaison moto** : connexion BLE permanente, avec reconnexion automatique. Il interroge l'état (Status + LiveData) **toutes les 5 s**, et les modes et la charge max toutes les minutes.
+- **Page pour l'iPhone** : `http://<IP de l'Android>:8080`, à ouvrir dans Safari (pas besoin de Bluefy). Accès protégé par un code à 4 chiffres, affiché sur l'Android et dans sa notification.
+- **Guidage** : sur l'iPhone, on saisit une adresse, on choisit le bon résultat et on valide. L'Android lance Google Maps, puis traduit ses notifications de guidage en pictogrammes sur le tableau de bord (trame type 31).
+- **Libérer la moto** : coupe la liaison à la demande.
+- **Limite de vitesse** (v0.2) : le relais lit la limite de la route actuelle dans OpenStreetMap (étiquette `maxspeed`, via Overpass), à partir du GPS du téléphone, ou de celui de la moto à défaut. Il la relit tous les 150 m. Pendant un guidage, elle s'affiche en tête de la ligne de texte du tableau de bord (`50 km/h · Avenue X`), et peut être désactivée depuis la page. Elle demande internet (partage de connexion de l'iPhone). La couverture d'OpenStreetMap est incomplète : rien ne s'affiche quand la route n'a pas de limite renseignée.
+- **Énergie** (v0.2) : comme les prises USB de la moto ne sont alimentées que contact mis, le relais fonctionne selon quatre modes :
+  - *plein régime* (alimenté) : lecture toutes les 5 s ;
+  - *éco* (sur batterie, moto joignable, par exemple en charge) : lecture toutes les 60 s ;
+  - *veille* (moto injoignable depuis 2 min) : une tentative de 90 s toutes les 5 min, téléphone endormi entre deux ;
+  - *arrêt* (batterie du téléphone sous 20 %) : plus rien jusqu'au prochain contact.
+
+  La page affiche le niveau et la température de la batterie du téléphone, en rouge au-delà de 45 °C.
+- **Inspection de Waze** (v0.2) : le contenu brut des notifications Waze (textes, présence d'icône) est enregistré dans le journal, sans doublon, pour évaluer une future prise en charge de Waze. Lancer un guidage Waze sur l'Android, puis envoyer le journal (page → « … » → Journal du relais).
+- **Texte du tableau de bord** (v0.3) : réglé d'après les essais sur la moto. Mise en page sur plusieurs lignes : rue (ramenée à une ligne d'environ 19 caractères) / ligne vide / alerte éventuelle / limite (« Limit. : 50 km/h »). Sans limite, la rue seule. Accents, « · », « – » et « ! » sont gardés ; les autres symboles sont retirés (⚠ en tête faisait disparaître tout le texte). Mots coupés à 16 caractères, 53 caractères au total ; sans alerte, la rue peut occuper 2 lignes. La rue actuelle, jamais affichée, est envoyée vide.
+- **Page iPhone** (v0.3) : accueil avec, sous le cercle de batterie, l'état de la liaison iPhone ↔ relais (à gauche) et un bouton GPS (à droite) qui ouvre l'écran de recherche d'adresse et d'envoi vers la moto. Ouverte ailleurs que sur le relais (port 8080), la page passe en mode démo avec des données simulées, pour juger de la forme.
+- **Restrictions d'itinéraire** (v0.3) : deux cases dans l'écran GPS, « Éviter les péages » et « Éviter les autoroutes et voies rapides », cochées par défaut et mémorisées sur l'Android. Elles sont transmises à Google Maps au lancement du guidage (paramètre `avoid=t` / `avoid=h`). Google décide lui-même de ce qu'il considère comme une autoroute : les voies rapides non autoroutières ne sont peut-être pas évitées (à vérifier sur un trajet réel).
+- **Écran Android** (v0.3) : même style que la page iPhone. De haut en bas : état de la moto (pastille de couleur, batterie, mode du relais) ; « Sur l'iPhone » avec l'adresse à ouvrir (toucher pour copier) et le code en grand ; carte du guidage en cours ; « Préparation » en 5 étapes cochées automatiquement, avec un bouton « Autoriser » sur chaque étape manquante (repliée quand tout est prêt) ; actions moto (Libérer / Reprendre selon l'état, Oublier avec confirmation) ; journal replié avec Partager / Copier et les 15 dernières lignes. Le journal s'exporte aussi depuis l'iPhone (« … » → Exporter le journal). La destination saisie n'est pas écrite dans le journal.
+- **Vérifications avant et après l'envoi** (v0.3) : 1) adresse complète et mini-carte OpenStreetMap (chargée par l'iPhone) + lien « Voir sur Plans » ; 2) lien « Voir l'itinéraire dans Google Maps » sur l'iPhone, avec la même destination et les mêmes restrictions (le trajet peut différer selon la circulation) ; 3) dès la première notification Google Maps sur l'Android, l'iPhone affiche durée, distance et heure d'arrivée retenues, avec « C'est bon » ou « Annuler le guidage » (arrête l'affichage sur la moto ; Google Maps continue sur l'Android). Sans notification après 45 s, un message invite à vérifier l'Android.
+- **Deux usages** (v0.4) : au premier lancement, un assistant propose « Sur ce téléphone » ou « Relais pour iPhone ».
+  - *Sur ce téléphone* : l'appli affiche directement la même page que l'iPhone (sans code), au guidon ou dans la poche, avec la connexion internet du téléphone. Le bouton ⚙ ouvre les Réglages. Les liens carte et Google Maps s'ouvrent dans les applis du téléphone.
+  - *Relais pour iPhone* : étapes guidées avec vérification en direct (partage de connexion de l'iPhone, connexion Wi-Fi, adresse fixe 172.20.10.14, autorisations, conseils Xiaomi), puis adresse et code à saisir dans Safari.
+  - L'assistant se relance depuis les Réglages (« Relancer l'assistant »). Le code n'est jamais demandé à la page affichée dans l'appli elle-même (127.0.0.1) ; il reste obligatoire pour tout autre appareil.
+- **Moto muette** (v0.3) : après 6 demandes de lecture consécutives sans réponse (≈ 2 s chacune), le relais se reconnecte en Bluetooth et affiche « La moto ne répond plus : couper puis remettre le contact » sur l'iPhone, sur l'écran Android et dans la notification, jusqu'à la prochaine réponse de la moto. Les envois de l'écran de navigation ne comptent pas (ils n'appellent pas forcément de réponse).
+- **Priorité Bluetooth** (v0.3) : haute pendant un guidage (indications plus réactives), équilibrée le reste du temps (économie de batterie). Le changement est noté dans le journal.
+- **Adresse fixe** (conseillée) : le partage de connexion de l'iPhone utilise des adresses 172.20.10.x. Pour que l'adresse du relais ne change pas, régler sur l'Android une IP statique pour ce réseau : IP 172.20.10.14, passerelle 172.20.10.1, longueur de préfixe 28, DNS 172.20.10.1 (détail sur l'écran Android, carte « Sur l'iPhone » → « Toujours la même adresse »). Puis enregistrer http://172.20.10.14:8080 en favori sur l'iPhone.
+
+- **v0.5** :
+  - Français / anglais et thème clair / sombre, sur l'appli Android (⚙ → Affichage) et sur la page client (« … » → Affichage). « Auto » suit le téléphone ; choix enregistré sur chaque téléphone.
+  - Unités km/h ou mph, réglées à part de la langue. Sur le tableau de bord, la langue et l'unité sont celles du relais : « Limit. : 50 km/h » ou « Limit: 31 mph ».
+  - Relais pour **iPhone ou Android** : l'assistant demande quel téléphone pilote le relais (Safari ou Chrome) et adapte les étapes. Pas d'étape d'adresse fixe pour un client Android (plage d'adresses non confirmée).
+  - Usage autonome : le statut de liaison est masqué, sous-titre « autonome ». Bouton GPS au même vert que le statut de liaison.
+  - Le journal reste en français.
+
+- **v0.5.6** :
+  - **« Rester activé » indispensable** (Options de développement) : écran éteint, le guidage ne marche pas (constaté sur Galaxy J5). Étape ajoutée à l'assistant et à ⚙ → Préparation.
+  - Au démarrage du téléphone, Google Maps est ouvert 15 s après, puis retour au relais (Maps déjà lancé au premier guidage).
+  - Luminosité au minimum (⚙ → Affichage, oui par défaut ; autorisation « Modifier les paramètres système »). Désactiver remet les valeurs d'avant.
+  - Page : bouton « C'est bon » retiré, le bloc « Envoi et guidage » se ferme seul à l'arrêt du guidage ou à une nouvelle recherche.
+
+- **v0.6.0** :
+  - Démarrage du téléphone : Maps ouvert après 15 s ; avec « Accès aux données d'utilisation », le relais vérifie 5 s après que Maps est au premier plan et le rouvre sinon (3 essais), puis revient à son écran.
+  - Premier guidage sans notification Maps après 8 s : Maps rouvert, puis destination renvoyée 4 s après.
+  - Historique des 10 dernières destinations, stocké sur le relais (jamais dans le journal) : écran GPS → « Destinations récentes », ✕ par ligne, « Tout effacer ».
+
+- **v0.6.1** (liaison Bluetooth) :
+  - Téléphone déjà appairé mais abonnement refusé : 3 nouveaux essais espacés de 1,5 s, puis appairage effacé et redemandé (boucle « Délai de connexion dépassé » corrigée).
+  - Après « Appairage réussi » : 1 s d'attente avant la configuration ; nouveau refus → reconnexion propre.
+  - Erreur 133 : message « Connexion refusée par la moto » ; contact mis, après 10 échecs d'affilée le Bluetooth du téléphone est coupé puis rallumé.
+  - Journal : code de chaque refus d'abonnement.
+- **v0.6.2** :
+  - Guidage : trame envoyée seulement si l'affichage change (1 s minimum entre deux trames), sinon répétée toutes les 8 s (5, 8 ou 10 s dans Admin → Diagnostic guidage).
+  - Pendant le guidage, lectures de la moto (état, données, modes, charge) au plus une fois par minute.
+  - Moto muette pendant le guidage : détectée si 2 trames de guidage d'affilée ne sont suivies d'aucun crédit Bluetooth rendu en 5 s ; reconnexion.
+  - Case « Mesurer les envois » (décochée par défaut) : résumé chaque minute dans le journal (trames, octets, crédits rendus, réponses) et compteurs sur l'écran GPS.
+  - « Oublier la moto » supprime aussi l'appairage dans Android.
+  - Refus d'abonnement (statut 5) : appairage effacé une seule fois ; si la moto refuse encore, arrêt des essais et marche à suivre dans le journal.
+  - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
+  - Historique des destinations : corrigé (la lecture était refusée).
+  - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+
+## Prérequis
+
+- Android **5.0 ou plus récent**, avec Bluetooth basse consommation, Google Maps et les services Google (indispensables pour la recherche d'adresse).
+- L'iPhone avec le **partage de connexion** activé.
+
+## Installation
+
+1. Copier `ZeroGen3Relay.apk` sur l'Android et l'ouvrir. Autoriser l'installation depuis cette source si Android le demande.
+2. Ouvrir l'app **Zero Gen3 Relay** et toucher les 5 boutons d'autorisation, dans l'ordre :
+   1. **Localisation**. Android l'exige pour la recherche Bluetooth, et elle sert aussi à la limite de vitesse. Activer aussi la localisation du téléphone.
+   2. **Accès aux notifications** (lecture du guidage de Google Maps).
+   3. **Afficher par-dessus les autres apps** (pour lancer Maps à distance sur Android 10 et plus récents).
+   4. **Ne pas optimiser la batterie**. Selon la marque, appliquer aussi les réglages de dontkillmyapp.com.
+   5. **Wi-Fi** : se connecter au partage de connexion de l'iPhone. Android le mémorise et s'y reconnecte tout seul.
+3. **Adresse fixe (recommandé)** : dans les réglages avancés de ce Wi-Fi sur l'Android, passer en IP statique, par exemple `172.20.10.10`, avec passerelle `172.20.10.1`, longueur de préfixe `28` et DNS `172.20.10.1`. La page sera alors toujours `http://172.20.10.10:8080`.
+4. Sur l'iPhone, ouvrir cette adresse dans Safari, saisir le code, puis faire **Partager → Sur l'écran d'accueil**.
+
+## Appairage avec la moto (une seule fois)
+
+⚠️ **La moto ne garde qu'un seul appareil appairé.** Appairer le relais fait perdre l'appairage de l'iPhone : l'app Zero officielle et la page Bluefy ne se connecteront plus tant qu'on n'aura pas réappairé l'iPhone. Pour réappairer l'iPhone plus tard, utiliser le bouton « Libérer la moto », puis refaire l'appairage depuis l'app Zero.
+
+1. Sur la moto : contact mis, béquille sortie. Appuyer 1 s sur **MODE**, puis *Préférences* → *Bluetooth* → **Pairing : Yes**.
+2. Le relais trouve `ZERO_xxxxx` et s'y connecte. Android affiche une demande d'appairage : saisir le **code à 6 chiffres** affiché sur le tableau de bord, dans les 30 secondes environ.
+
+## Limites connues
+
+- **Testé sans téléphone Android ni moto** : le protocole, l'encodage de la navigation (identique à la page web validée sur la moto), le décodage, le serveur web et la page l'ont été sur ordinateur. La partie propre à Android (Bluetooth, notifications, lancement de Maps) n'a pas pu l'être faute d'émulateur. Les premiers essais réels feront sans doute apparaître des ajustements : le journal (page → « … » → Journal du relais) sert à les diagnostiquer.
+- **Reconnaissance des pictogrammes** : elle reprend la table d'icônes de ZeroNavBridge, établie sur ses versions de Google Maps.
+- **Coffre** : la chaleur et la charge permanente usent la batterie du téléphone. Limiter la charge à 80 % si le téléphone le permet.
+- **Android 15 et plus récents** : l'installation n'a pas été vérifiée (targetSdk 24).
+
+## Construction
+
+Sans Gradle, avec les outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`) : `python3 tools_page.py <dossier des icônes Tabler>` puis `./build.sh`. Les tests de protocole se trouvent dans `test/`.
+
+## Crédits (licence MIT)
+
+- Protocole : ToBeHH/esphome-zero-srf, Belkaar/ZeroBLE.
+- Décodage Google Maps et table d'icônes : Belkaar/ZeroNavBridge.
+- Icônes : Tabler Icons.

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zero Relay">
+<meta id="themeColor" name="theme-color" content="#0E1113">
+<title>Zero Gen3 Reader</title>
+<style>
+  /* Thème sombre (par défaut) */
+  :root { --bg:#0E1113; --card:#161B1F; --line:#2A3238; --txt:#E8ECEF; --mut:#9AA3AB; --acc:#9BE564; --mode:#9BE564; --err:#FF6B6B;
+          --pill:#1E2429; --okBg:#1A2216; --ok:#9BE564; --koBg:#2A1616; --field:#0E1113; --soft:#0E1113; --track:#1E2429;
+          --info:#C9D0D6; --sep:#2A3238; --onAcc:#0E1113; --shadow:none; color-scheme:dark; }
+  /* Thème clair */
+  :root[data-theme="light"] { --bg:#F3F5F6; --card:#FFFFFF; --line:#D5DBE0; --txt:#14191C; --mut:#5B6670; --err:#C62828;
+          --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
+          --info:#5B6670; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
+  * { box-sizing:border-box; }
+  /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
+  html { -webkit-text-size-adjust:100%; }
+  button, a, input, select, label { touch-action:manipulation; }
+  body { margin:0; padding:20px; padding-top:max(24px, env(safe-area-inset-top)); padding-bottom:max(20px, env(safe-area-inset-bottom));
+         font:16px -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  .disp { font-weight:700; letter-spacing:-0.01em; }
+  .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .card { background:var(--card); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+  .k { color:var(--mut); font-size:12px; }
+  .v { font-size:20px; font-weight:600; }
+  .sub { font-size:12px; color:var(--mut); }
+  button { font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; padding:0 16px; border-radius:14px; border:0; background:var(--mode); color:var(--onAcc); }
+  button.sec { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > button { flex:1 1 140px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:8px 12px; border-radius:999px; background:var(--pill); color:var(--mut); min-height:44px; border:0; }
+  .pill.on { background:var(--okBg); color:var(--ok); }
+  .seg { display:flex; gap:6px; }
+  .seg > button { flex:1 1 0; min-width:0; white-space:normal; line-height:1.15; min-height:44px; padding:0 4px; background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:12px; font-size:14px; }
+  .seg > button.on { background:var(--acc); color:var(--onAcc); border-color:var(--acc); }
+  input, select { font:inherit; background:var(--field); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px; width:100%; }
+  #log { font:12px ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; color:var(--mut); }
+  .err { color:var(--err); }
+  .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:14px; padding:10px 14px; min-height:44px; }
+  .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:8px; background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
+  .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
+  .round svg { margin:0 !important; vertical-align:0 !important; color:currentColor !important; }
+  .round.ok { background:var(--okBg); color:var(--ok); }
+  .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
+  .rl > div { display:flex; justify-content:space-between; gap:12px; }
+  .rl > div > span:first-child { color:var(--mut); }
+  .rl > div > span:last-child { text-align:right; }
+  .round.ko { background:var(--koBg); color:var(--err); }
+  .lnk { flex:1 1 140px; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:14px; color:var(--txt); text-decoration:none; font-weight:600; font-size:15px; }
+  [hidden] { display:none !important; }
+  /* Jauge : pastilles « Relais » et « GPS » en bas des coins ; si l'écran (ou la taille choisie) laisse moins de 345 px, elles passent sous la jauge */
+  #gaugeBox { position:relative; display:flex; justify-content:center; align-items:center; height:250px; }
+  #ring { position:relative; display:flex; justify-content:center; align-items:center; }
+  #ringTxt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .narrow #gaugeBox { height:auto; flex-wrap:wrap; justify-content:space-between; row-gap:10px; }
+  .narrow #ring { flex:0 0 100%; }
+  .narrow #homeHead { flex-wrap:wrap; }
+  #ring svg { max-width:100%; height:auto; }
+  .narrow #gaugeBox .corner { position:static; }
+  .narrow .seg > button { font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== Code d'accès ===== -->
+<section id="gate" class="wrap" style="margin:0; width:100%" hidden>
+  <span class="disp" style="font-size:22px">Zero Gen3 Reader</span>
+  <div class="card">
+    <label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label>
+    <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code" style="margin-top:8px; font-size:22px; letter-spacing:6px">
+    <div id="pinErr" class="sub err" style="margin-top:6px"></div>
+    <button id="bPin" style="margin-top:12px; width:100%" data-en="OK">Valider</button>
+  </div>
+</section>
+
+<!-- ===== Accueil ===== -->
+<section id="home" class="wrap" style="margin:0; width:100%" hidden>
+  <div id="homeHead" style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+    <div style="display:flex; flex-direction:column; gap:2px; min-width:0">
+      <span class="sub">Zero Gen3 Reader · <span id="appKind">…</span></span>
+      <span id="bikeName" class="disp" style="font-size:22px">—</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex:0 0 auto">
+      <button id="bState" class="pill">● <span id="state">…</span></button>
+      <button id="bAdmin" class="pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px">…</button>
+    </div>
+  </div>
+
+  <div id="stuck" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
+  <div id="gaugeBox">
+    <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
+      <circle id="gaugeArc" cx="100" cy="100" r="90" fill="none" stroke="#9BE564" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 566" stroke-opacity="0" transform="rotate(-90 100 100)"></circle>
+      <circle id="gaugeShine" cx="100" cy="100" r="90" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-opacity="0" stroke-dasharray="36 700" stroke-dashoffset="36" transform="rotate(-90 100 100)"></circle>
+      <g id="tgtMark" transform="rotate(0 100 100)" opacity="0"><line x1="100" y1="2" x2="100" y2="22" style="stroke:var(--txt)" stroke-width="3" stroke-linecap="round"></line></g>
+    </svg>
+    <div id="ringTxt">
+      <span class="disp" style="font-size:64px; line-height:1"><span id="soc">–</span><span style="font-size:28px">%</span></span>
+      <span class="sub" style="font-size:14px"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
+    </div></div>
+    <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
+    <button id="link" class="corner" style="left:0; text-align:left" aria-label="Relais">
+      <span id="linkIc" class="round"></span>
+      <span style="display:flex; flex-direction:column; line-height:1.25"><span id="linkName" style="font-size:12px; font-weight:600">Relais</span><span id="linkTxt" class="sub">…</span></span>
+    </button>
+    <!-- bas droite : écran GPS / guidage -->
+    <button id="bNavScr" class="corner" style="right:0; flex-direction:row-reverse; text-align:right" aria-label="GPS">
+      <span id="navIc" class="round ok"></span>
+      <span style="display:flex; flex-direction:column; line-height:1.25"><span style="font-size:12px; font-weight:600">GPS</span><span id="navTxt" class="sub">Guidage</span></span>
+    </button>
+  </div>
+
+  <div class="card" style="padding:0">
+    <button id="bMode" aria-expanded="false" aria-controls="acc" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; font:inherit; color:inherit; background:transparent; min-height:auto; padding:14px 16px; border-radius:16px">
+      <span style="display:flex; flex-direction:column; gap:4px">
+        <span class="k" style="text-transform:uppercase; letter-spacing:.08em"><span data-en="Active mode">Mode actif</span> <span id="chev" style="display:inline-block; transition:transform .3s">▾</span></span>
+        <span id="modeName" class="disp" style="font-size:28px">–</span>
+      </span>
+      <span id="modeInfo" style="font-size:13px; color:var(--info); text-align:right; line-height:1.6">–</span>
+    </button>
+    <div id="acc" style="display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s ease">
+      <div style="overflow:hidden">
+        <div style="padding:0 16px 16px; display:flex; flex-direction:column; gap:12px">
+          <div style="height:1px; background:var(--sep)"></div>
+          <div id="shTag" class="sub"></div>
+          <div id="shBody" style="display:flex; flex-direction:column; gap:12px"></div>
+          <div class="k" style="margin-top:4px" data-en="Other modes">Autres modes</div>
+          <div id="shChips" style="display:flex; flex-wrap:wrap; gap:8px"></div>
+          <div class="sub" style="font-size:11px" data-en="Raw values read from the bike (0–100). In brackets: factory setting for the same slot. Read only.">Valeurs brutes lues sur la moto (0–100). Entre parenthèses : réglage d'usine du même emplacement. Lecture seule.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="k" data-ic="plug"><span data-en="Charging">Charge</span></div><div class="v" id="pwr">–</div><div class="sub" id="chg">–</div></div>
+    <div class="card"><div class="k" data-ic="clock"><span data-en="Charge complete">Fin de charge</span></div><div class="v" id="rem">–</div><div class="sub" data-en="estimated by the bike">estimée par la moto</div></div>
+    <div class="card"><div class="k" data-ic="route"><span data-en="Odometer">Compteur</span></div><div class="v" id="odo">–</div></div>
+    <div class="card"><div class="k" data-ic="key"><span data-en="Ready to ride">Prête à rouler</span></div><div class="v" id="rdy">–</div></div>
+  </div>
+  <a id="demoBack" href="index.html" hidden class="card" style="text-decoration:none; color:var(--txt); font-weight:500; min-height:44px" data-en="‹ Back to the Bluefy page">‹ Retour à la page Bluefy</a>
+
+</section>
+
+<!-- ===== GPS / guidage ===== -->
+<section id="navScr" class="wrap" style="margin:0; width:100%" hidden>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+    <span class="disp" style="font-size:22px">GPS</span>
+    <button id="bNavBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+  </div>
+  <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
+    <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
+    <div id="navNowBig" style="font-size:15px">–</div>
+    <pre id="navDash" hidden style="margin:0; padding:10px; background:var(--soft); color:var(--txt); border-radius:10px; font:13px ui-monospace, Menlo, monospace; white-space:pre-wrap"></pre>
+    <button id="bNavStop" class="sec" hidden data-en="Stop guidance">Arrêter le guidage</button>
+    <div id="stopMsg" class="sub" hidden></div>
+    <div id="navMeas" class="sub" hidden></div>
+  </div>
+  <!-- Navigation -->
+  <div class="card" style="display:flex; flex-direction:column; gap:10px">
+    <div style="display:flex; align-items:center; gap:8px; font-weight:500"><span data-icn="map-search"></span><span data-en="Destination">Destination</span></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px">
+      <span><span data-en="Road limit:">Limite de la route :</span> <b id="lim">–</b> <span class="sub">(OpenStreetMap)</span></span>
+      <label style="display:flex; align-items:center; gap:6px" class="sub"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="on the bike">sur la moto</span></label>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
+      <label style="display:flex; align-items:center; gap:8px"><input id="avT" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
+      <label style="display:flex; align-items:center; gap:8px"><input id="avH" type="checkbox" style="width:auto"> <span data-en="Avoid motorways and expressways">Éviter les autoroutes et voies rapides</span></label>
+    </div>
+    <form id="fAddr" style="display:flex; gap:8px">
+      <input id="addr" type="text" placeholder="Adresse de destination" data-en-ph="Destination address" autocomplete="street-address" enterkeyhint="search">
+      <button type="submit" style="flex:0 0 auto" data-en="Search">Chercher</button>
+    </form>
+    <div id="cands" style="display:flex; flex-direction:column; gap:8px"></div>
+    <div id="hist" hidden style="display:flex; flex-direction:column; gap:6px">
+      <div style="display:flex; justify-content:space-between; align-items:center"><span class="k" data-en="Recent destinations">Destinations récentes</span>
+        <button id="bHistClr" class="sec" style="min-height:36px; padding:0 10px; font-size:13px" data-en="Clear all">Tout effacer</button></div>
+      <div id="histList" style="display:flex; flex-direction:column; gap:6px"></div>
+    </div>
+    <div id="confirm" hidden style="display:flex; flex-direction:column; gap:10px">
+      <div class="k" data-en="1 · Check the address">1 · Vérifier l'adresse</div>
+      <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
+      <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
+      <div class="k" data-en="2 · Check the route">2 · Vérifier le trajet</div>
+      <div class="sub" data-en="Opens Google Maps with the same destination and restrictions, from your position. Same engine as on the relay, but the route may vary with traffic.">Ouvre Google Maps avec la même destination et les mêmes restrictions, au départ de ta position. C'est le même moteur que sur le relais, mais le trajet peut varier selon la circulation.</div>
+      <div class="row"><a id="lnkRoute" class="lnk" target="_blank" rel="noopener" data-en="See the route in Google Maps">Voir l'itinéraire dans Google Maps</a></div>
+      <div class="row"><button id="bGo" data-en="Send to the bike">Envoyer vers la moto</button><button id="bCancel" class="sec" data-en="Cancel">Annuler</button></div>
+    </div>
+    <div id="check" hidden class="card" style="display:flex; flex-direction:column; gap:8px; background:var(--soft); border:1px solid var(--line); box-shadow:none">
+      <div class="k" data-en="3 · Sending and guidance">3 · Envoi et guidage</div>
+      <div id="steps" style="display:flex; flex-direction:column; gap:6px; font-size:14px"></div>
+      <div id="checkTxt" style="font-size:16px; font-weight:600"></div>
+      <div id="checkSub" class="sub"></div>
+    </div>
+    <div id="navMsg" class="sub"></div>
+  </div>
+
+  <div class="card">
+    <button id="bGps" style="width:100%; background:transparent; color:var(--txt); border:0; min-height:44px; padding:0; display:flex; align-items:center; gap:8px; font-weight:500; text-align:left">
+      <span data-icn="map-pin"></span><span data-en="Where is my bike?">Où est ma moto ?</span><span class="sub" style="margin-left:auto">›</span>
+    </button>
+    <div id="gpsBox" hidden style="margin-top:10px; display:flex; flex-direction:column; gap:8px">
+      <div id="gpsTxt" style="font-size:14px"></div>
+      <a id="gpsLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; padding:12px; border:1px solid var(--line); border-radius:14px; text-decoration:none; color:var(--txt); font-weight:500">–</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Admin ===== -->
+<section id="relayScr" class="wrap" style="margin:0; width:100%" hidden>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+    <span class="disp" style="font-size:22px" data-en="Relay">Relais</span>
+    <button id="bRelBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+  </div>
+  <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
+  <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
+  <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
+  <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
+  <div class="card"><div class="k" data-en="Setup">Préparation</div><div id="rSetup" class="rl"></div></div>
+  <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
+  <div id="rErr" class="sub"></div>
+</section>
+
+<section id="admin" class="wrap" style="margin:0; width:100%" hidden>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+    <span class="disp" style="font-size:22px">Admin</span>
+    <button id="bBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+  </div>
+  <!-- Affichage : réglages propres à ce téléphone -->
+  <div class="card" style="display:flex; flex-direction:column; gap:8px">
+    <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
+    <div id="dispPrefs" style="display:flex; flex-direction:column; gap:8px">
+      <div style="font-size:14px; font-weight:600" data-en="Language">Langue</div>
+      <div class="seg" id="segLang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">English</button></div>
+      <div style="font-size:14px; font-weight:600" data-en="Theme">Thème</div>
+      <div class="seg" id="segTheme"><button data-v="auto">Auto</button><button data-v="light" data-en="Light">Clair</button><button data-v="dark" data-en="Dark">Sombre</button></div>
+      <div style="font-size:14px; font-weight:600" data-en="Units">Unités</div>
+      <div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
+      <div style="font-size:14px; font-weight:600" data-en="Display size">Taille d'affichage</div>
+      <div class="seg" id="segSize" style="flex-wrap:wrap"><button data-v="85">85&nbsp;%</button><button data-v="100">100&nbsp;%</button><button data-v="115">115&nbsp;%</button><button data-v="130">130&nbsp;%</button><button data-v="150">150&nbsp;%</button><button data-v="175">175&nbsp;%</button></div>
+      <div id="scaleDiag" class="sub" style="font-size:11px"></div>
+      <div class="sub" data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
+    </div>
+    <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
+  </div>
+  <div class="card">
+    <div class="k" data-en="Bike link">Liaison moto</div>
+    <div id="admLink" style="margin:6px 0 10px"></div>
+    <div class="row">
+      <button id="bRelease" class="sec" data-en="Release the bike">Libérer la moto</button>
+      <button id="bResume" class="sec" data-en="Resume">Reprendre</button>
+    </div>
+    <div class="sub" style="margin-top:8px" data-en="“Release” drops the link so the official Zero app can connect (it is no longer paired while the relay is).">« Libérer » coupe la liaison pour laisser l'app Zero officielle se connecter (mais elle n'est plus appairée tant que le relais l'est).</div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
+    <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
+    <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
+    <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
+  </div>
+  <div class="card" style="display:flex; flex-direction:column; gap:10px">
+    <div class="k" data-en="Test a pictogram on the dashboard (30 s)">Test d'un pictogramme sur le tableau de bord (30 s)</div>
+    <select id="tMan"></select>
+    <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
+  </div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div>
+    <div class="sub" data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
+    <button id="bCapture" class="sec" data-en="Capture the Maps notification">Capturer la notification Maps</button><div id="capMsg" class="sub"></div>
+    <div class="sub" data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame). Repeat every:">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame). Répéter toutes les :</div>
+    <div class="seg" id="segKeep"><button data-v="5">5&nbsp;s</button><button data-v="8">8&nbsp;s</button><button data-v="10">10&nbsp;s</button></div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
+  <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row" style="margin:8px 0"><button id="bLog" class="sec" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
+</section>
+</div>
+
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const ICONS = __ICONS__;
+function ic(n, size) { return `<svg aria-hidden="true" width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--mode); vertical-align:-4px; margin-right:6px; flex:0 0 auto">${ICONS[n] || ''}</svg>`; }
+const MODE_COLORS = { 0: '#9BE564', 1: '#43B05C', 2: '#4D7CFF', 3: '#FFB547', 4: '#4FC3F7', 5: '#FF7A1A' };
+const ETC = ['Off', 'Street', 'Sport', 'Rain', 'OffRoad'];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ---------- Contexte ----------
+const Q = new URLSearchParams(location.search);
+const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
+const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
+const ANDROID = /Android/.test(navigator.userAgent);
+const DEMO = location.port !== '8080';
+
+// ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
+const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: Q.get('size') || store.get('zgSize', '100') };
+const SIZES = ['85', '100', '115', '130', '150', '175'];
+// Taille d'affichage : toute la page est mise à l'échelle (textes, boutons, jauge), sans dépasser sur les côtés
+function applySize() {
+  const z = SIZES.includes(pref.size) ? +pref.size / 100 : 1;
+  document.body.style.zoom = z;
+  document.body.classList.toggle('narrow', document.documentElement.clientWidth / z < 345);
+  showScale();
+}
+// Diagnostic d'échelle (raccourci iPhone affiché trop petit) : largeur vue par la page, écran, échelle du navigateur
+function showScale() {
+  const vv = window.visualViewport, mode = navigator.standalone ? tr('raccourci', 'home-screen icon') : 'Safari / ' + tr('navigateur', 'browser');
+  $('scaleDiag').textContent = tr('Diagnostic : page ', 'Diagnostic: page ') + innerWidth + ' px · ' + tr('écran ', 'screen ') + screen.width + ' px · ' +
+    tr('échelle ', 'scale ') + (vv ? vv.scale.toFixed(2) : '?') + ' · ' + mode;
+}
+addEventListener('resize', applySize);
+// Remise à l'échelle 1 du navigateur (raccourci iPhone ouvert à une mauvaise échelle) : on réapplique la balise viewport
+function resetViewport() {
+  const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
+  const c = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  m.setAttribute('content', c + ', minimum-scale=1'); setTimeout(() => m.setAttribute('content', c), 50);
+}
+let EN = false, MPH = false;
+const tr = (fr, en) => EN ? en : fr;
+const darkMq = matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const dark = pref.theme === 'dark' || (pref.theme === 'auto' && (!darkMq || darkMq.matches));
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('themeColor').setAttribute('content', dark ? '#0E1113' : '#F3F5F6');
+}
+function applyLang() {
+  EN = pref.lang === 'en' || (pref.lang === 'auto' && !/^fr/i.test(navigator.language || ''));
+  MPH = pref.unit === 'mph';
+  document.documentElement.lang = EN ? 'en' : 'fr';
+  document.querySelectorAll('[data-en]').forEach(e => { if (e.dataset.fr === undefined) e.dataset.fr = e.textContent; e.textContent = EN ? e.dataset.en : e.dataset.fr; });
+  document.querySelectorAll('[data-en-ph]').forEach(e => { if (e.dataset.frPh === undefined) e.dataset.frPh = e.placeholder; e.placeholder = EN ? e.dataset.enPh : e.dataset.frPh; });
+  fillManeuvers();
+}
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
+function setPref(k, v) {
+  pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize' }[k], v); applySize();
+  applyTheme(); applyLang(); showSegs(); showLink(); if (S) render(S);
+}
+function showSegs() {
+  [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size']].forEach(([id, k]) =>
+    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pref[k])));
+}
+
+// ---------- Unités et formats ----------
+const nf = (v, d) => v.toLocaleString(EN ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const speed = kmh => MPH ? Math.round(kmh / 1.609344) + ' mph' : Math.round(kmh) + ' km/h';
+function dist(m) {                                   // distances : m/km ou ft/mi
+  if (MPH) { const mi = m / 1609.344; return mi >= 0.1 ? nf(mi, 1) + ' mi' : Math.round(m * 3.28084) + ' ft'; }
+  return m >= 1000 ? nf(m / 1000, 1) + ' km' : m + ' m';
+}
+const odo = km => MPH ? nf(Math.round(km / 1.609344)) + ' mi' : nf(Math.round(km)) + ' km';
+
+const MAN_FR = ['Indéfini','Tout droit','Demi-tour à droite','Demi-tour à gauche','Voie de droite','Légèrement à droite','À droite','Fortement à droite',
+  'Voie du milieu','Voie de gauche','Légèrement à gauche','À gauche','Fortement à gauche','Entrée autoroute à droite','Entrée autoroute à gauche',
+  'Sortie autoroute à droite','Sortie autoroute à gauche','Autoroute : rester à droite','Autoroute : rester à gauche',
+  ...Array.from({ length: 12 }, (_, i) => `Rond-point, sortie ${i + 1}`), ...Array.from({ length: 12 }, (_, i) => `Rond-point (gauche), sortie ${i + 1}`),
+  'Départ','Arrivée','Ferry','Passage en gare','Se diriger vers','Changement de ligne'];
+const MAN_EN = ['Undefined','Straight on','U-turn right','U-turn left','Right lane','Slight right','Turn right','Sharp right',
+  'Middle lane','Left lane','Slight left','Turn left','Sharp left','Motorway entrance right','Motorway entrance left',
+  'Motorway exit right','Motorway exit left','Motorway: keep right','Motorway: keep left',
+  ...Array.from({ length: 12 }, (_, i) => `Roundabout, exit ${i + 1}`), ...Array.from({ length: 12 }, (_, i) => `Roundabout (left), exit ${i + 1}`),
+  'Depart','Arrive','Ferry','Through station','Head towards','Change line'];
+const man = i => (EN ? MAN_EN : MAN_FR)[i] || '?';
+function fillManeuvers() {
+  const sel = $('tMan'), v = sel.value || 6; sel.innerHTML = '';
+  (EN ? MAN_EN : MAN_FR).forEach((m, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${i} · ${m}`; sel.append(o); });
+  sel.value = v;
+}
+// Messages d'état du relais (en français côté relais)
+const LINK_EN = { 'Moto libérée (reprise à la demande)': 'Bike released (resume on request)', 'Pas de Bluetooth sur ce téléphone': 'No Bluetooth on this phone',
+  'Bluetooth désactivé': 'Bluetooth is off', 'Recherche de la moto (ZERO_…)': 'Searching for the bike (ZERO_…)', 'Moto introuvable, nouvel essai': 'Bike not found, retrying',
+  'Connexion à la moto…': 'Connecting to the bike…', 'Moto hors de portée, nouvel essai': 'Bike out of range, retrying',
+  'Connexion refusée par la moto (erreur 133), nouvel essai': 'Connection refused by the bike (error 133), retrying',
+  "Service FEFB absent (ce n'est pas une Zero Gen3 ?)": 'FEFB service missing (not a Zero Gen3?)',
+  'Appairage requis : saisir le code affiché sur le tableau de bord': 'Pairing required: enter the code shown on the dashboard',
+  'Appairage échoué ou refusé': 'Pairing failed or refused', 'Arrêt : batterie du téléphone faible': 'Stopped: phone battery low',
+  'Veille : contact coupé, moto injoignable': 'Standby: ignition off, bike unreachable', 'Connectée': 'Connected', 'Démarrage…': 'Starting…',
+  'Démo : données simulées, rien n’est envoyé': 'Demo: simulated data, nothing is sent' };
+const linkTxt = t => EN ? (LINK_EN[t] || t) : t;
+
+// ---------- Accès ----------
+let pin = store.get('relayPin', '');
+const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
+  plugged: false, charging: false, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
+  factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
+  measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41 };
+const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
+  wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
+  maps: '11.150.0101', setupOk: 7, setupTotal: 8, setupMissing: ['Accès aux données d\u2019utilisation'] };
+const demoHist = [{ label: '1 place de la Bourse, 33000 Bordeaux', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
+  { label: 'Dune du Pilat, 33115 La Teste-de-Buch', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
+async function demoApi(path, form) {
+  await new Promise(r => setTimeout(r, 300));
+  if (path === '/api/state') return demo;
+  if (path === '/api/log') return ['Mode démo : aucun relais'];
+  if (path === '/api/geocode') return [1, 2, 3].map(i => ({ label: `${form.q} (${tr('résultat', 'result')} ${i}), 33000 Bordeaux`, lat: 44.84 + i / 100, lon: -0.57 }));
+  if (path === '/api/navigate') { demo.navActive = false; demo.navWaiting = true;
+    const k = demoHist.findIndex(h => h.label === form.label); if (k >= 0) demoHist.splice(k, 1);
+    demoHist.unshift({ label: form.label, lat: +form.lat, lon: +form.lon, t: Date.now() }); demoHist.length = Math.min(demoHist.length, 10); if (Q.get('fail') === 'maps') { const e = new Error('Google Maps introuvable sur l’Android'); e.http = 500; e.stage = 'maps'; throw e; } setTimeout(() => Object.assign(demo, { navActive: true, navEtaMin: 24, navDestM: 18300, navSource: 'Google Maps', navManeuver: 6, navDistM: 250, navNext: 'Rue des Lilas', navDestLabel: form.label,
+    navWaiting: false, navShown: demo.limitOnDash ? 'Rue des Lilas\n\n' + (EN ? 'Limit: ' + speed(50) : 'Limit. : ' + speed(50)) : 'Rue des Lilas' }), 3000); return { ok: true }; }
+  if (path === '/api/nav/capture') return { ok: true, lines: 0 };
+  if (path === '/api/history') return demoHist;
+  if (path === '/api/history/delete') { if (form.all === '1') demoHist.length = 0; else demoHist.splice(+form.i, 1); return demoHist; }
+  if (path === '/api/nav/stop') { demo.navActive = false; return { ok: true, result: 'stopped', action: 'clicked' }; }
+  if (path === '/api/relay') return demoRelay;
+  if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
+  return { ok: true };
+}
+async function api(path, form) {
+  if (DEMO) return demoApi(path, form);
+  const opt = { headers: { 'X-Pin': pin } };
+  if (form) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
+  const r = await fetch(path, opt);
+  if (r.status === 401) { showGate(tr('Code incorrect', 'Wrong code')); throw new Error('code'); }
+  const j = await r.json();
+  if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.http = r.status; e.stage = j.stage; throw e; }
+  return j;
+}
+function showGate(msg) { $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('pinErr').textContent = msg || ''; }
+$('bPin').onclick = () => { pin = $('pinIn').value.trim(); store.set('relayPin', pin); $('gate').hidden = true; $('home').hidden = false; poll(); };
+
+// ---------- Affichage ----------
+let S = null, accOpen = false, accIdx = null;
+const standalone = () => LOCAL || (S && S.appMode === 'local');
+function render(s) {
+  S = s;
+  $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
+  $('link').hidden = LOCAL;
+  $('bikeName').textContent = s.model || '—';
+  $('stuck').hidden = !s.bikeStuck;
+  $('state').textContent = s.connected ? tr('Connectée', 'Connected') : (s.released ? tr('Libérée', 'Released') : tr('Non connectée', 'Not connected'));
+  $('bState').classList.toggle('on', !!s.connected);
+  $('admLink').textContent = linkTxt(s.link);
+  $('ips').textContent = s.relayIps || '–';
+  $('ver').textContent = s.protocol || '–';
+  $('plug').textContent = s.plugged ? tr('Oui', 'Yes') : tr('Non', 'No');
+  $('spd').textContent = speed(s.speedKmh);
+  // batterie et jauge
+  if (s.soc >= 0) {
+    $('soc').textContent = s.soc;
+    $('gaugeArc').setAttribute('stroke-dasharray', (Math.min(100, s.soc) / 100 * 565.5).toFixed(1) + ' 566');
+    $('gaugeArc').setAttribute('stroke-opacity', '1');
+  }
+  if (s.target > 0) {
+    $('tgt').textContent = s.target;
+    $('tgtMark').setAttribute('transform', `rotate(${(Math.min(s.target, 100) * 3.6).toFixed(1)} 100 100)`); $('tgtMark').setAttribute('opacity', '1');
+  }
+  if (s.odoKm >= 0) $('odo').textContent = odo(s.odoKm);
+  $('rdy').textContent = s.lastStatus ? (s.ready ? tr('Oui', 'Yes') : tr('Non', 'No')) : '–';
+  // charge
+  const full = s.plugged && !s.charging && s.soc >= 0 && s.target > 0 && s.soc >= s.target - 1;
+  $('chg').textContent = !s.lastStatus ? '–' : s.charging ? tr('En charge', 'Charging') : full ? tr('Chargée', 'Charged') : s.plugged ? tr('Branchée, en pause', 'Plugged in, paused') : tr('Débranchée', 'Unplugged');
+  $('pwr').textContent = s.charging ? (s.powerW >= 1000 ? nf(s.powerW / 1000, 1) + ' kW' : s.powerW + ' W') : '–';
+  $('rem').textContent = s.charging ? (s.remainMin >= 60 ? Math.floor(s.remainMin / 60) + ' h ' + String(s.remainMin % 60).padStart(2, '0') : s.remainMin + ' min') : full ? tr('Terminée', 'Done') : '–';
+  shine(s.charging ? s.soc : -1);
+  // mode actif
+  const m = s.modes[s.activeMode];
+  if (m) {
+    const col = MODE_COLORS[m.color] || MODE_COLORS[0];
+    document.documentElement.style.setProperty('--mode', col);
+    $('gaugeArc').setAttribute('stroke', col); $('modeName').textContent = m.name; $('modeName').style.color = col;
+    $('modeInfo').innerHTML = tr(`Puissance ${m.power} · Couple ${m.torque}<br>Régén. ${m.regen} / ${m.regenBrake}`, `Power ${m.power} · Torque ${m.torque}<br>Regen ${m.regen} / ${m.regenBrake}`);
+    if (accOpen) openMode(accIdx ?? s.activeMode, true);
+  }
+  // guidage
+  $('bNavStop').hidden = !(s.navActive || s.navWaiting);
+  $('navNowBig').textContent = s.navActive ? `${s.navSource} : ${man(s.navManeuver)} ${tr('dans', 'in')} ${dist(s.navDistM)}` + (s.navDestLabel ? ` → ${s.navDestLabel}` : '') : tr('Aucun guidage en cours', 'No guidance running');
+  $('navDash').hidden = !(s.navActive && s.navShown); $('navDash').textContent = s.navShown || '';
+  $('navTxt').textContent = s.navActive ? tr('En cours', 'Active') : tr('Guidage', 'Guidance');
+  if (!$('gpsBox').hidden) showGps();
+  checkNav(s);
+  // limite de vitesse et téléphone
+  $('lim').textContent = s.speedLimit > 0 ? speed(s.speedLimit) : '–';
+  if (document.activeElement !== $('limDash')) $('limDash').checked = !!s.limitOnDash;
+  if (document.activeElement !== $('avT')) $('avT').checked = !!s.avoidTolls;
+  if (document.activeElement !== $('avH')) $('avH').checked = !!s.avoidHighways;
+  // mesure des envois (case cochée dans Admin) : compteurs sur l'écran GPS
+  $('navMeas').hidden = !(s.measure && s.navActive);
+  if (s.measure) $('navMeas').textContent = tr(`Mesure (dernière minute) : ${s.mFramesMin} trames · ${s.mBytesMin} octets · ${s.mCreditsMin} crédits rendus · ${s.mRepliesMin} réponses · total ${s.mFramesTotal} trames · maintien ${s.keepaliveSec} s`,
+    `Measurement (last minute): ${s.mFramesMin} frames · ${s.mBytesMin} bytes · ${s.mCreditsMin} credits returned · ${s.mRepliesMin} replies · total ${s.mFramesTotal} frames · keep-alive ${s.keepaliveSec} s`);
+  if (document.activeElement !== $('navMeasure')) $('navMeasure').checked = !!s.measure;
+  $('segKeep').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (s.keepaliveSec || 8)));
+}
+
+let shineKey = null;
+function shine(soc) {
+  const el = $('gaugeShine'), key = soc;
+  if (key === shineKey) return; shineKey = key;
+  el.querySelectorAll('animate').forEach(x => x.remove());
+  const len = soc / 100 * 565.5, seg = 36;
+  if (soc < 0 || len <= seg || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { el.setAttribute('stroke-opacity', '0'); return; }
+  const mk = (attr, values, keyTimes) => { const a = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+    a.setAttribute('attributeName', attr); a.setAttribute('values', values); a.setAttribute('keyTimes', keyTimes);
+    a.setAttribute('dur', '3.5s'); a.setAttribute('repeatCount', 'indefinite'); el.appendChild(a); if (a.beginElement) a.beginElement(); };
+  mk('stroke-dashoffset', `${seg};${(-(len - seg)).toFixed(1)};${(-(len - seg)).toFixed(1)}`, '0;0.6;1');
+  mk('stroke-opacity', '0;0.5;0.5;0;0', '0;0.1;0.5;0.6;1');
+}
+
+function bar(label, v, f, col, icon) {
+  const fx = (f !== undefined && f !== v) ? ` <span class="sub">(${tr('usine', 'factory')} ${f})</span>` : '';
+  return `<div><div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic(icon)}${label}</span><span><b>${v}</b>${fx}</span></div>
+    <div style="height:8px; background:var(--track); border-radius:999px; margin-top:6px"><div style="width:${Math.min(100, v)}%; height:8px; background:${col}; border-radius:999px"></div></div></div>`;
+}
+function openMode(i, quiet) {
+  const m = S && S.modes[i]; if (!m) return;
+  accIdx = i;
+  const f = S.factoryModes[i] || {}, col = MODE_COLORS[m.color] || MODE_COLORS[0];
+  const parts = [];
+  if (i !== S.activeMode) parts.push(`<b style="color:${col}">${esc(m.name)}</b>`);
+  if (f.name && f.name !== m.name) parts.push(tr('remplace « ' + esc(f.name) + ' » (usine)', 'replaces “' + esc(f.name) + '” (factory)'));
+  $('shTag').innerHTML = parts.join(' · '); $('shTag').hidden = !parts.length;
+  $('acc').style.setProperty('--mode', col);
+  const vmax = MPH ? m.mph + ' mph' : Math.round(m.mph * 1.609) + ' km/h';   // la moto donne la vitesse max en mph
+  $('shBody').innerHTML =
+    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('gauge')}${tr('Vitesse max', 'Top speed')}</span><span><b>${vmax}</b></span></div>` +
+    bar(tr('Couple', 'Torque'), m.torque, f.torque, col, 'engine') + bar(tr('Puissance', 'Power'), m.power, f.power, col, 'bolt') +
+    bar(tr('Régénération au lâcher', 'Coast regen'), m.regen, f.regen, col, 'recycle') + bar(tr('Régénération au freinage', 'Brake regen'), m.regenBrake, f.regenBrake, col, 'hand-stop') +
+    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('road')}${tr('Contrôle de traction', 'Traction control')}</span><b>${ETC[m.etc] || m.etc}</b></div>` +
+    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('shield-check')}ABS</span><b>${m.abs ? tr('Activé', 'On') : tr('Désactivé', 'Off')}</b></div>`;
+  $('shChips').innerHTML = '';
+  S.modes.forEach((o, j) => { if (j === i) return; const b = document.createElement('button'); b.className = 'pill';
+    b.style.color = MODE_COLORS[o.color] || MODE_COLORS[0]; b.textContent = o.name; b.onclick = () => openMode(j); $('shChips').append(b); });
+  if (!quiet) setAcc(true);
+}
+function setAcc(open) {
+  accOpen = open; if (!open) accIdx = null;
+  $('acc').style.gridTemplateRows = open ? '1fr' : '0fr';
+  $('chev').style.transform = open ? 'rotate(180deg)' : 'none';
+  $('bMode').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+// Liens carte : Plans sur iPhone, Google Maps sur Android (navigateur ou appli)
+function mapLink(lat, lon, label) {
+  if (INAPP || ANDROID) return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+  return `https://maps.apple.com/?ll=${lat},${lon}&q=${encodeURIComponent(label)}`;
+}
+const mapName = () => (INAPP || ANDROID) ? tr('Voir sur la carte', 'Show on the map') : tr('Voir sur Plans', 'Show in Maps');
+function showGps() {
+  if (!S || !S.gpsValid) { $('gpsTxt').textContent = S && S.lastLive ? tr('Position indisponible (la moto n’envoie pas de coordonnées valides).', 'Position unavailable (the bike sends no valid coordinates).') : tr('Pas encore de données.', 'No data yet.'); $('gpsLink').style.display = 'none'; return; }
+  const la = S.lat.toFixed(5), lo = S.lon.toFixed(5);
+  $('gpsTxt').textContent = `Latitude ${la} · Longitude ${lo}`;
+  $('gpsLink').href = mapLink(la, lo, tr('Ma moto', 'My bike')); $('gpsLink').textContent = mapName(); $('gpsLink').style.display = 'block';
+}
+
+// ---------- Boucle ----------
+let timer = null, lastOk = 0, fails = 0;
+function showLink() {             // liaison téléphone client ↔ relais : réponse à /api/state toutes les 2 s
+  const ok = lastOk && fails === 0, age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1;
+  $('linkIc').className = 'round ' + (ok ? 'ok' : 'ko');
+  $('linkIc').innerHTML = ic(ok ? 'wifi' : 'wifi-off', 22);
+  $('linkTxt').textContent = DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : (age < 0 ? tr('Injoignable', 'Unreachable') : tr(`Perdu (${age} s)`, `Lost (${age} s)`));
+  $('linkName').textContent = tr('Relais', 'Relay');
+  $('link').title = tr('Liaison téléphone ↔ relais', 'Phone ↔ relay link');
+  $('linkTxt').style.color = ok ? '' : 'var(--err)';
+}
+async function poll() {
+  clearTimeout(timer);
+  try { render(await api('/api/state')); lastOk = Date.now(); fails = 0; }
+  catch (e) { if (e.message !== 'code') { fails++; $('state').textContent = tr('Moto : ?', 'Bike: ?'); $('bState').classList.remove('on'); } else return; }
+  showLink();
+  timer = setTimeout(poll, 2000);
+}
+
+// ---------- Guidage ----------
+let chosen = null, waitNav = 0, waitTimer = null;
+// Carte de contrôle : 3×3 tuiles OpenStreetMap (zoom 16) chargées par le téléphone, point de destination au centre
+function miniMap(lat, lon) {
+  const box = $('miniMap'), z = 16, n = 256 * Math.pow(2, z), r = lat * Math.PI / 180;
+  const px = (lon + 180) / 360 * n, py = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  const tx = Math.floor(px / 256), ty = Math.floor(py / 256), w = box.clientWidth || 320, h = 180;
+  let html = '';
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const left = Math.round(w / 2 - (px - (tx + dx) * 256)), top = Math.round(h / 2 - (py - (ty + dy) * 256));
+    html += `<img alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${tx + dx}/${ty + dy}.png" style="position:absolute; left:${left}px; top:${top}px; width:256px; height:256px; filter:brightness(${document.documentElement.dataset.theme === 'light' ? 1 : .85})">`;
+  }
+  html += `<div style="position:absolute; left:${w / 2 - 9}px; top:${h / 2 - 9}px; width:18px; height:18px; border-radius:50%; background:var(--mode); border:3px solid var(--card); box-shadow:0 0 0 2px var(--mode)"></div>`;
+  html += `<div style="position:absolute; right:4px; bottom:2px; font-size:10px; color:#333; background:rgba(255,255,255,.7); padding:0 4px; border-radius:4px">© OpenStreetMap</div>`;
+  box.innerHTML = html;
+}
+function routeUrl(c) {
+  const av = [S && S.avoidTolls ? 'tolls' : '', S && S.avoidHighways ? 'highways' : ''].filter(Boolean).join(',');
+  return `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}&travelmode=driving` + (av ? '&avoid=' + encodeURIComponent(av) : '');
+}
+function choose(c) {
+  chosen = c; $('cands').innerHTML = ''; $('navMsg').textContent = ''; $('check').hidden = true;
+  $('confirmTxt').textContent = c.label; $('confirm').hidden = false;
+  miniMap(+c.lat, +c.lon);
+  $('lnkRoute').href = routeUrl(c);
+}
+function hhmm(min) { const d = new Date(Date.now() + min * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+// Suivi de l'envoi : Envoyé → Reçu par le relais → Google Maps ouvert → Guidage détecté
+let mapsRetried = false;                        // le relais a renvoyé l'ordre à Maps (aucune notification après 8 s)
+const STEP_NAMES = () => [tr('Envoyé', 'Sent'), tr('Reçu par le relais', 'Received by the relay'),
+  tr('Google Maps ouvert', 'Google Maps opened') + (mapsRetried ? tr(' (relancé)', ' (restarted)') : ''), tr('Guidage détecté', 'Guidance detected')];
+let stepState = [];                             // 'ok' | 'wait' | 'ko' | '' par étape, + message d'erreur
+function drawSteps(err) {
+  $('steps').innerHTML = STEP_NAMES().map((n, i) => {
+    const st = stepState[i] || '', mark = st === 'ok' ? '✓' : st === 'ko' ? '✗' : st === 'wait' ? '…' : '·';
+    const col = st === 'ok' ? 'var(--ok)' : st === 'ko' ? 'var(--err)' : 'var(--mut)';
+    return `<div style="display:flex; gap:10px; color:${col}; font-weight:${st ? 600 : 400}"><span style="width:16px; text-align:center">${mark}</span><span>${n}</span></div>` +
+      (st === 'ko' && err ? `<div class="sub err" style="margin-left:26px">${esc(err)}</div>` : '');
+  }).join('');
+}
+function setSteps(states, err) { stepState = states; drawSteps(err); }
+let navSeen = false;                            // guidage détecté pour l'envoi en cours
+function checkNav(s) {                         // 4 · première notification de guidage reçue après l'envoi
+  // le bloc « Envoi et guidage » se ferme tout seul quand le guidage détecté s'arrête (bouton, arrivée, Maps fermé)
+  if (navSeen && !waitNav && !s.navActive && !s.navWaiting) { navSeen = false; $('check').hidden = true; }
+  if (waitNav && s.navRetried && !mapsRetried) { mapsRetried = true; drawSteps(); }
+  if (!waitNav || !s.navActive || s.navSource !== 'Google Maps') return;
+  waitNav = 0; clearTimeout(waitTimer);
+  setSteps(['ok', 'ok', 'ok', 'ok']);
+  $('checkTxt').textContent = `${s.navEtaMin} min · ${dist(s.navDestM)} · ${tr('arrivée vers', 'arriving around')} ${hhmm(s.navEtaMin)}`;
+  $('checkSub').textContent = tr('À comparer avec l’itinéraire vu sur ce téléphone. Première indication : ', 'Compare with the route seen on this phone. First instruction: ')
+    + man(s.navManeuver) + ' ' + tr('dans', 'in') + ' ' + dist(s.navDistM) + (s.navNext ? ' · ' + s.navNext : '') + '.';
+  $('check').hidden = false; $('navMsg').textContent = ''; navSeen = true;
+}
+$('fAddr').onsubmit = async ev => {
+  ev.preventDefault();
+  const q = $('addr').value.trim(); if (q.length < 3) { $('navMsg').textContent = tr('Saisis une adresse plus précise.', 'Enter a more precise address.'); return; }
+  $('navMsg').textContent = tr('Recherche…', 'Searching…'); $('cands').innerHTML = ''; $('confirm').hidden = true;
+  if (!waitNav) { $('check').hidden = true; navSeen = false; }
+  try {
+    const list = await api('/api/geocode', { q });
+    $('navMsg').textContent = list.length ? tr('Choisis la bonne adresse :', 'Pick the right address:') : tr('Aucun résultat.', 'No results.');
+    list.forEach(c => { const b = document.createElement('button'); b.className = 'cand'; b.textContent = c.label;
+      b.onclick = () => choose(c);
+      $('cands').append(b); });
+  } catch (e) { $('navMsg').textContent = e.message; }
+};
+// ---------- Historique des destinations (stocké sur le relais) ----------
+function histDate(t) {
+  const d = new Date(t), today = new Date();
+  if (d.toDateString() === today.toDateString()) return tr('aujourd’hui', 'today') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' });
+}
+async function loadHist() {
+  let list = [];
+  try { list = await api('/api/history'); } catch (e) { return; }
+  $('hist').hidden = !list.length; $('histList').innerHTML = '';
+  list.forEach((h, i) => {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px';
+    const b = document.createElement('button'); b.className = 'cand'; b.style.flex = '1 1 auto';
+    b.innerHTML = `${esc(h.label)}<br><span class="sub">${histDate(h.t)}</span>`;
+    b.onclick = () => { $('cands').innerHTML = ''; choose({ label: h.label, lat: h.lat, lon: h.lon }); };
+    const x = document.createElement('button'); x.className = 'sec'; x.textContent = '✕'; x.setAttribute('aria-label', tr('Effacer', 'Delete'));
+    x.style.cssText = 'flex:0 0 44px; padding:0; min-height:44px';
+    x.onclick = async () => { try { await api('/api/history/delete', { i: String(i) }); } catch (e) {} loadHist(); };
+    row.append(b, x); $('histList').append(row);
+  });
+}
+$('bHistClr').onclick = async () => { if (!confirm(tr('Effacer toutes les destinations récentes ?', 'Clear all recent destinations?'))) return;
+  try { await api('/api/history/delete', { all: '1' }); } catch (e) {} loadHist(); };
+$('bCancel').onclick = () => { chosen = null; $('confirm').hidden = true; };
+$('bGo').onclick = async () => {
+  if (!chosen) return;
+  $('confirm').hidden = true; $('check').hidden = false; $('stopMsg').hidden = true; navSeen = false;
+  $('checkTxt').textContent = ''; $('checkSub').textContent = '';
+  mapsRetried = false; setSteps(['ok', 'wait', '', '']);
+  try { await api('/api/navigate', { lat: chosen.lat, lon: chosen.lon, label: chosen.label }); loadHist();
+    setSteps(['ok', 'ok', 'ok', 'wait']);
+    $('checkTxt').textContent = tr('En attente de Google Maps…', 'Waiting for Google Maps…');
+    $('checkSub').textContent = tr('Le guidage démarre sur le relais, le trajet retenu s’affichera ici.', 'Guidance starts on the relay; the chosen route will show here.');
+    waitNav = Date.now(); clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => { if (!waitNav) return; waitNav = 0; setSteps(['ok', 'ok', 'ok', 'ko']);
+      $('checkTxt').textContent = tr('Pas de guidage détecté après 45 s', 'No guidance detected after 45 s');
+      $('checkSub').textContent = tr('Vérifier sur le relais que Google Maps a démarré, et l’autorisation « Accès aux notifications ». Journal : « … » → Journal du relais.',
+                                     'Check on the relay that Google Maps started, and the “Notification access” permission. Log: “…” → Relay log.'); }, 45000);
+  } catch (e) {
+    // pas de réponse HTTP : relais injoignable ; erreur « maps » : reçu mais Maps non ouvert ; autre : refusé par le relais
+    const msg = !e.http ? tr('Relais injoignable (Wi-Fi ?)', 'Relay unreachable (Wi-Fi?)') : e.message;
+    setSteps(e.stage === 'maps' ? ['ok', 'ok', 'ko', ''] : ['ok', 'ko', '', ''], msg);
+  }
+};
+$('avT').onchange = async () => { try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) {} };
+$('avH').onchange = async () => { try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) {} };
+$('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) {} };
+// Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
+$('bNavStop').onclick = async () => {
+  // confirmation dans le bouton (confirm() n'est pas affiché par la vue web de l'appli) : 2e appui dans les 5 s
+  const bt = $('bNavStop');
+  if (!bt.dataset.armed) { bt.dataset.armed = '1'; bt.textContent = tr('Confirmer l’arrêt ?', 'Confirm stop?'); bt.style.borderColor = 'var(--err)'; bt.style.color = 'var(--err)';
+    setTimeout(() => { delete bt.dataset.armed; bt.textContent = tr('Arrêter le guidage', 'Stop guidance'); bt.style.borderColor = ''; bt.style.color = ''; }, 5000); return; }
+  delete bt.dataset.armed; bt.textContent = tr('Arrêter le guidage', 'Stop guidance'); bt.style.borderColor = ''; bt.style.color = '';
+  const m = $('stopMsg'); m.hidden = false; m.style.color = ''; m.textContent = tr('Arrêt en cours…', 'Stopping…');
+  $('bNavStop').disabled = true; waitNav = 0; clearTimeout(waitTimer); $('check').hidden = true;
+  try {
+    const r = await api('/api/nav/stop', {});
+    if (r.result === 'stopped') { m.style.color = 'var(--ok)'; m.textContent = tr('Guidage arrêté ✓', 'Guidance stopped ✓'); }
+    else { m.style.color = 'var(--err)'; m.textContent = tr('Affichage arrêté, mais Google Maps continue sur le relais', 'Display stopped, but Google Maps keeps guiding on the relay')
+      + (r.action === 'no_button' ? tr(' (bouton « Quitter » introuvable)', ' (“Exit” button not found)') : r.action === 'no_listener' ? tr(' (accès aux notifications inactif)', ' (notification access off)') : '') + '.'; }
+  } catch (e) { m.style.color = 'var(--err)'; m.textContent = e.http ? e.message : tr('Relais injoignable (Wi-Fi ?)', 'Relay unreachable (Wi-Fi?)'); }
+  $('bNavStop').disabled = false; poll();
+};
+
+// ---------- Divers ----------
+// Safari ignore user-scalable=no : on bloque aussi le pincement (gestes propres à Safari) et le double-tap
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+applyTheme(); applyLang(); applySize(); resetViewport();
+addEventListener('pageshow', resetViewport);
+addEventListener('orientationchange', () => setTimeout(resetViewport, 300));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resetViewport(); });
+document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22).replace('vertical-align:-4px; margin-right:6px', 'display:block; margin-bottom:6px')));
+document.querySelectorAll('[data-icn]').forEach(e => { e.outerHTML = ic(e.dataset.icn, 20); });
+$('navIc').innerHTML = ic('navigation', 22); showLink();
+$('appKind').textContent = LOCAL ? tr('autonome', 'standalone') : tr('relais', 'relay'); $('link').hidden = LOCAL;
+$('navNowBig').textContent = tr('Aucun guidage en cours', 'No guidance running');
+$('navTxt').textContent = tr('Guidage', 'Guidance');
+// réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
+$('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
+[['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size']].forEach(([id, k]) =>
+  $(id).querySelectorAll('button').forEach(b => { b.onclick = () => setPref(k, b.dataset.v); }));
+showSegs();
+$('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
+$('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
+$('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; scrollTo(0, 0); };
+$('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist(); };
+$('bNavBack').onclick = () => { $('navScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+$('bBack').onclick = () => { $('admin').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+$('bRelease').onclick = async () => { try { await api('/api/release', {}); } catch (e) {} poll(); };
+$('bResume').onclick = async () => { try { await api('/api/resume', {}); } catch (e) {} poll(); };
+if (INAPP) { $('bLogExp').textContent = tr('Partager : ⚙ → Journal', 'Share: ⚙ → Log'); delete $('bLogExp').dataset.en; }
+$('bLogExp').onclick = async () => {
+  if (INAPP) return;
+  try {
+    const lines = await api('/api/log');
+    const txt = `Zero Gen3 Relay${S && S.version ? ' v' + S.version : ''} – ${tr('journal exporté le', 'log exported on')} ${new Date().toLocaleString(EN ? 'en-GB' : 'fr-FR')}\n\n` + lines.join('\n');
+    const name = 'journal-relais-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+    try { const f = new File([txt], name, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Journal du relais', 'Relay log') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    if (navigator.share) { try { await navigator.share({ title: tr('Journal du relais', 'Relay log'), text: txt }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; a.click();
+  } catch (e) { $('log').textContent = e.message; }
+};
+$('bLog').onclick = async () => { try { $('log').textContent = (await api('/api/log')).reverse().join('\n'); } catch (e) { $('log').textContent = e.message; } };
+$('tMan').value = 6;
+$('bCapture').onclick = async () => { $('capMsg').textContent = '…';
+  try { const r = await api('/api/nav/capture', {}); $('capMsg').textContent = tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`); $('bLog').click(); }
+  catch (e) { $('capMsg').textContent = e.message; } };
+$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value, dist: 250, next: tr('Test relais', 'Relay test'), dest: 12000, eta: 18 }); } catch (e) {} poll(); };
+
+// ---------- Écran Relais ----------
+let relTimer = null;
+const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' style="color:var(--err)"' : ''}>${v}</span></div>`;
+const dur = m => m >= 1440 ? `${Math.floor(m / 1440)} ${tr('j', 'd')} ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+async function loadRelay() {
+  clearTimeout(relTimer);
+  if ($('relayScr').hidden) return;
+  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = lastOk && fails === 0;
+  $('rLink').innerHTML = row(tr('État', 'State'), DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'), !ok && !DEMO)
+    + row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
+    + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'));
+  try {
+    const r = await api('/api/relay');
+    $('rErr').textContent = '';
+    const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
+    $('rApp').innerHTML = row('Version', 'v' + esc(r.version)) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
+    const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
+    $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
+      + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
+      + row(tr('Température', 'Temperature'), r.tempC ? nf(r.tempC, 1) + ' °C' : '–', r.tempC >= 45)
+      + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, r.wifiLevel >= 0 && r.wifiLevel <= 1)
+      + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
+    $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
+      + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
+    $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
+      + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('');
+    $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
+  } catch (e) { if (e.message !== 'code') $('rErr').textContent = tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'); }
+  relTimer = setTimeout(loadRelay, 5000);
+}
+$('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
+$('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+$('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
+  $('segKeep').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) {} poll(); }; });
+$('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) {} poll(); };
+
+$('demoBack').hidden = !DEMO;
+if (pin || DEMO || LOCAL) { $('home').hidden = false; poll(); } else showGate();
+})();
+</script>
+</body>
+</html>

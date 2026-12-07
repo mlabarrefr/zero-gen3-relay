@@ -1,0 +1,102 @@
+package com.zerogen3.relay;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** État courant de la moto et du relais, sérialisé en JSON pour la page de l'iPhone. Classe Java pure. */
+public final class BikeState {
+    public static final class Mode {
+        public String name; public int mph, torque, regen, regenBrake, power, etc, color; public boolean abs;
+    }
+
+    // Liaison
+    public String link = "Démarrage";        // texte d'état lisible
+    public boolean connected = false;
+    public boolean bikeStuck = false;        // la moto ne répond plus (cycle du contact conseillé)
+    public boolean released = false;         // moto « libérée » à la demande de l'iPhone
+    // Moto
+    public String model = "", protocol = "";
+    public int soc = -1, chargeTarget = -1, chargePowerW = 0, chargeRemainMin = 0;
+    public boolean plugged, charging, ready;
+    public double odoKm = -1, speedKmh = 0, lat, lon;
+    public boolean gpsValid;
+    public List<Mode> modes = new ArrayList<Mode>(), factoryModes = new ArrayList<Mode>();
+    public int activeMode = -1;
+    public long lastStatus, lastLive;
+    // Navigation
+    public boolean navActive;
+    public String navSource = "", navNext = "", navDestLabel = "";
+    public int navManeuver, navDistM, navDestM, navEtaMin;
+    /** Guidage demandé, en attente de la première notification Maps. */
+    public boolean navWaiting, navRetried;
+    public long navLastSent;
+    public String navShown = "";
+    // Limitation de vitesse (OpenStreetMap)
+    public int speedLimit; public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
+    // Relais et téléphone
+    public String relayIps = "", powerMode = "", version = "", appMode = "", client = "", dashUnit = "kmh";
+    public int phoneBatt = -1; public float phoneTempC; public boolean phonePlugged;
+    // Mesure des envois de guidage (case cochée dans Admin) et maintien réglé
+    public boolean measure; public int keepaliveSec = 8, mFramesMin, mBytesMin, mCreditsMin, mRepliesMin, mFramesTotal;
+
+    public synchronized String toJson(boolean includeGps) {
+        StringBuilder s = new StringBuilder(1024);
+        s.append('{');
+        kv(s, "link", link); kv(s, "connected", connected); kv(s, "released", released); kv(s, "bikeStuck", bikeStuck);
+        kv(s, "model", model); kv(s, "protocol", protocol);
+        kv(s, "soc", soc); kv(s, "target", chargeTarget); kv(s, "plugged", plugged); kv(s, "charging", charging);
+        kv(s, "ready", ready); kv(s, "powerW", chargePowerW); kv(s, "remainMin", chargeRemainMin);
+        kv(s, "odoKm", odoKm); kv(s, "speedKmh", speedKmh);
+        kv(s, "gpsValid", gpsValid && includeGps);
+        if (gpsValid && includeGps) { kv(s, "lat", lat); kv(s, "lon", lon); }
+        kv(s, "activeMode", activeMode);
+        s.append("\"modes\":"); modes(s, modes); s.append(',');
+        s.append("\"factoryModes\":"); modes(s, factoryModes); s.append(',');
+        kv(s, "lastStatus", lastStatus); kv(s, "lastLive", lastLive);
+        kv(s, "navActive", navActive); kv(s, "navSource", navSource); kv(s, "navNext", navNext);
+        kv(s, "navDestLabel", navDestLabel); kv(s, "navManeuver", navManeuver); kv(s, "navDistM", navDistM);
+        kv(s, "navDestM", navDestM); kv(s, "navEtaMin", navEtaMin); kv(s, "navLastSent", navLastSent);
+        kv(s, "navShown", navShown); kv(s, "speedLimit", speedLimit); kv(s, "limitOnDash", limitOnDash); kv(s, "avoidTolls", avoidTolls); kv(s, "avoidHighways", avoidHighways);
+        kv(s, "relayIps", relayIps); kv(s, "powerMode", powerMode); kv(s, "version", version);
+        kv(s, "appMode", appMode); kv(s, "client", client); kv(s, "dashUnit", dashUnit); kv(s, "navWaiting", navWaiting); kv(s, "navRetried", navRetried);
+        kv(s, "measure", measure); kv(s, "keepaliveSec", keepaliveSec); kv(s, "mFramesMin", mFramesMin); kv(s, "mBytesMin", mBytesMin);
+        kv(s, "mCreditsMin", mCreditsMin); kv(s, "mRepliesMin", mRepliesMin); kv(s, "mFramesTotal", mFramesTotal);
+        kv(s, "phoneBatt", phoneBatt); kv(s, "phoneTempC", (double) phoneTempC); kv(s, "phonePlugged", phonePlugged);
+        s.append("\"now\":").append(System.currentTimeMillis());
+        s.append('}');
+        return s.toString();
+    }
+
+    private static void modes(StringBuilder s, List<Mode> l) {
+        s.append('[');
+        for (int i = 0; i < l.size(); i++) {
+            Mode m = l.get(i);
+            if (i > 0) s.append(',');
+            s.append('{');
+            kv(s, "name", m.name); kv(s, "mph", m.mph); kv(s, "torque", m.torque); kv(s, "regen", m.regen);
+            kv(s, "regenBrake", m.regenBrake); kv(s, "power", m.power); kv(s, "etc", m.etc); kv(s, "abs", m.abs);
+            s.append("\"color\":").append(m.color);
+            s.append('}');
+        }
+        s.append(']');
+    }
+
+    static void kv(StringBuilder s, String k, String v) { s.append('"').append(k).append("\":").append(q(v)).append(','); }
+    static void kv(StringBuilder s, String k, boolean v) { s.append('"').append(k).append("\":").append(v).append(','); }
+    static void kv(StringBuilder s, String k, int v) { s.append('"').append(k).append("\":").append(v).append(','); }
+    static void kv(StringBuilder s, String k, long v) { s.append('"').append(k).append("\":").append(v).append(','); }
+    static void kv(StringBuilder s, String k, double v) { s.append('"').append(k).append("\":").append(String.format(Locale.US, "%.6f", v)).append(','); }
+
+    public static String q(String v) {
+        if (v == null) v = "";
+        StringBuilder s = new StringBuilder(v.length() + 2).append('"');
+        for (int i = 0; i < v.length(); i++) {
+            char c = v.charAt(i);
+            if (c == '"' || c == '\\') s.append('\\').append(c);
+            else if (c < 0x20) s.append(String.format("\\u%04x", (int) c));
+            else s.append(c);
+        }
+        return s.append('"').toString();
+    }
+}

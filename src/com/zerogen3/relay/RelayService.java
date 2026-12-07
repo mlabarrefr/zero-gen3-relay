@@ -1,0 +1,791 @@
+package com.zerogen3.relay;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.service.notification.StatusBarNotification;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.security.SecureRandom;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Service permanent : liaison moto, serveur web pour l'iPhone, relais de navigation,
+ * limitation de vitesse OpenStreetMap et gestion de l'énergie (prises USB de la moto alimentées contact mis).
+ */
+public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
+    public static volatile RelayService instance;
+    public static final int PORT = 8080;
+    static final String VERSION = "0.6.2";
+    static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
+
+    // Modes d'énergie
+    static final int MODE_FULL = 0, MODE_ECO = 1, MODE_SLEEP = 2, MODE_OFF = 3;
+    static final String[] MODE_NAMES = {"Plein régime (alimenté)", "Éco (sur batterie, lecture toutes les 60 s)",
+            "Veille (sur batterie, essai toutes les 5 min)", "Arrêt (batterie du téléphone < 20 %)"};
+
+    final BikeState st = new BikeState();
+    private HandlerThread thread;
+    private Handler h;
+    private ZeroBle ble;
+    private WebServer web;
+    private PowerManager.WakeLock wake;
+    private WifiManager.WifiLock wifiLock;
+    private SharedPreferences prefs;
+    private final LinkedList<String> logs = new LinkedList<String>();
+    private final ExecutorService net = Executors.newSingleThreadExecutor();
+    private int tick;
+
+    // Énergie
+    private int mode = -1;
+    private boolean plugged = true;
+    private int phoneBatt = -1; private float phoneTemp = 0;
+    private long unreachableSince = 0;
+    private AlarmManager alarms;
+    private PendingIntent alarmPi;
+
+    // Navigation en cours
+    private MapsDecoder.Result nav;
+    private long navEtaMillis, navUntil;
+
+    // Limitation de vitesse
+    private LocationManager lm;
+    private boolean locOn;
+    private double lastQLat, lastQLon; private long lastQAt;
+    private volatile boolean limitFailed;          // dernière requête Overpass en échec : on réessaie toutes les 30 s, même à l'arrêt
+    private volatile boolean mapsNotifLogged;      // première notification Maps d'un guidage déjà journalisée
+    private volatile boolean mapsNotifSeen;        // au moins une notification Maps reçue depuis l'envoi
+    private volatile int navSeq;                   // numéro de l'envoi en cours (pour le renvoi après 8 s)
+    private volatile int limitKmh; private volatile long limitAt;
+    private double phoneLat, phoneLon; private long phoneFixAt;
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        instance = this;
+        prefs = getSharedPreferences("relay", MODE_PRIVATE);
+        if (!prefs.contains("pin")) prefs.edit().putString("pin", String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000))).apply();
+        thread = new HandlerThread("relay"); thread.start();
+        h = new Handler(thread.getLooper());
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zerorelay:ble");
+        wake.setReferenceCounted(false);
+        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        if (wm != null) { wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "zerorelay:wifi"); wifiLock.setReferenceCounted(false); }
+        alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+        Intent ai = new Intent(ACTION_ALARM).setPackage(getPackageName());
+        alarmPi = PendingIntent.getBroadcast(this, 0, ai, 0);
+        lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        I18n.load(this);
+        startForeground(1, buildNotification(I18n.t("Démarrage…", "Starting…")));
+        ble = new ZeroBle(this, h, this);
+        registerReceiver(powerRx, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        registerReceiver(alarmRx, new IntentFilter(ACTION_ALARM));
+        Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (b != null) readBattery(b);
+        ble.start();
+        web = new WebServer(PORT, this);
+        web.start();
+        h.post(new Runnable() { public void run() { applyMode(computeMode()); } });
+        h.postDelayed(poller, 5000);
+        log("Relais " + VERSION + " démarré, page sur le port " + PORT);
+        h.postDelayed(new Runnable() { public void run() {
+            boolean ok = Checks.notifOk(RelayService.this);
+            log("Accès aux notifications : " + (!ok ? "inactif (le guidage ne sera pas lu)" : NavListener.instance != null ? "actif" : "autorisé, en attente de connexion"));
+        } }, 5000);
+    }
+
+    @Override public int onStartCommand(Intent i, int f, int id) {
+        if (i != null && i.getBooleanExtra("boot", false) && !bootDone) {
+            bootDone = true;
+            log("Démarrage du téléphone : Google Maps sera ouvert dans 15 s");
+            h.postDelayed(new Runnable() { public void run() { openMapsThenBack(); } }, 15000);
+        }
+        applyBrightness();
+        return START_STICKY;
+    }
+    private boolean bootDone;
+
+    /**
+     * Démarrage du téléphone : ouvre Google Maps (pour qu'il soit déjà lancé au premier guidage). Avec l'autorisation
+     * « Accès aux données d'utilisation », vérifie 5 s après que Maps est toujours au premier plan ; sinon (plantage) le rouvre,
+     * 3 essais au maximum. Revient ensuite à l'écran du relais, sauf si un guidage a été demandé entre-temps.
+     */
+    private void openMapsThenBack() { openMapsTry(1); }
+    private void openMapsTry(final int n) {
+        Intent m = getPackageManager().getLaunchIntentForPackage(NavListener.MAPS);
+        if (m == null) { log("Démarrage : Google Maps introuvable"); return; }
+        m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(m); log("Démarrage : Google Maps ouvert (" + n + "/3)"); }
+        catch (Exception e) { log("Démarrage : Google Maps n'a pas pu être ouvert (" + e.getMessage() + ")"); return; }
+        h.postDelayed(new Runnable() { public void run() {
+            boolean busy; synchronized (st) { busy = st.navActive || st.navWaiting; }
+            if (busy) return;   // un guidage a été demandé entre-temps : on laisse Maps devant
+            if (Checks.usageOk(RelayService.this)) {
+                String fg = Checks.foregroundApp(RelayService.this, 15000);
+                if (!NavListener.MAPS.equals(fg)) {
+                    if (n < 3) { log("Démarrage : Maps n'est plus au premier plan (plantage ?), nouvel essai (" + (n + 1) + "/3)"); openMapsTry(n + 1); }
+                    else log("Démarrage : Maps n'a pas tenu après 3 essais");
+                    return;
+                }
+                log("Démarrage : Maps tient au premier plan");
+            } else log("Démarrage : pas d'autorisation « Accès aux données d'utilisation », Maps non vérifié");
+            try { startActivity(new Intent(RelayService.this, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); log("Démarrage : retour au relais"); }
+            catch (Exception e) { log("Démarrage : retour au relais impossible (" + e.getMessage() + ")"); }
+        } }, 5000);
+    }
+
+    /** Luminosité : au minimum si l'option est active (valeurs d'avant mémorisées), sinon valeurs d'avant remises. */
+    void applyBrightness() {
+        android.content.ContentResolver cr = getContentResolver();
+        android.content.SharedPreferences p = Checks.prefs(this);
+        boolean want = Checks.dimWanted(this);
+        if (!Checks.writeSettingsOk(this)) { if (want && !dimWarned) { log("Luminosité : autorisation « Modifier les paramètres système » manquante"); dimWarned = true; } return; }
+        try {
+            if (want) {
+                if (!p.getBoolean("dimSaved", false)) {
+                    p.edit().putInt("oldBright", Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128))
+                            .putInt("oldBrightMode", Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0))
+                            .putBoolean("dimSaved", true).apply();
+                }
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, 1);
+                if (!dimLogged) { log("Luminosité : minimum"); dimLogged = true; }
+            } else if (p.getBoolean("dimSaved", false)) {
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, p.getInt("oldBrightMode", 0));
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, p.getInt("oldBright", 128));
+                p.edit().putBoolean("dimSaved", false).apply();
+                dimLogged = false;
+                log("Luminosité : valeurs d'avant remises");
+            }
+        } catch (Exception e) { log("Luminosité : réglage impossible (" + e.getMessage() + ")"); }
+    }
+    private boolean dimWarned, dimLogged;
+
+    @Override public void onDestroy() {
+        instance = null;
+        h.removeCallbacks(poller);
+        try { unregisterReceiver(powerRx); unregisterReceiver(alarmRx); } catch (Exception ignored) {}
+        alarms.cancel(alarmPi);
+        stopLocation();
+        ble.shutdown(); web.stop(); net.shutdownNow();
+        if (wake.isHeld()) wake.release();
+        if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+        thread.quitSafely();
+        super.onDestroy();
+    }
+
+    public String pin() { return prefs.getString("pin", "0000"); }
+    boolean limitOnDash() { return prefs.getBoolean("limitOnDash", true); }
+    boolean avoidTolls() { return prefs.getBoolean("avoidTolls", true); }
+    boolean avoidHighways() { return prefs.getBoolean("avoidHighways", true); }
+
+    void handleLocal(String path) {
+        if (path.equals("/api/release")) { userRelease(); } else if (path.equals("/api/resume")) { userResume(); }
+    }
+    void forgetBike() { ble.forgetBike(); }
+    private void userRelease() { ble.release(); synchronized (st) { st.released = true; st.connected = false; } }
+    private void userResume() { ble.resume(); synchronized (st) { st.released = false; } h.post(new Runnable() { public void run() { mode = -1; applyMode(computeMode()); } }); }
+
+    // ---------- Énergie ----------
+    private final BroadcastReceiver powerRx = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, final Intent i) {
+            h.post(new Runnable() { public void run() {
+                boolean was = plugged;
+                readBattery(i);
+                if (was != plugged) log(plugged ? "Alimentation USB présente (contact mis)" : "Alimentation USB coupée (contact coupé)");
+                applyMode(computeMode());
+            } });
+        }
+    };
+
+    private void readBattery(Intent i) {
+        int lvl = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        phoneBatt = lvl < 0 ? -1 : Math.round(lvl * 100f / Math.max(1, scale));
+        phoneTemp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+        plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        synchronized (st) { st.phoneBatt = phoneBatt; st.phoneTempC = phoneTemp; st.phonePlugged = plugged; }
+    }
+
+    private int computeMode() {
+        if (plugged) return MODE_FULL;
+        if (phoneBatt >= 0 && phoneBatt < 20) return MODE_OFF;
+        if (ble.isReady()) return MODE_ECO;
+        if (unreachableSince > 0 && SystemClock.elapsedRealtime() - unreachableSince > 120000) return MODE_SLEEP;
+        return mode == MODE_SLEEP ? MODE_SLEEP : MODE_ECO;   // laisser 2 min à la moto pour répondre avant la veille
+    }
+
+    private void applyMode(int m) {
+        if (m == mode) return;
+        mode = m;
+        ble.setPowered(m == MODE_FULL);
+        synchronized (st) { st.powerMode = MODE_NAMES[m]; }
+        log("Mode : " + MODE_NAMES[m]);
+        alarms.cancel(alarmPi);
+        if (m == MODE_FULL || m == MODE_ECO) {
+            if (!wake.isHeld()) wake.acquire();
+            if (wifiLock != null) { if (m == MODE_FULL) { if (!wifiLock.isHeld()) wifiLock.acquire(); } else if (wifiLock.isHeld()) wifiLock.release(); }
+            boolean userReleased; synchronized (st) { userReleased = st.released; }
+            if (!userReleased) ble.wake();
+            if (m == MODE_FULL) startLocation(); else stopLocation();
+        } else {
+            stopLocation();
+            if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+            ble.sleep(m == MODE_OFF ? "Arrêt : batterie du téléphone faible" : "Veille : contact coupé, moto injoignable");
+            if (m == MODE_SLEEP) scheduleAlarm();
+            if (wake.isHeld()) wake.release();
+        }
+        updateNotification();
+    }
+
+    private void scheduleAlarm() {
+        long at = SystemClock.elapsedRealtime() + 5 * 60000L;
+        if (Build.VERSION.SDK_INT >= 23) alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarmPi);
+        else alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarmPi);
+    }
+
+    /** Réveil de veille : 90 s pour joindre la moto (en charge, elle répond), sinon retour en veille. */
+    private final BroadcastReceiver alarmRx = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            wake.acquire(100000);
+            h.post(new Runnable() { public void run() {
+                if (mode != MODE_SLEEP) return;
+                log("Veille : tentative de connexion");
+                ble.wake();
+                h.postDelayed(new Runnable() { public void run() {
+                    if (mode != MODE_SLEEP) return;
+                    if (ble.isReady()) { applyMode(computeMode()); return; }
+                    ble.sleep("Veille : contact coupé, moto injoignable");
+                    scheduleAlarm();
+                    if (wake.isHeld()) wake.release();
+                } }, 90000);
+            } });
+        }
+    };
+
+    // ---------- Interrogation périodique ----------
+    private final Runnable poller = new Runnable() { public void run() {
+        tick++;
+        boolean ready = ble.isReady();
+        if (ready) unreachableSince = 0; else if (unreachableSince == 0) unreachableSince = SystemClock.elapsedRealtime();
+        if (ready && mode == MODE_SLEEP) { mode = -1; }            // la moto a répondu pendant un réveil
+        applyMode(computeMode());
+        boolean guiding; synchronized (st) { guiding = st.navActive; }
+        // 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
+        int every = mode == MODE_FULL && !guiding ? 1 : 12;
+        if (tick % 12 == 0) measureTick(guiding);
+        if (ready && tick % every == 0) {
+            if (!ble.queued("Status")) ble.send(Proto.request(Proto.T_STATUS), "Status");
+            if (!ble.queued("LiveData")) ble.send(Proto.request(Proto.T_LIVE), "LiveData");
+            if (tick % 12 == 0) {
+                ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+                ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
+            }
+        }
+        if (ready) sendNavIfActive();
+        if (mode == MODE_FULL) maybeFetchLimit();
+        synchronized (st) {
+            st.relayIps = ips();
+            boolean fresh = limitKmh > 0 && System.currentTimeMillis() - limitAt < 90000;
+            st.speedLimit = fresh ? limitKmh : 0;
+        }
+        updateNotification();
+        h.postDelayed(this, 5000);
+    } };
+
+    // ---------- ZeroBle.Listener ----------
+    @Override public void onStuck(boolean stuck) {
+        synchronized (st) { st.bikeStuck = stuck; }
+        log(stuck ? "La moto ne répond plus : couper puis remettre le contact" : "La moto répond de nouveau");
+        updateNotification();
+    }
+
+    @Override public void onFrame(Proto.Frame f) { synchronized (st) { Proto.apply(st, f); } }
+
+    @Override public void onLink(String text, boolean connected) {
+        boolean was;
+        synchronized (st) { was = st.connected; st.link = text; st.connected = connected; }
+        log("Lien : " + text);
+        if (connected && !was) {
+            unreachableSince = 0;
+            ble.send(Proto.request(Proto.T_PROTOCOL), "ProtocolVersion");
+            ble.send(Proto.request(Proto.T_STATUS), "Status");
+            ble.send(Proto.request(Proto.T_LIVE), "LiveData");
+            ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+            ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
+            ble.send(Proto.request(Proto.T_FACTORY_MODES), "FactoryModes");
+        }
+        updateNotification();
+    }
+
+    @Override public void onLog(String line) { log(line); }
+
+    /** Journal complet en texte (le plus ancien en premier), pour l'export. */
+    public String logText() {
+        StringBuilder sb = new StringBuilder("Zero Gen3 Relay v" + VERSION + " – journal du " +
+            new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(new Date()) + "\nAndroid " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n\n");
+        synchronized (logs) { for (String l : logs) sb.append(l).append('\n'); }
+        return sb.toString();
+    }
+
+    public void log(String line) {
+        String t = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(new Date());
+        synchronized (logs) { logs.addLast(t + "  " + line); while (logs.size() > 400) logs.removeFirst(); }
+    }
+
+    // ---------- Limitation de vitesse (OpenStreetMap) ----------
+    private final LocationListener locL = new LocationListener() {
+        public void onLocationChanged(Location l) { phoneLat = l.getLatitude(); phoneLon = l.getLongitude(); phoneFixAt = System.currentTimeMillis(); }
+        public void onStatusChanged(String p, int s, Bundle b) {}
+        public void onProviderEnabled(String p) {}
+        public void onProviderDisabled(String p) {}
+    };
+
+    private void startLocation() {
+        if (locOn || lm == null) return;
+        try { lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 3000, 15, locL, h.getLooper()); locOn = true; }
+        catch (SecurityException e) { log("GPS du téléphone non autorisé (localisation)"); }
+        catch (Exception e) { log("GPS du téléphone indisponible : " + e.getMessage()); }
+    }
+
+    private void stopLocation() {
+        if (!locOn) return;
+        try { lm.removeUpdates(locL); } catch (Exception ignored) {}
+        locOn = false;
+    }
+
+    /** Position : GPS du téléphone s'il est récent, sinon GPS de la moto. Requête Overpass tous les 150 m (15 s minimum). */
+    private void maybeFetchLimit() {
+        double lat, lon; long now = System.currentTimeMillis();
+        if (now - phoneFixAt < 20000) { lat = phoneLat; lon = phoneLon; }
+        else {
+            synchronized (st) { if (!st.gpsValid || now - st.lastLive > 20000) return; lat = st.lat; lon = st.lon; }
+        }
+        if (lastQAt > 0) {
+            if (limitFailed) { if (now - lastQAt < 30000) return; }
+            else if (now - lastQAt < 15000 || SpeedLimit.dist(lat, lon, lastQLat, lastQLon) < 150) return;
+        }
+        lastQAt = now; lastQLat = lat; lastQLon = lon;
+        final double qa = lat, qo = lon;
+        net.execute(new Runnable() { public void run() {
+            try {
+                int k = SpeedLimitFetcher.fetch(qa, qo);
+                limitKmh = k; limitAt = System.currentTimeMillis();
+                if (limitFailed) log("Limite de vitesse : de nouveau disponible");
+                limitFailed = false;
+            } catch (Exception e) {
+                if (!limitFailed) log("Limite de vitesse indisponible : " + e.getMessage() + " (nouvel essai toutes les 30 s)");
+                limitFailed = true;
+            }
+        } });
+    }
+
+    // ---------- Navigation ----------
+    void onNavUpdate(MapsDecoder.Result r) {
+        synchronized (st) {
+            nav = r; navEtaMillis = System.currentTimeMillis() + r.etaMin * 60000L; navUntil = 0;
+            st.navActive = true; st.navSource = "Google Maps"; st.navNext = r.next; st.navManeuver = r.maneuver;
+            st.navDistM = r.distM; st.navDestM = r.destM; st.navEtaMin = r.etaMin;
+            if (st.navWaiting) { st.navWaiting = false; log("Guidage : détecté (" + r.etaMin + " min, " + r.destM + " m)"); }
+        }
+        ble.setFast(true);
+        h.post(new Runnable() { public void run() { sendNavIfActive(); } });
+    }
+
+    /** Première notification Maps après un envoi : lue ou non, avec la raison. */
+    void noteMapsNotif(boolean read, String why) {
+        mapsNotifSeen = true;
+        if (mapsNotifLogged) return;
+        boolean waiting; synchronized (st) { waiting = st.navWaiting; }
+        if (!waiting) return;
+        mapsNotifLogged = read;   // tant qu'elle n'est pas lue, on journalise chaque raison différente au plus une fois
+        String line = read ? "Notification Maps reçue : lue" + why : "Notification Maps reçue : non lue (" + why + ")";
+        if (!line.equals(lastMapsLine)) { log(line); lastMapsLine = line; }
+    }
+    private String lastMapsLine = "";
+
+    void onNavEnded() {
+        synchronized (st) { if ("Google Maps".equals(st.navSource)) { nav = null; st.navActive = false; } }
+        ble.setFast(false);
+        log("Guidage Google Maps terminé");
+    }
+
+    /**
+     * Arrêt du guidage : coupe l'affichage sur la moto, appuie sur « Quitter la navigation » dans la notification Maps,
+     * puis vérifie pendant 4 s que la notification de guidage a disparu.
+     */
+    private WebServer.Resp stopNav() {
+        synchronized (st) { nav = null; st.navActive = false; st.navWaiting = false; navUntil = 0; }
+        ble.setFast(false);
+        log("Arrêt du guidage demandé : affichage moto coupé");
+        NavListener l = NavListener.instance;
+        String act = l == null ? "no_listener" : l.quitMaps();
+        log("Arrêt du guidage : bouton Quitter de Maps → " + act);
+        boolean stopped = false;
+        if (act.startsWith("clicked")) {
+            for (int k = 0; k < 8 && !stopped; k++) {
+                try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+                stopped = l.mapsNav() == null;
+            }
+        } else if ("no_notif".equals(act)) stopped = true;   // aucun guidage Maps en cours
+        synchronized (st) { nav = null; st.navActive = false; }
+        log(stopped ? "Arrêt du guidage : Maps ne guide plus" : "Arrêt du guidage : Maps guide encore");
+        return WebServer.Resp.json(200, "{\"ok\":true,\"result\":\"" + (stopped ? "stopped" : "display_only") + "\",\"action\":\"" + act.replace("\"", "'") + "\"}");
+    }
+
+    /** Langue ou unité changée dans les Réglages : notification et texte du tableau de bord mis à jour. */
+    void displayChanged() {
+        I18n.load(this);
+        h.post(new Runnable() { public void run() { updateNotification(); sendNavIfActive(); } });
+    }
+
+    // Envoi du guidage : seulement si l'affichage change (1 s minimum entre deux trames), sinon maintien toutes les N s
+    static final long NAV_MIN_GAP = 1000;
+    private byte[] lastNavKey; private long lastNavAt;
+    /** Mesure (case cochée) : trames de la dernière minute, et dernier relevé des compteurs Bluetooth. */
+    private int mFrames, mBytes, mCredits, mReplies, mNoCredit, mChanged, mKeep;
+    private final Runnable navKick = new Runnable() { public void run() { sendNavIfActive(); } };
+    int keepaliveSec() { int k = prefs.getInt("navKeepalive", 8); return k == 5 || k == 10 ? k : 8; }
+    boolean measure() { return prefs.getBoolean("navMeasure", false); }
+
+    private void sendNavIfActive() {
+        MapsDecoder.Result r; long eta; int lim;
+        synchronized (st) {
+            if (navUntil > 0 && System.currentTimeMillis() > navUntil) { nav = null; st.navActive = false; navUntil = 0; ble.setFast(false); }
+            r = nav; eta = navEtaMillis; lim = limitOnDash() ? st.speedLimit : 0;
+        }
+        if (r == null) { h.removeCallbacks(navKick); lastNavKey = null; return; }
+        if (!ble.isReady()) return;
+        if (ble.queued("Navigation")) { h.removeCallbacks(navKick); h.postDelayed(navKick, 500); return; }
+        String text = SpeedLimit.prefix(lim, r.next, I18n.en, I18n.mph);
+        byte[] payload = Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta);
+        byte[] key = java.util.Arrays.copyOf(payload, payload.length - 1);   // les secondes de l'heure d'arrivée ne comptent pas comme un changement
+        long now = SystemClock.elapsedRealtime(), keep = keepaliveSec() * 1000L;
+        boolean changed = lastNavKey == null || !java.util.Arrays.equals(key, lastNavKey);
+        h.removeCallbacks(navKick);
+        if (changed && now - lastNavAt < NAV_MIN_GAP) { h.postDelayed(navKick, NAV_MIN_GAP - (now - lastNavAt)); return; }
+        if (!changed && now - lastNavAt < keep) { h.postDelayed(navKick, keep - (now - lastNavAt)); return; }
+        ble.send(Proto.frame(Proto.T_NAV, payload), "Navigation");
+        lastNavKey = key; lastNavAt = now;
+        if (changed) mChanged++; else mKeep++;
+        h.postDelayed(navKick, keep);
+        synchronized (st) { st.navLastSent = System.currentTimeMillis(); st.navShown = text; }
+    }
+
+    /** Mesure des envois (case cochée) : résumé chaque minute dans le journal, compteurs pour l'écran GPS. */
+    private void measureTick(boolean guiding) {
+        int f = ble.statNavFrames, b = ble.statNavBytes, c = ble.statCredits, rp = ble.statNavReplies, nc = ble.statNavNoCredit;
+        boolean on = measure();
+        ble.measure = on;
+        if (on && guiding) {
+            log(String.format(Locale.FRANCE, "Mesure guidage (1 min) : %d trames (%d changements, %d maintiens), %d octets, %d crédits rendus, %d réponses, %d sans crédit",
+                f - mFrames, mChanged, mKeep, b - mBytes, c - mCredits, rp - mReplies, nc - mNoCredit));
+        }
+        synchronized (st) {
+            st.mFramesMin = f - mFrames; st.mBytesMin = b - mBytes; st.mCreditsMin = c - mCredits; st.mRepliesMin = rp - mReplies;
+            st.mFramesTotal = f; st.measure = on; st.keepaliveSec = keepaliveSec();
+        }
+        mFrames = f; mBytes = b; mCredits = c; mReplies = rp; mNoCredit = nc; mChanged = 0; mKeep = 0;
+    }
+
+    /** Inspection des notifications Waze : contenu brut dans le journal (sans doublons). */
+    private String lastWaze = "";
+    void inspectWaze(StatusBarNotification sbn) {
+        try {
+            Bundle x = sbn.getNotification().extras;
+            StringBuilder sb = new StringBuilder("WAZE id=" + sbn.getId());
+            for (String k : x.keySet()) {
+                Object v = x.get(k);
+                if (v == null) continue;
+                String val = (v instanceof CharSequence || v instanceof Number || v instanceof Boolean) ? String.valueOf(v)
+                        : v.getClass().getSimpleName();
+                if (val.length() > 200) val = val.substring(0, 200) + "…";
+                sb.append(" | ").append(k).append('=').append(val);
+            }
+            Notification n = sbn.getNotification();
+            sb.append(" | vue personnalisée=").append(n.contentView != null || n.bigContentView != null);
+            String s = sb.toString();
+            if (!s.equals(lastWaze)) { lastWaze = s; log(s); }
+        } catch (Exception e) { log("WAZE illisible : " + e); }
+    }
+
+    // ---------- Notification permanente ----------
+    @SuppressWarnings("deprecation")
+    private Notification buildNotification(String text) {
+        PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
+        return new Notification.Builder(this)
+                .setContentTitle("Zero Gen3 Relay")
+                .setContentText(text)
+                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+                .setOngoing(true)
+                .setContentIntent(pi)
+                .build();
+    }
+
+    private void updateNotification() {
+        String t;
+        synchronized (st) {
+            t = (st.bikeStuck ? I18n.t("Moto muette : couper puis remettre le contact", "Bike silent: switch the ignition off and on") : I18n.link(st.link))
+                    + (st.connected && st.soc >= 0 ? " · " + st.soc + " %" : "") + (st.navActive ? I18n.t(" · guidage", " · guidance") : "")
+                    + I18n.t(" · code ", " · code ") + pin();
+        }
+        ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, buildNotification(t));
+    }
+
+    static String ips() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (InetAddress a : Collections.list(ni.getInetAddresses())) {
+                    if (a instanceof Inet4Address) { if (sb.length() > 0) sb.append(", "); sb.append(a.getHostAddress()); }
+                }
+            }
+        } catch (Exception ignored) {}
+        return sb.toString();
+    }
+
+    // ---------- Serveur web ----------
+    @Override public WebServer.Resp handle(String method, String path, Map<String, String> p, Map<String, String> headers, InetAddress from) {
+        if (path.equals("/") || path.equals("/index.html")) return asset("index.html", "text/html; charset=utf-8");
+        if (!path.startsWith("/api/")) return null;
+        String given = headers.containsKey("x-pin") ? headers.get("x-pin") : p.get("pin");
+        // la page affichée dans l'appli elle-même (usage local) n'a pas besoin du code
+        if (!(from != null && from.isLoopbackAddress()) && !pin().equals(given)) return WebServer.Resp.json(401, "{\"error\":\"code\"}");
+
+        if (path.equals("/api/state")) {
+            synchronized (st) { st.limitOnDash = limitOnDash(); st.avoidTolls = avoidTolls(); st.avoidHighways = avoidHighways(); st.version = VERSION;
+                st.appMode = Checks.mode(this); st.client = Checks.client(this); st.dashUnit = I18n.mph ? "mph" : "kmh";
+                st.measure = measure(); st.keepaliveSec = keepaliveSec(); }
+            return WebServer.Resp.json(200, st.toJson(true));
+        }
+        if (path.equals("/api/log")) {
+            StringBuilder sb = new StringBuilder("[");
+            synchronized (logs) { boolean first = true; for (String l : logs) { if (!first) sb.append(','); sb.append(BikeState.q(l)); first = false; } }
+            return WebServer.Resp.json(200, sb.append(']').toString());
+        }
+        if (path.equals("/api/history") && !"POST".equals(method)) return WebServer.Resp.json(200, history().toString());
+        if (path.equals("/api/relay")) return WebServer.Resp.json(200, relayInfo());
+        if (!"POST".equals(method)) return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+        if (path.equals("/api/refresh")) {
+            ble.send(Proto.request(Proto.T_STATUS), "Status"); ble.send(Proto.request(Proto.T_LIVE), "LiveData");
+            ble.send(Proto.request(Proto.T_MODES), "ModeConfig"); ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
+            return ok();
+        }
+        if (path.equals("/api/release")) { userRelease(); return ok(); }
+        if (path.equals("/api/resume")) { userResume(); return ok(); }
+        if (path.equals("/api/setting")) {
+            for (String k : new String[]{"limitOnDash", "avoidTolls", "avoidHighways", "navMeasure"})
+                if (p.containsKey(k)) prefs.edit().putBoolean(k, "1".equals(p.get(k))).apply();
+            if (p.containsKey("navKeepalive")) {
+                int k = num(p.get("navKeepalive"), 8);
+                prefs.edit().putInt("navKeepalive", k == 5 || k == 10 ? k : 8).apply();
+                log("Maintien du guidage : toutes les " + keepaliveSec() + " s");
+            }
+            if (p.containsKey("navMeasure")) {
+                ble.measure = measure();
+                log(measure() ? "Mesure des envois de guidage : activée" : "Mesure des envois de guidage : désactivée");
+            }
+            synchronized (st) { st.measure = measure(); st.keepaliveSec = keepaliveSec(); }
+            return ok();
+        }
+        if (path.equals("/api/geocode")) return geocode(p.get("q"));
+        if (path.equals("/api/navigate")) return navigate(p);
+        if (path.equals("/api/nav/stop")) return stopNav();
+        if (path.equals("/api/history")) return WebServer.Resp.json(200, history().toString());
+        if (path.equals("/api/history/delete")) return historyDelete(p);
+        if (path.equals("/api/nav/capture")) {          // diagnostic : contenu brut des notifications Maps, copié dans le journal
+            NavListener l = NavListener.instance;
+            List<String> lines = l == null ? java.util.Collections.singletonList("Accès aux notifications inactif : capture impossible") : l.capture();
+            log("Capture des notifications Maps :");
+            for (String x : lines) log(x);
+            return WebServer.Resp.json(200, "{\"ok\":true,\"lines\":" + lines.size() + "}");
+        }
+        if (path.equals("/api/nav/test")) {
+            MapsDecoder.Result r = new MapsDecoder.Result();
+            r.maneuver = num(p.get("maneuver"), 1); r.distM = num(p.get("dist"), 250); r.next = p.containsKey("next") ? p.get("next") : "Test";
+            r.destM = num(p.get("dest"), 12000); r.etaMin = num(p.get("eta"), 18);
+            synchronized (st) {
+                nav = r; navEtaMillis = System.currentTimeMillis() + r.etaMin * 60000L; navUntil = System.currentTimeMillis() + 30000;
+                st.navActive = true; st.navSource = "Test"; st.navNext = r.next; st.navManeuver = r.maneuver;
+                st.navDistM = r.distM; st.navDestM = r.destM; st.navEtaMin = r.etaMin;
+            }
+            h.post(new Runnable() { public void run() { sendNavIfActive(); } });
+            return ok();
+        }
+        return null;
+    }
+
+    private final long startedAt = SystemClock.elapsedRealtime();
+
+    /** Écran « Relais » de la page : téléphone, énergie, Bluetooth, préparation, Google Maps. */
+    private String relayInfo() {
+        StringBuilder s = new StringBuilder("{");
+        String maps = "";
+        try { maps = getPackageManager().getPackageInfo("com.google.android.apps.maps", 0).versionName; } catch (Exception e) { maps = ""; }
+        int rssi = 0, level = -1;
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            android.net.wifi.WifiInfo wi = wm == null ? null : wm.getConnectionInfo();
+            if (wi != null && wi.getNetworkId() != -1) { rssi = wi.getRssi(); level = WifiManager.calculateSignalLevel(rssi, 5); }
+        } catch (Exception ignored) {}
+        List<String> miss = Checks.setupMissing(this);
+        synchronized (st) {
+            BikeState.kv(s, "version", VERSION); BikeState.kv(s, "appMode", Checks.mode(this)); BikeState.kv(s, "client", Checks.client(this));
+            BikeState.kv(s, "powerMode", st.powerMode);
+            BikeState.kv(s, "phone", (Build.MANUFACTURER + " " + Build.MODEL).trim());
+            BikeState.kv(s, "android", Build.VERSION.RELEASE); BikeState.kv(s, "sdk", Build.VERSION.SDK_INT);
+            BikeState.kv(s, "batt", st.phoneBatt); BikeState.kv(s, "plugged", st.phonePlugged); BikeState.kv(s, "tempC", (double) st.phoneTempC);
+            BikeState.kv(s, "wifiRssi", rssi); BikeState.kv(s, "wifiLevel", level); BikeState.kv(s, "ips", st.relayIps);
+            BikeState.kv(s, "relayUpMin", (int) ((SystemClock.elapsedRealtime() - startedAt) / 60000));
+            BikeState.kv(s, "phoneUpMin", (int) (SystemClock.elapsedRealtime() / 60000));
+            BikeState.kv(s, "bleLink", st.link); BikeState.kv(s, "bleConnected", st.connected); BikeState.kv(s, "bleStuck", st.bikeStuck);
+            BikeState.kv(s, "bleReleased", st.released); BikeState.kv(s, "bleRefused", ble.isRefused());
+            BikeState.kv(s, "lastStatus", st.lastStatus);
+            BikeState.kv(s, "maps", maps);
+        }
+        BikeState.kv(s, "setupOk", Checks.SETUP_STEPS - miss.size()); BikeState.kv(s, "setupTotal", Checks.SETUP_STEPS);
+        s.append("\"setupMissing\":[");
+        for (int i = 0; i < miss.size(); i++) { if (i > 0) s.append(','); s.append(BikeState.q(miss.get(i))); }
+        s.append("],\"now\":").append(System.currentTimeMillis()).append('}');
+        return s.toString();
+    }
+
+    private static int num(String s, int d) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return d; } }
+    private static WebServer.Resp ok() { return WebServer.Resp.json(200, "{\"ok\":true}"); }
+
+    private WebServer.Resp geocode(String q) {
+        if (q == null || q.trim().length() < 3) return WebServer.Resp.json(400, "{\"error\":\"Adresse trop courte\"}");
+        if (!Geocoder.isPresent()) return WebServer.Resp.json(500, "{\"error\":\"Service de géocodage absent sur ce téléphone\"}");
+        try {
+            List<Address> res = new Geocoder(this, Locale.FRANCE).getFromLocationName(q.trim(), 5);
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; res != null && i < res.size(); i++) {
+                Address a = res.get(i);
+                StringBuilder label = new StringBuilder();
+                for (int k = 0; k <= a.getMaxAddressLineIndex(); k++) { if (k > 0) label.append(", "); label.append(a.getAddressLine(k)); }
+                if (i > 0) sb.append(',');
+                sb.append("{\"label\":").append(BikeState.q(label.toString()))
+                  .append(",\"lat\":").append(String.format(Locale.US, "%.6f", a.getLatitude()))
+                  .append(",\"lon\":").append(String.format(Locale.US, "%.6f", a.getLongitude())).append('}');
+            }
+            return WebServer.Resp.json(200, sb.append(']').toString());
+        } catch (Exception e) {
+            return WebServer.Resp.json(502, "{\"error\":" + BikeState.q("Géocodage impossible (réseau ?) : " + e.getMessage()) + "}");
+        }
+    }
+
+    // ---------- Historique des destinations (10 dernières, sur le relais ; jamais dans le journal) ----------
+    private synchronized org.json.JSONArray history() {
+        try { return new org.json.JSONArray(Checks.prefs(this).getString("history", "[]")); } catch (Exception e) { return new org.json.JSONArray(); }
+    }
+    private synchronized void addHistory(String label, double lat, double lon) {
+        try {
+            org.json.JSONArray old = history(), out = new org.json.JSONArray();
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("label", label.length() > 0 ? label : String.format(Locale.US, "%.5f, %.5f", lat, lon));
+            o.put("lat", lat); o.put("lon", lon); o.put("t", System.currentTimeMillis());
+            out.put(o);
+            for (int k = 0; k < old.length() && out.length() < 10; k++) {          // sans doublon : même adresse ou à moins de 50 m
+                org.json.JSONObject x = old.getJSONObject(k);
+                if (x.optString("label").equals(o.getString("label")) || SpeedLimit.dist(lat, lon, x.optDouble("lat"), x.optDouble("lon")) < 50) continue;
+                out.put(x);
+            }
+            Checks.prefs(this).edit().putString("history", out.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+    private synchronized WebServer.Resp historyDelete(Map<String, String> p) {
+        if ("1".equals(p.get("all"))) { Checks.prefs(this).edit().putString("history", "[]").apply(); return WebServer.Resp.json(200, "[]"); }
+        org.json.JSONArray old = history(), out = new org.json.JSONArray();
+        int idx = num(p.get("i"), -1);
+        for (int k = 0; k < old.length(); k++) if (k != idx) out.put(old.opt(k));
+        Checks.prefs(this).edit().putString("history", out.toString()).apply();
+        return WebServer.Resp.json(200, out.toString());
+    }
+
+    private WebServer.Resp navigate(Map<String, String> p) {
+        double lat, lon;
+        try { lat = Double.parseDouble(p.get("lat")); lon = Double.parseDouble(p.get("lon")); }
+        catch (Exception e) { return WebServer.Resp.json(400, "{\"error\":\"Coordonnées invalides\"}"); }
+        if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(this))
+            return WebServer.Resp.json(409, "{\"error\":\"Autoriser « Afficher par-dessus les autres apps » pour Zero Gen3 Relay sur l'Android\",\"stage\":\"maps\"}");
+        // Restrictions Google Maps (intent google.navigation, paramètre avoid) : t = péages, h = autoroutes
+        String avoid = (avoidTolls() ? "t" : "") + (avoidHighways() ? "h" : "");
+        String uri = String.format(Locale.US, "google.navigation:q=%.6f,%.6f", lat, lon) + (avoid.isEmpty() ? "" : "&avoid=" + avoid);
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+        i.setPackage(NavListener.MAPS);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        log("Guidage : demande reçue");
+        try { startActivity(i); }
+        catch (Exception e) { log("Guidage : Google Maps n'a pas pu être ouvert (" + e.getMessage() + ")"); return WebServer.Resp.json(500, "{\"error\":\"Google Maps introuvable sur l'Android\",\"stage\":\"maps\"}"); }
+        String label = p.containsKey("label") ? p.get("label") : "";
+        // nouveau guidage : on oublie le précédent pour que l'iPhone n'affiche que le trajet retenu pour cette destination
+        synchronized (st) { st.navDestLabel = label; nav = null; st.navActive = false; navUntil = 0; }
+        log("Guidage : Google Maps ouvert (destination non journalisée)" + (avoid.isEmpty() ? "" : " (éviter : " + (avoidTolls() ? "péages " : "") + (avoidHighways() ? "autoroutes" : "") + ")"));
+        mapsNotifLogged = false; mapsNotifSeen = false; lastMapsLine = "";
+        synchronized (st) { st.navWaiting = true; st.navRetried = false; }
+        // Maps fermé : il peut perdre l'ordre pendant son démarrage. Sans aucune notification après 8 s, on le renvoie une fois.
+        final int seq = ++navSeq; final Intent again = i;
+        h.postDelayed(new Runnable() { public void run() {
+            boolean waiting; synchronized (st) { waiting = st.navWaiting; }
+            if (seq != navSeq || !waiting || mapsNotifSeen) return;
+            // Maps a pu planter à l'ouverture : on le rouvre normalement, puis on renvoie la destination 4 s après
+            synchronized (st) { st.navRetried = true; }
+            Intent m = getPackageManager().getLaunchIntentForPackage(NavListener.MAPS);
+            if (m != null) { m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); try { startActivity(m); } catch (Exception ignored) {} }
+            h.postDelayed(new Runnable() { public void run() {
+                if (seq != navSeq || mapsNotifSeen) return;
+                log("Guidage : aucune notification Maps après 8 s, Maps rouvert puis destination renvoyée");
+                try { startActivity(again); } catch (Exception e) { log("Guidage : renvoi impossible (" + e.getMessage() + ")"); }
+            } }, 4000);
+        } }, 8000);
+        addHistory(label, lat, lon);
+        return WebServer.Resp.json(200, "{\"ok\":true,\"maps\":true}");
+    }
+
+    private WebServer.Resp asset(String name, String type) {
+        try {
+            InputStream in = getAssets().open(name);
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[8192]; int n;
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+            in.close();
+            return new WebServer.Resp(200, type, o.toByteArray());
+        } catch (Exception e) { return null; }
+    }
+}

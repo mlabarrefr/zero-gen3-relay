@@ -1,0 +1,74 @@
+package com.zerogen3.relay;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Langue, thème et unités de l'appli Android (réglages propres à ce téléphone).
+ * Langue et thème : « auto » suit le téléphone, ou choix manuel. Unités : km/h ou mph, indépendantes de la langue.
+ */
+final class I18n {
+    private I18n() {}
+
+    static final String AUTO = "auto", FR = "fr", EN = "en", LIGHT = "light", DARK = "dark", KMH = "kmh", MPH = "mph";
+
+    /** Langue effective (mise à jour par load()). */
+    static volatile boolean en = !"fr".equals(Locale.getDefault().getLanguage());
+    static volatile boolean mph = false;
+
+    private static SharedPreferences p(Context c) { return Checks.prefs(c); }
+    static String lang(Context c) { return p(c).getString("lang", AUTO); }
+    static String theme(Context c) { return p(c).getString("theme", AUTO); }
+    static String unit(Context c) { return p(c).getString("unit", KMH); }
+    /** Taille d'affichage de l'écran moto (page) : 85, 100, 115 ou 130 %. */
+    static String size(Context c) { return p(c).getString("size", "100"); }
+    static void set(Context c, String key, String v) { p(c).edit().putString(key, v).apply(); load(c); }
+
+    static void load(Context c) {
+        String l = lang(c);
+        en = AUTO.equals(l) ? !"fr".equals(Locale.getDefault().getLanguage()) : EN.equals(l);
+        mph = MPH.equals(unit(c));
+    }
+    static boolean dark(Context c) {
+        String t = theme(c);
+        if (DARK.equals(t)) return true;
+        if (LIGHT.equals(t)) return false;
+        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Texte dans la langue effective. */
+    static String t(String fr, String english) { return en ? english : fr; }
+
+    /** Vitesse affichée selon l'unité choisie (entrée en km/h). */
+    static String speed(int kmh) { return mph ? Math.round(kmh / 1.609344) + " mph" : kmh + " km/h"; }
+
+    // Messages d'état produits par la liaison Bluetooth (en français dans le code, traduits à l'affichage)
+    private static final Map<String, String> LINK = new HashMap<String, String>();
+    static {
+        LINK.put("Moto libérée (reprise à la demande)", "Bike released (resume on request)");
+        LINK.put("Pas de Bluetooth sur ce téléphone", "No Bluetooth on this phone");
+        LINK.put("Bluetooth désactivé", "Bluetooth is off");
+        LINK.put("Recherche de la moto (ZERO_…)", "Searching for the bike (ZERO_…)");
+        LINK.put("Moto introuvable, nouvel essai", "Bike not found, retrying");
+        LINK.put("Connexion à la moto…", "Connecting to the bike…");
+        LINK.put("Moto hors de portée, nouvel essai", "Bike out of range, retrying");
+        LINK.put("Connexion refusée par la moto (erreur 133), nouvel essai", "Connection refused by the bike (error 133), retrying");
+        LINK.put("Service FEFB absent (ce n'est pas une Zero Gen3 ?)", "FEFB service missing (not a Zero Gen3?)");
+        LINK.put("Appairage requis : saisir le code affiché sur le tableau de bord", "Pairing required: enter the code shown on the dashboard");
+        LINK.put("Appairage échoué ou refusé", "Pairing failed or refused");
+        LINK.put("Arrêt : batterie du téléphone faible", "Stopped: phone battery low");
+        LINK.put("Veille : contact coupé, moto injoignable", "Standby: ignition off, bike unreachable");
+        LINK.put("Connectée", "Connected");
+        LINK.put("Démarrage…", "Starting…");
+    }
+    static String link(String fr) {
+        if (!en || fr == null) return fr;
+        String e = LINK.get(fr);
+        return e != null ? e : fr;
+    }
+}
