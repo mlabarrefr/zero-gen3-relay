@@ -275,11 +275,11 @@ public class WizardActivity extends Activity {
         c.addView(pin);
         LinearLayout s = Ui.card(this, body);
         if (iphone())
-            steps(s, t("Ouvrir l'adresse dans Safari et saisir le code.", "Open the address in Safari and enter the code."),
-                     t("Partager (carré avec flèche) → « Sur l'écran d'accueil » : la page devient une icône sur l'iPhone.", "Share (square with arrow) → “Add to Home Screen”: the page becomes an icon on the iPhone."),
-                     t("Le code est retenu par l'iPhone ; il est aussi affiché dans les Réglages de cette appli.", "The iPhone remembers the code; it is also shown in this app's Settings."));
+            steps(s, t("Ouvrir l'adresse dans Safari : installer le certificat du relais en suivant la page (une seule fois).", "Open the address in Safari: install the relay certificate by following the page (once)."),
+                     t("Ouvrir ensuite le lien https proposé et saisir le code : l'iPhone est associé au relais.", "Then open the suggested https link and enter the code: the iPhone is paired with the relay."),
+                     t("Depuis cette page https : Partager → « Sur l'écran d'accueil ».", "From that https page: Share → “Add to Home Screen”."));
         else
-            steps(s, t("Ouvrir l'adresse dans Chrome et saisir le code.", "Open the address in Chrome and enter the code."),
+            steps(s, t("Ouvrir l'adresse dans Chrome, installer le certificat du relais (fichier .crt), puis ouvrir le lien https et saisir le code.", "Open the address in Chrome, install the relay certificate (.crt file), then open the https link and enter the code."),
                      t("Menu ⋮ → « Ajouter à l'écran d'accueil » : la page devient une icône.", "Menu ⋮ → “Add to Home screen”: the page becomes an icon."),
                      t("L'adresse peut changer d'une connexion à l'autre : elle reste affichée dans les Réglages de cette appli.", "The address may change between connections: it is always shown in this app's Settings."));
         live.add(new Runnable() { public void run() {

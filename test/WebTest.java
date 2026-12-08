@@ -2,7 +2,9 @@ import com.zerogen3.relay.*;
 import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
+  static Tls TLS;
   public static void main(String[] a) throws Exception {
+    TLS = new Tls(new java.io.File("/tmp/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
     final BikeState st = new BikeState();
     st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none";
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04"), true));
@@ -14,16 +16,21 @@ public class WebTest {
     final Map<String,String> mem = new HashMap<String,String>();
     final Access ac = new Access(new Access.Store(){ public String get(String k){return mem.get(k);} public void put(String k,String v){ if(v==null) mem.remove(k); else mem.put(k,v);} });
     final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
-    new WebServer(8080, new WebServer.Handler() {
-      public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f) {   // même logique que RelayService.authorize
+    WebServer.Handler H = new WebServer.Handler() {
+      public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f, boolean secure) {   // même logique que RelayService.authorize
         if (!Access.hostOk(h.get("host"), ips)) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");
+        if (!secure && !f.isLoopbackAddress()) { if (path.equals("/") || path.endsWith(".mobileconfig") || path.endsWith(".crt")) return null; return WebServer.Resp.json(403, "{\"error\":\"https\"}"); }
         if (!path.startsWith("/api/") || path.equals("/api/pair")) return null;
         Access.Verdict v = ac.check(f.getHostAddress(), f.isLoopbackAddress(), h.get("x-token"), h.get("x-app-token"), System.currentTimeMillis());
         if (v.ok()) return null;
         if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
         return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}");
       }
-      public WebServer.Resp handle(String m, String path, Map<String,String> p, Map<String,String> h, InetAddress f) {
+      public WebServer.Resp handle(String m, String path, Map<String,String> p, Map<String,String> h, InetAddress f, boolean secure) {
+        if (!secure && !f.isLoopbackAddress()) {
+          try { if (path.endsWith(".mobileconfig")) return new WebServer.Resp(200, "application/x-apple-aspen-config", TLS.mobileconfig().getBytes("UTF-8"));
+                if (path.endsWith(".crt")) return new WebServer.Resp(200, "application/x-x509-ca-cert", TLS.ca().getEncoded()); } catch (Exception e) {}
+          return new WebServer.Resp(200, "text/html; charset=utf-8", "<h1>Installation</h1>".getBytes()); }
         if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
         if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
         if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
@@ -49,7 +56,9 @@ public class WebTest {
         if (path.equals("/api/nav/stop")) { synchronized(st){ st.navActive=false; } return WebServer.Resp.json(200,"{\"ok\":true,\"result\":\"display_only\",\"action\":\"no_button\"}"); }
         if (path.equals("/api/navigate")) { System.out.println("NAVIGATE " + p); synchronized(st){ st.navActive=true; st.navSource="Google Maps"; st.navManeuver=6; st.navDistM=250; st.navNext="Rue exemple"; st.navDestLabel=p.get("label"); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         return WebServer.Resp.json(200,"{\"ok\":true}");
-      } }).start();
+      } };
+    new WebServer(8080, H).start();
+    new WebServer(8443, H, TLS.sslContext()).start();
     Thread.sleep(600000);
   }
 }

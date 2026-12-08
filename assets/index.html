@@ -320,7 +320,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const DEMO = location.port !== '8080';
+const DEMO = !['8080', '8443'].includes(location.port);   // page ouverte hors du relais : démonstration
 
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
 const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };

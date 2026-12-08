@@ -22,8 +22,8 @@ public final class WebServer {
 
     public interface Handler {
         /** Contrôle d'accès, appelé AVANT la lecture du corps : null = accepté, sinon la réponse de refus. */
-        Resp authorize(String method, String path, Map<String, String> headers, InetAddress from);
-        Resp handle(String method, String path, Map<String, String> params, Map<String, String> headers, InetAddress from);
+        Resp authorize(String method, String path, Map<String, String> headers, InetAddress from, boolean secure);
+        Resp handle(String method, String path, Map<String, String> params, Map<String, String> headers, InetAddress from, boolean secure);
     }
 
     /** Connexions traitées en même temps (au-delà : refusées tout de suite) et file d'attente du système. */
@@ -35,14 +35,17 @@ public final class WebServer {
     private volatile ServerSocket server;
     private volatile boolean running;
 
-    public WebServer(int port, Handler h) { this.port = port; this.handler = h; }
+    private final javax.net.ssl.SSLContext ssl;   // null : HTTP
+    public WebServer(int port, Handler h) { this(port, h, null); }
+    public WebServer(int port, Handler h, javax.net.ssl.SSLContext ssl) { this.port = port; this.handler = h; this.ssl = ssl; }
+    public boolean secure() { return ssl != null; }
 
     public void start() {
         running = true;
         new Thread(new Runnable() { public void run() {
             while (running) {
                 try {
-                    server = new ServerSocket(port, BACKLOG);
+                    server = ssl != null ? ssl.getServerSocketFactory().createServerSocket(port, BACKLOG) : new ServerSocket(port, BACKLOG);
                     while (running) {
                         final Socket s = server.accept();
                         if (!slots.tryAcquire()) { try { s.close(); } catch (IOException ignored) {} continue; }   // saturation : refus immédiat
@@ -81,7 +84,7 @@ public final class WebServer {
             int qm = target.indexOf('?');
             if (qm >= 0) { path = target.substring(0, qm); parseForm(target.substring(qm + 1), params); }
             Resp deny;
-            try { deny = handler.authorize(method, path, headers, s.getInetAddress()); }
+            try { deny = handler.authorize(method, path, headers, s.getInetAddress(), ssl != null); }
             catch (Exception e) { deny = Resp.json(500, "{\"error\":\"erreur interne\"}"); }
             if (deny != null) { write(s, deny); return; }       // refus avant toute lecture du corps
             int len = 0;
@@ -95,7 +98,7 @@ public final class WebServer {
                 else params.put("_raw", new String(body, 0, off, java.nio.charset.Charset.forName("ISO-8859-1")));   // fichier envoyé tel quel (octets conservés)
             }
             Resp r;
-            try { r = handler.handle(method, path, params, headers, s.getInetAddress()); }
+            try { r = handler.handle(method, path, params, headers, s.getInetAddress(), ssl != null); }
             catch (Exception e) { r = Resp.json(500, "{\"error\":\"erreur interne\"}"); }   // détail jamais renvoyé à la page
             if (r == null) r = Resp.json(404, "{\"error\":\"introuvable\"}");
             write(s, r);

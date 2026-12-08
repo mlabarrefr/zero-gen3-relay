@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
         urlTxt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             copy(t("Adresse du relais", "Relay address"), urlTxt.getText().toString(), t("Adresse copiée", "Address copied")); } });
         ip.addView(urlTxt);
+        installTxt = text("", 13, false, Ui.WARN);
+        ip.addView(installTxt);
         ip.addView(text(t("Puis saisir le code (une seule fois, pour associer le téléphone) :", "Then enter the code (once, to pair the phone):"), 14, false, Ui.MUT));
         pinTxt = text("····", 34, true, Ui.TXT);
         pinTxt.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
@@ -156,6 +158,30 @@ public class MainActivity extends Activity {
         pc.addView(bUnpair);
         pc.addView(text(t("Un seul téléphone a accès au relais. Pour en changer : le dissocier ici, puis saisir le code sur le nouveau.",
                           "Only one phone can access the relay. To change it: unpair it here, then enter the code on the new one."), 12, false, Ui.MUT));
+
+        // ---- Certificat HTTPS
+        LinearLayout cc = Ui.card(this, col);
+        if (local) cc.setVisibility(View.GONE);
+        cc.addView(Ui.label(this, t("CERTIFICAT HTTPS", "HTTPS CERTIFICATE")));
+        certTxt = text("", 13, false, Ui.TXT);
+        certTxt.setTypeface(Typeface.MONOSPACE);
+        cc.addView(certTxt);
+        cc.addView(text(t("Ancienne page HTTP (secours, moins sûre)", "Old HTTP page (fallback, less secure)"), 14, true, Ui.TXT));
+        cc.addView(Ui.segmented(this, new String[]{t("Désactivée", "Off"), t("Autorisée", "Allowed")}, new String[]{"0", "1"},
+            Checks.prefs(this).getBoolean("legacyHttp", false) ? "1" : "0", new Ui.Pick() { public void on(String v) {
+                Checks.prefs(MainActivity.this).edit().putBoolean("legacyHttp", "1".equals(v)).apply();
+                RelayService s = RelayService.instance; if (s != null) s.log("HTTP 8080 : ancienne page " + ("1".equals(v) ? "autorisée (secours)" : "désactivée"));
+            } }));
+        cc.addView(Ui.button(this, t("Régénérer l'autorité…", "Regenerate the authority…"), false, new View.OnClickListener() { public void onClick(View v) {
+            new AlertDialog.Builder(MainActivity.this)
+                .setTitle(t("Régénérer l'autorité ?", "Regenerate the authority?"))
+                .setMessage(t("Le certificat installé sur l'iPhone ne sera plus reconnu : il faudra installer le nouveau (http://…:8080) et supprimer l'ancien profil.",
+                              "The certificate installed on the iPhone will no longer be recognised: install the new one (http://…:8080) and remove the old profile."))
+                .setNegativeButton(t("Annuler", "Cancel"), null)
+                .setPositiveButton(t("Régénérer", "Regenerate"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                    RelayService s = RelayService.instance; if (s != null) s.regenerateCa(); } })
+                .show();
+        } }));
 
         // ---- Guidage en cours (affiché seulement pendant un guidage)
         navCard = Ui.card(this, col);
@@ -350,7 +376,17 @@ public class MainActivity extends Activity {
         // téléphone client
         String first = "";
         for (String ip : ips.split(",\\s*")) if (ip.length() > 0) { first = ip; break; }
-        urlTxt.setText(first.length() == 0 ? "—" : "http://" + first + ":" + RelayService.PORT);
+        urlTxt.setText(first.length() == 0 ? "—" : "https://" + first + ":" + RelayService.PORT_TLS);
+        installTxt.setText(first.length() == 0 ? "" : t("Première fois : ouvrir http://" + first + ":" + RelayService.PORT + " pour installer le certificat du relais.",
+                                                        "First time: open http://" + first + ":" + RelayService.PORT + " to install the relay certificate."));
+        // certificat HTTPS
+        if (s.tls != null && s.tls.ca() != null) {
+            java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.FRANCE);
+            certTxt.setText(t("Empreinte de l'autorité (SHA-256) :\n", "Authority fingerprint (SHA-256):\n") + s.tls.caFingerprint()
+                + t("\nAutorité valable jusqu'au ", "\nAuthority valid until ") + df.format(s.tls.ca().getNotAfter())
+                + (s.tls.leaf() != null ? t("\nCertificat serveur jusqu'au ", "\nServer certificate until ") + df.format(s.tls.leaf().getNotAfter())
+                    + t(" (renouvelé automatiquement)\nAdresses couvertes : ", " (renewed automatically)\nAddresses covered: ") + android.text.TextUtils.join(", ", s.tls.sanIps()) : ""));
+        } else certTxt.setText(t("Certificat en préparation…", "Certificate being prepared…"));
         pinTxt.setText(s.pin());
         wifiBox.setVisibility(first.length() == 0 ? View.VISIBLE : View.GONE);
         // guidage
@@ -422,7 +458,7 @@ public class MainActivity extends Activity {
         toast(msg);
     }
     static final int REQ_RADARS = 42;
-    private TextView pairTxt, bUnpair;
+    private TextView pairTxt, bUnpair, certTxt, installTxt;
     private TextView radarsTxt;
 
     private void radarsUpdate() {

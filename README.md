@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.6.4
+# Zero Gen3 Relay (Android) – v0.7.0
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,13 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.7.0** (HTTPS) :
+  - Le relais crée sa propre autorité de certification (10 ans) et un certificat serveur signé par elle (825 jours, RSA 2048, SHA-256, adresses IP du relais + 127.0.0.1 en SAN, usage serveur), refait automatiquement avant expiration ou si l'adresse IP change. Clés en stockage privé.
+  - Page et API sur https://<IP>:8443. Le port 8080 ne sert plus que la page d'installation : profil iOS (/relais.mobileconfig), certificat pour Android (/relais-ca.crt), empreinte SHA-256 à vérifier, lien vers la page HTTPS.
+  - Réglage Android « Ancienne page HTTP (secours) », désactivé par défaut. L'écran moto de l'appli reste en HTTP local (127.0.0.1).
+  - Carte « Certificat HTTPS » dans les Réglages Android : empreinte, dates, adresses couvertes, « Régénérer l'autorité ».
+  - Génération des certificats : Bouncy Castle 1.77 (paquets Debian), réduit par ProGuard au build (APK ≈ 220 Ko).
+  - Installation iPhone : ouvrir http://<IP>:8080 → télécharger le certificat → Réglages → Profil téléchargé → Installer → Général → Informations → Réglages des certificats de confiance → activer ; puis ouvrir le lien https, saisir le code, ajouter à l'écran d'accueil.
 - **v0.6.4** (sécurité) :
   - Un seul téléphone associé : le code est saisi une fois, le relais remet alors une clé d'accès (jeton) gardée par la page. Les autres appareils sont refusés, même avec le code. « Dissocier le téléphone » dans les Réglages Android pour en changer.
   - Code et jeton uniquement en en-tête HTTP (plus de code en paramètre : bloque l'envoi de formulaires depuis une page web malveillante).
@@ -113,6 +120,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
 - **Android 15 et plus récents** : l'installation n'a pas été vérifiée (targetSdk 24).
 
 ## Construction
+
+Bibliothèques dans `libs/` : Bouncy Castle 1.77 (bcprov, bcutil, bcpkix ; licence MIT, voir `libs/BOUNCYCASTLE-LICENSE.txt`) et ProGuard 6.2.2 (outil de build uniquement).
+
 
 Sans Gradle, avec les outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`) : `python3 tools_page.py <dossier des icônes Tabler>` puis `./build.sh`. Les tests de protocole se trouvent dans `test/`.
 

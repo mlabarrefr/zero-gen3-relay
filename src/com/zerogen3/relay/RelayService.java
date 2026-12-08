@@ -54,8 +54,8 @@ import java.util.concurrent.Executors;
  */
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
-    public static final int PORT = 8080;
-    static final String VERSION = "0.6.4";
+    public static final int PORT = 8080, PORT_TLS = 8443;
+    static final String VERSION = "0.7.0";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -128,6 +128,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         net.execute(new Runnable() { public void run() { loadRadars(); } });
         web = new WebServer(PORT, this);
         web.start();
+        tls = new Tls(new java.io.File(getFilesDir(), "tls"));
+        net.execute(new Runnable() { public void run() { ensureTls(); } });
         h.post(new Runnable() { public void run() { applyMode(computeMode()); } });
         h.postDelayed(poller, 5000);
         log("Relais " + VERSION + " démarré, page sur le port " + PORT);
@@ -210,7 +212,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         try { unregisterReceiver(powerRx); unregisterReceiver(alarmRx); } catch (Exception ignored) {}
         alarms.cancel(alarmPi);
         stopLocation();
-        ble.shutdown(); web.stop(); net.shutdownNow();
+        ble.shutdown(); web.stop(); if (webTls != null) webTls.stop(); net.shutdownNow();
         if (wake.isHeld()) wake.release();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
         thread.quitSafely();
@@ -259,11 +261,75 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         return WebServer.Resp.json(v.code, "{\"error\":" + BikeState.q(v.error) + "}");
     }
 
-    @Override public WebServer.Resp authorize(String method, String path, Map<String, String> headers, InetAddress from) {
+    // ---------- HTTPS : autorité du relais, certificat serveur, serveur sur le port 8443 ----------
+    Tls tls; private volatile WebServer webTls; private volatile String tlsIps = "";
+    /** Ancienne page en HTTP (secours), désactivée par défaut. */
+    boolean legacyHttp() { return prefs.getBoolean("legacyHttp", false); }
+
+    /** Vérifie l'autorité et le certificat serveur (adresses, expiration) ; (re)lance le serveur HTTPS si besoin. Hors du fil principal. */
+    synchronized void ensureTls() {
+        String cur = ips();
+        try {
+            List<String> l = new ArrayList<String>(relayIpSet());
+            String note = tls.ensure(l, System.currentTimeMillis());
+            tlsIps = cur;
+            if (note.length() > 0 || webTls == null) {
+                if (note.length() > 0) log("HTTPS : " + note);
+                WebServer old = webTls;
+                if (old != null) old.stop();
+                webTls = new WebServer(PORT_TLS, this, tls.sslContext());
+                webTls.start();
+                if (old == null) log("HTTPS : page sur le port " + PORT_TLS + " (autorité " + tls.caFingerprint().substring(0, 19) + "…)");
+            }
+        } catch (Throwable e) { log("HTTPS indisponible : " + e); }
+    }
+    /** Nouvelle autorité : à réinstaller sur l'iPhone. */
+    void regenerateCa() {
+        net.execute(new Runnable() { public void run() {
+            try { synchronized (RelayService.this) { tls.regenerateCa(new ArrayList<String>(relayIpSet()), System.currentTimeMillis()); }
+                  log("HTTPS : nouvelle autorité créée, à réinstaller sur l'iPhone"); webTlsRestart(); }
+            catch (Throwable e) { log("HTTPS : régénération impossible : " + e); }
+        } });
+    }
+    private synchronized void webTlsRestart() throws Exception {
+        if (webTls != null) webTls.stop();
+        webTls = new WebServer(PORT_TLS, this, tls.sslContext()); webTls.start();
+    }
+
+    /** Page d'installation (HTTP 8080) : certificat à installer, étapes, lien vers la page HTTPS. */
+    private WebServer.Resp installPage(String host) {
+        String h = host == null ? "" : host.replaceAll(":\\d+$", "");
+        String https = "https://" + h + ":" + PORT_TLS + "/";
+        String fp = tls == null || tls.ca() == null ? "…" : tls.caFingerprint();
+        boolean en = I18n.en;
+        String html = "<!DOCTYPE html><html lang='" + (en ? "en" : "fr") + "'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+            + "<title>Zero Gen3 Relay</title><style>body{font:16px -apple-system,system-ui,sans-serif;margin:0;padding:20px;background:#f3f4f6;color:#15191c}"
+            + ".c{background:#fff;border-radius:16px;padding:16px;margin:12px 0}a.b{display:block;text-align:center;padding:14px;border-radius:12px;background:#9be564;color:#0e1113;font-weight:700;text-decoration:none;margin:10px 0}"
+            + "a.s{background:#e5e7eb}ol{padding-left:20px}li{margin:6px 0}code{font-size:12px;word-break:break-all}.m{color:#5b6670;font-size:14px}</style></head><body>"
+            + "<h2>Zero Gen3 Relay</h2>"
+            + "<div class='c'><b>" + (en ? "1. Install the relay certificate (once)" : "1. Installer le certificat du relais (une seule fois)") + "</b>"
+            + "<a class='b' href='/relais.mobileconfig'>" + (en ? "Download the certificate (iPhone)" : "Télécharger le certificat (iPhone)") + "</a>"
+            + "<ol class='m'><li>" + (en ? "Settings → Profile Downloaded → Install." : "Réglages → Profil téléchargé → Installer.") + "</li>"
+            + "<li>" + (en ? "Settings → General → About → Certificate Trust Settings: turn on “Zero Gen3 Relay CA”." : "Réglages → Général → Informations → Réglages des certificats de confiance : activer « Zero Gen3 Relay CA ».") + "</li></ol>"
+            + "<a class='b s' href='/relais-ca.crt'>" + (en ? "Certificate for an Android client (.crt)" : "Certificat pour un client Android (.crt)") + "</a>"
+            + "<p class='m'>" + (en ? "Android: Settings → Security → Encryption & credentials → Install a certificate → CA certificate." : "Android : Paramètres → Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA.") + "</p>"
+            + "<p class='m'>" + (en ? "Check that this fingerprint matches the one shown in the relay Settings (HTTPS certificate):" : "Vérifier que cette empreinte est la même que dans les Réglages du relais (Certificat HTTPS) :") + "<br><code>" + fp + "</code></p></div>"
+            + "<div class='c'><b>" + (en ? "2. Open the secure page" : "2. Ouvrir la page sécurisée") + "</b>"
+            + "<a class='b' href='" + https + "'>" + https + "</a>"
+            + "<p class='m'>" + (en ? "Enter the code to pair this phone, then Share → Add to Home Screen from that page." : "Saisir le code pour associer ce téléphone, puis Partager → Sur l'écran d'accueil depuis cette page.") + "</p></div>"
+            + "</body></html>";
+        return new WebServer.Resp(200, "text/html; charset=utf-8", html.getBytes(Proto.UTF8));
+    }
+
+    @Override public WebServer.Resp authorize(String method, String path, Map<String, String> headers, InetAddress from, boolean secure) {
         if (!Access.hostOk(headers.get("host"), relayIpSet())) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");   // rattachement DNS
+        boolean lo = from != null && from.isLoopbackAddress();
+        if (!secure && !lo && !legacyHttp()) {                   // HTTP 8080 : installation seulement
+            if (path.equals("/") || path.equals("/install") || path.equals("/relais.mobileconfig") || path.equals("/relais-ca.crt")) return null;
+            return WebServer.Resp.json(403, "{\"error\":\"https\"}");
+        }
         if (!path.startsWith("/api/")) return null;              // la page elle-même
         if (path.equals("/api/pair")) return "POST".equals(method) ? null : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
-        boolean lo = from != null && from.isLoopbackAddress();
         Access.Verdict v = access.check(from == null ? "?" : from.getHostAddress(), lo, headers.get("x-token"), headers.get("x-app-token"), System.currentTimeMillis());
         return v.ok() ? null : deny(v);
     }
@@ -375,6 +441,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (ready) sendNavIfActive();
         if (mode == MODE_FULL) { maybeFetchLimit(); dangerTick(); }
+        if (tick % 6 == 0) { final String now = ips(); if (!now.equals(tlsIps)) net.execute(new Runnable() { public void run() { ensureTls(); } }); }
         synchronized (st) {
             st.relayIps = ips();
             boolean fresh = limitKmh > 0 && System.currentTimeMillis() - limitAt < 90000;
@@ -809,7 +876,16 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     }
 
     // ---------- Serveur web ----------
-    @Override public WebServer.Resp handle(String method, String path, Map<String, String> p, Map<String, String> headers, InetAddress from) {
+    @Override public WebServer.Resp handle(String method, String path, Map<String, String> p, Map<String, String> headers, InetAddress from, boolean secure) {
+        boolean lo = from != null && from.isLoopbackAddress();
+        if (path.equals("/install") || (path.equals("/") && !secure && !lo && !legacyHttp())) return installPage(headers.get("host"));
+        if (path.equals("/relais.mobileconfig") || path.equals("/relais-ca.crt")) {
+            if (tls == null || tls.ca() == null) return WebServer.Resp.json(503, "{\"error\":\"certificat en préparation\"}");
+            try {
+                if (path.endsWith(".crt")) return new WebServer.Resp(200, "application/x-x509-ca-cert", tls.ca().getEncoded());
+                return new WebServer.Resp(200, "application/x-apple-aspen-config", tls.mobileconfig().getBytes(Proto.UTF8));
+            } catch (Exception e) { return WebServer.Resp.json(500, "{\"error\":\"certificat\"}"); }
+        }
         if (path.equals("/") || path.equals("/index.html")) return asset("index.html", "text/html; charset=utf-8");
         if (!path.startsWith("/api/")) return null;
         if (path.equals("/api/pair")) {                          // association du téléphone (code saisi une fois)
@@ -929,6 +1005,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             BikeState.kv(s, "maps", maps);
         }
         BikeState.kv(s, "paired", pairedInfo());
+        BikeState.kv(s, "https", tls != null && tls.leaf() != null ? I18n.t("actif, certificat jusqu'au ", "on, certificate until ") + new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(tls.leaf().getNotAfter()) : I18n.t("en préparation", "starting"));
+        BikeState.kv(s, "legacyHttp", legacyHttp());
         BikeState.kv(s, "setupOk", Checks.SETUP_STEPS - miss.size()); BikeState.kv(s, "setupTotal", Checks.SETUP_STEPS);
         s.append("\"setupWarn\":[");
         if ("old".equals(radarsState())) s.append(BikeState.q(I18n.t("Données radars de plus de 6 mois : à mettre à jour", "Speed camera data older than 6 months: update it")));
