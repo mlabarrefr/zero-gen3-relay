@@ -265,6 +265,10 @@ public class MainActivity extends Activity {
                                                                        "Developer options → “Stay awake”: without it, guidance does not work with the screen off")) {
                 boolean done() { return Checks.stayAwakeOk(MainActivity.this); }
                 void fix() { Checks.openDevOptions(MainActivity.this); } },
+            new Step(t("Aucun verrouillage d'écran", "No screen lock"), t("Réglages → Écran de verrouillage → Aucun : avec un code, le relais ne peut pas réveiller le téléphone pour le guidage",
+                                                                         "Settings → Lock screen → None: with a PIN, the relay cannot wake the phone for guidance")) {
+                boolean done() { return local || !Checks.lockSecure(MainActivity.this); }
+                void fix() { try { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); } catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } } },
             new Step(t("Accès aux données d'utilisation", "Usage access"), t("Pour vérifier que Google Maps a bien démarré au démarrage du téléphone (et le rouvrir s'il plante)",
                                                                          "To check Google Maps started when the phone boots (and reopen it if it crashes)")) {
                 boolean done() { return Checks.usageOk(MainActivity.this); }

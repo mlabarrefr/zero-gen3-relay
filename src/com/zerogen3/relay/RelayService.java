@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.8.0";
+    static final String VERSION = "0.8.1";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -160,7 +160,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         Intent m = getPackageManager().getLaunchIntentForPackage(NavListener.MAPS);
         if (m == null) { log("Démarrage : Google Maps introuvable"); return; }
         m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try { startActivity(m); log("Démarrage : Google Maps ouvert (" + n + "/3)"); }
+        try { if (!wakeThen(m, "démarrage")) startActivity(m); log("Démarrage : Google Maps ouvert (" + n + "/3)"); }
         catch (Exception e) { log("Démarrage : Google Maps n'a pas pu être ouvert (" + e.getMessage() + ")"); return; }
         h.postDelayed(new Runnable() { public void run() {
             boolean busy; synchronized (st) { busy = st.navActive || st.navWaiting; }
@@ -214,6 +214,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         stopLocation();
         ble.shutdown(); web.stop(); if (webTls != null) webTls.stop(); net.shutdownNow();
         if (wake.isHeld()) wake.release();
+        if (screenLock != null && screenLock.isHeld()) screenLock.release();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
         thread.quitSafely();
         super.onDestroy();
@@ -355,6 +356,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 boolean was = plugged;
                 readBattery(i);
                 if (was != plugged) log(plugged ? "Alimentation USB présente (contact mis)" : "Alimentation USB coupée (contact coupé)");
+                if (!was && plugged && !Checks.MODE_LOCAL.equals(Checks.mode(RelayService.this))) wakeThen(null, "contact mis");
                 applyMode(computeMode());
             } });
         }
@@ -431,8 +433,9 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (ready) unreachableSince = 0; else if (unreachableSince == 0) unreachableSince = SystemClock.elapsedRealtime();
         if (ready && mode == MODE_SLEEP) { mode = -1; }            // la moto a répondu pendant un réveil
         applyMode(computeMode());
-        boolean guiding; synchronized (st) { guiding = st.navActive; }
+        boolean guiding, waiting; synchronized (st) { guiding = st.navActive; waiting = st.navWaiting; }
         autoStopCheck(guiding);
+        keepScreen(guiding || waiting || (NavListener.instance != null && NavListener.instance.mapsNav() != null));
         // 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
         int every = mode == MODE_FULL && !guiding ? 1 : 12;
         if (tick % 12 == 0) measureTick(guiding);
@@ -766,6 +769,40 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         synchronized (st) { nav = null; st.navActive = false; }
         log(stopped ? "Arrêt du guidage : Maps ne guide plus" : "Arrêt du guidage : Maps guide encore");
         return WebServer.Resp.json(200, "{\"ok\":true,\"result\":\"" + (stopped ? "stopped" : "display_only") + "\",\"action\":\"" + act.replace("\"", "'") + "\"}");
+    }
+
+    // ---------- Réveil complet du téléphone (sans verrouillage par code : limite d'Android) ----------
+    private PowerManager.WakeLock screenLock;   // écran allumé (atténué) pendant tout le guidage
+    /** Écran éteint ou verrouillé : l'allume, lève le verrouillage « glisser » puis ouvre next (peut être null). Renvoie true si le réveil s'en charge. */
+    @SuppressWarnings("deprecation")
+    boolean wakeThen(Intent next, String why) {
+        if (Checks.MODE_LOCAL.equals(Checks.mode(this))) return false;
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        boolean on = Build.VERSION.SDK_INT >= 20 ? pm.isInteractive() : pm.isScreenOn();
+        boolean locked = km != null && km.isKeyguardLocked();
+        if (on && !locked) return false;
+        try { pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "zerorelay:wakeup").acquire(10000); }
+        catch (Exception e) { log("Réveil : allumage de l'écran impossible (" + e.getMessage() + ")"); }
+        Intent w = new Intent(this, WakeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        if (next != null) w.putExtra(WakeActivity.NEXT, next);
+        try { startActivity(w); }
+        catch (Exception e) { log("Réveil : impossible (" + e.getMessage() + ")"); return false; }
+        log("Réveil du téléphone (" + why + ") : écran " + (on ? "allumé" : "éteint") + (locked ? ", verrouillé" : "") + (Checks.lockSecure(this) ? " — verrouillage par code : à retirer" : ""));
+        return true;
+    }
+    /** Pendant le guidage, l'écran reste allumé (atténué) pour que Maps continue de guider, même sur batterie. */
+    @SuppressWarnings("deprecation")
+    private void keepScreen(boolean on) {
+        if (Checks.MODE_LOCAL.equals(Checks.mode(this))) on = false;
+        if (on) {
+            if (screenLock == null) {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                screenLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "zerorelay:nav");
+                screenLock.setReferenceCounted(false);
+            }
+            if (!screenLock.isHeld()) { screenLock.acquire(); log("Guidage : écran maintenu allumé"); }
+        } else if (screenLock != null && screenLock.isHeld()) { screenLock.release(); log("Guidage terminé : écran libéré"); }
     }
 
     // ---------- Arrêt automatique du guidage : plus d'alimentation ET plus de partage de connexion ----------
@@ -1117,7 +1154,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         i.setPackage(NavListener.MAPS);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         log("Guidage : demande reçue");
-        try { startActivity(i); }
+        if (getPackageManager().resolveActivity(i, 0) == null) { log("Guidage : Google Maps introuvable"); return WebServer.Resp.json(500, "{\"error\":\"Google Maps introuvable sur l'Android\",\"stage\":\"maps\"}"); }
+        try { if (!wakeThen(i, "guidage demandé")) startActivity(i); }
         catch (Exception e) { log("Guidage : Google Maps n'a pas pu être ouvert (" + e.getMessage() + ")"); return WebServer.Resp.json(500, "{\"error\":\"Google Maps introuvable sur l'Android\",\"stage\":\"maps\"}"); }
         String label = p.containsKey("label") ? p.get("label") : "";
         // nouveau guidage : on oublie le précédent pour que l'iPhone n'affiche que le trajet retenu pour cette destination

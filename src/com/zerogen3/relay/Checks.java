@@ -27,6 +27,12 @@ final class Checks {
         try { return android.provider.Settings.Global.getInt(c.getContentResolver(), android.provider.Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0; }
         catch (Exception e) { return false; }
     }
+    /** Verrouillage par code, schéma ou empreinte : l'appli ne peut pas le lever au réveil (limite d'Android). */
+    static boolean lockSecure(Context c) {
+        android.app.KeyguardManager km = (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+        if (km == null) return false;
+        return Build.VERSION.SDK_INT >= 23 ? km.isDeviceSecure() : km.isKeyguardSecure();
+    }
     /** Ouvre les options de développement ; si elles sont masquées, « À propos du téléphone » (7 appuis sur « Numéro de version »). */
     static void openDevOptions(android.app.Activity a) {
         boolean dev = false;
@@ -117,11 +123,12 @@ final class Checks {
         if (!overlayOk(c)) m.add(I18n.t("Affichage par-dessus les apps", "Display over other apps"));
         if (!batteryOk(c)) m.add(I18n.t("Batterie non optimisée", "Battery not optimized"));
         if (!stayAwakeOk(c)) m.add(I18n.t("Écran toujours allumé", "Screen always on"));
+        if (!local && lockSecure(c)) m.add(I18n.t("Aucun verrouillage d'écran", "No screen lock"));
         if (!usageOk(c)) m.add(I18n.t("Accès aux données d'utilisation", "Usage access"));
         if (dimWanted(c) && !writeSettingsOk(c)) m.add(I18n.t("Modifier les paramètres système", "Modify system settings"));
         if (!local && firstIp().length() == 0) m.add(I18n.t("Wi-Fi", "Wi-Fi"));
         if (c.getSharedPreferences("relay", Context.MODE_PRIVATE).getInt("radarsCount", 0) <= 0) m.add(I18n.t("Données Radars France (jamais importées)", "France speed camera data (never imported)"));
         return m;
     }
-    static final int SETUP_STEPS = 9;
+    static final int SETUP_STEPS = 10;
 }

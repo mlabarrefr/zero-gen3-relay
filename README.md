@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.8.0
+# Zero Gen3 Relay (Android) – v0.8.1
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.8.1** :
+  - iPhone : requête abandonnée après 3 s (relais muet → hors ligne en 8 à 9 s, bandeau de guidage masqué) ; relais relu dès le retour dans l'app ; guidage réaffiché si le relais revient en guidage.
+  - Relais : réveil complet du téléphone (écran allumé, verrouillage « glisser » levé, Maps au premier plan) au démarrage, au contact mis et à chaque demande de guidage ; écran maintenu allumé (atténué) pendant tout le guidage.
+  - Préparation : étape « Aucun verrouillage d'écran » (un code, un schéma ou une empreinte ne peuvent pas être levés par une appli).
 - **v0.8.0** :
   - Mode hors ligne (page HTTPS) : un service worker garde la page sur l'iPhone ; relais hors de portée, l'icône s'ouvre quand même et affiche le dernier état connu (batterie, autonomie, kilométrage, position, historique des destinations) avec sa date. Actions grisées ; retour en direct automatique quand le relais répond.
   - iPhone : bandeau « Guidage en cours vers … · distance · arrivée » au-dessus de la batterie ; un appui ouvre l'écran GPS.

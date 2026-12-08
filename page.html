@@ -452,11 +452,15 @@ async function demoApi(path, form) {
   if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k.startsWith('dzLen')) demo.dzLen[+k.slice(5)] = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
   return { ok: true };
 }
-async function api(path, form) {
+async function api(path, form, timeoutMs) {
   if (DEMO) return demoApi(path, form);
   const opt = { headers: authHeaders() };
   if (form) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
-  const r = await fetch(path, opt);
+  // délai maximum : Wi-Fi perdu sans coupure propre → la requête est abandonnée au lieu de rester bloquée
+  let to = null;
+  if (timeoutMs && window.AbortController) { const ac = new AbortController(); opt.signal = ac.signal; to = setTimeout(() => ac.abort(), timeoutMs); }
+  let r;
+  try { r = await fetch(path, opt); } finally { if (to) clearTimeout(to); }
   if (r.status === 401) { showGate(tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')); throw new Error('code'); }
   if (r.status === 429) { const j = await r.json().catch(() => ({})); showGate(waitMsg(j.retry)); throw new Error('code'); }
   if (r.status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
@@ -646,10 +650,16 @@ function setOffline(on) {
     $('navBan').hidden = true;
   }
 }
+let polling = false;
 async function poll() {
   clearTimeout(timer);
+  if (polling) return;                                     // une seule interrogation à la fois (retour au premier plan)
+  polling = true;
+  try { await pollOnce(); } finally { polling = false; }
+}
+async function pollOnce() {
   try {
-    const s = await api('/api/state'); lastOk = Date.now(); fails = 0;
+    const s = await api('/api/state', null, 3000); lastOk = Date.now(); fails = 0;
     if (offline) setOffline(false);
     render(s);
     if (!DEMO && !LOCAL) store.set('lastState', JSON.stringify({ t: lastOk, s }));   // dernier état connu (mode hors ligne)
@@ -802,7 +812,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 applyTheme(); applyLang(); applySize(); resetViewport();
 addEventListener('pageshow', resetViewport);
 addEventListener('orientationchange', () => setTimeout(resetViewport, 300));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) resetViewport(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { resetViewport(); if (!DEMO) poll(); } });   // retour dans l'app : état relu tout de suite
 document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22).replace('vertical-align:-4px; margin-right:6px', 'display:block; margin-bottom:6px')));
 document.querySelectorAll('[data-icn]').forEach(e => { e.outerHTML = ic(e.dataset.icn, 20); });
 $('navIc').innerHTML = ic('navigation', 22); showLink();
