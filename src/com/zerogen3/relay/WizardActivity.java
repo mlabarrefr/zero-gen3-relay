@@ -275,9 +275,11 @@ public class WizardActivity extends Activity {
         c.addView(pin);
         LinearLayout s = Ui.card(this, body);
         if (iphone())
-            steps(s, t("Ouvrir l'adresse dans Safari : installer le certificat du relais en suivant la page (une seule fois).", "Open the address in Safari: install the relay certificate by following the page (once)."),
-                     t("Ouvrir ensuite le lien https proposé et saisir le code : l'iPhone est associé au relais.", "Then open the suggested https link and enter the code: the iPhone is paired with the relay."),
-                     t("Depuis cette page https : Partager → « Sur l'écran d'accueil ».", "From that https page: Share → “Add to Home Screen”."));
+            steps(s, t("Dans Safari, ouvrir l'adresse ci-dessus et toucher « Télécharger le certificat », puis Autoriser.", "In Safari, open the address above and tap “Download the certificate”, then Allow."),
+                     t("Dans l'app Réglages de l'iPhone (roue dentée, pas dans Safari) : « Profil téléchargé » tout en haut → Installer ; puis Général → Informations → Réglages des certificats de confiance → activer « Zero Gen3 Relay CA ».",
+                       "In the iPhone Settings app (gear icon, not in Safari): “Profile Downloaded” at the top → Install; then General → About → Certificate Trust Settings → turn on “Zero Gen3 Relay CA”."),
+                     t("Dans Safari, ouvrir le lien https de la page, sans saisir le code : Partager → « Sur l'écran d'accueil ». Ouvrir la nouvelle icône et y saisir le code.",
+                       "In Safari, open the page's https link without entering the code: Share → “Add to Home Screen”. Open the new icon and enter the code there."));
         else
             steps(s, t("Ouvrir l'adresse dans Chrome, installer le certificat du relais (fichier .crt), puis ouvrir le lien https et saisir le code.", "Open the address in Chrome, install the relay certificate (.crt file), then open the https link and enter the code."),
                      t("Menu ⋮ → « Ajouter à l'écran d'accueil » : la page devient une icône.", "Menu ⋮ → “Add to Home screen”: the page becomes an icon."),

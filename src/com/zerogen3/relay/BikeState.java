@@ -32,6 +32,8 @@ public final class BikeState {
     public boolean navWaiting, navRetried;
     public long navLastSent;
     public String navShown = "";
+    // Aperçu du tableau de bord (simulateur du relais) : calculé même sans moto connectée
+    public String prevText; public int prevManeuver, prevDistM, prevDestM; public long prevEta; public boolean prevSent;
     // Limitation de vitesse (OpenStreetMap)
     public int speedLimit; public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
     // Relais et téléphone

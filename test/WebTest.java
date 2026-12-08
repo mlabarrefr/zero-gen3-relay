@@ -6,7 +6,7 @@ public class WebTest {
   public static void main(String[] a) throws Exception {
     TLS = new Tls(new java.io.File("/tmp/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
     final BikeState st = new BikeState();
-    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none";
+    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de la Bourse, Bordeaux"; st.navDestM=18200; st.navEtaMin=27;
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04"), true));
     Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00"), true));
     byte[] s=new byte[72]; byte[] mk="Zero Motorcycles".getBytes(); System.arraycopy(mk,0,s,18,mk.length); s[35]='S'; s[53]=1; s[54]=1; s[55]=77; s[66]=13; s[68]=75;
@@ -14,7 +14,10 @@ public class WebTest {
     byte[] l=new byte[40]; int odo=52260; l[0]=(byte)odo; l[1]=(byte)(odo>>8); l[38]=77; Proto.apply(st, new Proto.Frame(22, l, true));
     final byte[] page = Files.readAllBytes(Paths.get("assets/index.html"));
     final Map<String,String> mem = new HashMap<String,String>();
-    final Access ac = new Access(new Access.Store(){ public String get(String k){return mem.get(k);} public void put(String k,String v){ if(v==null) mem.remove(k); else mem.put(k,v);} });
+    final java.io.File pf = new java.io.File("/tmp/webtest-access.properties"); final Properties pr = new Properties();
+    if (pf.exists()) try (java.io.FileInputStream in = new java.io.FileInputStream(pf)) { pr.load(in); }
+    final Access ac = new Access(new Access.Store(){ public String get(String k){return pr.getProperty(k);}
+      public void put(String k,String v){ if(v==null) pr.remove(k); else pr.setProperty(k,v); try (java.io.FileOutputStream o = new java.io.FileOutputStream(pf)) { pr.store(o, null); } catch (Exception e) {} } });
     final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
     WebServer.Handler H = new WebServer.Handler() {
       public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f, boolean secure) {   // même logique que RelayService.authorize
@@ -32,6 +35,7 @@ public class WebTest {
                 if (path.endsWith(".crt")) return new WebServer.Resp(200, "application/x-x509-ca-cert", TLS.ca().getEncoded()); } catch (Exception e) {}
           return new WebServer.Resp(200, "text/html; charset=utf-8", "<h1>Installation</h1>".getBytes()); }
         if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
+        if (path.equals("/sw.js")) { try { return new WebServer.Resp(200, "application/javascript; charset=utf-8", Files.readAllBytes(Paths.get("assets/sw.js"))); } catch (Exception e) { return null; } }
         if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
         if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");

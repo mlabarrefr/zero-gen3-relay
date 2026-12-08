@@ -48,6 +48,10 @@
   .round.ok { background:var(--okBg); color:var(--ok); }
   .dzRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
   .dzRow select { width:auto; min-width:96px; }
+  #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
+  #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
+  /* relais hors de portée : seules la navigation entre écrans reste possible */
+  body.offline button:not(.nv), body.offline input, body.offline select, body.offline textarea { pointer-events:none; opacity:.45; }
   .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
   .rl > div { display:flex; justify-content:space-between; gap:12px; }
   .rl > div > span:first-child { color:var(--mut); }
@@ -91,12 +95,14 @@
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex:0 0 auto">
       <button id="bState" class="pill">● <span id="state">…</span></button>
-      <button id="bAdmin" class="pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px">…</button>
+      <button id="bAdmin" class="nv pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px">…</button>
     </div>
   </div>
 
+  <div id="offBan" hidden class="card" style="border:1px solid var(--err); font-size:14px"></div>
   <div id="radWarn" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
   <div id="stuck" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
+  <button id="navBan" class="nv" hidden></button>
   <div id="gaugeBox">
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
@@ -109,19 +115,19 @@
       <span class="sub" style="font-size:14px"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
     </div></div>
     <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
-    <button id="link" class="corner" style="left:0; text-align:left" aria-label="Relais">
+    <button id="link" class="corner nv" style="left:0; text-align:left" aria-label="Relais">
       <span id="linkIc" class="round"></span>
       <span style="display:flex; flex-direction:column; line-height:1.25"><span id="linkName" style="font-size:12px; font-weight:600">Relais</span><span id="linkTxt" class="sub">…</span></span>
     </button>
     <!-- bas droite : écran GPS / guidage -->
-    <button id="bNavScr" class="corner" style="right:0; flex-direction:row-reverse; text-align:right" aria-label="GPS">
+    <button id="bNavScr" class="corner nv" style="right:0; flex-direction:row-reverse; text-align:right" aria-label="GPS">
       <span id="navIc" class="round ok"></span>
       <span style="display:flex; flex-direction:column; line-height:1.25"><span style="font-size:12px; font-weight:600">GPS</span><span id="navTxt" class="sub">Guidage</span></span>
     </button>
   </div>
 
   <div class="card" style="padding:0">
-    <button id="bMode" aria-expanded="false" aria-controls="acc" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; font:inherit; color:inherit; background:transparent; min-height:auto; padding:14px 16px; border-radius:16px">
+    <button id="bMode" class="nv" aria-expanded="false" aria-controls="acc" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; font:inherit; color:inherit; background:transparent; min-height:auto; padding:14px 16px; border-radius:16px">
       <span style="display:flex; flex-direction:column; gap:4px">
         <span class="k" style="text-transform:uppercase; letter-spacing:.08em"><span data-en="Active mode">Mode actif</span> <span id="chev" style="display:inline-block; transition:transform .3s">▾</span></span>
         <span id="modeName" class="disp" style="font-size:28px">–</span>
@@ -156,7 +162,7 @@
 <section id="navScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px">GPS</span>
-    <button id="bNavBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <button id="bNavBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
   </div>
   <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
     <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
@@ -206,7 +212,7 @@
   </div>
 
   <div class="card">
-    <button id="bGps" style="width:100%; background:transparent; color:var(--txt); border:0; min-height:44px; padding:0; display:flex; align-items:center; gap:8px; font-weight:500; text-align:left">
+    <button id="bGps" class="nv" style="width:100%; background:transparent; color:var(--txt); border:0; min-height:44px; padding:0; display:flex; align-items:center; gap:8px; font-weight:500; text-align:left">
       <span data-icn="map-pin"></span><span data-en="Where is my bike?">Où est ma moto ?</span><span class="sub" style="margin-left:auto">›</span>
     </button>
     <div id="gpsBox" hidden style="margin-top:10px; display:flex; flex-direction:column; gap:8px">
@@ -220,7 +226,7 @@
 <section id="relayScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px" data-en="Relay">Relais</span>
-    <button id="bRelBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <button id="bRelBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
   </div>
   <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
   <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
@@ -234,7 +240,7 @@
 <section id="admin" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px">Admin</span>
-    <button id="bBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <button id="bBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
   </div>
   <!-- Affichage : réglages propres à ce téléphone -->
   <div class="card" style="display:flex; flex-direction:column; gap:8px">
@@ -489,6 +495,14 @@ function render(s) {
   $('bikeName').textContent = s.model || '—';
   $('stuck').hidden = !s.bikeStuck;
   renderDz(s);
+  // bandeau « Guidage en cours » au-dessus de la batterie
+  const nb = s.navActive && !offline;
+  $('navBan').hidden = !nb;
+  if (nb) {
+    const eta = s.navEtaMin > 0 ? new Date(Date.now() + s.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    $('navBan').innerHTML = `<span>${tr('Guidage en cours vers ', 'Guidance to ')}${esc(s.navDestLabel || tr('la destination', 'the destination'))}</span>`
+      + `<span class="sub">${[s.navDestM > 0 ? dist(s.navDestM) : '', eta ? tr('arrivée ', 'arrival ') + eta : ''].filter(Boolean).join(' · ')}</span>`;
+  }
   $('state').textContent = s.connected ? tr('Connectée', 'Connected') : (s.released ? tr('Libérée', 'Released') : tr('Non connectée', 'Not connected'));
   $('bState').classList.toggle('on', !!s.connected);
   $('admLink').textContent = linkTxt(s.link);
@@ -613,10 +627,37 @@ function showLink() {             // liaison téléphone client ↔ relais : ré
   $('link').title = tr('Liaison téléphone ↔ relais', 'Phone ↔ relay link');
   $('linkTxt').style.color = ok ? '' : 'var(--err)';
 }
+// ---------- Mode hors ligne : relais hors de portée → dernier état connu, actions grisées ----------
+let offline = false;
+function lastKnown() { try { return JSON.parse(store.get('lastState', '') || 'null'); } catch (e) { return null; } }
+function setOffline(on) {
+  if (DEMO || LOCAL) return;
+  offline = on;
+  document.body.classList.toggle('offline', on);
+  const k = lastKnown();
+  if (on && k && k.s) { try { render(Object.assign({}, k.s, { navActive: false })); } catch (e) {} }   // guidage : état inconnu hors ligne
+  if (on) { $('state').textContent = tr('Hors ligne', 'Offline'); $('bState').classList.remove('on'); }
+  $('offBan').hidden = !on;
+  if (on) {
+    const d = k ? new Date(k.t) : null;
+    const when = d ? d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR') + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    $('offBan').innerHTML = `<b>${tr('Relais hors de portée', 'Relay out of reach')}</b><br><span class="sub">${k ? tr('Dernier état connu du ', 'Last known state from ') + when + tr(' · actions indisponibles', ' · actions unavailable')
+      : tr('Aucun état enregistré sur ce téléphone pour l’instant.', 'No state saved on this phone yet.')}</span>`;
+    $('navBan').hidden = true;
+  }
+}
 async function poll() {
   clearTimeout(timer);
-  try { render(await api('/api/state')); lastOk = Date.now(); fails = 0; }
-  catch (e) { if (e.message !== 'code') { fails++; $('state').textContent = tr('Moto : ?', 'Bike: ?'); $('bState').classList.remove('on'); } else return; }
+  try {
+    const s = await api('/api/state'); lastOk = Date.now(); fails = 0;
+    if (offline) setOffline(false);
+    render(s);
+    if (!DEMO && !LOCAL) store.set('lastState', JSON.stringify({ t: lastOk, s }));   // dernier état connu (mode hors ligne)
+  }
+  catch (e) {
+    if (e.message !== 'code') { fails++; $('state').textContent = tr('Moto : ?', 'Bike: ?'); $('bState').classList.remove('on'); if (fails >= 2 || !lastOk) setOffline(true); }
+    else return;
+  }
   showLink();
   timer = setTimeout(poll, 2000);
 }
@@ -696,7 +737,8 @@ function histDate(t) {
 }
 async function loadHist() {
   let list = [];
-  try { list = await api('/api/history'); } catch (e) { return; }
+  try { list = await api('/api/history'); store.set('lastHist', JSON.stringify(list)); }
+  catch (e) { if (!offline) return; try { list = JSON.parse(store.get('lastHist', '[]')); } catch (x) { return; } }
   $('hist').hidden = !list.length; $('histList').innerHTML = '';
   list.forEach((h, i) => {
     const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px';
@@ -776,6 +818,7 @@ $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
 $('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; scrollTo(0, 0); };
+$('navBan').onclick = () => $('bNavScr').click();
 $('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist(); };
 $('bNavBack').onclick = () => { $('navScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
 $('bBack').onclick = () => { $('admin').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
@@ -891,6 +934,7 @@ $('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
 $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) {} poll(); };
 
 $('demoBack').hidden = !DEMO;
+if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
 if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
 })();

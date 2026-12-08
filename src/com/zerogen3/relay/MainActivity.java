@@ -77,6 +77,12 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams h1 = new LinearLayout.LayoutParams(0, -2, 1); h1.setMargins(0, 0, dp(8), 0);
             modeRow.addView(open, h1);
         }
+        if (!local) {
+            TextView sim = Ui.button(this, t("Simulateur", "Simulator"), true, new View.OnClickListener() { public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SimActivity.class)); } });
+            LinearLayout.LayoutParams h2 = new LinearLayout.LayoutParams(0, -2, 1); h2.setMargins(0, 0, dp(8), 0);
+            modeRow.addView(sim, h2);
+        }
         modeRow.addView(Ui.button(this, t("Relancer l'assistant", "Run setup again"), false, new View.OnClickListener() { public void onClick(View v) {
             startActivity(new Intent(MainActivity.this, WizardActivity.class)); finish(); } }), new LinearLayout.LayoutParams(0, -2, 1));
         col.addView(modeRow);
@@ -182,6 +188,18 @@ public class MainActivity extends Activity {
                     RelayService s = RelayService.instance; if (s != null) s.regenerateCa(); } })
                 .show();
         } }));
+
+        // ---- Arrêt automatique du guidage (mode relais)
+        LinearLayout as = Ui.card(this, col);
+        if (local) as.setVisibility(View.GONE);
+        as.addView(Ui.label(this, t("ARRÊT AUTOMATIQUE DU GUIDAGE", "AUTOMATIC GUIDANCE STOP")));
+        as.addView(text(t("Si le relais n'est plus alimenté (contact coupé) et n'est plus connecté au partage de l'iPhone, le guidage Google Maps est arrêté après :",
+                          "If the relay is no longer powered (ignition off) and no longer connected to the iPhone hotspot, Google Maps guidance is stopped after:"), 13, false, Ui.MUT));
+        as.addView(Ui.segmented(this, new String[]{"15 s", "30 s", "45 s", "60 s"}, new String[]{"15", "30", "45", "60"},
+            String.valueOf(Checks.prefs(this).getInt("autoStopSec", 60)), new Ui.Pick() { public void on(String v) {
+                Checks.prefs(MainActivity.this).edit().putInt("autoStopSec", Integer.parseInt(v)).apply();
+                RelayService s = RelayService.instance; if (s != null) s.log("Arrêt automatique du guidage : délai " + v + " s");
+            } }));
 
         // ---- Guidage en cours (affiché seulement pendant un guidage)
         navCard = Ui.card(this, col);

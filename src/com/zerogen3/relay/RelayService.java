@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.7.0";
+    static final String VERSION = "0.8.0";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -309,14 +309,18 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             + "<h2>Zero Gen3 Relay</h2>"
             + "<div class='c'><b>" + (en ? "1. Install the relay certificate (once)" : "1. Installer le certificat du relais (une seule fois)") + "</b>"
             + "<a class='b' href='/relais.mobileconfig'>" + (en ? "Download the certificate (iPhone)" : "Télécharger le certificat (iPhone)") + "</a>"
-            + "<ol class='m'><li>" + (en ? "Settings → Profile Downloaded → Install." : "Réglages → Profil téléchargé → Installer.") + "</li>"
-            + "<li>" + (en ? "Settings → General → About → Certificate Trust Settings: turn on “Zero Gen3 Relay CA”." : "Réglages → Général → Informations → Réglages des certificats de confiance : activer « Zero Gen3 Relay CA ».") + "</li></ol>"
+            + "<ol class='m'><li>" + (en ? "Safari asks to allow the download of a configuration profile: Allow, then Close." : "Safari demande d'autoriser le téléchargement d'un profil de configuration : Autoriser, puis Fermer.") + "</li>"
+            + "<li>" + (en ? "Leave Safari and open the iPhone <b>Settings app</b> (grey gear icon, not in Safari). At the top, under your name: “Profile Downloaded” → Install (iPhone passcode) → Install → Done. If the line is missing: General → VPN &amp; Device Management → the relay profile."
+                           : "Quitter Safari et ouvrir l'<b>app Réglages</b> de l'iPhone (roue dentée grise, ce n'est pas dans Safari). Tout en haut, sous ton nom : « Profil téléchargé » → Installer (code de l'iPhone) → Installer → OK. Si la ligne n'apparaît pas : Général → VPN et gestion de l'appareil → le profil du relais.") + "</li>"
+            + "<li>" + (en ? "Still in the Settings app: General → About → at the very bottom, Certificate Trust Settings → turn on “Zero Gen3 Relay CA” → Continue." : "Toujours dans l'app Réglages : Général → Informations → tout en bas, Réglages des certificats de confiance → activer « Zero Gen3 Relay CA » → Continuer.") + "</li></ol>"
             + "<a class='b s' href='/relais-ca.crt'>" + (en ? "Certificate for an Android client (.crt)" : "Certificat pour un client Android (.crt)") + "</a>"
             + "<p class='m'>" + (en ? "Android: Settings → Security → Encryption & credentials → Install a certificate → CA certificate." : "Android : Paramètres → Sécurité → Chiffrement et identifiants → Installer un certificat → Certificat CA.") + "</p>"
             + "<p class='m'>" + (en ? "Check that this fingerprint matches the one shown in the relay Settings (HTTPS certificate):" : "Vérifier que cette empreinte est la même que dans les Réglages du relais (Certificat HTTPS) :") + "<br><code>" + fp + "</code></p></div>"
             + "<div class='c'><b>" + (en ? "2. Open the secure page" : "2. Ouvrir la page sécurisée") + "</b>"
             + "<a class='b' href='" + https + "'>" + https + "</a>"
-            + "<p class='m'>" + (en ? "Enter the code to pair this phone, then Share → Add to Home Screen from that page." : "Saisir le code pour associer ce téléphone, puis Partager → Sur l'écran d'accueil depuis cette page.") + "</p></div>"
+            + "<ol class='m'><li>" + (en ? "Open the link above in Safari. The page asks for the code: <b>do not enter it yet</b>." : "Ouvrir le lien ci-dessus dans Safari. La page demande le code : <b>ne pas le saisir tout de suite</b>.") + "</li>"
+            + "<li>" + (en ? "Share (square with arrow) → Add to Home Screen. Delete the old relay icon." : "Partager (carré avec flèche) → Sur l'écran d'accueil. Supprimer l'ancienne icône du relais.") + "</li>"
+            + "<li>" + (en ? "Open the <b>new icon</b> and enter the code there: the icon keeps its own access key, separate from Safari." : "Ouvrir la <b>nouvelle icône</b> et y saisir le code : l'icône garde sa propre clé d'accès, séparée de Safari.") + "</li></ol></div>"
             + "</body></html>";
         return new WebServer.Resp(200, "text/html; charset=utf-8", html.getBytes(Proto.UTF8));
     }
@@ -428,6 +432,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (ready && mode == MODE_SLEEP) { mode = -1; }            // la moto a répondu pendant un réveil
         applyMode(computeMode());
         boolean guiding; synchronized (st) { guiding = st.navActive; }
+        autoStopCheck(guiding);
         // 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
         int every = mode == MODE_FULL && !guiding ? 1 : 12;
         if (tick % 12 == 0) measureTick(guiding);
@@ -763,6 +768,29 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         return WebServer.Resp.json(200, "{\"ok\":true,\"result\":\"" + (stopped ? "stopped" : "display_only") + "\",\"action\":\"" + act.replace("\"", "'") + "\"}");
     }
 
+    // ---------- Arrêt automatique du guidage : plus d'alimentation ET plus de partage de connexion ----------
+    static final int[] AUTO_STOP_CHOICES = {15, 30, 45, 60};
+    int autoStopSec() { int v = prefs.getInt("autoStopSec", 60); for (int c : AUTO_STOP_CHOICES) if (c == v) return v; return 60; }
+    private long lostSince; private boolean autoStopping;
+    /** Appelé toutes les 5 s : en mode relais, contact coupé (USB absente) et téléphone partagé perdu pendant N s → guidage arrêté. */
+    private void autoStopCheck(boolean guiding) {
+        if (Checks.MODE_LOCAL.equals(Checks.mode(this))) { lostSince = 0; return; }
+        boolean plugged; synchronized (st) { plugged = st.phonePlugged; }
+        boolean wifi = Checks.firstIp().length() > 0;
+        boolean mapsGuiding = guiding || (NavListener.instance != null && NavListener.instance.mapsNav() != null);
+        if (!mapsGuiding || plugged || wifi) {
+            if (lostSince > 0 && mapsGuiding) log("Arrêt automatique annulé : " + (plugged ? "alimentation revenue" : "partage de connexion revenu"));
+            lostSince = 0; return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (lostSince == 0) { lostSince = now; log("Contact coupé et partage de connexion perdu : arrêt du guidage dans " + autoStopSec() + " s si rien ne revient"); return; }
+        if (now - lostSince >= autoStopSec() * 1000L && !autoStopping) {
+            autoStopping = true; lostSince = 0;
+            log("Arrêt automatique du guidage : plus d'alimentation ni de partage de connexion depuis " + autoStopSec() + " s");
+            net.execute(new Runnable() { public void run() { try { stopNav(); } finally { autoStopping = false; } } });
+        }
+    }
+
     /** Langue ou unité changée dans les Réglages : notification et texte du tableau de bord mis à jour. */
     void displayChanged() {
         I18n.load(this);
@@ -784,10 +812,14 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             if (navUntil > 0 && System.currentTimeMillis() > navUntil) { nav = null; st.navActive = false; navUntil = 0; ble.setFast(false); }
             r = nav; eta = navEtaMillis; lim = limitOnDash() ? st.speedLimit : 0;
         }
-        if (r == null) { h.removeCallbacks(navKick); lastNavKey = null; return; }
-        if (!ble.isReady()) return;
-        if (ble.queued("Navigation")) { h.removeCallbacks(navKick); h.postDelayed(navKick, 500); return; }
+        if (r == null) { h.removeCallbacks(navKick); lastNavKey = null; synchronized (st) { st.prevText = null; } return; }
         String text = SpeedLimit.layout(lim, r.next, dangerNow ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
+        boolean ready = ble.isReady();
+        synchronized (st) {                                      // aperçu pour le simulateur du relais, même sans moto
+            st.prevText = text; st.prevManeuver = r.maneuver; st.prevDistM = r.distM; st.prevDestM = r.destM; st.prevEta = eta; st.prevSent = ready;
+        }
+        if (!ready) return;
+        if (ble.queued("Navigation")) { h.removeCallbacks(navKick); h.postDelayed(navKick, 500); return; }
         byte[] payload = Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta);
         byte[] key = java.util.Arrays.copyOf(payload, payload.length - 1);   // les secondes de l'heure d'arrivée ne comptent pas comme un changement
         long now = SystemClock.elapsedRealtime(), keep = keepaliveSec() * 1000L;
@@ -887,6 +919,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             } catch (Exception e) { return WebServer.Resp.json(500, "{\"error\":\"certificat\"}"); }
         }
         if (path.equals("/") || path.equals("/index.html")) return asset("index.html", "text/html; charset=utf-8");
+        if (path.equals("/sw.js")) return asset("sw.js", "application/javascript; charset=utf-8");   // mode hors ligne (HTTPS)
         if (!path.startsWith("/api/")) return null;
         if (path.equals("/api/pair")) {                          // association du téléphone (code saisi une fois)
             String ip = from == null ? "?" : from.getHostAddress(); String[] out = new String[1];
