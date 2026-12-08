@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.8.3
+# Zero Gen3 Relay (Android) – v0.9.0
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.0** :
+  - Journal des trajets (contact mis → coupé, alimentation USB du relais) : km, % consommés, durée, vitesse moyenne, température extérieure (Open-Meteo, toutes les 15 min pendant le trajet si data), complet ou non. 500 trajets au plus.
+  - Journal des charges : chaque charge (fin, % de départ et d'arrivée, durée, exacte ou constatée). 500 charges au plus.
+  - Portée estimée sur l'accueil : % actuel × km/% des 10 derniers trajets complets d'au moins 5 km et 3 %.
+  - iPhone : Admin → Trajets et charges → écran Journaux (listes, totaux, export CSV, effacement) ; consultable hors ligne (dernière copie).
+  - Capture des octets inconnus (Admin, case à cocher) : octets non décodés des trames état et live (jamais le VIN), avec %, charge, vitesse et température extérieure ; export CSV ; 20 000 lignes au plus. But : trouver une température batterie ou moteur.
 - **v0.8.3** :
   - « Dernière charge » : durée réelle de charge, pauses exclues (« 32 → 78 % en 4 h 05 · terminée le … »). Pas de durée pour une charge constatée.
   - Lien « Retour à la page Bluefy » (démo, obsolète) supprimé.

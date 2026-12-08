@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.8.3";
+    static final String VERSION = "0.9.0";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -107,6 +107,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (!prefs.contains("pin")) prefs.edit().putString("pin", String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000))).apply();
         access = new Access(prefsStore(this));
         charges = new ChargeLog(prefsStore(this)); showLastCharge();
+        journal = new Journal(prefsStore(this)); capture = new Capture(new java.io.File(getFilesDir(), "capture.csv"));
         thread = new HandlerThread("relay"); thread.start();
         h = new Handler(thread.getLooper());
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -125,6 +126,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         registerReceiver(alarmRx, new IntentFilter(ACTION_ALARM));
         Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (b != null) readBattery(b);
+        journal.power(plugged, System.currentTimeMillis());
         ble.start();
         net.execute(new Runnable() { public void run() { loadRadars(); } });
         web = new WebServer(PORT, this);
@@ -356,7 +358,12 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             h.post(new Runnable() { public void run() {
                 boolean was = plugged;
                 readBattery(i);
-                if (was != plugged) log(plugged ? "Alimentation USB présente (contact mis)" : "Alimentation USB coupée (contact coupé)");
+                if (was != plugged) {
+                    log(plugged ? "Alimentation USB présente (contact mis)" : "Alimentation USB coupée (contact coupé)");
+                    int before = journal.trips().size();
+                    journal.power(plugged, System.currentTimeMillis());
+                    if (journal.trips().size() != before) logTrip();
+                }
                 if (!was && plugged && !Checks.MODE_LOCAL.equals(Checks.mode(RelayService.this))) wakeThen(null, "contact mis");
                 applyMode(computeMode());
             } });
@@ -436,6 +443,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         applyMode(computeMode());
         boolean guiding, waiting; synchronized (st) { guiding = st.navActive; waiting = st.navWaiting; }
         autoStopCheck(guiding);
+        tempTick();
         keepScreen(guiding || waiting || (NavListener.instance != null && NavListener.instance.mapsNav() != null));
         // 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
         int every = mode == MODE_FULL && !guiding ? 1 : 12;
@@ -470,15 +478,64 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     @Override public void onFrame(Proto.Frame f) {
         synchronized (st) {
             boolean ok = Proto.apply(st, f);
+            long now = System.currentTimeMillis();
+            if (ok && (f.type == Proto.T_STATUS || f.type == Proto.T_LIVE)) {
+                if (captureOn()) capture.frame(f.type, f.payload, st, extTemp, now);
+                if (st.lastStatus > 0) {
+                    int nt = journal.trips().size();
+                    journal.bike(st.plugged, st.soc, st.odoKm, now);
+                    if (journal.trips().size() != nt) logTrip();
+                }
+            }
             if (ok && f.type == Proto.T_STATUS) {
                 long before = st.lcAt;
-                charges.update(st.plugged, st.charging, st.soc, System.currentTimeMillis());
+                charges.update(st.plugged, st.charging, st.soc, now);
                 showLastCharge();
+                if (st.lcAt != before) journal.addCharge(st.lcAt, st.lcFrom, st.lcTo, (int) Math.round(st.lcDurMs / 60000.0), st.lcExact);
                 if (st.lcAt != before) log("Charge " + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)") + " : " + st.lcFrom + " → " + st.lcTo + " %" + (st.lcDurMs > 0 ? " en " + Math.round(st.lcDurMs / 60000.0) + " min" : ""));
             }
         }
     }
     private ChargeLog charges;
+    private Journal journal; private Capture capture;
+    private volatile double extTemp = Double.NaN; private volatile long extTempAt;
+    boolean captureOn() { return prefs.getBoolean("capture", false); }
+    private void logTrip() {
+        List<Journal.Trip> t = journal.trips(); if (t.isEmpty()) return; Journal.Trip x = t.get(t.size() - 1);
+        log(String.format(Locale.ROOT, "Trajet enregistré : %.1f km, %d → %d %%, %d min", x.km, x.from, x.to, x.min) + (Double.isNaN(x.tempC) ? "" : String.format(Locale.ROOT, ", %.1f °C", x.tempC)) + (x.ok ? "" : " (incomplet)"));
+    }
+    /** Température extérieure (Open-Meteo) au point actuel : pendant un trajet ou une capture, toutes les 15 min. */
+    private void tempTick() {
+        long now = System.currentTimeMillis();
+        if (!(journal.tripActive() || captureOn()) || now - extTempAt < 15 * 60000L) return;
+        double lat, lon;
+        synchronized (st) { if (st.gpsValid) { lat = st.lat; lon = st.lon; } else if (now - phoneFixAt < 20 * 60000L) { lat = phoneLat; lon = phoneLon; } else return; }
+        extTempAt = now;
+        final String u = String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=temperature_2m", lat, lon);
+        net.execute(new Runnable() { public void run() {
+            try {
+                double c = new JSONObject(new String(httpGet(u), "UTF-8")).getJSONObject("current").getDouble("temperature_2m");
+                extTemp = c; journal.temp(c);
+                synchronized (st) { st.extTempC = c; }
+            } catch (Exception e) { extTempAt = System.currentTimeMillis() - 10 * 60000L; }   // nouvel essai dans 5 min (pas de data ?)
+        } });
+    }
+    private String journalJson() {
+        StringBuilder s = new StringBuilder("{\"charges\":[");
+        boolean first = true;
+        for (Journal.Charge c : journal.charges()) {
+            if (!first) s.append(','); first = false;
+            s.append("{\"at\":").append(c.at).append(",\"from\":").append(c.from).append(",\"to\":").append(c.to).append(",\"min\":").append(c.durMin).append(",\"exact\":").append(c.exact).append('}');
+        }
+        s.append("],\"trips\":["); first = true;
+        for (Journal.Trip t : journal.trips()) {
+            if (!first) s.append(','); first = false;
+            s.append("{\"start\":").append(t.start).append(",\"end\":").append(t.end).append(",\"km\":").append(String.format(Locale.ROOT, "%.1f", t.km))
+             .append(",\"from\":").append(t.from).append(",\"to\":").append(t.to).append(",\"min\":").append(t.min)
+             .append(",\"temp\":").append(Double.isNaN(t.tempC) ? "null" : String.format(Locale.ROOT, "%.1f", t.tempC)).append(",\"ok\":").append(t.ok).append(",\"used\":").append(t.usable()).append('}');
+        }
+        return s.append("]}").toString();
+    }
     private void showLastCharge() {
         ChargeLog.Last l = charges.last();
         synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; st.lcDurMs = l.durMs; } }
@@ -990,7 +1047,10 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 st.measure = measure(); st.keepaliveSec = keepaliveSec();
                 st.dzOn = dzOn(); st.dzPn = prefs.getBoolean("dzPn", true); st.dzHaz = prefs.getBoolean("dzHaz", true); st.dzCam = prefs.getBoolean("dzCam", false);
                 st.dzLen = dzLen(); st.radarsCount = radars == null ? 0 : radars.size(); st.radarsState = radarsState();
-                st.radarsFileDate = prefs.getString("radarsFileDate", ""); st.radarsCheckedAt = prefs.getLong("radarsCheckedAt", 0); st.radarsMsg = radarsMsg; }
+                st.radarsFileDate = prefs.getString("radarsFileDate", ""); st.radarsCheckedAt = prefs.getLong("radarsCheckedAt", 0); st.radarsMsg = radarsMsg;
+                int[] n = new int[1]; double k = journal.kmPerPct(n);
+                st.rangeKm = k > 0 && st.soc >= 0 ? (int) Math.round(st.soc * k) : -1; st.rangeN = n[0];
+                st.tripActive = journal.tripActive(); st.capOn = captureOn(); st.capLines = capture.lines(); }
             return WebServer.Resp.json(200, st.toJson(true));
         }
         if (path.equals("/api/log")) {
@@ -1000,6 +1060,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (path.equals("/api/history") && !"POST".equals(method)) return WebServer.Resp.json(200, history().toString());
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, relayInfo());
+        if (path.equals("/api/journal") && !"POST".equals(method)) return WebServer.Resp.json(200, journalJson());
+        if (path.equals("/api/capture") && !"POST".equals(method)) return new WebServer.Resp(200, "text/csv; charset=utf-8", capture.csv());
         if (path.equals("/api/radars/update") && "POST".equals(method)) return msgJson(radarsUpdate());
         if (path.equals("/api/radars/import") && "POST".equals(method)) {
             String raw = p.get("_raw");
@@ -1013,6 +1075,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             return ok();
         }
         if (path.equals("/api/release")) { userRelease(); return ok(); }
+        if (path.equals("/api/journal/clear")) { String w = p.get("which"); journal.clear(w); log("Journal effacé : " + ("charges".equals(w) ? "charges" : "trajets")); return WebServer.Resp.json(200, journalJson()); }
+        if (path.equals("/api/capture/clear")) { capture.clear(); log("Capture des octets inconnus : effacée"); return ok(); }
         if (path.equals("/api/resume")) { userResume(); return ok(); }
         if (path.equals("/api/setting")) {
             for (int i = 0; i < 4; i++) if (p.containsKey("dzLen" + i)) {
@@ -1021,7 +1085,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 if (okv) prefs.edit().putInt("dzLen" + i, v).apply();
             }
             for (String k : new String[]{"dzOn", "dzPn", "dzHaz", "dzCam"}) if (p.containsKey(k)) { osmQAt = 0; }
-            for (String k : new String[]{"limitOnDash", "avoidTolls", "avoidHighways", "navMeasure", "dzOn", "dzPn", "dzHaz", "dzCam"})
+            if (p.containsKey("capture")) log("1".equals(p.get("capture")) ? "Capture des octets inconnus : activée" : "Capture des octets inconnus : désactivée");
+            for (String k : new String[]{"limitOnDash", "avoidTolls", "avoidHighways", "navMeasure", "dzOn", "dzPn", "dzHaz", "dzCam", "capture"})
                 if (p.containsKey(k)) prefs.edit().putBoolean(k, "1".equals(p.get(k))).apply();
             if (p.containsKey("navKeepalive")) {
                 int k = num(p.get("navKeepalive"), 8);
