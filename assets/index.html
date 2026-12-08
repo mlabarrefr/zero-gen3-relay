@@ -155,7 +155,6 @@
     <div class="card" id="cRem"><div class="k" data-ic="clock"><span data-en="Charge complete">Fin de charge</span></div><div class="v" id="rem">–</div><div class="sub" data-en="estimated by the bike">estimée par la moto</div></div>
     <div class="card" id="cLast" style="grid-column:1 / -1" hidden><div class="k" data-ic="plug"><span data-en="Last charge">Dernière charge</span></div><div class="v" id="lcV">–</div><div class="sub" id="lcSub">–</div></div>
   </div>
-  <a id="demoBack" href="index.html" hidden class="card" style="text-decoration:none; color:var(--txt); font-weight:500; min-height:44px" data-en="‹ Back to the Bluefy page">‹ Retour à la page Bluefy</a>
 
 </section>
 
@@ -422,7 +421,7 @@ let token = store.get('relayToken', '');
 const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
 const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
-  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
@@ -543,7 +542,8 @@ function render(s) {
     const d = new Date(s.lcAt);
     const when = d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' }) + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
     $('lcV').textContent = '+' + Math.max(0, s.lcTo - s.lcFrom) + ' %';
-    $('lcSub').textContent = `${s.lcFrom} → ${s.lcTo} % · ` + (s.lcExact ? tr('terminée le ', 'finished on ') : tr('constatée le ', 'noticed on ')) + when;
+    const dm = s.lcDurMin > 0 ? tr(' en ', ' in ') + (s.lcDurMin >= 60 ? Math.floor(s.lcDurMin / 60) + ' h ' + String(s.lcDurMin % 60).padStart(2, '0') : s.lcDurMin + ' min') : '';
+    $('lcSub').textContent = `${s.lcFrom} → ${s.lcTo} %${dm} · ` + (s.lcExact ? tr('terminée le ', 'finished on ') : tr('constatée le ', 'noticed on ')) + when;
   }
   // mode actif
   const m = s.modes[s.activeMode];
@@ -956,7 +956,7 @@ $('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
   try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) {} poll(); }; });
 $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) {} poll(); };
 
-$('demoBack').hidden = !DEMO;
+
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
 if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));

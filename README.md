@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.8.2
+# Zero Gen3 Relay (Android) – v0.8.3
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.8.3** :
+  - « Dernière charge » : durée réelle de charge, pauses exclues (« 32 → 78 % en 4 h 05 · terminée le … »). Pas de durée pour une charge constatée.
+  - Lien « Retour à la page Bluefy » (démo, obsolète) supprimé.
 - **v0.8.2** :
   - Accueil : Compteur et Prête à rouler en premier ; cartes Charge et Fin de charge seulement moto branchée.
   - Moto débranchée : carte « Dernière charge » (+46 %, 32 → 78 %, terminée le …). Le relais suit chaque charge (prise USB alimentée pendant la charge) ; charge faite relais déconnecté : « constatée le … » au débranchement suivant (hausse de 3 % au moins).

@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.8.2";
+    static final String VERSION = "0.8.3";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -474,14 +474,14 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 long before = st.lcAt;
                 charges.update(st.plugged, st.charging, st.soc, System.currentTimeMillis());
                 showLastCharge();
-                if (st.lcAt != before) log("Charge " + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)") + " : " + st.lcFrom + " → " + st.lcTo + " %");
+                if (st.lcAt != before) log("Charge " + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)") + " : " + st.lcFrom + " → " + st.lcTo + " %" + (st.lcDurMs > 0 ? " en " + Math.round(st.lcDurMs / 60000.0) + " min" : ""));
             }
         }
     }
     private ChargeLog charges;
     private void showLastCharge() {
         ChargeLog.Last l = charges.last();
-        synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; } }
+        synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; st.lcDurMs = l.durMs; } }
     }
 
     @Override public void onLink(String text, boolean connected) {
