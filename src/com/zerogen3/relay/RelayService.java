@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.8.1";
+    static final String VERSION = "0.8.2";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -106,6 +106,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         prefs = getSharedPreferences("relay", MODE_PRIVATE);
         if (!prefs.contains("pin")) prefs.edit().putString("pin", String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000))).apply();
         access = new Access(prefsStore(this));
+        charges = new ChargeLog(prefsStore(this)); showLastCharge();
         thread = new HandlerThread("relay"); thread.start();
         h = new Handler(thread.getLooper());
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -466,7 +467,22 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         updateNotification();
     }
 
-    @Override public void onFrame(Proto.Frame f) { synchronized (st) { Proto.apply(st, f); } }
+    @Override public void onFrame(Proto.Frame f) {
+        synchronized (st) {
+            boolean ok = Proto.apply(st, f);
+            if (ok && f.type == Proto.T_STATUS) {
+                long before = st.lcAt;
+                charges.update(st.plugged, st.charging, st.soc, System.currentTimeMillis());
+                showLastCharge();
+                if (st.lcAt != before) log("Charge " + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)") + " : " + st.lcFrom + " → " + st.lcTo + " %");
+            }
+        }
+    }
+    private ChargeLog charges;
+    private void showLastCharge() {
+        ChargeLog.Last l = charges.last();
+        synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; } }
+    }
 
     @Override public void onLink(String text, boolean connected) {
         boolean was;

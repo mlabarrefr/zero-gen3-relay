@@ -24,6 +24,8 @@ public final class BikeState {
     public List<Mode> modes = new ArrayList<Mode>(), factoryModes = new ArrayList<Mode>();
     public int activeMode = -1;
     public long lastStatus, lastLive;
+    // Dernière charge (ChargeLog) : fin, % de départ et d'arrivée, heure exacte ou constatée
+    public long lcAt; public int lcFrom, lcTo; public boolean lcExact;
     // Navigation
     public boolean navActive;
     public String navSource = "", navNext = "", navDestLabel = "";
@@ -59,6 +61,7 @@ public final class BikeState {
         s.append("\"modes\":"); modes(s, modes); s.append(',');
         s.append("\"factoryModes\":"); modes(s, factoryModes); s.append(',');
         kv(s, "lastStatus", lastStatus); kv(s, "lastLive", lastLive);
+        kv(s, "lcAt", lcAt); kv(s, "lcFrom", lcFrom); kv(s, "lcTo", lcTo); kv(s, "lcExact", lcExact);
         kv(s, "navActive", navActive); kv(s, "navSource", navSource); kv(s, "navNext", navNext);
         kv(s, "navDestLabel", navDestLabel); kv(s, "navManeuver", navManeuver); kv(s, "navDistM", navDistM);
         kv(s, "navDestM", navDestM); kv(s, "navEtaMin", navEtaMin); kv(s, "navLastSent", navLastSent);
