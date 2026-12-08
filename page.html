@@ -46,7 +46,6 @@
   .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
   .round svg { margin:0 !important; vertical-align:0 !important; color:currentColor !important; }
   .round.ok { background:var(--okBg); color:var(--ok); }
-  .dzBan { background:var(--err); color:#fff; font-size:20px; font-weight:700; text-align:center; letter-spacing:.02em; }
   .dzRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
   .dzRow select { width:auto; min-width:96px; }
   .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
@@ -78,7 +77,8 @@
     <label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label>
     <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code" style="margin-top:8px; font-size:22px; letter-spacing:6px">
     <div id="pinErr" class="sub err" style="margin-top:6px"></div>
-    <button id="bPin" style="margin-top:12px; width:100%" data-en="OK">Valider</button>
+    <button id="bPin" style="margin-top:12px; width:100%" data-en="Pair this phone">Associer ce téléphone</button>
+    <div class="sub" style="margin-top:8px" data-en="The code is asked only once: this phone then keeps its own access key. Only one phone can be paired.">Le code n'est demandé qu'une fois : ce téléphone garde ensuite sa propre clé d'accès. Un seul téléphone peut être associé.</div>
   </div>
 </section>
 
@@ -96,7 +96,6 @@
   </div>
 
   <div id="radWarn" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
-  <div id="dzHome" hidden class="card dzBan" data-en="Danger zone">Zone de danger</div>
   <div id="stuck" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
   <div id="gaugeBox">
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
@@ -159,7 +158,6 @@
     <span class="disp" style="font-size:22px">GPS</span>
     <button id="bNavBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
   </div>
-  <div id="dzNav" hidden class="card dzBan" data-en="Danger zone">Zone de danger</div>
   <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
     <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <div id="navNowBig" style="font-size:15px">–</div>
@@ -412,7 +410,10 @@ const LINK_EN = { 'Moto libérée (reprise à la demande)': 'Bike released (resu
 const linkTxt = t => EN ? (LINK_EN[t] || t) : t;
 
 // ---------- Accès ----------
-let pin = store.get('relayPin', '');
+// Accès : jeton du téléphone associé (reçu une fois en saisissant le code), ou jeton interne de l'écran moto de l'appli
+let token = store.get('relayToken', '');
+const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
+const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
   plugged: false, charging: false, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
@@ -447,16 +448,36 @@ async function demoApi(path, form) {
 }
 async function api(path, form) {
   if (DEMO) return demoApi(path, form);
-  const opt = { headers: { 'X-Pin': pin } };
+  const opt = { headers: authHeaders() };
   if (form) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
   const r = await fetch(path, opt);
-  if (r.status === 401) { showGate(tr('Code incorrect', 'Wrong code')); throw new Error('code'); }
+  if (r.status === 401) { showGate(tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')); throw new Error('code'); }
+  if (r.status === 429) { const j = await r.json().catch(() => ({})); showGate(waitMsg(j.retry)); throw new Error('code'); }
+  if (r.status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
   const j = await r.json();
   if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.http = r.status; e.stage = j.stage; throw e; }
   return j;
 }
 function showGate(msg) { $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('pinErr').textContent = msg || ''; }
-$('bPin').onclick = () => { pin = $('pinIn').value.trim(); store.set('relayPin', pin); $('gate').hidden = true; $('home').hidden = false; poll(); };
+function waitMsg(sec) { sec = +sec || 1; return sec >= 120 ? tr(`Trop d’essais : réessayer dans ${Math.ceil(sec / 60)} min.`, `Too many attempts: try again in ${Math.ceil(sec / 60)} min.`)
+  : tr(`Trop d’essais : réessayer dans ${sec} s.`, `Too many attempts: try again in ${sec} s.`); }
+$('bPin').onclick = async () => {
+  const code = $('pinIn').value.trim(); if (!code) return;
+  $('bPin').disabled = true; $('pinErr').textContent = '';
+  try {
+    const r = await fetch('/api/pair', { method: 'POST', headers: { 'X-Pin': code } });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.token) {
+      token = j.token; store.set('relayToken', token); $('pinIn').value = '';
+      $('gate').hidden = true; $('home').hidden = false; poll(); loadHist();
+    } else if (r.status === 409) $('pinErr').textContent = tr('Le relais est déjà associé à un autre téléphone. Pour changer : Réglages de l’Android relais → Téléphone associé → Dissocier.',
+      'The relay is already paired with another phone. To change: relay Android Settings → Paired phone → Unpair.');
+    else if (r.status === 429) $('pinErr').textContent = waitMsg(j.retry);
+    else if (r.status === 403) $('pinErr').textContent = tr('Adresse non reconnue par le relais.', 'Address not recognised by the relay.');
+    else $('pinErr').textContent = tr('Code incorrect.', 'Wrong code.');
+  } catch (e) { $('pinErr').textContent = tr('Relais injoignable.', 'Relay unreachable.'); }
+  $('bPin').disabled = false;
+};
 
 // ---------- Affichage ----------
 let S = null, accOpen = false, accIdx = null;
@@ -807,8 +828,6 @@ function renderDz(s) {
   $('radWarn').hidden = !on || st === 'ok';
   $('radWarn').textContent = st === 'none' ? tr('Zones de danger : données radars jamais importées (Admin → Zones de danger).', 'Danger zones: speed camera data never imported (Admin → Danger zones).')
     : tr('Zones de danger : données radars vérifiées il y a plus de 6 mois. À mettre à jour (Admin → Zones de danger).', 'Danger zones: speed camera data checked more than 6 months ago. Update it (Admin → Danger zones).');
-  $('dzHome').hidden = !(on && s.inDanger);
-  $('dzNav').hidden = !(on && s.inDanger);
 }
 $('bRadUp').onclick = async () => {
   $('bRadUp').disabled = true; $('radMsg').textContent = tr('Récupération en cours…', 'Downloading…');
@@ -823,7 +842,7 @@ $('radFile').onchange = async () => {
     let j;
     if (DEMO) j = { msg: tr('Démo : fichier non envoyé', 'Demo: file not sent') };
     else {
-      const r = await fetch('/api/radars/import', { method: 'POST', headers: { 'X-Pin': pin, 'Content-Type': 'text/csv' }, body: f });
+      const r = await fetch('/api/radars/import', { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'text/csv' }), body: f });
       j = await r.json(); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     }
     $('radMsg').textContent = j.msg;
@@ -842,10 +861,12 @@ async function loadRelay() {
   $('rLink').innerHTML = row(tr('État', 'State'), DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'), !ok && !DEMO)
     + row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
     + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'));
+  const relPair = DEMO ? tr('Associé le 08/12/2026 11:50', 'Paired on 08/12/2026 11:50') : '';
   try {
     const r = await api('/api/relay');
     $('rErr').textContent = '';
     const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
+    $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
     $('rApp').innerHTML = row('Version', 'v' + esc(r.version)) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
     const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
     $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
@@ -870,7 +891,8 @@ $('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
 $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) {} poll(); };
 
 $('demoBack').hidden = !DEMO;
-if (pin || DEMO || LOCAL) { $('home').hidden = false; poll(); } else showGate();
+store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
+if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
 })();
 </script>
 </body>

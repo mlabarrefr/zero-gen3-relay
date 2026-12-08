@@ -11,10 +11,25 @@ public class WebTest {
     Proto.apply(st, new Proto.Frame(3, s, true));
     byte[] l=new byte[40]; int odo=52260; l[0]=(byte)odo; l[1]=(byte)(odo>>8); l[38]=77; Proto.apply(st, new Proto.Frame(22, l, true));
     final byte[] page = Files.readAllBytes(Paths.get("assets/index.html"));
+    final Map<String,String> mem = new HashMap<String,String>();
+    final Access ac = new Access(new Access.Store(){ public String get(String k){return mem.get(k);} public void put(String k,String v){ if(v==null) mem.remove(k); else mem.put(k,v);} });
+    final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
     new WebServer(8080, new WebServer.Handler() {
+      public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f) {   // même logique que RelayService.authorize
+        if (!Access.hostOk(h.get("host"), ips)) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");
+        if (!path.startsWith("/api/") || path.equals("/api/pair")) return null;
+        Access.Verdict v = ac.check(f.getHostAddress(), f.isLoopbackAddress(), h.get("x-token"), h.get("x-app-token"), System.currentTimeMillis());
+        if (v.ok()) return null;
+        if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
+        return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}");
+      }
       public WebServer.Resp handle(String m, String path, Map<String,String> p, Map<String,String> h, InetAddress f) {
         if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
-        if (!(f != null && f.isLoopbackAddress()) && !"1234".equals(h.get("x-pin"))) return WebServer.Resp.json(401, "{\"error\":\"code\"}");   // même règle que RelayService
+        if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
+        if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
+          if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");
+          if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
+          return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}"); }
         if (path.equals("/api/state")) return WebServer.Resp.json(200, st.toJson(true));
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, "{\"version\":\"0.6.2\",\"appMode\":\"relay\",\"client\":\"iphone\",\"powerMode\":\"Plein régime (alimenté)\",\"phone\":\"samsung SM-G525F\",\"android\":\"14\",\"sdk\":34,\"batt\":81,\"plugged\":true,\"tempC\":46.2,\"wifiRssi\":-61,\"wifiLevel\":3,\"ips\":\"172.20.10.5\",\"relayUpMin\":74,\"phoneUpMin\":1510,\"bleLink\":\"Connectée\",\"bleConnected\":true,\"bleStuck\":false,\"bleRefused\":false,\"lastStatus\":1,\"maps\":\"11.150.0101\",\"setupOk\":7,\"setupTotal\":8,\"setupMissing\":[\"Accès aux données d'utilisation\"],\"now\":1}");
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));

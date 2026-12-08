@@ -21,8 +21,14 @@ public final class WebServer {
     }
 
     public interface Handler {
+        /** Contrôle d'accès, appelé AVANT la lecture du corps : null = accepté, sinon la réponse de refus. */
+        Resp authorize(String method, String path, Map<String, String> headers, InetAddress from);
         Resp handle(String method, String path, Map<String, String> params, Map<String, String> headers, InetAddress from);
     }
+
+    /** Connexions traitées en même temps (au-delà : refusées tout de suite) et file d'attente du système. */
+    static final int MAX_ACTIVE = 8, BACKLOG = 8;
+    private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(MAX_ACTIVE);
 
     private final int port;
     private final Handler handler;
@@ -36,10 +42,11 @@ public final class WebServer {
         new Thread(new Runnable() { public void run() {
             while (running) {
                 try {
-                    server = new ServerSocket(port);
+                    server = new ServerSocket(port, BACKLOG);
                     while (running) {
                         final Socket s = server.accept();
-                        new Thread(new Runnable() { public void run() { serve(s); } }).start();
+                        if (!slots.tryAcquire()) { try { s.close(); } catch (IOException ignored) {} continue; }   // saturation : refus immédiat
+                        new Thread(new Runnable() { public void run() { try { serve(s); } finally { slots.release(); } } }).start();
                     }
                 } catch (IOException e) {
                     if (running) try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
@@ -54,7 +61,7 @@ public final class WebServer {
 
     private void serve(Socket s) {
         try {
-            s.setSoTimeout(15000);
+            s.setSoTimeout(10000);
             InputStream in = new BufferedInputStream(s.getInputStream());
             String line = readLine(in);
             if (line == null) { s.close(); return; }
@@ -63,7 +70,9 @@ public final class WebServer {
             String method = rl[0], target = rl[1];
             Map<String, String> headers = new HashMap<String, String>();
             String h;
+            int nh = 0;
             while ((h = readLine(in)) != null && h.length() > 0) {
+                if (++nh > 64) { s.close(); return; }          // en-têtes anormalement nombreux
                 int c = h.indexOf(':');
                 if (c > 0) headers.put(h.substring(0, c).trim().toLowerCase(), h.substring(c + 1).trim());
             }
@@ -71,6 +80,10 @@ public final class WebServer {
             String path = target;
             int qm = target.indexOf('?');
             if (qm >= 0) { path = target.substring(0, qm); parseForm(target.substring(qm + 1), params); }
+            Resp deny;
+            try { deny = handler.authorize(method, path, headers, s.getInetAddress()); }
+            catch (Exception e) { deny = Resp.json(500, "{\"error\":\"erreur interne\"}"); }
+            if (deny != null) { write(s, deny); return; }       // refus avant toute lecture du corps
             int len = 0;
             try { len = Integer.parseInt(headers.containsKey("content-length") ? headers.get("content-length") : "0"); } catch (NumberFormatException ignored) {}
             String ctype = headers.containsKey("content-type") ? headers.get("content-type").toLowerCase(java.util.Locale.ROOT) : "";
@@ -83,19 +96,23 @@ public final class WebServer {
             }
             Resp r;
             try { r = handler.handle(method, path, params, headers, s.getInetAddress()); }
-            catch (Exception e) { r = Resp.json(500, "{\"error\":" + BikeState.q(String.valueOf(e)) + "}"); }
+            catch (Exception e) { r = Resp.json(500, "{\"error\":\"erreur interne\"}"); }   // détail jamais renvoyé à la page
             if (r == null) r = Resp.json(404, "{\"error\":\"introuvable\"}");
-            OutputStream out = s.getOutputStream();
-            String head = "HTTP/1.1 " + r.code + " " + (r.code == 200 ? "OK" : "Error") + "\r\n"
-                    + "Content-Type: " + r.type + "\r\nContent-Length: " + r.body.length + "\r\n"
-                    + "Cache-Control: no-store\r\nConnection: close\r\n\r\n";
-            out.write(head.getBytes(Proto.UTF8));
-            out.write(r.body);
-            out.flush();
+            write(s, r);
         } catch (Exception ignored) {
         } finally {
             try { s.close(); } catch (IOException ignored) {}
         }
+    }
+
+    private static void write(Socket s, Resp r) throws IOException {
+        OutputStream out = s.getOutputStream();
+        String head = "HTTP/1.1 " + r.code + " " + (r.code == 200 ? "OK" : "Error") + "\r\n"
+                + "Content-Type: " + r.type + "\r\nContent-Length: " + r.body.length + "\r\n"
+                + "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n";
+        out.write(head.getBytes(Proto.UTF8));
+        out.write(r.body);
+        out.flush();
     }
 
     static void parseForm(String q, Map<String, String> into) {

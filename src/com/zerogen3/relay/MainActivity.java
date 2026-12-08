@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         urlTxt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             copy(t("Adresse du relais", "Relay address"), urlTxt.getText().toString(), t("Adresse copiée", "Address copied")); } });
         ip.addView(urlTxt);
-        ip.addView(text(t("Puis saisir le code :", "Then enter the code:"), 14, false, Ui.MUT));
+        ip.addView(text(t("Puis saisir le code (une seule fois, pour associer le téléphone) :", "Then enter the code (once, to pair the phone):"), 14, false, Ui.MUT));
         pinTxt = text("····", 34, true, Ui.TXT);
         pinTxt.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
         pinTxt.setLetterSpacing(0.3f);
@@ -136,6 +136,26 @@ public class MainActivity extends Activity {
         wifiBox.addView(wifiHint);
         wifiBox.addView(Ui.button(this, t("Ouvrir les réglages Wi-Fi", "Open Wi-Fi settings"), true, new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)); } }));
         ip.addView(wifiBox);
+
+        // ---- Téléphone associé (jeton unique)
+        LinearLayout pc = Ui.card(this, col);
+        if (local) pc.setVisibility(View.GONE);
+        pc.addView(Ui.label(this, t("TÉLÉPHONE ASSOCIÉ", "PAIRED PHONE")));
+        pairTxt = text("", 14, false, Ui.TXT);
+        pc.addView(pairTxt);
+        bUnpair = Ui.button(this, t("Dissocier le téléphone…", "Unpair the phone…"), false, new View.OnClickListener() { public void onClick(View v) {
+            new AlertDialog.Builder(MainActivity.this)
+                .setTitle(t("Dissocier le téléphone ?", "Unpair the phone?"))
+                .setMessage(t("Le téléphone associé perd l'accès au relais. Le prochain appareil qui saisira le code sera associé à sa place.",
+                              "The paired phone loses access to the relay. The next device that enters the code will be paired instead."))
+                .setNegativeButton(t("Annuler", "Cancel"), null)
+                .setPositiveButton(t("Dissocier", "Unpair"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                    RelayService s = RelayService.instance; if (s != null) { s.unpair(); toast(t("Téléphone dissocié", "Phone unpaired")); } } })
+                .show();
+        } });
+        pc.addView(bUnpair);
+        pc.addView(text(t("Un seul téléphone a accès au relais. Pour en changer : le dissocier ici, puis saisir le code sur le nouveau.",
+                          "Only one phone can access the relay. To change it: unpair it here, then enter the code on the new one."), 12, false, Ui.MUT));
 
         // ---- Guidage en cours (affiché seulement pendant un guidage)
         navCard = Ui.card(this, col);
@@ -345,6 +365,11 @@ public class MainActivity extends Activity {
             p.btn.setVisibility(d && !w ? View.GONE : View.VISIBLE);
         }
         boolean all = ok == steps.length;
+        // téléphone associé
+        String pi = s.pairedInfo();
+        pairTxt.setText(pi.length() == 0 ? t("Aucun : le premier appareil qui saisira le code sera associé.", "None: the first device that enters the code will be paired.") : pi);
+        pairTxt.setTextColor(pi.length() == 0 ? Ui.WARN : Ui.TXT);
+        bUnpair.setVisibility(pi.length() == 0 ? View.GONE : View.VISIBLE);
         // données radars
         String rs = s.radarsState();
         long rat = s.prefs.getLong("radarsCheckedAt", 0);
@@ -397,6 +422,7 @@ public class MainActivity extends Activity {
         toast(msg);
     }
     static final int REQ_RADARS = 42;
+    private TextView pairTxt, bUnpair;
     private TextView radarsTxt;
 
     private void radarsUpdate() {

@@ -64,7 +64,7 @@ public class MotoActivity extends Activity {
     /** Langue, thème et unité de l'appli transmis à la page (réglés dans ⚙, pas dans la page). */
     private String home() {
         return "http://127.0.0.1:" + RelayService.PORT + "/?app=1&lang=" + (I18n.en ? "en" : "fr")
-            + "&theme=" + (Ui.dark ? "dark" : "light") + "&unit=" + (I18n.mph ? "mph" : "kmh") + "&size=" + I18n.size(this);
+            + "&theme=" + (Ui.dark ? "dark" : "light") + "&unit=" + (I18n.mph ? "mph" : "kmh") + "&size=" + I18n.size(this) + "&tok=" + RelayService.appToken(this);   // jeton interne de l'écran moto
     }
     private String loaded = "";
 

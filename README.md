@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.6.3
+# Zero Gen3 Relay (Android) – v0.6.4
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,16 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.6.4** (sécurité) :
+  - Un seul téléphone associé : le code est saisi une fois, le relais remet alors une clé d'accès (jeton) gardée par la page. Les autres appareils sont refusés, même avec le code. « Dissocier le téléphone » dans les Réglages Android pour en changer.
+  - Code et jeton uniquement en en-tête HTTP (plus de code en paramètre : bloque l'envoi de formulaires depuis une page web malveillante).
+  - Anti-forçage par adresse IP : délai croissant après 5 échecs (1 s, 2 s, 4 s… 60 s max), blocage 15 min après 20.
+  - En-tête Host limité aux adresses du relais, 127.0.0.1 et localhost (contre le rattachement DNS).
+  - L'écran moto de l'appli utilise un jeton interne : les autres applis du téléphone n'ont plus d'accès libre à l'API.
+  - Accès vérifié avant la lecture du corps des requêtes ; 8 connexions au plus en même temps ; 64 en-têtes au plus.
+  - Données radars : HTTPS obligatoire (redirections comprises), 4 Mo au plus. Erreurs internes plus renvoyées à la page.
+  - Démarrage automatique : seul l'événement système de démarrage est accepté.
+  - Bandeau « Zone de danger » retiré de l'iPhone (l'alerte reste sur le tableau de bord).
 - **v0.6.3** (zones de danger) :
   - Données Radars France (data.gouv.fr, Ministère de l'Intérieur) : « Récupérer maintenant » (fichier CSV le plus récent, par le partage de l'iPhone) ou « Importer un fichier », depuis la page (Admin) ou l'appli Android (Réglages). Aucun fichier intégré à l'APK.
   - Date de dernière vérification affichée ; en rouge et avertissement sur l'accueil au-delà de 6 mois. Étape de préparation n° 9 : manquante si jamais importées, avertissement si trop anciennes.

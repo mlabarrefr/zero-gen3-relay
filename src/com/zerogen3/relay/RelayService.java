@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080;
-    static final String VERSION = "0.6.3";
+    static final String VERSION = "0.6.4";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -105,6 +105,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         instance = this;
         prefs = getSharedPreferences("relay", MODE_PRIVATE);
         if (!prefs.contains("pin")) prefs.edit().putString("pin", String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000))).apply();
+        access = new Access(prefsStore(this));
         thread = new HandlerThread("relay"); thread.start();
         h = new Handler(thread.getLooper());
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -217,6 +218,55 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     }
 
     public String pin() { return prefs.getString("pin", "0000"); }
+
+    // ---------- Accès : téléphone associé (jeton unique), écran moto (jeton interne), anti-forçage ----------
+    Access access;
+    /** Secrets dans les préférences privées de l'appli (écriture immédiate). */
+    static Access.Store prefsStore(final Context c) {
+        final SharedPreferences sp = Checks.prefs(c);
+        return new Access.Store() {
+            public String get(String k) { return sp.getString(k, null); }
+            public void put(String k, String v) { if (v == null) sp.edit().remove(k).commit(); else sp.edit().putString(k, v).commit(); }
+        };
+    }
+    /** Jeton interne de l'écran moto (WebView sur 127.0.0.1), créé au besoin. */
+    static synchronized String appToken(Context c) {
+        SharedPreferences sp = Checks.prefs(c);
+        String t = sp.getString("appToken", null);
+        if (t == null) { t = new Access(prefsStore(c)).appToken(); }
+        return t;
+    }
+    /** Téléphone associé : « jamais », ou date d'association, dernière requête et adresse IP. */
+    String pairedInfo() {
+        if (!access.paired()) return "";
+        String seen = prefs.getString("devSeen", ""); int bar = seen.indexOf('|');
+        long at = 0; try { at = Long.parseLong(prefs.getString("devPairedAt", "0")); } catch (Exception ignored) {}
+        long last = 0; try { last = bar > 0 ? Long.parseLong(seen.substring(0, bar)) : 0; } catch (Exception ignored) {}
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE);
+        return I18n.t("Associé le ", "Paired on ") + f.format(new Date(at))
+            + (last > 0 ? I18n.t(" · dernière requête ", " · last request ") + f.format(new Date(last)) : "")
+            + (bar > 0 ? I18n.t(" · adresse ", " · address ") + seen.substring(bar + 1) : "");
+    }
+    void unpair() { access.unpair(); log("Téléphone dissocié : le prochain appareil qui saisit le code sera associé"); }
+
+    private java.util.Set<String> relayIpSet() {
+        java.util.Set<String> set = new java.util.HashSet<String>();
+        for (String x : ips().split(",\\s*")) if (x.length() > 0) set.add(x.trim());
+        return set;
+    }
+    private static WebServer.Resp deny(Access.Verdict v) {
+        if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
+        return WebServer.Resp.json(v.code, "{\"error\":" + BikeState.q(v.error) + "}");
+    }
+
+    @Override public WebServer.Resp authorize(String method, String path, Map<String, String> headers, InetAddress from) {
+        if (!Access.hostOk(headers.get("host"), relayIpSet())) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");   // rattachement DNS
+        if (!path.startsWith("/api/")) return null;              // la page elle-même
+        if (path.equals("/api/pair")) return "POST".equals(method) ? null : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+        boolean lo = from != null && from.isLoopbackAddress();
+        Access.Verdict v = access.check(from == null ? "?" : from.getHostAddress(), lo, headers.get("x-token"), headers.get("x-app-token"), System.currentTimeMillis());
+        return v.ok() ? null : deny(v);
+    }
     boolean limitOnDash() { return prefs.getBoolean("limitOnDash", true); }
     boolean avoidTolls() { return prefs.getBoolean("avoidTolls", true); }
     boolean avoidHighways() { return prefs.getBoolean("avoidHighways", true); }
@@ -454,10 +504,11 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         } catch (Exception e) { log("Zones de danger : fichier radars illisible (" + e.getMessage() + ")"); }
     }
 
-    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
+    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException { return readAll(in, 16 * 1024 * 1024); }
+    private static byte[] readAll(java.io.InputStream in, int max) throws java.io.IOException {
         java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
         byte[] buf = new byte[8192]; int n;
-        try { while ((n = in.read(buf)) > 0) b.write(buf, 0, n); } finally { in.close(); }
+        try { while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > max) throw new java.io.IOException("trop gros"); } } finally { in.close(); }
         return b.toByteArray();
     }
 
@@ -518,15 +569,18 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         return radarsMsg;
     }
 
+    static final int HTTP_MAX = 4 * 1024 * 1024;
     private static byte[] httpGet(String u) throws Exception {
         for (int hop = 0; hop < 5; hop++) {
+            if (!u.toLowerCase(Locale.ROOT).startsWith("https://")) throw new Exception(I18n.t("adresse non sécurisée refusée", "insecure address refused"));
             HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
             c.setConnectTimeout(10000); c.setReadTimeout(20000); c.setInstanceFollowRedirects(false);
             c.setRequestProperty("User-Agent", "ZeroGen3Relay/" + VERSION + " (usage personnel)");
             int code = c.getResponseCode();
             if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) { u = new URL(new URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
             if (code != 200) { c.disconnect(); throw new Exception("HTTP " + code); }
-            byte[] b = readAll(c.getInputStream()); c.disconnect();
+            if (c.getContentLength() > HTTP_MAX) { c.disconnect(); throw new Exception(I18n.t("fichier trop gros", "file too large")); }
+            byte[] b = readAll(c.getInputStream(), HTTP_MAX); c.disconnect();
             return b;
         }
         throw new Exception(I18n.t("trop de redirections", "too many redirects"));
@@ -758,9 +812,15 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     @Override public WebServer.Resp handle(String method, String path, Map<String, String> p, Map<String, String> headers, InetAddress from) {
         if (path.equals("/") || path.equals("/index.html")) return asset("index.html", "text/html; charset=utf-8");
         if (!path.startsWith("/api/")) return null;
-        String given = headers.containsKey("x-pin") ? headers.get("x-pin") : p.get("pin");
-        // la page affichée dans l'appli elle-même (usage local) n'a pas besoin du code
-        if (!(from != null && from.isLoopbackAddress()) && !pin().equals(given)) return WebServer.Resp.json(401, "{\"error\":\"code\"}");
+        if (path.equals("/api/pair")) {                          // association du téléphone (code saisi une fois)
+            String ip = from == null ? "?" : from.getHostAddress(); String[] out = new String[1];
+            Access.Verdict v = access.pair(ip, headers.get("x-pin"), pin(), System.currentTimeMillis(), out);
+            if (v.ok()) { log("Téléphone associé (adresse " + ip + ")"); return WebServer.Resp.json(200, "{\"ok\":true,\"token\":" + BikeState.q(out[0]) + "}"); }
+            if (v.code == 429 && "verrou".equals(v.error)) log("Association : trop d'essais depuis " + ip + ", bloqué " + (v.retryMs / 60000 + 1) + " min");
+            else if (v.code == 409) log("Association refusée (" + ip + ") : un téléphone est déjà associé");
+            else if (v.code == 401) log("Association refusée (" + ip + ") : code faux (" + access.failCount(ip) + " échecs)");
+            return deny(v);
+        }
 
         if (path.equals("/api/state")) {
             synchronized (st) { st.limitOnDash = limitOnDash(); st.avoidTolls = avoidTolls(); st.avoidHighways = avoidHighways(); st.version = VERSION;
@@ -868,6 +928,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             BikeState.kv(s, "lastStatus", st.lastStatus);
             BikeState.kv(s, "maps", maps);
         }
+        BikeState.kv(s, "paired", pairedInfo());
         BikeState.kv(s, "setupOk", Checks.SETUP_STEPS - miss.size()); BikeState.kv(s, "setupTotal", Checks.SETUP_STEPS);
         s.append("\"setupWarn\":[");
         if ("old".equals(radarsState())) s.append(BikeState.q(I18n.t("Données radars de plus de 6 mois : à mettre à jour", "Speed camera data older than 6 months: update it")));
