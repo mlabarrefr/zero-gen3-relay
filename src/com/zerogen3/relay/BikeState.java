@@ -38,6 +38,9 @@ public final class BikeState {
     public String relayIps = "", powerMode = "", version = "", appMode = "", client = "", dashUnit = "kmh";
     public int phoneBatt = -1; public float phoneTempC; public boolean phonePlugged;
     // Mesure des envois de guidage (case cochée dans Admin) et maintien réglé
+    // Zones de danger
+    public boolean dzOn = true, dzPn = true, dzHaz = true, dzCam, inDanger; public int[] dzLen = {4000, 2000, 500, 250};
+    public int radarsCount; public String radarsState = "none", radarsFileDate = "", radarsMsg = ""; public long radarsCheckedAt;
     public boolean measure; public int keepaliveSec = 8, mFramesMin, mBytesMin, mCreditsMin, mRepliesMin, mFramesTotal;
 
     public synchronized String toJson(boolean includeGps) {
@@ -60,6 +63,10 @@ public final class BikeState {
         kv(s, "navShown", navShown); kv(s, "speedLimit", speedLimit); kv(s, "limitOnDash", limitOnDash); kv(s, "avoidTolls", avoidTolls); kv(s, "avoidHighways", avoidHighways);
         kv(s, "relayIps", relayIps); kv(s, "powerMode", powerMode); kv(s, "version", version);
         kv(s, "appMode", appMode); kv(s, "client", client); kv(s, "dashUnit", dashUnit); kv(s, "navWaiting", navWaiting); kv(s, "navRetried", navRetried);
+        kv(s, "dzOn", dzOn); kv(s, "dzPn", dzPn); kv(s, "dzHaz", dzHaz); kv(s, "dzCam", dzCam); kv(s, "inDanger", inDanger);
+        s.append("\"dzLen\":[").append(dzLen[0]).append(',').append(dzLen[1]).append(',').append(dzLen[2]).append(',').append(dzLen[3]).append("],");
+        kv(s, "radarsCount", radarsCount); kv(s, "radarsState", radarsState); kv(s, "radarsFileDate", radarsFileDate);
+        kv(s, "radarsCheckedAt", radarsCheckedAt); kv(s, "radarsMsg", radarsMsg);
         kv(s, "measure", measure); kv(s, "keepaliveSec", keepaliveSec); kv(s, "mFramesMin", mFramesMin); kv(s, "mBytesMin", mBytesMin);
         kv(s, "mCreditsMin", mCreditsMin); kv(s, "mRepliesMin", mRepliesMin); kv(s, "mFramesTotal", mFramesTotal);
         kv(s, "phoneBatt", phoneBatt); kv(s, "phoneTempC", (double) phoneTempC); kv(s, "phonePlugged", phonePlugged);

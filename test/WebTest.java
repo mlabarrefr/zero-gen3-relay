@@ -4,7 +4,7 @@ public class WebTest {
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
   public static void main(String[] a) throws Exception {
     final BikeState st = new BikeState();
-    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41;
+    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none";
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04"), true));
     Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00"), true));
     byte[] s=new byte[72]; byte[] mk="Zero Motorcycles".getBytes(); System.arraycopy(mk,0,s,18,mk.length); s[35]='S'; s[53]=1; s[54]=1; s[55]=77; s[66]=13; s[68]=75;
@@ -17,8 +17,19 @@ public class WebTest {
         if (!(f != null && f.isLoopbackAddress()) && !"1234".equals(h.get("x-pin"))) return WebServer.Resp.json(401, "{\"error\":\"code\"}");   // même règle que RelayService
         if (path.equals("/api/state")) return WebServer.Resp.json(200, st.toJson(true));
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, "{\"version\":\"0.6.2\",\"appMode\":\"relay\",\"client\":\"iphone\",\"powerMode\":\"Plein régime (alimenté)\",\"phone\":\"samsung SM-G525F\",\"android\":\"14\",\"sdk\":34,\"batt\":81,\"plugged\":true,\"tempC\":46.2,\"wifiRssi\":-61,\"wifiLevel\":3,\"ips\":\"172.20.10.5\",\"relayUpMin\":74,\"phoneUpMin\":1510,\"bleLink\":\"Connectée\",\"bleConnected\":true,\"bleStuck\":false,\"bleRefused\":false,\"lastStatus\":1,\"maps\":\"11.150.0101\",\"setupOk\":7,\"setupTotal\":8,\"setupMissing\":[\"Accès aux données d'utilisation\"],\"now\":1}");
-        if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
+            for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
+            if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/history")) return WebServer.Resp.json(200, "[]");
+        if (path.equals("/api/radars/import")) {
+            String raw = p.get("_raw"); if (raw == null) return WebServer.Resp.json(400, "{\"error\":\"vide\"}");
+            try { Danger.Parsed d = Danger.parseRadarCsv(raw.getBytes(java.nio.charset.Charset.forName("ISO-8859-1")));
+                  synchronized (st) { st.radarsCount = d.pts.size(); st.radarsState = "ok"; st.radarsFileDate = "08/12/2026 (import)"; st.radarsCheckedAt = System.currentTimeMillis(); }
+                  System.out.println("IMPORT " + d.pts.size() + " sansVMA " + d.noVma);
+                  return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + d.pts.size() + " radars importés\"}"); }
+            catch (Exception e) { return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Fichier refusé : " + e.getMessage() + "\"}"); }
+        }
+        if (path.equals("/api/radars/update")) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Échec de la récupération : test hors ligne\"}");
         if (path.equals("/api/geocode")) return WebServer.Resp.json(200, "[{\"label\":\"1 Place de test, 33000 Bordeaux, France\",\"lat\":44.84,\"lon\":-0.57},{\"label\":\"1 Place de test, 75001 Paris, France\",\"lat\":48.86,\"lon\":2.34}]");
         if (path.equals("/api/nav/stop")) { synchronized(st){ st.navActive=false; } return WebServer.Resp.json(200,"{\"ok\":true,\"result\":\"display_only\",\"action\":\"no_button\"}"); }
         if (path.equals("/api/navigate")) { System.out.println("NAVIGATE " + p); synchronized(st){ st.navActive=true; st.navSource="Google Maps"; st.navManeuver=6; st.navDistM=250; st.navNext="Rue exemple"; st.navDestLabel=p.get("label"); } return WebServer.Resp.json(200,"{\"ok\":true}"); }

@@ -73,10 +73,13 @@ public final class WebServer {
             if (qm >= 0) { path = target.substring(0, qm); parseForm(target.substring(qm + 1), params); }
             int len = 0;
             try { len = Integer.parseInt(headers.containsKey("content-length") ? headers.get("content-length") : "0"); } catch (NumberFormatException ignored) {}
-            if (len > 0 && len < 65536) {
+            String ctype = headers.containsKey("content-type") ? headers.get("content-type").toLowerCase(java.util.Locale.ROOT) : "";
+            boolean form = ctype.length() == 0 || ctype.startsWith("application/x-www-form-urlencoded");
+            if (len > 0 && len < (form ? 65536 : 4 * 1024 * 1024)) {
                 byte[] body = new byte[len]; int off = 0;
                 while (off < len) { int n = in.read(body, off, len - off); if (n < 0) break; off += n; }
-                parseForm(new String(body, 0, off, Proto.UTF8), params);
+                if (form) parseForm(new String(body, 0, off, Proto.UTF8), params);
+                else params.put("_raw", new String(body, 0, off, java.nio.charset.Charset.forName("ISO-8859-1")));   // fichier envoyé tel quel (octets conservés)
             }
             Resp r;
             try { r = handler.handle(method, path, params, headers, s.getInetAddress()); }

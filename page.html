@@ -46,6 +46,9 @@
   .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
   .round svg { margin:0 !important; vertical-align:0 !important; color:currentColor !important; }
   .round.ok { background:var(--okBg); color:var(--ok); }
+  .dzBan { background:var(--err); color:#fff; font-size:20px; font-weight:700; text-align:center; letter-spacing:.02em; }
+  .dzRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
+  .dzRow select { width:auto; min-width:96px; }
   .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
   .rl > div { display:flex; justify-content:space-between; gap:12px; }
   .rl > div > span:first-child { color:var(--mut); }
@@ -92,6 +95,8 @@
     </div>
   </div>
 
+  <div id="radWarn" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
+  <div id="dzHome" hidden class="card dzBan" data-en="Danger zone">Zone de danger</div>
   <div id="stuck" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
   <div id="gaugeBox">
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
@@ -154,6 +159,7 @@
     <span class="disp" style="font-size:22px">GPS</span>
     <button id="bNavBack" class="sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
   </div>
+  <div id="dzNav" hidden class="card dzBan" data-en="Danger zone">Zone de danger</div>
   <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
     <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <div id="navNowBig" style="font-size:15px">–</div>
@@ -268,6 +274,28 @@
     <div class="k" data-en="Test a pictogram on the dashboard (30 s)">Test d'un pictogramme sur le tableau de bord (30 s)</div>
     <select id="tMan"></select>
     <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
+  </div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
+    <div class="seg" id="segDz"><button data-v="1" data-en="On">Activées</button><button data-v="0" data-en="Off">Désactivées</button></div>
+    <div style="font-size:14px; font-weight:600" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div>
+    <div id="radStat" class="sub"></div>
+    <div class="row">
+      <button id="bRadUp" class="sec" data-en="Download now">Récupérer maintenant</button>
+      <button id="bRadImp" class="sec" data-en="Import a file">Importer un fichier</button>
+    </div>
+    <input id="radFile" type="file" accept=".csv,text/csv,text/plain" hidden>
+    <div id="radMsg" class="sub"></div>
+    <div class="sub" data-en="Keeping the data up to date is your responsibility: a warning appears after 6 months. Speed cameras are never shown: only a zone around them.">Tu restes responsable de la mise à jour : un avertissement apparaît au-delà de 6 mois. Les radars ne sont jamais affichés : seulement une zone autour.</div>
+    <div style="font-size:14px; font-weight:600" data-en="OpenStreetMap data">Données OpenStreetMap</div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzPn" type="checkbox" style="width:auto"> <span data-en="Level crossings">Passages à niveau</span></label>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzHaz" type="checkbox" style="width:auto"> <span data-en="Reported hazards (bends, junctions…)">Dangers signalés (virages, carrefours…)</span></label>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzCam" type="checkbox" style="width:auto"> <span data-en="OpenStreetMap speed cameras, as zones (complements the national file)">Radars OpenStreetMap, en zones (complète le fichier national)</span></label>
+    <div style="font-size:14px; font-weight:600" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div>
+    <div class="dzRow"><span>130 / 110</span><select id="dzLen0"></select></div>
+    <div class="dzRow"><span>90 / 80</span><select id="dzLen1"></select></div>
+    <div class="dzRow"><span>70 / 50</span><select id="dzLen2"></select></div>
+    <div class="dzRow"><span data-en="Below 50">Moins de 50</span><select id="dzLen3"></select></div>
+    <div class="sub" data-en="Speed camera without a speed in the file (red lights, level crossings…) and OpenStreetMap data: length of the current road (from its speed limit), otherwise 70 / 50. Zones apply in both directions.">Radar sans vitesse dans le fichier (feux rouges, passages à niveau…) et données OpenStreetMap : longueur de la route actuelle (selon sa limite), sinon 70 / 50. Les zones valent dans les deux sens.</div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div>
     <div class="sub" data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
@@ -391,10 +419,12 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
+  dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
+  radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
   measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41 };
 const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
-  maps: '11.150.0101', setupOk: 7, setupTotal: 8, setupMissing: ['Accès aux données d\u2019utilisation'] };
+  maps: '11.150.0101', setupOk: 8, setupTotal: 9, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupMissing: ['Accès aux données d\u2019utilisation'] };
 const demoHist = [{ label: '1 place de la Bourse, 33000 Bordeaux', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
   { label: 'Dune du Pilat, 33115 La Teste-de-Buch', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
 async function demoApi(path, form) {
@@ -411,7 +441,8 @@ async function demoApi(path, form) {
   if (path === '/api/history/delete') { if (form.all === '1') demoHist.length = 0; else demoHist.splice(+form.i, 1); return demoHist; }
   if (path === '/api/nav/stop') { demo.navActive = false; return { ok: true, result: 'stopped', action: 'clicked' }; }
   if (path === '/api/relay') return demoRelay;
-  if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
+  if (path === '/api/radars/update') { demo.radarsState = 'ok'; demo.radarsCheckedAt = Date.now(); return { ok: true, msg: tr('Démo : déjà à jour (fichier du 30/12/2025, 3309 radars)', 'Demo: already up to date') }; }
+  if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k.startsWith('dzLen')) demo.dzLen[+k.slice(5)] = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
   return { ok: true };
 }
 async function api(path, form) {
@@ -436,6 +467,7 @@ function render(s) {
   $('link').hidden = LOCAL;
   $('bikeName').textContent = s.model || '—';
   $('stuck').hidden = !s.bikeStuck;
+  renderDz(s);
   $('state').textContent = s.connected ? tr('Connectée', 'Connected') : (s.released ? tr('Libérée', 'Released') : tr('Non connectée', 'Not connected'));
   $('bState').classList.toggle('on', !!s.connected);
   $('admLink').textContent = linkTxt(s.link);
@@ -748,6 +780,57 @@ $('bCapture').onclick = async () => { $('capMsg').textContent = '…';
   catch (e) { $('capMsg').textContent = e.message; } };
 $('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value, dist: 250, next: tr('Test relais', 'Relay test'), dest: 12000, eta: 18 }); } catch (e) {} poll(); };
 
+// ---------- Zones de danger ----------
+const DZ_CHOICES = [4000, 3000, 2000, 1000, 500, 250];
+const lenTxt = m => m >= 1000 ? (m / 1000) + ' km' : m + ' m';
+for (let i = 0; i < 4; i++) {
+  const sel = $('dzLen' + i);
+  sel.innerHTML = DZ_CHOICES.map(v => `<option value="${v}">${lenTxt(v)}</option>`).join('');
+  sel.onchange = async () => { try { await api('/api/setting', { ['dzLen' + i]: sel.value }); } catch (e) {} poll(); };
+}
+['dzPn', 'dzHaz', 'dzCam'].forEach(k => { $(k).onchange = async () => { try { await api('/api/setting', { [k]: $(k).checked ? '1' : '0' }); } catch (e) {} poll(); }; });
+$('segDz').querySelectorAll('button').forEach(b => { b.onclick = async () => {
+  $('segDz').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  try { await api('/api/setting', { dzOn: b.dataset.v }); } catch (e) {} poll(); }; });
+function renderDz(s) {
+  const on = s.dzOn !== false;
+  $('segDz').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === on));
+  ['dzPn', 'dzHaz', 'dzCam'].forEach(k => { if (document.activeElement !== $(k)) $(k).checked = !!s[k]; });
+  (s.dzLen || [4000, 2000, 500, 250]).forEach((v, i) => { const sel = $('dzLen' + i); if (document.activeElement !== sel) sel.value = String(v); });
+  const st = s.radarsState || 'none';
+  const chk = s.radarsCheckedAt ? new Date(s.radarsCheckedAt).toLocaleDateString(EN ? 'en-GB' : 'fr-FR') : '';
+  $('radStat').textContent = st === 'none' ? tr('Jamais importées : zones radar inactives', 'Never imported: speed camera zones inactive')
+    : tr(`Dernière vérification : ${chk} · fichier du ${s.radarsFileDate} · ${s.radarsCount} radars`, `Last check: ${chk} · file dated ${s.radarsFileDate} · ${s.radarsCount} cameras`)
+      + (st === 'old' ? tr(' · plus de 6 mois, à mettre à jour', ' · older than 6 months, update it') : '');
+  $('radStat').style.color = st === 'ok' ? '' : 'var(--err)';
+  // avertissement sur l'accueil : données absentes ou vieilles (zones activées)
+  $('radWarn').hidden = !on || st === 'ok';
+  $('radWarn').textContent = st === 'none' ? tr('Zones de danger : données radars jamais importées (Admin → Zones de danger).', 'Danger zones: speed camera data never imported (Admin → Danger zones).')
+    : tr('Zones de danger : données radars vérifiées il y a plus de 6 mois. À mettre à jour (Admin → Zones de danger).', 'Danger zones: speed camera data checked more than 6 months ago. Update it (Admin → Danger zones).');
+  $('dzHome').hidden = !(on && s.inDanger);
+  $('dzNav').hidden = !(on && s.inDanger);
+}
+$('bRadUp').onclick = async () => {
+  $('bRadUp').disabled = true; $('radMsg').textContent = tr('Récupération en cours…', 'Downloading…');
+  try { const r = await api('/api/radars/update', { go: '1' }); $('radMsg').textContent = r.msg; } catch (e) { $('radMsg').textContent = tr('Échec : ', 'Failed: ') + e.message; }
+  $('bRadUp').disabled = false; poll();
+};
+$('bRadImp').onclick = () => $('radFile').click();
+$('radFile').onchange = async () => {
+  const f = $('radFile').files[0]; if (!f) return;
+  $('radMsg').textContent = tr('Envoi du fichier…', 'Sending the file…');
+  try {
+    let j;
+    if (DEMO) j = { msg: tr('Démo : fichier non envoyé', 'Demo: file not sent') };
+    else {
+      const r = await fetch('/api/radars/import', { method: 'POST', headers: { 'X-Pin': pin, 'Content-Type': 'text/csv' }, body: f });
+      j = await r.json(); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    }
+    $('radMsg').textContent = j.msg;
+  } catch (e) { $('radMsg').textContent = tr('Échec : ', 'Failed: ') + e.message; }
+  $('radFile').value = ''; poll();
+};
+
 // ---------- Écran Relais ----------
 let relTimer = null;
 const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' style="color:var(--err)"' : ''}>${v}</span></div>`;
@@ -773,7 +856,8 @@ async function loadRelay() {
     $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
       + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
     $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
-      + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('');
+      + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
+      + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
     $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
   } catch (e) { if (e.message !== 'code') $('rErr').textContent = tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'); }
   relTimer = setTimeout(loadRelay, 5000);

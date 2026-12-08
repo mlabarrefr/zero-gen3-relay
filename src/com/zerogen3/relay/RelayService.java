@@ -27,6 +27,11 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.service.notification.StatusBarNotification;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.Inet4Address;
@@ -50,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080;
-    static final String VERSION = "0.6.2";
+    static final String VERSION = "0.6.3";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -65,7 +70,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     private WebServer web;
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifiLock;
-    private SharedPreferences prefs;
+    SharedPreferences prefs;
     private final LinkedList<String> logs = new LinkedList<String>();
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private int tick;
@@ -119,6 +124,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (b != null) readBattery(b);
         ble.start();
+        net.execute(new Runnable() { public void run() { loadRadars(); } });
         web = new WebServer(PORT, this);
         web.start();
         h.post(new Runnable() { public void run() { applyMode(computeMode()); } });
@@ -318,7 +324,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             }
         }
         if (ready) sendNavIfActive();
-        if (mode == MODE_FULL) maybeFetchLimit();
+        if (mode == MODE_FULL) { maybeFetchLimit(); dangerTick(); }
         synchronized (st) {
             st.relayIps = ips();
             boolean fresh = limitKmh > 0 && System.currentTimeMillis() - limitAt < 90000;
@@ -415,6 +421,174 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         } });
     }
 
+    // ---------- Zones de danger (fichier national des radars + OpenStreetMap) ----------
+    static final long RADARS_OLD_MS = 183L * 24 * 3600 * 1000;   // 6 mois
+    static final String RADARS_API = "https://www.data.gouv.fr/api/1/datasets/liste-des-radars-fixes-en-france/";
+    private volatile List<Danger.Pt> radars = null, osmPts = null;
+    private volatile boolean dangerNow;
+    private double osmQLat, osmQLon; private long osmQAt; private boolean osmFailed;
+    private volatile String radarsMsg = "";
+
+    boolean dzOn() { return prefs.getBoolean("dzOn", true); }
+    int[] dzLen() {
+        int[] l = new int[4];
+        for (int i = 0; i < 4; i++) l[i] = prefs.getInt("dzLen" + i, Danger.DEFAULT_LEN[i]);
+        return l;
+    }
+    /** État des données radars : « none » (jamais importées), « old » (vérifiées il y a plus de 6 mois), « ok ». */
+    String radarsState() {
+        long at = prefs.getLong("radarsCheckedAt", 0);
+        if (prefs.getInt("radarsCount", 0) <= 0 || at == 0) return "none";
+        return System.currentTimeMillis() - at > RADARS_OLD_MS ? "old" : "ok";
+    }
+    private java.io.File radarsFile() { return new java.io.File(getFilesDir(), "radars.csv"); }
+
+    private void loadRadars() {
+        java.io.File f = radarsFile();
+        if (!f.exists()) { log("Zones de danger : données radars jamais importées"); return; }
+        try {
+            Danger.Parsed p = Danger.parseRadarCsv(readAll(new java.io.FileInputStream(f)));
+            radars = p.pts;
+            log("Zones de danger : " + p.pts.size() + " radars chargés (fichier du " + prefs.getString("radarsFileDate", "?") + ")"
+                + ("old".equals(radarsState()) ? " — vérification de plus de 6 mois, à mettre à jour" : ""));
+        } catch (Exception e) { log("Zones de danger : fichier radars illisible (" + e.getMessage() + ")"); }
+    }
+
+    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192]; int n;
+        try { while ((n = in.read(buf)) > 0) b.write(buf, 0, n); } finally { in.close(); }
+        return b.toByteArray();
+    }
+
+    /** Enregistre un fichier radars déjà lu : copie locale, préférences, journal. */
+    private String storeRadars(byte[] data, Danger.Parsed p, String fileDate, String src) throws java.io.IOException {
+        java.io.FileOutputStream o = new java.io.FileOutputStream(radarsFile());
+        try { o.write(data); } finally { o.close(); }
+        radars = p.pts;
+        prefs.edit().putLong("radarsCheckedAt", System.currentTimeMillis()).putInt("radarsCount", p.pts.size())
+            .putString("radarsFileDate", fileDate).putString("radarsSrc", src).apply();
+        String m = I18n.t(p.pts.size() + " radars importés (fichier du " + fileDate + ")", p.pts.size() + " speed cameras imported (file dated " + fileDate + ")")
+            + (p.noVma > 0 ? I18n.t(" ; " + p.noVma + " sans vitesse : longueur selon la route", "; " + p.noVma + " without speed: length from the road") : "");
+        log("Zones de danger : " + m + " — source " + src);
+        return m;
+    }
+
+    /** Récupération des données Radars France sur data.gouv.fr (fichier CSV le plus récent). Appel bloquant : hors du fil principal. */
+    String radarsUpdate() {
+        try {
+            JSONObject ds = new JSONObject(new String(httpGet(RADARS_API), "UTF-8"));
+            JSONArray res = ds.optJSONArray("resources");
+            String url = null, date = "", title = "";
+            for (int i = 0; res != null && i < res.length(); i++) {
+                JSONObject r = res.getJSONObject(i);
+                String u = r.optString("url"), fmt = r.optString("format").toLowerCase(Locale.ROOT);
+                if (!fmt.equals("csv") && !u.toLowerCase(Locale.ROOT).endsWith(".csv")) continue;
+                String d = r.optString("last_modified", r.optString("created_at", ""));
+                if (url == null || d.compareTo(date) > 0) { url = u; date = d; title = r.optString("title"); }
+            }
+            if (url == null) throw new Exception(I18n.t("aucun fichier CSV dans le jeu de données", "no CSV file in the dataset"));
+            String fileDate = date.length() >= 10 ? date.substring(8, 10) + "/" + date.substring(5, 7) + "/" + date.substring(0, 4) : date;
+            if (fileDate.equals(prefs.getString("radarsFileDate", "")) && radars != null) {
+                prefs.edit().putLong("radarsCheckedAt", System.currentTimeMillis()).apply();
+                radarsMsg = I18n.t("Déjà à jour (fichier du " + fileDate + ", " + radars.size() + " radars)", "Already up to date (file dated " + fileDate + ", " + radars.size() + " cameras)");
+                log("Zones de danger : vérification faite, " + radarsMsg);
+                return radarsMsg;
+            }
+            byte[] data = httpGet(url);
+            Danger.Parsed p = Danger.parseRadarCsv(data);
+            radarsMsg = storeRadars(data, p, fileDate, "data.gouv.fr (" + title + ")");
+        } catch (Exception e) {
+            radarsMsg = I18n.t("Échec de la récupération : ", "Download failed: ") + e.getMessage()
+                + I18n.t(" (internet par le partage de l'iPhone nécessaire ; sinon importer le fichier)", " (internet through the iPhone hotspot needed; otherwise import the file)");
+            log("Zones de danger : " + radarsMsg);
+        }
+        return radarsMsg;
+    }
+
+    /** Import manuel du CSV envoyé depuis la page (ou un autre téléphone). */
+    String radarsImport(byte[] data) {
+        try {
+            Danger.Parsed p = Danger.parseRadarCsv(data);
+            radarsMsg = storeRadars(data, p, new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(new Date()) + I18n.t(" (import)", " (import)"), I18n.t("fichier importé", "imported file"));
+        } catch (Exception e) {
+            radarsMsg = I18n.t("Fichier refusé : ", "File rejected: ") + e.getMessage();
+            log("Zones de danger : " + radarsMsg);
+        }
+        return radarsMsg;
+    }
+
+    private static byte[] httpGet(String u) throws Exception {
+        for (int hop = 0; hop < 5; hop++) {
+            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            c.setConnectTimeout(10000); c.setReadTimeout(20000); c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("User-Agent", "ZeroGen3Relay/" + VERSION + " (usage personnel)");
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) { u = new URL(new URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
+            if (code != 200) { c.disconnect(); throw new Exception("HTTP " + code); }
+            byte[] b = readAll(c.getInputStream()); c.disconnect();
+            return b;
+        }
+        throw new Exception(I18n.t("trop de redirections", "too many redirects"));
+    }
+
+    /** Toutes les 5 s, contact mis : zone de danger ou non, et rafraîchissement des points OpenStreetMap (tous les 2 km). */
+    private void dangerTick() {
+        boolean on = dzOn(), was = dangerNow, now = false;
+        if (on) {
+            double lat, lon; long t = System.currentTimeMillis();
+            boolean have = false;
+            if (t - phoneFixAt < 20000) { lat = phoneLat; lon = phoneLon; have = true; }
+            else synchronized (st) { lat = st.lat; lon = st.lon; have = st.gpsValid && t - st.lastLive < 20000; }
+            if (have) {
+                int road; synchronized (st) { road = st.speedLimit; }
+                int[] len = dzLen();
+                now = Danger.inZone(radars, lat, lon, road, len) || Danger.inZone(osmPts, lat, lon, road, len);
+                maybeFetchOsmDanger(lat, lon);
+            }
+        }
+        dangerNow = now;
+        synchronized (st) { st.inDanger = now; }
+        if (now != was) { log(now ? "Entrée dans une zone de danger" : "Sortie de la zone de danger"); sendNavIfActive(); }
+    }
+
+    private void maybeFetchOsmDanger(double lat, double lon) {
+        final boolean pn = prefs.getBoolean("dzPn", true), hz = prefs.getBoolean("dzHaz", true), cam = prefs.getBoolean("dzCam", false);
+        if (!pn && !hz && !cam) { osmPts = null; return; }
+        long t = System.currentTimeMillis();
+        if (osmQAt > 0 && (osmFailed ? t - osmQAt < 60000 : (t - osmQAt < 60000 || SpeedLimit.dist(lat, lon, osmQLat, osmQLon) < 2000))) return;
+        osmQAt = t; osmQLat = lat; osmQLon = lon;
+        final double qa = lat, qo = lon;
+        net.execute(new Runnable() { public void run() {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(SpeedLimitFetcher.ENDPOINT).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(20000);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("User-Agent", "ZeroGen3Relay/" + VERSION + " (usage personnel)");
+                c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+                java.io.OutputStream o = c.getOutputStream();
+                o.write(("data=" + java.net.URLEncoder.encode(Danger.overpassQuery(qa, qo, 6000, pn, hz, cam), "UTF-8")).getBytes("UTF-8"));
+                o.close();
+                if (c.getResponseCode() != 200) throw new Exception("Overpass HTTP " + c.getResponseCode());
+                JSONArray els = new JSONObject(new String(readAll(c.getInputStream()), "UTF-8")).optJSONArray("elements");
+                c.disconnect();
+                List<Danger.Pt> l = new ArrayList<Danger.Pt>();
+                for (int i = 0; els != null && i < els.length(); i++) {
+                    JSONObject e = els.getJSONObject(i); JSONObject tg = e.optJSONObject("tags");
+                    if (!e.has("lat")) continue;
+                    int k = tg == null ? Danger.K_HAZARD : tg.has("railway") ? Danger.K_PN : "speed_camera".equals(tg.optString("highway")) ? Danger.K_OSM_CAM : Danger.K_HAZARD;
+                    l.add(new Danger.Pt(e.getDouble("lat"), e.getDouble("lon"), -1, k));
+                }
+                osmPts = l;
+                if (osmFailed) log("Zones de danger OpenStreetMap : de nouveau disponibles");
+                osmFailed = false;
+            } catch (Exception e) {
+                if (!osmFailed) log("Zones de danger OpenStreetMap indisponibles : " + e.getMessage() + " (nouvel essai toutes les 60 s)");
+                osmFailed = true;
+            }
+        } });
+    }
+
     // ---------- Navigation ----------
     void onNavUpdate(MapsDecoder.Result r) {
         synchronized (st) {
@@ -492,7 +666,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (r == null) { h.removeCallbacks(navKick); lastNavKey = null; return; }
         if (!ble.isReady()) return;
         if (ble.queued("Navigation")) { h.removeCallbacks(navKick); h.postDelayed(navKick, 500); return; }
-        String text = SpeedLimit.prefix(lim, r.next, I18n.en, I18n.mph);
+        String text = SpeedLimit.layout(lim, r.next, dangerNow ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
         byte[] payload = Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta);
         byte[] key = java.util.Arrays.copyOf(payload, payload.length - 1);   // les secondes de l'heure d'arrivée ne comptent pas comme un changement
         long now = SystemClock.elapsedRealtime(), keep = keepaliveSec() * 1000L;
@@ -591,7 +765,10 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (path.equals("/api/state")) {
             synchronized (st) { st.limitOnDash = limitOnDash(); st.avoidTolls = avoidTolls(); st.avoidHighways = avoidHighways(); st.version = VERSION;
                 st.appMode = Checks.mode(this); st.client = Checks.client(this); st.dashUnit = I18n.mph ? "mph" : "kmh";
-                st.measure = measure(); st.keepaliveSec = keepaliveSec(); }
+                st.measure = measure(); st.keepaliveSec = keepaliveSec();
+                st.dzOn = dzOn(); st.dzPn = prefs.getBoolean("dzPn", true); st.dzHaz = prefs.getBoolean("dzHaz", true); st.dzCam = prefs.getBoolean("dzCam", false);
+                st.dzLen = dzLen(); st.radarsCount = radars == null ? 0 : radars.size(); st.radarsState = radarsState();
+                st.radarsFileDate = prefs.getString("radarsFileDate", ""); st.radarsCheckedAt = prefs.getLong("radarsCheckedAt", 0); st.radarsMsg = radarsMsg; }
             return WebServer.Resp.json(200, st.toJson(true));
         }
         if (path.equals("/api/log")) {
@@ -601,6 +778,12 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (path.equals("/api/history") && !"POST".equals(method)) return WebServer.Resp.json(200, history().toString());
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, relayInfo());
+        if (path.equals("/api/radars/update") && "POST".equals(method)) return msgJson(radarsUpdate());
+        if (path.equals("/api/radars/import") && "POST".equals(method)) {
+            String raw = p.get("_raw");
+            if (raw == null || raw.length() == 0) return WebServer.Resp.json(400, "{\"error\":" + BikeState.q(I18n.t("fichier vide ou trop gros (4 Mo max)", "empty or too large file (4 MB max)")) + "}");
+            return msgJson(radarsImport(raw.getBytes(java.nio.charset.Charset.forName("ISO-8859-1"))));
+        }
         if (!"POST".equals(method)) return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
         if (path.equals("/api/refresh")) {
             ble.send(Proto.request(Proto.T_STATUS), "Status"); ble.send(Proto.request(Proto.T_LIVE), "LiveData");
@@ -610,7 +793,13 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (path.equals("/api/release")) { userRelease(); return ok(); }
         if (path.equals("/api/resume")) { userResume(); return ok(); }
         if (path.equals("/api/setting")) {
-            for (String k : new String[]{"limitOnDash", "avoidTolls", "avoidHighways", "navMeasure"})
+            for (int i = 0; i < 4; i++) if (p.containsKey("dzLen" + i)) {
+                int v = num(p.get("dzLen" + i), Danger.DEFAULT_LEN[i]); boolean okv = false;
+                for (int c : Danger.LEN_CHOICES) if (c == v) okv = true;
+                if (okv) prefs.edit().putInt("dzLen" + i, v).apply();
+            }
+            for (String k : new String[]{"dzOn", "dzPn", "dzHaz", "dzCam"}) if (p.containsKey(k)) { osmQAt = 0; }
+            for (String k : new String[]{"limitOnDash", "avoidTolls", "avoidHighways", "navMeasure", "dzOn", "dzPn", "dzHaz", "dzCam"})
                 if (p.containsKey(k)) prefs.edit().putBoolean(k, "1".equals(p.get(k))).apply();
             if (p.containsKey("navKeepalive")) {
                 int k = num(p.get("navKeepalive"), 8);
@@ -680,11 +869,16 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             BikeState.kv(s, "maps", maps);
         }
         BikeState.kv(s, "setupOk", Checks.SETUP_STEPS - miss.size()); BikeState.kv(s, "setupTotal", Checks.SETUP_STEPS);
+        s.append("\"setupWarn\":[");
+        if ("old".equals(radarsState())) s.append(BikeState.q(I18n.t("Données radars de plus de 6 mois : à mettre à jour", "Speed camera data older than 6 months: update it")));
+        s.append("],");
         s.append("\"setupMissing\":[");
         for (int i = 0; i < miss.size(); i++) { if (i > 0) s.append(','); s.append(BikeState.q(miss.get(i))); }
         s.append("],\"now\":").append(System.currentTimeMillis()).append('}');
         return s.toString();
     }
+
+    private static WebServer.Resp msgJson(String m) { return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":" + BikeState.q(m) + "}"); }
 
     private static int num(String s, int d) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return d; } }
     private static WebServer.Resp ok() { return WebServer.Resp.json(200, "{\"ok\":true}"); }

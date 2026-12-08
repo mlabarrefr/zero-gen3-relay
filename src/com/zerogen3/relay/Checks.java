@@ -120,7 +120,8 @@ final class Checks {
         if (!usageOk(c)) m.add(I18n.t("Accès aux données d'utilisation", "Usage access"));
         if (dimWanted(c) && !writeSettingsOk(c)) m.add(I18n.t("Modifier les paramètres système", "Modify system settings"));
         if (!local && firstIp().length() == 0) m.add(I18n.t("Wi-Fi", "Wi-Fi"));
+        if (c.getSharedPreferences("relay", Context.MODE_PRIVATE).getInt("radarsCount", 0) <= 0) m.add(I18n.t("Données Radars France (jamais importées)", "France speed camera data (never imported)"));
         return m;
     }
-    static final int SETUP_STEPS = 8;
+    static final int SETUP_STEPS = 9;
 }

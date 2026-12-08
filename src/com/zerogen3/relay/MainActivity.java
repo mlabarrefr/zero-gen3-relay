@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
         Step(String title, String help) { this.title = title; this.help = help; }
         abstract boolean done();
         abstract void fix();
+        boolean warn() { return false; }      // fait, mais à reprendre (affiché en orange, compté comme fait)
+        String action() { return t("Autoriser", "Allow"); }
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -210,8 +212,31 @@ public class MainActivity extends Activity {
                      iphone ? t("Partage de connexion de l'iPhone", "iPhone Personal Hotspot") : t("Point d'accès du téléphone client", "Client phone hotspot")) {
                 boolean done() { if (local) return true; return Checks.firstIp().length() > 0; }
                 void fix() { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)); } },
+            new Step(t("Données Radars France", "France speed camera data"), t("Pour les zones de danger : à récupérer (data.gouv.fr), puis à vérifier tous les 6 mois",
+                                                                               "For danger zones: download them (data.gouv.fr), then check every 6 months")) {
+                boolean done() { RelayService s = RelayService.instance; return s != null && !"none".equals(s.radarsState()); }
+                boolean warn() { RelayService s = RelayService.instance; return s != null && "old".equals(s.radarsState()); }
+                String action() { return t("Récupérer", "Download"); }
+                void fix() { radarsUpdate(); } },
         };
         for (int i = 0; i < steps.length; i++) addStep(i + 1, steps[i]);
+
+        // ---- Zones de danger : données Radars France
+        LinearLayout dz = Ui.card(this, col);
+        dz.addView(Ui.label(this, t("ZONES DE DANGER", "DANGER ZONES")));
+        dz.addView(text(t("Source : récupération des données Radars France (data.gouv.fr, Ministère de l'Intérieur)", "Source: France speed camera data (data.gouv.fr, French Ministry of the Interior)"), 14, true, Ui.TXT));
+        radarsTxt = text("", 13, false, Ui.MUT);
+        dz.addView(radarsTxt);
+        LinearLayout dzr = Ui.hbox(this);
+        LinearLayout.LayoutParams d1 = new LinearLayout.LayoutParams(0, -2, 1); d1.setMargins(0, 0, dp(8), 0);
+        dzr.addView(Ui.button(this, t("Récupérer maintenant", "Download now"), true, new View.OnClickListener() { public void onClick(View v) { radarsUpdate(); } }), d1);
+        dzr.addView(Ui.button(this, t("Importer un fichier", "Import a file"), false, new View.OnClickListener() { public void onClick(View v) {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            try { startActivityForResult(i, REQ_RADARS); } catch (Exception e) { toast(t("Sélecteur de fichiers indisponible", "File picker unavailable")); }
+        } }), new LinearLayout.LayoutParams(0, -2, 1));
+        dz.addView(dzr);
+        dz.addView(text(t("Tu restes responsable de la mise à jour : la ligne passe en rouge au-delà de 6 mois. Les réglages des zones se font sur la page (Admin).",
+                          "Keeping the data up to date is your responsibility: the line turns red after 6 months. Zone settings are on the page (Admin)."), 12, false, Ui.MUT));
 
         // ---- Moto
         LinearLayout moto = Ui.card(this, col);
@@ -314,12 +339,20 @@ public class MainActivity extends Activity {
         // préparation
         int ok = 0;
         for (Step p : steps) {
-            boolean d = p.done(); if (d) ok++;
+            boolean d = p.done(), w = d && p.warn(); if (d) ok++;
             p.mark.setText(d ? "✓" : "!");
-            p.mark.setTextColor(d ? Ui.OK : Ui.WARN);
-            p.btn.setVisibility(d ? View.GONE : View.VISIBLE);
+            p.mark.setTextColor(w ? Ui.WARN : d ? Ui.OK : Ui.WARN);
+            p.btn.setVisibility(d && !w ? View.GONE : View.VISIBLE);
         }
         boolean all = ok == steps.length;
+        // données radars
+        String rs = s.radarsState();
+        long rat = s.prefs.getLong("radarsCheckedAt", 0);
+        radarsTxt.setText("none".equals(rs) ? t("Jamais importées : zones radar inactives", "Never imported: speed camera zones inactive")
+            : t("Dernière vérification : ", "Last check: ") + new java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.FRANCE).format(new java.util.Date(rat))
+              + t(" · fichier du ", " · file dated ") + s.prefs.getString("radarsFileDate", "?") + " · " + s.prefs.getInt("radarsCount", 0) + " radars"
+              + ("old".equals(rs) ? t("\nPlus de 6 mois : à mettre à jour", "\nOlder than 6 months: update it") : ""));
+        radarsTxt.setTextColor("ok".equals(rs) ? Ui.MUT : Ui.ERR);
         setupHead.setText(all ? t("Préparation : tout est prêt ✓", "Setup: all ready ✓") : t("Préparation : ", "Setup: ") + ok + "/" + steps.length);
         setupHead.setTextColor(all ? Ui.OK : Ui.TXT);
         if (!setupUserToggled) { setupOpen = !all; setupRows.setVisibility(setupOpen ? View.VISIBLE : View.GONE); }
@@ -352,7 +385,7 @@ public class MainActivity extends Activity {
         TextView th = text(p.help, 12, false, Ui.MUT); th.setPadding(0, 0, 0, 0);
         tb.addView(tt); tb.addView(th);
         row.addView(tb, new LinearLayout.LayoutParams(0, -2, 1));
-        p.btn = Ui.pill(this, t("Autoriser", "Allow"), new View.OnClickListener() { public void onClick(View v) { p.fix(); } });
+        p.btn = Ui.pill(this, p.action(), new View.OnClickListener() { public void onClick(View v) { p.fix(); } });
         row.addView(p.btn);
         p.row = row;
         setupRows.addView(row);
@@ -363,6 +396,36 @@ public class MainActivity extends Activity {
         ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(label, txt));
         toast(msg);
     }
+    static final int REQ_RADARS = 42;
+    private TextView radarsTxt;
+
+    private void radarsUpdate() {
+        final RelayService s = RelayService.instance; if (s == null) return;
+        toast(t("Récupération en cours…", "Downloading…"));
+        new Thread(new Runnable() { public void run() {
+            final String m = s.radarsUpdate();
+            h.post(new Runnable() { public void run() { Toast.makeText(MainActivity.this, m, Toast.LENGTH_LONG).show(); } });
+        } }).start();
+    }
+
+    @Override protected void onActivityResult(int req, int res, final Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_RADARS || res != RESULT_OK || data == null || data.getData() == null) return;
+        final RelayService s = RelayService.instance; if (s == null) return;
+        new Thread(new Runnable() { public void run() {
+            String m;
+            try {
+                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 4 * 1024 * 1024) throw new Exception(t("fichier trop gros", "file too large")); }
+                in.close();
+                m = s.radarsImport(b.toByteArray());
+            } catch (Exception e) { m = t("Lecture impossible : ", "Cannot read: ") + e.getMessage(); }
+            final String fm = m;
+            h.post(new Runnable() { public void run() { Toast.makeText(MainActivity.this, fm, Toast.LENGTH_LONG).show(); } });
+        } }).start();
+    }
+
     private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }
     private int dp(int v) { return Ui.dp(this, v); }
 }

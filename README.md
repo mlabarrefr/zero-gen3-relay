@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.6.2
+# Zero Gen3 Relay (Android) – v0.6.3
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,13 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.6.3** (zones de danger) :
+  - Données Radars France (data.gouv.fr, Ministère de l'Intérieur) : « Récupérer maintenant » (fichier CSV le plus récent, par le partage de l'iPhone) ou « Importer un fichier », depuis la page (Admin) ou l'appli Android (Réglages). Aucun fichier intégré à l'APK.
+  - Date de dernière vérification affichée ; en rouge et avertissement sur l'accueil au-delà de 6 mois. Étape de préparation n° 9 : manquante si jamais importées, avertissement si trop anciennes.
+  - Lecture du CSV : Latin-1 ou UTF-8, « ; » ou « , », colonnes repérées par leur nom. Radars sans vitesse (« NA ») : longueur selon la limite de la route, sinon 70 / 50.
+  - OpenStreetMap, à cocher : passages à niveau, dangers signalés, radars OSM en zones (décoché par défaut). Requête tous les 2 km, rayon 6 km.
+  - Longueur des zones réglable par vitesse de voie (130/110, 90/80, 70/50, moins de 50) : 4 km, 3 km, 2 km, 1 km, 500 m ou 250 m ; par défaut 4 km, 2 km, 500 m, 250 m. Zones dans les deux sens.
+  - Affichage : bandeau « Zone de danger » sur l'iPhone (accueil et écran GPS) ; ligne « Zone de danger » sur le tableau de bord pendant un guidage. Jamais de position ni de distance au radar.
 
 ## Prérequis
 
