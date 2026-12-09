@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.2
+# Zero Gen3 Relay (Android) – v0.9.3
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.3** (destination préparée sans le relais) :
+  - Recherche d'adresse : par le relais (géocodeur Google) s'il répond, sinon directement depuis l'iPhone par OpenStreetMap (Nominatim). Destinations récentes utilisables hors ligne.
+  - Envoi en attente : relais hors de portée, la destination et les options (péages, autoroutes) restent sur l'iPhone ; bandeau « Envoi en attente vers … · encore N min » ; une seule à la fois (la plus récente) ; Annuler.
+  - Reprise automatique dès que le relais répond : options, puis destination, puis suivi habituel. Abandon après 15 min (« Envoi abandonné »).
+  - Limite iOS : la page doit être ouverte pour la reprise (pas d'exécution en arrière-plan).
 - **v0.9.2** (énergie et coût des charges) :
   - Énergie de chaque charge : puissance lue sur la moto toutes les 5 s, additionnée (trou de plus de 30 s ou début de charge non vu : « mesure incomplète »), classée HP ou HC.
   - Coût calculé pendant la charge avec les prix du moment, pertes du chargeur comprises, puis enregistré avec les prix appliqués ; jamais recalculé.
