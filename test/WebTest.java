@@ -36,6 +36,7 @@ public class WebTest {
           return new WebServer.Resp(200, "text/html; charset=utf-8", "<h1>Installation</h1>".getBytes()); }
         if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
         if (path.equals("/sw.js")) { try { return new WebServer.Resp(200, "application/javascript; charset=utf-8", Files.readAllBytes(Paths.get("assets/sw.js"))); } catch (Exception e) { return null; } }
+        if (path.equals("/icon-180.png") || path.equals("/apple-touch-icon.png")) { try { return new WebServer.Resp(200, "image/png", Files.readAllBytes(Paths.get("assets/icon-180.png"))); } catch (Exception e) { return null; } }
         if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
         if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");

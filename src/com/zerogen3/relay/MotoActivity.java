@@ -70,6 +70,7 @@ public class MotoActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (AppLock.guard(this)) return;                // iPhone associé absent : code d'accès
         Ui.apply(this);   // retour des Réglages : réglages d'affichage peut-être changés
         String u = home();
         if (!u.equals(loaded)) {

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zero Relay">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-180.png">
 <meta id="themeColor" name="theme-color" content="#0E1113">
 <title>Zero Gen3 Reader</title>
 <style>
@@ -304,6 +306,9 @@
     </div>
     <div class="sub" style="margin-top:8px" data-en="“Release” drops the link so the official Zero app can connect (it is no longer paired while the relay is).">« Libérer » coupe la liaison pour laisser l'app Zero officielle se connecter (mais elle n'est plus appairée tant que le relais l'est).</div>
   </div>
+  <div class="card"><div class="k" data-en="Relay access code">Code d'accès au relais</div>
+    <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
+    <div class="sub" data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
   <div class="grid">
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
     <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
@@ -426,7 +431,7 @@ const ACC = [
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
 function buildAcc() {
@@ -1001,7 +1006,19 @@ showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); };
+// Code d'accès à l'appli du relais : HMAC-SHA256(jeton, « zgr-app-lock »), 6 chiffres (même calcul sur le relais)
+async function showLockCode() {
+  const el = $('lockCode');
+  if (DEMO) { el.textContent = '482 915'; return; }
+  const tok = store.get('relayToken', '');
+  if (!tok || !(window.crypto && crypto.subtle)) { el.textContent = '–'; return; }
+  try {
+    const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode(tok), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const h = new DataView(await crypto.subtle.sign('HMAC', k, enc.encode('zgr-app-lock')));
+    const v = String(h.getUint32(0) % 1000000).padStart(6, '0'); el.textContent = v.slice(0, 3) + ' ' + v.slice(3);
+  } catch (e) { el.textContent = '–'; }
+}
 $('navBan').onclick = () => $('bNavScr').click();
 $('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist();
   const p = pending(); if (p && $('check').hidden) { $('check').hidden = false; holdPending(p); } };

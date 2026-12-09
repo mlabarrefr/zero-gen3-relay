@@ -373,10 +373,12 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume() {
-        super.onResume(); h.post(refresh);
+        super.onResume();
+        if (AppLock.guard(this)) return;                // iPhone associé absent : code d'accès
+        h.post(refresh);
         RelayService s = RelayService.instance; if (s != null) s.applyBrightness();   // autorisation peut-être accordée entre-temps
     }
-    @Override protected void onPause() { super.onPause(); h.removeCallbacks(refresh); }
+    @Override protected void onPause() { super.onPause(); h.removeCallbacks(refresh); AppLock.touch(); }
 
     private final Runnable refresh = new Runnable() { public void run() {
         RelayService s = RelayService.instance;

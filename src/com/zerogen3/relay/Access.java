@@ -93,7 +93,7 @@ public final class Access {
         Verdict t = throttled(ip, now);
         if (t != null) return t;
         String dev = store.get("devToken");
-        if (dev != null && same(token, dev)) { success(ip); store.put("devSeen", now + "|" + ip); return OK; }
+        if (dev != null && same(token, dev)) { success(ip); lastSeenAt = now; if (now - devSeenSaved > 60000) { devSeenSaved = now; store.put("devSeen", now + "|" + ip); } return OK; }
         if (token != null && token.length() > 0) fail(ip, now);   // jeton faux ou révoqué : compte comme un échec
         return new Verdict(401, paired() ? "jeton" : "association", 0);
     }
@@ -111,6 +111,20 @@ public final class Access {
         return OK;
     }
 
+    private volatile long lastSeenAt, devSeenSaved;
+    /** Dernière requête valide du téléphone associé (0 = jamais depuis le démarrage du relais). */
+    public long lastSeen() { return lastSeenAt; }
+    /** Code d'accès à l'appli du relais : 6 chiffres calculés à partir du jeton du téléphone associé (même calcul sur l'iPhone). */
+    public String lockCode() { String t = store.get("devToken"); return t == null ? null : lockCode(t); }
+    public static String lockCode(String token) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(token.getBytes("UTF-8"), "HmacSHA256"));
+            byte[] h = mac.doFinal("zgr-app-lock".getBytes("UTF-8"));
+            long v = ((h[0] & 0xFFL) << 24) | ((h[1] & 0xFFL) << 16) | ((h[2] & 0xFFL) << 8) | (h[3] & 0xFFL);
+            return String.format(java.util.Locale.ROOT, "%06d", v % 1000000L);
+        } catch (Exception e) { return null; }
+    }
     /** Dissociation depuis le relais : le jeton est supprimé, la prochaine saisie du code associe un nouveau téléphone. */
     public void unpair() { store.put("devToken", null); store.put("devPairedAt", null); store.put("devSeen", null); }
 

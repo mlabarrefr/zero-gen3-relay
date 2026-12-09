@@ -112,7 +112,7 @@ public final class Tls {
         for (int i = 0; i < all.size(); i++) san[i] = new GeneralName(GeneralName.iPAddress, all.get(i));
         san[all.size()] = new GeneralName(GeneralName.dNSName, "localhost");
         JcaX509ExtensionUtils u = new JcaX509ExtensionUtils();
-        X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(ca, serial(), new Date(now - DAY), new Date(now + (LEAF_DAYS - 1) * DAY),   // 825 jours au total (règle Apple)
+        X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(ca, serial(), new Date(now - DAY), new Date(Math.min(now + (LEAF_DAYS - 1) * DAY, ca.getNotAfter().getTime())),   // 825 jours au total (règle Apple), jamais après la fin de l'autorité
            
             new X500Name("CN=" + (ips.isEmpty() ? "127.0.0.1" : ips.get(0))), kp.getPublic());
         b.addExtension(Extension.basicConstraints, true, new BasicConstraints(false));

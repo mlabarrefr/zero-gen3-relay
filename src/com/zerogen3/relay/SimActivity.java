@@ -98,7 +98,7 @@ public class SimActivity extends Activity {
     }
 
     private final Runnable tick = new Runnable() { public void run() { refresh(); h.postDelayed(this, 500); } };
-    @Override protected void onResume() { super.onResume(); h.post(tick); }
+    @Override protected void onResume() { super.onResume(); if (AppLock.guard(this)) return; h.post(tick); }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); }
 
     private void refresh() {

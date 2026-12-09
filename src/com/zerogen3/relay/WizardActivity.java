@@ -75,7 +75,7 @@ public class WizardActivity extends Activity {
         go(0);
     }
 
-    @Override protected void onResume() { super.onResume(); h.post(tick); }
+    @Override protected void onResume() { super.onResume(); if (AppLock.guard(this)) return; h.post(tick); }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); }
     private final Runnable tick = new Runnable() { public void run() { for (Runnable r : live) r.run(); h.postDelayed(this, 1000); } };
 

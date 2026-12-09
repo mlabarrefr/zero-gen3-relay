@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.5";
+    static final String VERSION = "0.9.6";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -224,6 +224,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     }
 
     public String pin() { return prefs.getString("pin", "0000"); }
+    /** Dernière requête valide de l'iPhone associé (verrouillage de l'appli). */
+    long pairedLastSeen() { return access.lastSeen(); }
 
     // ---------- Accès : téléphone associé (jeton unique), écran moto (jeton interne), anti-forçage ----------
     Access access;
@@ -1035,8 +1037,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         String t;
         synchronized (st) {
             t = (st.bikeStuck ? I18n.t("Moto muette : couper puis remettre le contact", "Bike silent: switch the ignition off and on") : I18n.link(st.link))
-                    + (st.connected && st.soc >= 0 ? " · " + st.soc + " %" : "") + (st.navActive ? I18n.t(" · guidage", " · guidance") : "")
-                    + I18n.t(" · code ", " · code ") + pin();
+                    + (st.connected && st.soc >= 0 ? " · " + st.soc + " %" : "") + (st.navActive ? I18n.t(" · guidage", " · guidance") : "");   // plus de code d'association dans la notification
         }
         ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, buildNotification(t));
     }
@@ -1067,6 +1068,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (path.equals("/") || path.equals("/index.html")) return asset("index.html", "text/html; charset=utf-8");
         if (path.equals("/sw.js")) return asset("sw.js", "application/javascript; charset=utf-8");   // mode hors ligne (HTTPS)
+        if (path.equals("/icon-180.png") || path.equals("/apple-touch-icon.png") || path.equals("/apple-touch-icon-precomposed.png")) return asset("icon-180.png", "image/png");   // icône de l'écran d'accueil
         if (!path.startsWith("/api/")) return null;
         if (path.equals("/api/pair")) {                          // association du téléphone (code saisi une fois)
             String ip = from == null ? "?" : from.getHostAddress(); String[] out = new String[1];
