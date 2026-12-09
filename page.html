@@ -255,7 +255,7 @@ __SPLASH__
   <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
-  <div class="card"><div class="k" data-en="Setup">Préparation</div><div id="rSetup" class="rl"></div></div>
+  <div class="card"><div class="k" data-en="Setup">Installation</div><div id="rSetup" class="rl"></div></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
   <div id="rErr" class="sub"></div>
 </section>
@@ -313,8 +313,6 @@ __SPLASH__
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
     <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
       <div class="sub" style="margin-top:6px"><span data-en="Current limit:">Limite actuelle :</span> <b id="lim">–</b> (OpenStreetMap)</div></div>
-    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div><div id="loadInfo" class="sub"></div></div>
-    <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
@@ -436,7 +434,7 @@ const ACC = [
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'vers', 'ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
 function buildAcc() {
@@ -608,12 +606,6 @@ let S = null, accOpen = false, accIdx = null;
 const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
-  $('vers').textContent = tr('iPhone (page) v', 'iPhone (page) v') + PAGE_VER + tr(' · relais ', ' · relay ') + (s.version ? 'v' + s.version : '–');
-  const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
-  $('loadInfo').textContent = !L0 ? tr('Dernière ouverture : page reçue sans service worker', 'Last opening: page received without service worker')
-    : L0.src === 'net' ? tr('Dernière ouverture : page du relais en ', 'Last opening: page from the relay in ') + L0.ms + ' ms'
-    : L0.src === 'cache' ? tr('Dernière ouverture : copie gardée (relais sans réponse en ', 'Last opening: saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)'
-    : tr('Dernière ouverture : relais sans réponse, aucune copie', 'Last opening: no relay answer, no copy');
   syncJrn(s.jrnVer);
   $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
   $('link').hidden = LOCAL;
@@ -633,7 +625,6 @@ function render(s) {
   $('state').textContent = s.connected ? tr('Connectée', 'Connected') : (s.released ? tr('Libérée', 'Released') : tr('Non connectée', 'Not connected'));
   $('bState').classList.toggle('on', !!s.connected);
   $('admLink').textContent = linkTxt(s.link);
-  $('ips').textContent = s.relayIps || '–';
   $('ver').textContent = s.protocol || '–';
   $('plug').textContent = s.plugged ? tr('Oui', 'Yes') : tr('Non', 'No');
   // batterie et jauge
@@ -1285,7 +1276,11 @@ async function loadRelay() {
     $('rErr').textContent = '';
     const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
     $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
-    $('rApp').innerHTML = row('Version', 'v' + esc(r.version)) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
+    const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
+    const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
+      : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
+    $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page iPhone', 'iPhone page version'), 'v' + PAGE_VER)
+      + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
     const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
     $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
       + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)

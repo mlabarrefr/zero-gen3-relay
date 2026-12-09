@@ -228,10 +228,10 @@ public class MainActivity extends Activity {
         disp.addView(text(t("« Auto » suit la langue et le thème du téléphone. La langue et l'unité choisies ici s'appliquent aussi au texte affiché sur le tableau de bord de la moto.",
                             "“Auto” follows the phone's language and theme. The language and unit chosen here also apply to the text shown on the bike's dashboard."), 12, false, Ui.MUT));
 
-        // ---- Préparation
+        // ---- Installation
         LinearLayout prep = Ui.card(this, col);
         LinearLayout ph = Ui.hbox(this);
-        setupHead = text(t("Préparation", "Setup"), 16, true, Ui.TXT);
+        setupHead = text(t("Installation", "Setup"), 16, true, Ui.TXT);
         ph.addView(setupHead, new LinearLayout.LayoutParams(0, -2, 1));
         final TextView chev = text("▾", 16, false, Ui.MUT);
         ph.addView(chev);
@@ -438,7 +438,7 @@ public class MainActivity extends Activity {
               + t(" · fichier du ", " · file dated ") + s.prefs.getString("radarsFileDate", "?") + " · " + s.prefs.getInt("radarsCount", 0) + " radars"
               + ("old".equals(rs) ? t("\nPlus de 6 mois : à mettre à jour", "\nOlder than 6 months: update it") : ""));
         radarsTxt.setTextColor("ok".equals(rs) ? Ui.MUT : Ui.ERR);
-        setupHead.setText(all ? t("Préparation : tout est prêt ✓", "Setup: all ready ✓") : t("Préparation : ", "Setup: ") + ok + "/" + steps.length);
+        setupHead.setText(all ? t("Installation : tout est prêt ✓", "Setup: all ready ✓") : t("Installation : ", "Setup: ") + ok + "/" + steps.length);
         setupHead.setTextColor(all ? Ui.OK : Ui.TXT);
         if (!setupUserToggled) { setupOpen = !all; setupRows.setVisibility(setupOpen ? View.VISIBLE : View.GONE); }
         // journal
