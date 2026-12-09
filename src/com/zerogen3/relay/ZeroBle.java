@@ -1,5 +1,6 @@
 package com.zerogen3.relay;
 
+import android.os.SystemClock;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -94,9 +95,13 @@ public final class ZeroBle extends BluetoothGattCallback {
     // File des opérations GATT (Android n'en accepte qu'une à la fois)
     private final LinkedList<Runnable> ops = new LinkedList<Runnable>();
     private boolean opBusy;
-    // File des requêtes applicatives (une trame à la fois)
-    private static final class Req { byte[] frame; String label; Req(byte[] f, String l) { frame = f; label = l; } }
-    private final LinkedList<Req> reqs = new LinkedList<Req>();
+    // Deux piles de trames applicatives, une trame à la fois sur la liaison :
+    //  - prioritaire : première demande d'État à la connexion, puis le guidage (une seule trame en file, la plus récente) ;
+    //  - secondaire : toutes les autres demandes, une seule par type ; droit à une trame après chaque trame prioritaire.
+    // Pendant le guidage, une demande secondaire ne part pas s'il reste moins de 2,5 s avant la prochaine répétition du guidage.
+    private final FrameQueue q = new FrameQueue();
+    private int curType = -1;
+    private final java.util.HashMap<Integer, Long> unsolicitedLog = new java.util.HashMap<Integer, Long>();
     private boolean awaitingReply;
     // Moto bloquée : déjà observé (le Bluetooth de la moto reste connecté mais ne répond plus ; seul un cycle du contact a réparé)
     static final int STUCK_AFTER = 6;            // demandes de lecture consécutives sans réponse (2 s chacune)
@@ -232,7 +237,7 @@ public final class ZeroBle extends BluetoothGattCallback {
     }
 
     private void closeGatt() {
-        ready = false; svc = null; ops.clear(); opBusy = false; reqs.clear(); chunks.clear(); awaitingReply = false;
+        ready = false; svc = null; ops.clear(); opBusy = false; q.clear(); chunks.clear(); awaitingReply = false;
         remoteCredits = 0; pendingLocal = 0; termMtu = 0; appliedFast = false; misses = 0;
         h.removeCallbacks(navCreditCheck); navCreditMisses = 0; navAwaiting = false;
         if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (Exception ignored) {} }
@@ -411,6 +416,10 @@ public final class ZeroBle extends BluetoothGattCallback {
             else if (RX.equals(u)) {
                 pendingLocal++;
                 for (Proto.Frame f : parser.feed(v)) {
+                    if (!navAwaiting && (!awaitingReply || f.type != curType)) {
+                        Long last = unsolicitedLog.get(f.type); long now = SystemClock.elapsedRealtime();
+                        if (last == null || now - last > 60000) { unsolicitedLog.put(f.type, now); l.onLog("Trame reçue sans demande : type " + f.type + " (" + f.payload.length + " octets)"); }
+                    }
                     if (navAwaiting) {
                         navAwaiting = false; statNavReplies++;
                         if (measure) l.onLog("Mesure : réponse de la moto à la trame de guidage (type " + f.type + ")");
@@ -455,18 +464,22 @@ public final class ZeroBle extends BluetoothGattCallback {
     }
 
     // ---------- Requêtes ----------
+    /** Pile secondaire : une seule demande de chaque type en file (la demande en double est ignorée). */
     public void send(final byte[] frame, final String label) {
-        h.post(new Runnable() { public void run() {
-            if (!ready) return;
-            if (reqs.size() > 12) return;            // pas d'accumulation si la moto ne suit pas
-            reqs.add(new Req(frame, label)); pump();
-        } });
+        h.post(new Runnable() { public void run() { if (!ready) return; q.add(frame, label); pump(); } });
     }
+    /** Pile prioritaire (connexion). */
+    public void sendPrio(final byte[] frame, final String label) {
+        h.post(new Runnable() { public void run() { if (!ready) return; q.addPrio(frame, label); pump(); } });
+    }
+    /** Guidage : pile prioritaire, la trame la plus récente remplace celle encore en file. keepMs : répétition. */
+    public void sendNav(final byte[] frame, final long keepMs) {
+        h.post(new Runnable() { public void run() { if (!ready) return; q.addNav(frame, keepMs); pump(); } });
+    }
+    /** Fin du guidage : la pile secondaire n'attend plus l'échéance du guidage. */
+    public void navStopped() { h.post(new Runnable() { public void run() { q.navStopped(); pump(); } }); }
 
-    public boolean queued(String labelPrefix) {
-        for (Req r : reqs) if (r.label.startsWith(labelPrefix)) return true;
-        return false;
-    }
+    public boolean queued(String labelPrefix) { return q.queued(labelPrefix); }
 
     private final Runnable nextReq = new Runnable() { public void run() { pump(); } };
     private final Runnable replyTimeout = new Runnable() { public void run() {
@@ -494,9 +507,13 @@ public final class ZeroBle extends BluetoothGattCallback {
     }
 
     private void pump() {
-        if (!ready || awaitingReply || !chunks.isEmpty() || reqs.isEmpty()) return;
-        Req r = reqs.removeFirst();
-        curLabel = r.label;
+        if (!ready || awaitingReply || !chunks.isEmpty()) return;
+        FrameQueue.Req r = q.next(SystemClock.elapsedRealtime());
+        if (r == null) {
+            if (!q.isEmpty()) { h.removeCallbacks(nextReq); h.postDelayed(nextReq, 500); }   // attente de la répétition du guidage
+            return;
+        }
+        curLabel = r.label; curType = r.type;
         int size = Math.max(20, Math.min(attMtu - 3, termMtu > 0 ? termMtu : 20));
         for (int i = 0; i < r.frame.length; i += size) {
             byte[] c = new byte[Math.min(size, r.frame.length - i)];

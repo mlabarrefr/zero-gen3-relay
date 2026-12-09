@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.0
+# Zero Gen3 Relay (Android) – v0.9.1
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.1** (priorités Bluetooth) :
+  - Deux piles : prioritaire (État à la connexion, puis guidage, une seule trame en file, la plus récente) et secondaire (une demande par type) ; une trame secondaire après chaque trame prioritaire ; pendant le guidage, pas de demande secondaire à moins de 2,5 s de la répétition.
+  - Version du protocole et modes usine : à la connexion seulement. Mode de conduite : connexion, Actualiser, toutes les 5 min hors guidage. Charge max : connexion, Actualiser, branchement du chargeur, toutes les 5 min moto à l'arrêt hors guidage ; jamais moto en mouvement.
+  - Actualiser : un appui toutes les 10 s au plus. Journal : « Trame reçue sans demande : type N » (une fois par minute et par type).
 - **v0.9.0** :
   - Journal des trajets (contact mis → coupé, alimentation USB du relais) : km, % consommés, durée, vitesse moyenne, température extérieure (Open-Meteo, toutes les 15 min pendant le trajet si data), complet ou non. 500 trajets au plus.
   - Journal des charges : chaque charge (fin, % de départ et d'arrivée, durée, exacte ou constatée). 500 charges au plus.

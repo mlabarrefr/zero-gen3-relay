@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.0";
+    static final String VERSION = "0.9.1";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -445,16 +445,17 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         autoStopCheck(guiding);
         tempTick();
         keepScreen(guiding || waiting || (NavListener.instance != null && NavListener.instance.mapsNav() != null));
-        // 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
+        // État et Live : 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
         int every = mode == MODE_FULL && !guiding ? 1 : 12;
         if (tick % 12 == 0) measureTick(guiding);
         if (ready && tick % every == 0) {
-            if (!ble.queued("Status")) ble.send(Proto.request(Proto.T_STATUS), "Status");
-            if (!ble.queued("LiveData")) ble.send(Proto.request(Proto.T_LIVE), "LiveData");
-            if (tick % 12 == 0) {
-                ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
-                ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
-            }
+            ble.send(Proto.request(Proto.T_STATUS), "Status");
+            ble.send(Proto.request(Proto.T_LIVE), "LiveData");
+        }
+        // Mode de conduite : toutes les 5 min hors guidage ; charge max : toutes les 5 min moto à l'arrêt et hors guidage
+        if (ready && !guiding && tick % 60 == 0) {
+            ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+            if (stopped()) ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
         }
         if (ready) sendNavIfActive();
         if (mode == MODE_FULL) { maybeFetchLimit(); dangerTick(); }
@@ -488,6 +489,8 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 }
             }
             if (ok && f.type == Proto.T_STATUS) {
+                if (st.plugged && !wasPluggedBike) ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");   // charge max au branchement
+                wasPluggedBike = st.plugged;
                 long before = st.lcAt;
                 charges.update(st.plugged, st.charging, st.soc, now);
                 showLastCharge();
@@ -497,6 +500,9 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
     }
     private ChargeLog charges;
+    private long lastRefreshAt; private boolean wasPluggedBike;
+    /** Moto à l'arrêt (vitesse 0) : seul moment où la charge max peut changer (béquille). */
+    private boolean stopped() { synchronized (st) { return st.speedKmh < 1; } }
     private Journal journal; private Capture capture;
     private volatile double extTemp = Double.NaN; private volatile long extTempAt;
     boolean captureOn() { return prefs.getBoolean("capture", false); }
@@ -547,12 +553,14 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         log("Lien : " + text);
         if (connected && !was) {
             unreachableSince = 0;
-            ble.send(Proto.request(Proto.T_PROTOCOL), "ProtocolVersion");
-            ble.send(Proto.request(Proto.T_STATUS), "Status");
+            // connexion : État en priorité, puis le guidage s'il est en cours ; version et modes usine en dernier (seulement ici)
+            ble.sendPrio(Proto.request(Proto.T_STATUS), "Status");
             ble.send(Proto.request(Proto.T_LIVE), "LiveData");
             ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
             ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
+            ble.send(Proto.request(Proto.T_PROTOCOL), "ProtocolVersion");
             ble.send(Proto.request(Proto.T_FACTORY_MODES), "FactoryModes");
+            lastNavKey = null; lastNavAt = 0; h.post(navKick);
         }
         updateNotification();
     }
@@ -922,14 +930,13 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             if (navUntil > 0 && System.currentTimeMillis() > navUntil) { nav = null; st.navActive = false; navUntil = 0; ble.setFast(false); }
             r = nav; eta = navEtaMillis; lim = limitOnDash() ? st.speedLimit : 0;
         }
-        if (r == null) { h.removeCallbacks(navKick); lastNavKey = null; synchronized (st) { st.prevText = null; } return; }
+        if (r == null) { h.removeCallbacks(navKick); if (lastNavKey != null) ble.navStopped(); lastNavKey = null; synchronized (st) { st.prevText = null; } return; }
         String text = SpeedLimit.layout(lim, r.next, dangerNow ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
         boolean ready = ble.isReady();
         synchronized (st) {                                      // aperçu pour le simulateur du relais, même sans moto
             st.prevText = text; st.prevManeuver = r.maneuver; st.prevDistM = r.distM; st.prevDestM = r.destM; st.prevEta = eta; st.prevSent = ready;
         }
         if (!ready) return;
-        if (ble.queued("Navigation")) { h.removeCallbacks(navKick); h.postDelayed(navKick, 500); return; }
         byte[] payload = Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta);
         byte[] key = java.util.Arrays.copyOf(payload, payload.length - 1);   // les secondes de l'heure d'arrivée ne comptent pas comme un changement
         long now = SystemClock.elapsedRealtime(), keep = keepaliveSec() * 1000L;
@@ -937,7 +944,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         h.removeCallbacks(navKick);
         if (changed && now - lastNavAt < NAV_MIN_GAP) { h.postDelayed(navKick, NAV_MIN_GAP - (now - lastNavAt)); return; }
         if (!changed && now - lastNavAt < keep) { h.postDelayed(navKick, keep - (now - lastNavAt)); return; }
-        ble.send(Proto.frame(Proto.T_NAV, payload), "Navigation");
+        ble.sendNav(Proto.frame(Proto.T_NAV, payload), keep);
         lastNavKey = key; lastNavAt = now;
         if (changed) mChanged++; else mKeep++;
         h.postDelayed(navKick, keep);
@@ -1070,8 +1077,12 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (!"POST".equals(method)) return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
         if (path.equals("/api/refresh")) {
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastRefreshAt < 10000) return ok();      // un appui toutes les 10 s au plus
+            lastRefreshAt = now;
             ble.send(Proto.request(Proto.T_STATUS), "Status"); ble.send(Proto.request(Proto.T_LIVE), "LiveData");
-            ble.send(Proto.request(Proto.T_MODES), "ModeConfig"); ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
+            ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+            if (stopped()) ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
             return ok();
         }
         if (path.equals("/api/release")) { userRelease(); return ok(); }
