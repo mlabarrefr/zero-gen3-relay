@@ -294,6 +294,8 @@
       <div style="font-size:14px; font-weight:600" data-en="Display size">Taille d'affichage</div>
       <div class="seg" id="segSize" style="flex-wrap:wrap"><button data-v="85">85&nbsp;%</button><button data-v="100">100&nbsp;%</button><button data-v="115">115&nbsp;%</button><button data-v="130">130&nbsp;%</button><button data-v="150">150&nbsp;%</button><button data-v="175">175&nbsp;%</button></div>
       <div id="scaleDiag" class="sub" style="font-size:11px"></div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
+      <div class="sub" data-en="Simulated data on this iPhone only; nothing is sent to the relay.">Données simulées sur cet iPhone seulement ; rien n'est envoyé au relais.</div>
       <div class="sub" data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
     </div>
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
@@ -392,7 +394,9 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const DEMO = !['8080', '8443'].includes(location.port);   // page ouverte hors du relais : démonstration
+const ONRELAY = ['8080', '8443'].includes(location.port);
+let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
+const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
 
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
 const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -1121,6 +1125,9 @@ const PIC = {
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'
 };
 let pillOpen = null;
+// Mode démo choisi sur cet iPhone (seulement sur le relais : hors relais, la page est toujours en démo)
+$('demoOn').checked = DEMO_SET; $('demoOn').disabled = !ONRELAY;
+$('demoOn').onchange = () => { try { if ($('demoOn').checked) localStorage.setItem('zgDemo', '1'); else localStorage.removeItem('zgDemo'); } catch (e) {} location.reload(); };
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function updPills() {
   const L = [];
@@ -1135,6 +1142,7 @@ function updPills() {
     L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
   }
   if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
+  if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => { $('bAdmin').click(); setTimeout(() => openAcc('aff'), 30); } });
   if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: S && S.radarsState === 'none' ? tr('Radars à importer', 'Import speed cameras') : tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
   if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;
   const box = $('pills');
