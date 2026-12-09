@@ -94,6 +94,8 @@ public final class Journal {
         long whKm = pct > 0 ? Math.round(pct / 100.0 * capacityUsed() * 1000 / km) : -1;   // calculé à la fin du trajet avec la capacité du moment
         add("jr.t", startAt + "|" + now + "|" + String.format(Locale.ROOT, "%.1f", km) + "|" + startSoc + "|" + lastSoc + "|" + min + "|" + t + "|" + (ok ? 1 : 0) + "|" + whKm);
     }
+    /** Dernier trajet enregistré, ou null. */
+    public synchronized Trip lastTrip() { List<Trip> t = trips(); return t.isEmpty() ? null : t.get(t.size() - 1); }
     public synchronized List<Trip> trips() {
         List<Trip> out = new ArrayList<Trip>();
         for (String l : lines("jr.t")) {

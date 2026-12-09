@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.7
+# Zero Gen3 Relay (Android) – v0.9.8
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.8** (cartes de l'accueil iPhone) :
+  - Deux cartes sous le mode actif, avec chevron. Compteur : kilométrage, puis « dernier trajet » et km · % consommés ; un appui ouvre Journaux → Trajets.
+  - Moto débranchée : Dernière charge « départ → arrivée % », puis durée · coût (ou « constatée ») ; moto branchée : Charge en cours « départ → cible % », puis « fin estimée HH:MM », « en pause » ou « terminée » ; « (incomplète) » si le début de charge n'a pas été vu. Un appui ouvre Journaux → Charges (retour vers l'accueil).
+  - Cartes « Prête à rouler », « Charge » et « Fin de charge » supprimées. Pastille orange « Moto pas prête » : contact mis, moto non branchée, moto qui ne se déclare pas prête.
 - **v0.9.7** (test d'affichage simplifié) :
   - Admin → Diagnostic : « Test affichage sur le tableau de bord (15 s) ». Une seule trame, valeurs fixes : pictogramme choisi, 250 m, « Rue du Centre », limite 50 km/h, arrivée à 3 km dans 10 min. Le tableau de bord masque l'écran seul (~15 s).
   - Bouton grisé si la moto n'est pas connectée ou si un guidage est en cours (raison affichée dessous) ; le relais refuse aussi la demande dans ces deux cas.

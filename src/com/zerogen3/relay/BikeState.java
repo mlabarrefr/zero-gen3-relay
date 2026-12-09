@@ -26,6 +26,7 @@ public final class BikeState {
     public long lastStatus, lastLive;
     // Dernière charge (ChargeLog) : fin, % de départ et d'arrivée, heure exacte ou constatée
     public int rangeKm = -1, rangeN, capLines; public boolean tripActive, capOn; public double extTempC = Double.NaN;
+    public int ccFrom = -1; public boolean ccGap; public double ltKm = -1; public int ltPct;   // charge en cours (départ), dernier trajet
     public long lcAt, lcDurMs; public double lcKwh, lcCost; public int lcFrom, lcTo; public boolean lcExact;
     // Navigation
     public boolean navActive;
@@ -63,6 +64,7 @@ public final class BikeState {
         s.append("\"factoryModes\":"); modes(s, factoryModes); s.append(',');
         kv(s, "lastStatus", lastStatus); kv(s, "lastLive", lastLive);
         kv(s, "lcAt", lcAt); kv(s, "lcFrom", lcFrom); kv(s, "lcTo", lcTo); kv(s, "lcExact", lcExact); kv(s, "lcDurMin", (int) Math.round(lcDurMs / 60000.0)); kv(s, "lcKwh", lcKwh); kv(s, "lcCost", lcCost);
+        kv(s, "ccFrom", ccFrom); kv(s, "ccGap", ccGap); kv(s, "ltKm", ltKm); kv(s, "ltPct", ltPct);
         kv(s, "rangeKm", rangeKm); kv(s, "rangeN", rangeN); kv(s, "tripActive", tripActive); kv(s, "capOn", capOn); kv(s, "capLines", capLines);
         if (!Double.isNaN(extTempC)) kv(s, "extTempC", extTempC);
         kv(s, "navActive", navActive); kv(s, "navSource", navSource); kv(s, "navNext", navNext);

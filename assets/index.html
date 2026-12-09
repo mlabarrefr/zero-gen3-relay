@@ -27,6 +27,9 @@
   .disp { font-weight:700; letter-spacing:-0.01em; }
   .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
   .card { background:var(--card); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); }
+  .card.go { position:relative; padding-right:28px; cursor:pointer; }
+  .card.go::after { content:'›'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:22px; color:var(--mut); }
+  .card.go .v { font-size:19px; white-space:nowrap; }
   .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
   .k { color:var(--mut); font-size:12px; }
   .v { font-size:20px; font-weight:600; }
@@ -176,11 +179,8 @@
   </div>
 
   <div class="grid">
-    <div class="card"><div class="k" data-ic="route"><span data-en="Odometer">Compteur</span></div><div class="v" id="odo">–</div></div>
-    <div class="card"><div class="k" data-ic="key"><span data-en="Ready to ride">Prête à rouler</span></div><div class="v" id="rdy">–</div></div>
-    <div class="card" id="cChg"><div class="k" data-ic="plug"><span data-en="Charging">Charge</span></div><div class="v" id="pwr">–</div><div class="sub" id="chg">–</div></div>
-    <div class="card" id="cRem"><div class="k" data-ic="clock"><span data-en="Charge complete">Fin de charge</span></div><div class="v" id="rem">–</div><div class="sub" data-en="estimated by the bike">estimée par la moto</div></div>
-    <div class="card" id="cLast" style="grid-column:1 / -1" hidden><div class="k" data-ic="plug"><span data-en="Last charge">Dernière charge</span></div><div class="v" id="lcV">–</div><div class="sub" id="lcSub">–</div></div>
+    <div class="card go" id="cOdo"><div class="k" data-ic="route"><span data-en="Odometer">Compteur</span></div><div class="v" id="odo">–</div><div class="sub" id="ltSub" hidden></div></div>
+    <div class="card go" id="cChg" hidden><div class="k" data-ic="plug"><span id="chgT">–</span></div><div class="v" id="chgV">–</div><div class="sub" id="chgSub"></div></div>
   </div>
 
 </section>
@@ -520,7 +520,7 @@ let token = store.get('relayToken', '');
 const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
 const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
-  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
@@ -638,31 +638,28 @@ function render(s) {
     $('tgtMark').setAttribute('transform', `rotate(${(Math.min(s.target, 100) * 3.6).toFixed(1)} 100 100)`); $('tgtMark').setAttribute('opacity', '1');
   }
   if (s.odoKm >= 0) $('odo').textContent = odo(s.odoKm);
-  $('rdy').textContent = s.lastStatus ? (s.ready ? tr('Oui', 'Yes') : tr('Non', 'No')) : '–';
-  // charge
-  const full = s.plugged && !s.charging && s.soc >= 0 && s.target > 0 && s.soc >= s.target - 1;
-  $('chg').textContent = !s.lastStatus ? '–' : s.charging ? tr('En charge', 'Charging') : full ? tr('Chargée', 'Charged') : s.plugged ? tr('Branchée, en pause', 'Plugged in, paused') : tr('Débranchée', 'Unplugged');
-  $('pwr').textContent = s.charging ? (s.powerW >= 1000 ? nf(s.powerW / 1000, 1) + ' kW' : s.powerW + ' W') : '–';
-  $('rem').textContent = s.charging ? (s.remainMin >= 60 ? Math.floor(s.remainMin / 60) + ' h ' + String(s.remainMin % 60).padStart(2, '0') : s.remainMin + ' min') : full ? tr('Terminée', 'Done') : '–';
+  // compteur : dernier trajet dessous (si connu)
+  const hasT = s.ltKm >= 0; $('ltSub').hidden = !hasT;
+  if (hasT) $('ltSub').innerHTML = tr('dernier trajet', 'last trip') + '<br>' + (MPH ? nf(s.ltKm / 1.609344, 1) + ' mi' : nf(s.ltKm, 1) + ' km') + ' · −' + s.ltPct + ' %';
   shine(s.charging ? s.soc : -1);
   // portée estimée (moyenne des derniers trajets)
   $('range').hidden = !(s.rangeKm >= 0);
   if (s.rangeKm >= 0) $('range').textContent = tr('Portée estimée ≈ ', 'Estimated range ≈ ') + (MPH ? Math.round(s.rangeKm / 1.609344) + ' mi' : s.rangeKm + ' km');
   if (document.activeElement !== $('capOn')) $('capOn').checked = !!s.capOn;
   $('capN').textContent = s.capLines > 0 ? tr(`(${s.capLines} lignes)`, `(${s.capLines} lines)`) : '';
-  // cartes de charge seulement moto branchée ; sinon dernière charge (si connue)
-  const plugd = !!(s.lastStatus && s.plugged);
-  $('cChg').hidden = $('cRem').hidden = !plugd;
-  const lc = !plugd && s.lcAt > 0;
-  $('cLast').hidden = !lc;
-  if (lc) {
-    const d = new Date(s.lcAt);
-    const when = d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' }) + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
-    $('lcV').textContent = '+' + Math.max(0, s.lcTo - s.lcFrom) + ' %';
-    const dm = s.lcDurMin > 0 ? tr(' en ', ' in ') + (s.lcDurMin >= 60 ? Math.floor(s.lcDurMin / 60) + ' h ' + String(s.lcDurMin % 60).padStart(2, '0') : s.lcDurMin + ' min') : '';
-    const ke = s.lcKwh > 0 ? ' · ' + nf(s.lcKwh, 1) + ' kWh · ' + eur(s.lcCost) : '';
-    $('lcSub').textContent = `${s.lcFrom} → ${s.lcTo} %${dm}${ke} · ` + (s.lcExact ? tr('terminée le ', 'finished on ') : tr('constatée le ', 'noticed on ')) + when;
+  // 2e carte : charge en cours (moto branchée) ou dernière charge
+  const plugd = !!(s.lastStatus && s.plugged), hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
+  if (plugd) {
+    const from = s.ccFrom >= 0 ? s.ccFrom : s.soc, end = s.charging && s.remainMin > 0 ? new Date(Date.now() + s.remainMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    $('chgT').textContent = s.charging || !(s.target > 0 && s.soc >= s.target - 1) ? tr('Charge en cours', 'Charging') : tr('Charge', 'Charge');
+    $('chgV').textContent = (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
+    $('chgSub').textContent = (s.ccGap ? tr('(incomplète) ', '(incomplete) ') : '') + (s.charging ? (end ? tr('fin estimée ', 'estimated end ') + end : '') : (s.target > 0 && s.soc >= s.target - 1 ? tr('terminée', 'done') : tr('en pause', 'paused')));
+  } else if (s.lcAt > 0) {
+    $('chgT').textContent = tr('Dernière charge', 'Last charge');
+    $('chgV').textContent = s.lcFrom + ' → ' + s.lcTo + ' %';
+    $('chgSub').textContent = !s.lcExact ? tr('constatée', 'noticed') : [s.lcDurMin > 0 ? hm(s.lcDurMin) : '', s.lcKwh > 0 ? eur(s.lcCost) : ''].filter(x => x).join(' · ');
   }
+  $('cChg').hidden = !(plugd || s.lcAt > 0);
   // mode actif
   const m = s.modes[s.activeMode];
   if (m) {
@@ -1091,8 +1088,12 @@ function showJrn() {
       + `</div></div>`; }).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
-$('bJrn').onclick = () => { $('admin').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); };
-$('bJrnBack').onclick = () => { $('jrnScr').hidden = true; $('admin').hidden = false; scrollTo(0, 0); };
+$('bJrn').onclick = () => { jrnFromHome = false; $('bJrnBack').textContent = tr('← Admin', '← Admin'); $('admin').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); };
+let jrnFromHome = false;
+$('bJrnBack').onclick = () => { $('jrnScr').hidden = true; $(jrnFromHome ? 'home' : 'admin').hidden = false; scrollTo(0, 0); };
+function openJrn(tab) { jrnTab = tab; jrnFromHome = true; $('bJrnBack').textContent = tr('← Accueil', '← Home'); $('home').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); }
+$('cOdo').onclick = () => openJrn('trips');
+$('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
 $('bJrnExp').onclick = () => {
   const J = JRN || { trips: [], charges: [] }, iso = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
@@ -1133,6 +1134,7 @@ function updPills() {
     const eta = S.navEtaMin > 0 ? new Date(Date.now() + S.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
     L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
   }
+  if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
   if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: S && S.radarsState === 'none' ? tr('Radars à importer', 'Import speed cameras') : tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
   if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;
   const box = $('pills');

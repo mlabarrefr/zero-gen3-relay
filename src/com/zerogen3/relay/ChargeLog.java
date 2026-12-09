@@ -47,6 +47,8 @@ public final class ChargeLog {
             put("cl.seenSoc", soc);
         }
     }
+    /** Charge en cours : {% de départ, 1 si début non vu} ; null hors charge. */
+    public synchronized int[] current() { return num("cl.active", 0) == 1 ? new int[] { (int) num("cl.from", -1), (int) num("cl.gap", 0) } : null; }
     /** Fin d'une période de charge : sa durée s'ajoute au temps de charge. */
     private void pause(long now) { long since = num("cl.since", 0); if (since > 0) { put("cl.dur", num("cl.dur", 0) + Math.max(0, now - since)); put("cl.since", 0); } }
     /** Énergie depuis le relevé précédent (mWh) et coût (millionièmes d'euro). */
