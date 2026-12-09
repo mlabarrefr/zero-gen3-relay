@@ -14,9 +14,10 @@ public final class Journal {
     public static final int MAX = 500, RANGE_TRIPS = 10;
     public static final double MIN_KM = 5, MIN_PCT = 3;
 
-    public static final class Charge { public long at; public int from, to, durMin; public boolean exact; }
+    public static final class Charge { public long at; public int from, to, durMin; public boolean exact, complete; public double kwhHp, kwhHc, cost; public String tariff = "";
+        public double kwh() { return kwhHp + kwhHc; } }
     public static final class Trip {
-        public long start, end; public double km; public int from, to, min; public double tempC = Double.NaN; public boolean ok;
+        public long start, end; public double km; public int from, to, min; public double tempC = Double.NaN; public boolean ok; public int whKm = -1;
         public int pct() { return from - to; }
         public double kmh() { return min > 0 ? km * 60.0 / min : 0; }
         public boolean usable() { return ok && km >= MIN_KM && pct() >= MIN_PCT; }
@@ -26,14 +27,30 @@ public final class Journal {
     public Journal(Access.Store store) { this.store = store; }
 
     // ---------- Charges ----------
-    public synchronized void addCharge(long at, int from, int to, int durMin, boolean exact) {
-        add("jr.c", at + "|" + from + "|" + to + "|" + durMin + "|" + (exact ? 1 : 0));
+    public synchronized void addCharge(long at, int from, int to, int durMin, boolean exact) { addCharge(at, from, to, durMin, exact, 0, 0, 0, false, ""); }
+    /** Charge avec énergie (kWh HP / HC), coût calculé pendant la charge (jamais recalculé) et prix appliqués. */
+    public synchronized void addCharge(long at, int from, int to, int durMin, boolean exact, double kwhHp, double kwhHc, double cost, boolean complete, String tariff) {
+        add("jr.c", at + "|" + from + "|" + to + "|" + durMin + "|" + (exact ? 1 : 0) + "|" + String.format(Locale.ROOT, "%.3f|%.3f|%.4f", kwhHp, kwhHc, cost)
+            + "|" + (complete ? 1 : 0) + "|" + (tariff == null ? "" : tariff.replace("|", " ").replace("\n", " ")));
     }
+    /** Capacité mesurée (kWh pour 100 %) : charges complètes d'au moins 30 % ; 0 si aucune. n[0] = charges retenues. */
+    public synchronized double capacity(int[] n) {
+        double kwh = 0; int pct = 0, k = 0;
+        for (Charge c : charges()) if (c.complete && c.to - c.from >= 30 && c.kwh() > 0) { kwh += c.kwh(); pct += c.to - c.from; k++; }
+        if (n != null) n[0] = k;
+        return pct > 0 ? kwh * 100.0 / pct : 0;
+    }
+    private double capDefault = 14.4;
+    public synchronized void setCapacityDefault(double kwh) { if (kwh > 0) capDefault = kwh; }
+    /** Capacité utilisée : mesurée si possible, sinon la valeur nominale réglée. */
+    public synchronized double capacityUsed() { double c = capacity(null); return c > 0 ? c : capDefault; }
     public synchronized List<Charge> charges() {
         List<Charge> out = new ArrayList<Charge>();
         for (String l : lines("jr.c")) {
-            try { String[] p = l.split("\\|"); Charge c = new Charge(); c.at = Long.parseLong(p[0]); c.from = Integer.parseInt(p[1]);
-                c.to = Integer.parseInt(p[2]); c.durMin = Integer.parseInt(p[3]); c.exact = "1".equals(p[4]); out.add(c); } catch (Exception ignored) {}
+            try { String[] p = l.split("\\|", -1); Charge c = new Charge(); c.at = Long.parseLong(p[0]); c.from = Integer.parseInt(p[1]);
+                c.to = Integer.parseInt(p[2]); c.durMin = Integer.parseInt(p[3]); c.exact = "1".equals(p[4]);
+                if (p.length > 9) { c.kwhHp = Double.parseDouble(p[5]); c.kwhHc = Double.parseDouble(p[6]); c.cost = Double.parseDouble(p[7]); c.complete = "1".equals(p[8]); c.tariff = p[9]; }
+                out.add(c); } catch (Exception ignored) {}
         }
         return out;
     }
@@ -73,14 +90,16 @@ public final class Journal {
         boolean ok = !late && now - lastSeen <= 60000;
         int min = (int) Math.round((now - startAt) / 60000.0);
         String t = tempN > 0 ? String.format(Locale.ROOT, "%.1f", tempSum / tempN) : "";
-        add("jr.t", startAt + "|" + now + "|" + String.format(Locale.ROOT, "%.1f", km) + "|" + startSoc + "|" + lastSoc + "|" + min + "|" + t + "|" + (ok ? 1 : 0));
+        int pct = startSoc - lastSoc;
+        long whKm = pct > 0 ? Math.round(pct / 100.0 * capacityUsed() * 1000 / km) : -1;   // calculé à la fin du trajet avec la capacité du moment
+        add("jr.t", startAt + "|" + now + "|" + String.format(Locale.ROOT, "%.1f", km) + "|" + startSoc + "|" + lastSoc + "|" + min + "|" + t + "|" + (ok ? 1 : 0) + "|" + whKm);
     }
     public synchronized List<Trip> trips() {
         List<Trip> out = new ArrayList<Trip>();
         for (String l : lines("jr.t")) {
             try { String[] p = l.split("\\|", -1); Trip t = new Trip(); t.start = Long.parseLong(p[0]); t.end = Long.parseLong(p[1]);
                 t.km = Double.parseDouble(p[2]); t.from = Integer.parseInt(p[3]); t.to = Integer.parseInt(p[4]); t.min = Integer.parseInt(p[5]);
-                t.tempC = p[6].length() > 0 ? Double.parseDouble(p[6]) : Double.NaN; t.ok = "1".equals(p[7]); out.add(t); } catch (Exception ignored) {}
+                t.tempC = p[6].length() > 0 ? Double.parseDouble(p[6]) : Double.NaN; t.ok = "1".equals(p[7]); t.whKm = p.length > 8 && p[8].length() > 0 ? Integer.parseInt(p[8]) : -1; out.add(t); } catch (Exception ignored) {}
         }
         return out;
     }

@@ -322,6 +322,22 @@
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Trips and charges">Trajets et charges</div>
     <div class="sub" data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
     <button id="bJrn" class="sec nv" data-en="Open the logs">Ouvrir les journaux</button></div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Electricity price">Prix du kWh</div>
+    <div class="sub" data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
+    <div class="seg" id="segTar"><button data-v="base" data-en="Single price">Prix unique</button><button data-v="hphc" data-en="Peak / off-peak">HP / HC</button></div>
+    <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input id="tBase" inputmode="decimal" style="width:96px; text-align:right"></span></div></div>
+    <div id="tarHphc" class="rl" hidden>
+      <div><span data-en="Peak hours (€/kWh)">Heures pleines (€/kWh)</span><span><input id="tHp" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+      <div><span data-en="Off-peak hours (€/kWh)">Heures creuses (€/kWh)</span><span><input id="tHc" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+      <div style="display:block"><span data-en="Off-peak slot 1">Heures creuses, plage 1</span><div style="display:flex; gap:8px; align-items:center; margin-top:6px"><input id="tR1s" type="time" style="flex:1; min-width:0"><span>–</span><input id="tR1e" type="time" style="flex:1; min-width:0"></div></div>
+      <div style="display:block"><span data-en="Off-peak slot 2 (optional)">Plage 2 (facultative)</span><div style="display:flex; gap:8px; align-items:center; margin-top:6px"><input id="tR2s" type="time" style="flex:1; min-width:0"><span>–</span><input id="tR2e" type="time" style="flex:1; min-width:0"></div></div>
+    </div>
+    <div class="rl">
+      <div><span data-en="Charger losses (%)">Pertes du chargeur (%)</span><span><input id="tLoss" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+      <div><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><span><input id="tCap" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+    </div>
+    <div class="sub" data-en="Defaults: regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut : tarif réglementé TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
+    <button id="bTarSave" class="sec" data-en="Save">Enregistrer</button><div id="tarMsg" class="sub"></div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div>
     <div class="sub" data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="capOn" type="checkbox" style="width:auto"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
@@ -440,7 +456,7 @@ let token = store.get('relayToken', '');
 const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
 const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
-  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, rangeKm: 94, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
@@ -451,8 +467,12 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
 const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 47, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
-  c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true }, { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true }, { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false });
-  c.sort((a, b) => a.at - b.at); return { trips: t, charges: c }; })();
+  t.forEach(x => x.whKm = x.from > x.to ? Math.round((x.from - x.to) / 100 * 14.4 * 1000 / x.km) : null);
+  const T1 = 'HP 0.2142 HC 0.1589 (23:00-07:00)';
+  c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1 },
+         { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1 },
+         { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false, kwhHp: 0, kwhHc: 0, cost: 0, complete: false, tariff: '' });
+  c.sort((a, b) => a.at - b.at); return { trips: t, charges: c, capMeasured: 14.36, capN: 2, capNominal: 14.4 }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
 const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
@@ -574,7 +594,8 @@ function render(s) {
     const when = d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' }) + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
     $('lcV').textContent = '+' + Math.max(0, s.lcTo - s.lcFrom) + ' %';
     const dm = s.lcDurMin > 0 ? tr(' en ', ' in ') + (s.lcDurMin >= 60 ? Math.floor(s.lcDurMin / 60) + ' h ' + String(s.lcDurMin % 60).padStart(2, '0') : s.lcDurMin + ' min') : '';
-    $('lcSub').textContent = `${s.lcFrom} → ${s.lcTo} %${dm} · ` + (s.lcExact ? tr('terminée le ', 'finished on ') : tr('constatée le ', 'noticed on ')) + when;
+    const ke = s.lcKwh > 0 ? ' · ' + nf(s.lcKwh, 1) + ' kWh · ' + eur(s.lcCost) : '';
+    $('lcSub').textContent = `${s.lcFrom} → ${s.lcTo} %${dm}${ke} · ` + (s.lcExact ? tr('terminée le ', 'finished on ') : tr('constatée le ', 'noticed on ')) + when;
   }
   // mode actif
   const m = s.modes[s.activeMode];
@@ -871,7 +892,7 @@ showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; scrollTo(0, 0); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; scrollTo(0, 0); loadTar(); };
 $('navBan').onclick = () => $('bNavScr').click();
 $('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist(); };
 $('bNavBack').onclick = () => { $('navScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
@@ -917,16 +938,25 @@ function showJrn() {
     L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
+      + (x.whKm != null ? row(tr('Consommation', 'Consumption'), MPH ? Math.round(x.whKm * 1.609344) + ' Wh/mi' : x.whKm + ' Wh/km') : '')
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + `</div></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
   } else {
     const c = J.charges || [];
-    S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length) + row(tr('Total chargé', 'Total charged'), c.reduce((a, x) => a + Math.max(0, x.to - x.from), 0) + ' %');
-    L.innerHTML = c.length ? c.slice().reverse().map(x => `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
+    // totaux par mois : somme des coûts enregistrés (jamais recalculés)
+    const months = {}; c.forEach(x => { const k = new Date(x.at).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' }); const o = months[k] || (months[k] = { kwh: 0, cost: 0, n: 0, t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.cost += x.cost || 0; o.n++; });
+    const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
+    S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length) + row(tr('Total chargé', 'Total charged'), c.reduce((a, x) => a + Math.max(0, x.to - x.from), 0) + ' %')
+      + row(tr('Énergie mesurée', 'Measured energy'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
+      + row(tr('Capacité batterie', 'Battery capacity'), cap)
+      + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${eur(months[k].cost)}`)).join('');
+    L.innerHTML = c.length ? c.slice().reverse().map(x => { const kw = (x.kwhHp || 0) + (x.kwhHc || 0);
+      return `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
       + row(dtf(x.at), `<b>+${Math.max(0, x.to - x.from)} %</b>`)
       + row(`${x.from} → ${x.to} %`, x.min > 0 ? hm(x.min) : '–')
-      + row(x.exact ? tr('fin de charge', 'end of charge') : tr('constatée (relais déconnecté)', 'noticed (relay disconnected)'), '')
-      + `</div></div>`).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
+      + (kw > 0 ? row((x.kwhHc > 0 ? `HP ${nf(x.kwhHp, 2)} + HC ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${eur(x.cost)}</b>`) : '')
+      + row(x.exact ? (kw > 0 && !x.complete ? tr('mesure incomplète', 'incomplete measurement') : tr('fin de charge', 'end of charge')) : tr('constatée (relais déconnecté)', 'noticed (relay disconnected)'), x.tariff ? `<span class="sub">${esc(x.tariff)}</span>` : '')
+      + `</div></div>`; }).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
 $('bJrn').onclick = () => { $('admin').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); };
@@ -935,14 +965,39 @@ document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrn
 $('bJrnExp').onclick = () => {
   const J = JRN || { trips: [], charges: [] }, iso = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
   let csv;
-  if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;complet;retenu_portee\n'
-    + (J.trips || []).map(x => [iso(x.start), iso(x.end), x.km, x.from, x.to, x.from - x.to, x.min, x.min > 0 ? (x.km * 60 / x.min).toFixed(1) : '', x.temp != null ? x.temp : '', x.ok ? 1 : 0, x.used ? 1 : 0].join(';')).join('\n');
-  else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte\n' + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0].join(';')).join('\n');
+  const dec = v => String(v).replace('.', ',');   // virgule décimale pour Excel en français
+  if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee\n'
+    + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0].join(';')).join('\n');
+  else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout_eur;mesure_complete;prix_appliques\n'
+    + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), dec((x.cost || 0).toFixed(4)), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' ')].join(';')).join('\n');
   shareCsv(csv, (jrnTab === 'trips' ? 'trajets-' : 'charges-') + new Date().toISOString().slice(0, 10) + '.csv', jrnTab === 'trips' ? tr('Journal des trajets', 'Trip log') : tr('Journal des charges', 'Charge log'));
 };
 $('bJrnClr').onclick = async () => {
   if (!confirm(jrnTab === 'trips' ? tr('Effacer tout le journal des trajets ? La portée estimée repartira de zéro.', 'Clear the whole trip log? The range estimate will start from scratch.') : tr('Effacer tout le journal des charges ?', 'Clear the whole charge log?'))) return;
   try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); poll(); } catch (e) {}
+};
+// ---------- Prix du kWh ----------
+const eur = v => (v || 0).toLocaleString(EN ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let tarMode = 'base';
+const demoTar = { mode: 'hphc', base: 0.2001, hp: 0.2142, hc: 0.1589, r1s: '23:00', r1e: '07:00', r2s: '', r2e: '', loss: 0, cap: 14.4 };
+function showTar(t) {
+  tarMode = t.mode; document.querySelectorAll('#segTar button').forEach(b => b.classList.toggle('on', b.dataset.v === tarMode));
+  $('tarBase').hidden = tarMode !== 'base'; $('tarHphc').hidden = tarMode !== 'hphc';
+  const d = v => String(v).replace('.', EN ? '.' : ',');
+  $('tBase').value = d(t.base); $('tHp').value = d(t.hp); $('tHc').value = d(t.hc); $('tLoss').value = d(t.loss); $('tCap').value = d(t.cap);
+  $('tR1s').value = t.r1s; $('tR1e').value = t.r1e; $('tR2s').value = t.r2s; $('tR2e').value = t.r2e;
+}
+async function loadTar() {
+  try { const t = DEMO ? demoTar : await api('/api/tariff'); showTar(t); store.set('lastTar', JSON.stringify(t)); }
+  catch (e) { try { showTar(JSON.parse(store.get('lastTar', 'null')) || demoTar); } catch (x) {} }
+}
+document.querySelectorAll('#segTar button').forEach(b => b.onclick = () => { tarMode = b.dataset.v; document.querySelectorAll('#segTar button').forEach(x => x.classList.toggle('on', x === b)); $('tarBase').hidden = tarMode !== 'base'; $('tarHphc').hidden = tarMode !== 'hphc'; });
+$('bTarSave').onclick = async () => {
+  $('tarMsg').textContent = '';
+  const f = { mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
+  if (DEMO) { $('tarMsg').textContent = tr('Démo : non enregistré.', 'Demo: not saved.'); return; }
+  try { showTar(await api('/api/tariff', f)); $('tarMsg').textContent = tr('Enregistré. S’applique aux prochaines charges.', 'Saved. Applies to the next charges.'); }
+  catch (e) { $('tarMsg').textContent = e.message; }
 };
 // ---------- Capture des octets inconnus ----------
 $('capOn').onchange = async () => { try { await api('/api/setting', { capture: $('capOn').checked ? '1' : '0' }); } catch (e) {} poll(); };

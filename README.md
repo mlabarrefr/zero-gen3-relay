@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.1
+# Zero Gen3 Relay (Android) – v0.9.2
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,13 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.2** (énergie et coût des charges) :
+  - Énergie de chaque charge : puissance lue sur la moto toutes les 5 s, additionnée (trou de plus de 30 s ou début de charge non vu : « mesure incomplète »), classée HP ou HC.
+  - Coût calculé pendant la charge avec les prix du moment, pertes du chargeur comprises, puis enregistré avec les prix appliqués ; jamais recalculé.
+  - Admin → Prix du kWh : prix unique ou HP/HC (2 plages d'heures creuses au plus), pertes (%), capacité nominale (kWh). Défauts : tarif réglementé TTC décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh ; 23:00–07:00), 0 %, 14,4 kWh.
+  - Capacité mesurée : kWh ÷ % gagnés × 100 sur les charges complètes d'au moins 30 % ; la capacité nominale sert tant qu'il n'y en a pas.
+  - Trajets : Wh/km calculé en fin de trajet avec la capacité du moment.
+  - Journal des charges : kWh HP/HC, coût, totaux et bilan par mois ; export CSV avec virgule décimale (kWh, coût, prix appliqués). « Dernière charge » sur l'accueil : kWh et coût.
 - **v0.9.1** (priorités Bluetooth) :
   - Deux piles : prioritaire (État à la connexion, puis guidage, une seule trame en file, la plus récente) et secondaire (une demande par type) ; une trame secondaire après chaque trame prioritaire ; pendant le guidage, pas de demande secondaire à moins de 2,5 s de la répétition.
   - Version du protocole et modes usine : à la connexion seulement. Mode de conduite : connexion, Actualiser, toutes les 5 min hors guidage. Charge max : connexion, Actualiser, branchement du chargeur, toutes les 5 min moto à l'arrêt hors guidage ; jamais moto en mouvement.

@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.1";
+    static final String VERSION = "0.9.2";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -107,7 +107,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (!prefs.contains("pin")) prefs.edit().putString("pin", String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000))).apply();
         access = new Access(prefsStore(this));
         charges = new ChargeLog(prefsStore(this)); showLastCharge();
-        journal = new Journal(prefsStore(this)); capture = new Capture(new java.io.File(getFilesDir(), "capture.csv"));
+        journal = new Journal(prefsStore(this)); journal.setCapacityDefault(tariff().capKwh); capture = new Capture(new java.io.File(getFilesDir(), "capture.csv"));
         thread = new HandlerThread("relay"); thread.start();
         h = new Handler(thread.getLooper());
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -492,14 +492,39 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 if (st.plugged && !wasPluggedBike) ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");   // charge max au branchement
                 wasPluggedBike = st.plugged;
                 long before = st.lcAt;
-                charges.update(st.plugged, st.charging, st.soc, now);
+                charges.update(st.plugged, st.charging, st.soc, now, st.chargePowerW, tariff(), java.util.TimeZone.getDefault());
                 showLastCharge();
-                if (st.lcAt != before) journal.addCharge(st.lcAt, st.lcFrom, st.lcTo, (int) Math.round(st.lcDurMs / 60000.0), st.lcExact);
+                if (st.lcAt != before) { ChargeLog.Last cl = charges.last();
+                    journal.addCharge(st.lcAt, st.lcFrom, st.lcTo, (int) Math.round(st.lcDurMs / 60000.0), st.lcExact, cl.kwhHp, cl.kwhHc, cl.cost, cl.complete, cl.tariff);
+                    if (cl.kwhHp + cl.kwhHc > 0) log(String.format(Locale.ROOT, "Charge : %.2f kWh (HP %.2f, HC %.2f), %.2f €%s", cl.kwhHp + cl.kwhHc, cl.kwhHp, cl.kwhHc, cl.cost, cl.complete ? "" : " (mesure incomplète)")); }
                 if (st.lcAt != before) log("Charge " + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)") + " : " + st.lcFrom + " → " + st.lcTo + " %" + (st.lcDurMs > 0 ? " en " + Math.round(st.lcDurMs / 60000.0) + " min" : ""));
             }
         }
     }
     private ChargeLog charges;
+    Tariff tariff() { return Tariff.load(prefsStore(this)); }
+    /** Prix du kWh : prix unique ou HP/HC (2 plages au plus), pertes, capacité nominale. Erreur si une valeur est hors bornes. */
+    private WebServer.Resp saveTariff(Map<String, String> p) {
+        Tariff t = tariff();
+        try {
+            t.hphc = "hphc".equals(p.get("mode"));
+            t.base = price(p.get("base"), t.base); t.hp = price(p.get("hp"), t.hp); t.hc = price(p.get("hc"), t.hc);
+            if (p.containsKey("r1s")) { t.r1s = Tariff.parseHm(p.get("r1s")); t.r1e = Tariff.parseHm(p.get("r1e")); t.r2s = Tariff.parseHm(p.get("r2s")); t.r2e = Tariff.parseHm(p.get("r2e")); }
+            if (t.hphc && (t.r1s < 0 || t.r1e < 0)) throw new IllegalArgumentException("plage 1");
+            if ((t.r2s < 0) != (t.r2e < 0)) throw new IllegalArgumentException("plage 2");
+            if (p.containsKey("loss")) { double l = Double.parseDouble(p.get("loss").replace(',', '.')); if (l < 0 || l > 50) throw new IllegalArgumentException("pertes"); t.lossPct = l; }
+            if (p.containsKey("cap")) { double c = Double.parseDouble(p.get("cap").replace(',', '.')); if (c < 1 || c > 50) throw new IllegalArgumentException("capacité"); t.capKwh = c; }
+        } catch (Exception e) { return WebServer.Resp.json(400, "{\"error\":" + BikeState.q(I18n.t("valeur incorrecte : ", "invalid value: ") + e.getMessage()) + "}"); }
+        t.save(prefsStore(this)); journal.setCapacityDefault(t.capKwh);
+        log("Prix du kWh : " + t.describe() + String.format(Locale.ROOT, ", capacité nominale %.1f kWh", t.capKwh));
+        return WebServer.Resp.json(200, t.toJson());
+    }
+    private static double price(String v, double d) {
+        if (v == null) return d;
+        double x = Double.parseDouble(v.replace(',', '.'));
+        if (x < 0 || x > 5) throw new IllegalArgumentException("prix");
+        return x;
+    }
     private long lastRefreshAt; private boolean wasPluggedBike;
     /** Moto à l'arrêt (vitesse 0) : seul moment où la charge max peut changer (béquille). */
     private boolean stopped() { synchronized (st) { return st.speedKmh < 1; } }
@@ -531,20 +556,25 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         boolean first = true;
         for (Journal.Charge c : journal.charges()) {
             if (!first) s.append(','); first = false;
-            s.append("{\"at\":").append(c.at).append(",\"from\":").append(c.from).append(",\"to\":").append(c.to).append(",\"min\":").append(c.durMin).append(",\"exact\":").append(c.exact).append('}');
+            s.append("{\"at\":").append(c.at).append(",\"from\":").append(c.from).append(",\"to\":").append(c.to).append(",\"min\":").append(c.durMin).append(",\"exact\":").append(c.exact)
+             .append(String.format(Locale.ROOT, ",\"kwhHp\":%.3f,\"kwhHc\":%.3f,\"cost\":%.4f", c.kwhHp, c.kwhHc, c.cost)).append(",\"complete\":").append(c.complete)
+             .append(",\"tariff\":").append(BikeState.q(c.tariff)).append('}');
         }
         s.append("],\"trips\":["); first = true;
         for (Journal.Trip t : journal.trips()) {
             if (!first) s.append(','); first = false;
             s.append("{\"start\":").append(t.start).append(",\"end\":").append(t.end).append(",\"km\":").append(String.format(Locale.ROOT, "%.1f", t.km))
              .append(",\"from\":").append(t.from).append(",\"to\":").append(t.to).append(",\"min\":").append(t.min)
-             .append(",\"temp\":").append(Double.isNaN(t.tempC) ? "null" : String.format(Locale.ROOT, "%.1f", t.tempC)).append(",\"ok\":").append(t.ok).append(",\"used\":").append(t.usable()).append('}');
+             .append(",\"temp\":").append(Double.isNaN(t.tempC) ? "null" : String.format(Locale.ROOT, "%.1f", t.tempC)).append(",\"ok\":").append(t.ok).append(",\"used\":").append(t.usable())
+             .append(",\"whKm\":").append(t.whKm >= 0 ? String.valueOf(t.whKm) : "null").append('}');
         }
-        return s.append("]}").toString();
+        int[] n = new int[1]; double cap = journal.capacity(n);
+        return s.append("],\"capMeasured\":").append(String.format(Locale.ROOT, "%.2f", cap)).append(",\"capN\":").append(n[0])
+                .append(",\"capNominal\":").append(tariff().capKwh).append('}').toString();
     }
     private void showLastCharge() {
         ChargeLog.Last l = charges.last();
-        synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; st.lcDurMs = l.durMs; } }
+        synchronized (st) { if (l != null) { st.lcAt = l.at; st.lcFrom = l.from; st.lcTo = l.to; st.lcExact = l.exact; st.lcDurMs = l.durMs; st.lcKwh = l.kwhHp + l.kwhHc; st.lcCost = l.cost; } }
     }
 
     @Override public void onLink(String text, boolean connected) {
@@ -1068,6 +1098,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (path.equals("/api/history") && !"POST".equals(method)) return WebServer.Resp.json(200, history().toString());
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, relayInfo());
         if (path.equals("/api/journal") && !"POST".equals(method)) return WebServer.Resp.json(200, journalJson());
+        if (path.equals("/api/tariff") && !"POST".equals(method)) return WebServer.Resp.json(200, tariff().toJson());
         if (path.equals("/api/capture") && !"POST".equals(method)) return new WebServer.Resp(200, "text/csv; charset=utf-8", capture.csv());
         if (path.equals("/api/radars/update") && "POST".equals(method)) return msgJson(radarsUpdate());
         if (path.equals("/api/radars/import") && "POST".equals(method)) {
@@ -1087,6 +1118,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
         if (path.equals("/api/release")) { userRelease(); return ok(); }
         if (path.equals("/api/journal/clear")) { String w = p.get("which"); journal.clear(w); log("Journal effacé : " + ("charges".equals(w) ? "charges" : "trajets")); return WebServer.Resp.json(200, journalJson()); }
+        if (path.equals("/api/tariff")) return saveTariff(p);
         if (path.equals("/api/capture/clear")) { capture.clear(); log("Capture des octets inconnus : effacée"); return ok(); }
         if (path.equals("/api/resume")) { userResume(); return ok(); }
         if (path.equals("/api/setting")) {
