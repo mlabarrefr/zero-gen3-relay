@@ -317,6 +317,7 @@
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
     <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
+    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div></div>
     <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
@@ -395,6 +396,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
+const PAGE_VER = '0.9.11';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -438,7 +440,7 @@ const ACC = [
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'vers', 'ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
 function buildAcc() {
@@ -610,6 +612,7 @@ let S = null, accOpen = false, accIdx = null;
 const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
+  $('vers').textContent = tr('iPhone (page) v', 'iPhone (page) v') + PAGE_VER + tr(' · relais ', ' · relay ') + (s.version ? 'v' + s.version : '–');
   syncJrn(s.jrnVer);
   $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
   $('link').hidden = LOCAL;

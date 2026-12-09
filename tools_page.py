@@ -6,6 +6,7 @@ icons = {}
 for n in names:
     t = open(f'{src}/{n}.svg').read()
     icons[n] = ''.join(x.replace(' />', '/>') for x in re.findall(r'<path[^>]*/>', t) if 'stroke="none"' not in x)
-page = open('page.html').read().replace('__ICONS__', json.dumps(icons))
+ver = re.search(r'VERSION = "([^"]+)"', open('src/com/zerogen3/relay/RelayService.java').read()).group(1)
+page = open('page.html').read().replace('__ICONS__', json.dumps(icons)).replace('__PAGE_VER__', ver)
 open('assets/index.html', 'w').write(page)
 print('assets/index.html', len(page))
