@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.3
+# Zero Gen3 Relay (Android) – v0.9.4
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.4** (pastilles sur l'accueil iPhone) :
+  - Les bandeaux de l'accueil deviennent des pastilles sous l'en-tête : rouge = bloquant (relais hors de portée, moto muette, envoi abandonné), orange = à surveiller (envoi en attente avec minutes restantes, radars à importer ou à mettre à jour), vert = en cours (guidage avec heure d'arrivée).
+  - Pastille avec lien : un appui ouvre la bonne partie de l'appli (guidage et envoi en attente → écran GPS, radars → Admin → Zones de danger, moto muette → écran Relais).
+  - Pastille sans lien : chevron ; un appui ouvre une bulle de détail par-dessus l'accueil, sous les pastilles ; fermée par un nouvel appui ou en touchant ailleurs.
 - **v0.9.3** (destination préparée sans le relais) :
   - Recherche d'adresse : par le relais (géocodeur Google) s'il répond, sinon directement depuis l'iPhone par OpenStreetMap (Nominatim). Destinations récentes utilisables hors ligne.
   - Envoi en attente : relais hors de portée, la destination et les options (péages, autoroutes) restent sur l'iPhone ; bandeau « Envoi en attente vers … · encore N min » ; une seule à la fois (la plus récente) ; Annuler.

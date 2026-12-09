@@ -11,11 +11,11 @@
   /* Thème sombre (par défaut) */
   :root { --bg:#0E1113; --card:#161B1F; --line:#2A3238; --txt:#E8ECEF; --mut:#9AA3AB; --acc:#9BE564; --mode:#9BE564; --err:#FF6B6B;
           --pill:#1E2429; --okBg:#1A2216; --ok:#9BE564; --koBg:#2A1616; --field:#0E1113; --soft:#0E1113; --track:#1E2429;
-          --info:#C9D0D6; --sep:#2A3238; --onAcc:#0E1113; --shadow:none; color-scheme:dark; }
+          --info:#C9D0D6; --warn:#FFAA5C; --warnBg:#2E2114; --sep:#2A3238; --onAcc:#0E1113; --shadow:none; color-scheme:dark; }
   /* Thème clair */
   :root[data-theme="light"] { --bg:#F3F5F6; --card:#FFFFFF; --line:#D5DBE0; --txt:#14191C; --mut:#5B6670; --err:#C62828;
           --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
-          --info:#5B6670; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
+          --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
   * { box-sizing:border-box; }
   /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
   html { -webkit-text-size-adjust:100%; }
@@ -50,6 +50,17 @@
   .dzRow select { width:auto; min-width:96px; }
   #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
+  .legacy { display:none !important; }
+  #pills { display:flex; flex-wrap:wrap; gap:6px; position:relative; }
+  #pills:empty { display:none; }
+  .pl { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 12px; border-radius:999px; font:inherit; font-size:14px; font-weight:600; border:1.5px solid transparent; cursor:pointer; }
+  .pl svg { width:16px; height:16px; flex:0 0 auto; }
+  .pl.r { background:var(--koBg); color:var(--err); border-color:var(--err); }
+  .pl.o { background:var(--warnBg); color:var(--warn); border-color:var(--warn); }
+  .pl.g { background:var(--okBg); color:var(--ok); border-color:var(--ok); }
+  .pl .chev { transition:transform .15s; }
+  .pl[aria-expanded="true"] .chev { transform:rotate(180deg); }
+  #pillPop { position:absolute; left:0; right:0; z-index:20; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.25); }
   #pendBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--soft); color:var(--txt); border:2px dashed var(--mode); border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #pendBan .sub { font-weight:500; }
   /* relais hors de portée : seules la navigation entre écrans reste possible */
@@ -101,11 +112,12 @@
     </div>
   </div>
 
-  <div id="offBan" hidden class="card" style="border:1px solid var(--err); font-size:14px"></div>
-  <div id="radWarn" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
-  <div id="stuck" hidden class="card" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
-  <button id="navBan" class="nv" hidden></button>
-  <button id="pendBan" class="nv" hidden></button>
+  <div id="pills" role="list"></div>
+  <div id="offBan" hidden class="card legacy" style="border:1px solid var(--err); font-size:14px"></div>
+  <div id="radWarn" hidden class="card legacy" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
+  <div id="stuck" hidden class="card legacy" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
+  <button id="navBan" class="nv legacy" hidden></button>
+  <button id="pendBan" class="nv legacy" hidden></button>
   <div id="gaugeBox">
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
@@ -551,6 +563,7 @@ function render(s) {
   $('stuck').hidden = !s.bikeStuck;
   renderDz(s);
   showPend();
+  setTimeout(updPills, 0);
   // bandeau « Guidage en cours » au-dessus de la batterie
   const nb = s.navActive && !offline;
   $('navBan').hidden = !nb;
@@ -719,7 +732,7 @@ function setOffline(on) {
       : tr('Aucun état enregistré sur ce téléphone pour l’instant.', 'No state saved on this phone yet.')}</span>`;
     $('navBan').hidden = true;
   }
-  showPend();
+  showPend(); updPills();
 }
 let polling = false;
 async function poll() {
@@ -855,6 +868,7 @@ function showPend() {
   } else if (pendGone && Date.now() - pendGone < 60000) {
     b.innerHTML = `<span>${tr('Envoi abandonné', 'Send dropped')}</span><span class="sub">${tr('relais non joint en 15 min', 'relay not reached within 15 min')}</span>`; b.hidden = false;
   } else b.hidden = true;
+  updPills();
 }
 setInterval(showPend, 30000);
 $('pendBan').onclick = () => $('bNavScr').click();
@@ -1031,6 +1045,45 @@ $('bJrnClr').onclick = async () => {
   if (!confirm(jrnTab === 'trips' ? tr('Effacer tout le journal des trajets ? La portée estimée repartira de zéro.', 'Clear the whole trip log? The range estimate will start from scratch.') : tr('Effacer tout le journal des charges ?', 'Clear the whole charge log?'))) return;
   try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); poll(); } catch (e) {}
 };
+// ---------- Pastilles de l'accueil : un message court par pastille ----------
+// rouge = bloquant, orange = à surveiller, vert = en cours ; avec lien : ouvre la bonne partie de l'appli ; sans lien : chevron + bulle de détail
+const PIC = {
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 18h.01M9.17 15.17a4 4 0 0 1 5.66 0M6.34 12.34a8 8 0 0 1 4.2-2.2M3.5 9.5a12 12 0 0 1 4-2.6M3 3l18 18"/></svg>',
+  nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>',
+  wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'
+};
+let pillOpen = null;
+function openAdminDz() { $('bAdmin').click(); setTimeout(() => { const c = $('segDz').closest('.card'); if (c) c.scrollIntoView({ block: 'start' }); }, 50); }
+function updPills() {
+  const L = [];
+  if (!$('offBan').hidden) L.push({ id: 'off', c: 'r', ic: 'off', t: tr('Relais hors de portée', 'Relay out of reach'), detail: esc(($('offBan').querySelector('.sub') || $('offBan')).textContent) });
+  if (!$('stuck').hidden) L.push({ id: 'mute', c: 'r', ic: 'mute', t: tr('Moto muette', 'Bike not answering'), go: () => $('link').click() });
+  const p = typeof pending === 'function' ? pending() : null;
+  if (p) { const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
+    L.push({ id: 'pend', c: 'o', ic: 'wait', t: tr('Envoi en attente · ', 'Pending send · ') + left + ' min', go: () => $('bNavScr').click() }); }
+  else if (!$('pendBan').hidden) L.push({ id: 'gone', c: 'r', ic: 'x', t: tr('Envoi abandonné', 'Send dropped'), detail: tr('Le relais n’a pas répondu dans les 15 min : la destination n’a pas été envoyée.', 'The relay did not answer within 15 min: the destination was not sent.') });
+  if (!$('navBan').hidden && S) {
+    const eta = S.navEtaMin > 0 ? new Date(Date.now() + S.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
+  }
+  if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: S && S.radarsState === 'none' ? tr('Radars à importer', 'Import speed cameras') : tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
+  if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;
+  const box = $('pills');
+  box.innerHTML = L.map(x => `<button class="pl ${x.c} nv" role="listitem" data-id="${x.id}"${x.detail ? ` aria-expanded="${pillOpen === x.id}"` : ''}>${PIC[x.ic]}<span>${esc(x.t)}</span>${x.detail ? PIC.chev : ''}</button>`).join('')
+    + (pillOpen ? `<div id="pillPop">${L.find(x => x.id === pillOpen).detail}</div>` : '');
+  box.querySelectorAll('.pl').forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); const x = L.find(y => y.id === b.dataset.id);
+    if (x.go) { pillOpen = null; x.go(); return; }
+    pillOpen = pillOpen === x.id ? null : x.id; updPills();
+  });
+  const pop = $('pillPop');
+  if (pop) { let h = 0; box.querySelectorAll('.pl').forEach(x => h = Math.max(h, x.offsetTop + x.offsetHeight)); pop.style.top = (h + 6) + 'px'; pop.onclick = ev => ev.stopPropagation(); }   // sous toutes les pastilles
+}
+document.addEventListener('click', () => { if (pillOpen) { pillOpen = null; updPills(); } });
 // ---------- Prix du kWh ----------
 const eur = v => (v || 0).toLocaleString(EN ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let tarMode = 'base';
