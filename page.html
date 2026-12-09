@@ -51,6 +51,14 @@
   #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
   .legacy { display:none !important; }
+  .acc { display:flex; flex-direction:column; gap:10px; }
+  .accH { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:16px; padding:14px 16px; font:inherit; font-size:16px; font-weight:600; min-height:52px; box-shadow:var(--shadow); }
+  .accH svg { width:20px; height:20px; flex:0 0 auto; }
+  .accH .t { flex:1 1 auto; }
+  .accH .chev { transition:transform .15s; color:var(--mut); }
+  .acc.open > .accH { border-color:var(--mode); }
+  .acc.open > .accH .chev { transform:rotate(180deg); }
+  .accB { display:flex; flex-direction:column; gap:10px; }
   #pills { display:flex; flex-wrap:wrap; gap:6px; position:relative; }
   #pills:empty { display:none; }
   .pl { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 12px; border-radius:999px; font:inherit; font-size:14px; font-weight:600; border:1.5px solid transparent; cursor:pointer; }
@@ -411,6 +419,39 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('themeColor').setAttribute('content', dark ? '#0E1113' : '#F3F5F6');
 }
+// ---------- Admin en accordéon : 6 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
+const ACC = [
+  ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
+  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug']],
+  ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
+  ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
+  ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['ips', 'tMan', 'bCapture', 'capOn', 'bLog']]
+];
+let accOpenId = null;
+function buildAcc() {
+  const adm = $('admin'), seen = new Set();
+  ACC.forEach(([id, fr, en, path, keys]) => {
+    const g = document.createElement('div'); g.className = 'acc'; g.id = 'acc-' + id;
+    g.innerHTML = `<button class="accH nv" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
+      + `<span class="t" data-en="${en}">${fr}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="accB" hidden></div>`;
+    const body = g.querySelector('.accB');
+    keys.forEach(k => {
+      let el = $(k); if (!el) return;
+      el = el.closest('.grid > .card') && k === 'ips' ? el.closest('.card') : (k === 'plug' ? el.closest('.grid') : el.closest('.card'));
+      if (el && !seen.has(el)) { seen.add(el); body.append(el); }
+    });
+    g.querySelector('.accH').onclick = () => openAcc(accOpenId === id ? null : id);
+    adm.append(g);
+  });
+}
+function openAcc(id) {
+  accOpenId = id;
+  document.querySelectorAll('#admin .acc').forEach(g => { const on = g.id === 'acc-' + id;
+    g.classList.toggle('open', on); g.querySelector('.accB').hidden = !on; g.querySelector('.accH').setAttribute('aria-expanded', on); });
+  if (id) { const h = $('acc-' + id); const y = h.getBoundingClientRect().top + scrollY - 8; scrollTo({ top: y }); }
+}
+buildAcc();
 function applyLang() {
   EN = pref.lang === 'en' || (pref.lang === 'auto' && !/^fr/i.test(navigator.language || ''));
   MPH = pref.unit === 'mph';
@@ -960,7 +1001,7 @@ showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; scrollTo(0, 0); loadTar(); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); };
 $('navBan').onclick = () => $('bNavScr').click();
 $('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist();
   const p = pending(); if (p && $('check').hidden) { $('check').hidden = false; holdPending(p); } };
@@ -1057,7 +1098,7 @@ const PIC = {
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'
 };
 let pillOpen = null;
-function openAdminDz() { $('bAdmin').click(); setTimeout(() => { const c = $('segDz').closest('.card'); if (c) c.scrollIntoView({ block: 'start' }); }, 50); }
+function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function updPills() {
   const L = [];
   if (!$('offBan').hidden) L.push({ id: 'off', c: 'r', ic: 'off', t: tr('Relais hors de portée', 'Relay out of reach'), detail: esc(($('offBan').querySelector('.sub') || $('offBan')).textContent) });

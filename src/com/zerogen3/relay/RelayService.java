@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.4";
+    static final String VERSION = "0.9.5";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie

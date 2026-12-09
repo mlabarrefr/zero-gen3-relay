@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.4
+# Zero Gen3 Relay (Android) – v0.9.5
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.5** (Admin en accordéon) :
+  - Écran Admin de l'iPhone en 6 rubriques repliables, une seule ouverte à la fois, toutes fermées à l'arrivée : Affichage ; Moto (liaison, prise branchée, vitesse, protocole) ; Zones de danger ; Énergie et coûts (prix du kWh) ; Journaux ; Diagnostic (IP du relais, test de pictogramme, diagnostic guidage, octets inconnus, journal du relais).
+  - À l'ouverture, le titre de la rubrique passe en haut de l'écran. La pastille Radars de l'accueil ouvre la rubrique Zones de danger.
 - **v0.9.4** (pastilles sur l'accueil iPhone) :
   - Les bandeaux de l'accueil deviennent des pastilles sous l'en-tête : rouge = bloquant (relais hors de portée, moto muette, envoi abandonné), orange = à surveiller (envoi en attente avec minutes restantes, radars à importer ou à mettre à jour), vert = en cours (guidage avec heure d'arrivée).
   - Pastille avec lien : un appui ouvre la bonne partie de l'appli (guidage et envoi en attente → écran GPS, radars → Admin → Zones de danger, moto muette → écran Relais).
