@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.12
+# Zero Gen3 Relay (Android) – v0.9.13
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.13** (écran de chargement, mesures) :
+  - À l'ouverture, le service worker envoie aussitôt l'écran de chargement (éclair qui se charge avec l'anneau), puis la page dans la même réponse : celle du relais (jusqu'à 4 s), sinon la copie gardée. L'écran est retiré quand la page est prête. Nouvelle version affichée dès la première ouverture.
+  - Mesures : Admin → Diagnostic → Versions indique d'où vient la page à la dernière ouverture et en combien de temps ; le journal du relais note « Page envoyée à l'iPhone : connexion sécurisée N ms, total N ms ».
+  - Source du service worker : sw.src.js (assets/sw.js est généré par tools_page.py, comme index.html).
 - **v0.9.12** (essai icône iOS) :
   - Icône de l'écran d'accueil iOS intégrée à la page (apple-touch-icon en data:image/png), plus aucun téléchargement. Essai : si iOS ne l'accepte pas, retour à la 0.9.11.
 - **v0.9.11** (correctif) :

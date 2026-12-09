@@ -24,6 +24,8 @@ public final class WebServer {
         /** Contrôle d'accès, appelé AVANT la lecture du corps : null = accepté, sinon la réponse de refus. */
         Resp authorize(String method, String path, Map<String, String> headers, InetAddress from, boolean secure);
         Resp handle(String method, String path, Map<String, String> params, Map<String, String> headers, InetAddress from, boolean secure);
+        /** Après l'envoi : durée de la poignée de main TLS et durée totale (ms), pour mesure. */
+        void served(String path, long tlsMs, long totalMs);
     }
 
     /** Connexions traitées en même temps (au-delà : refusées tout de suite) et file d'attente du système. */
@@ -63,8 +65,10 @@ public final class WebServer {
     public void stop() { running = false; try { if (server != null) server.close(); } catch (IOException ignored) {} }
 
     private void serve(Socket s) {
+        long t0 = System.nanoTime(), tls = 0; String served = null;
         try {
             s.setSoTimeout(10000);
+            if (s instanceof javax.net.ssl.SSLSocket) { ((javax.net.ssl.SSLSocket) s).startHandshake(); tls = (System.nanoTime() - t0) / 1000000; }
             InputStream in = new BufferedInputStream(s.getInputStream());
             String line = readLine(in);
             if (line == null) { s.close(); return; }
@@ -102,10 +106,12 @@ public final class WebServer {
             catch (Exception e) { r = Resp.json(500, "{\"error\":\"erreur interne\"}"); }   // détail jamais renvoyé à la page
             if (r == null) r = Resp.json(404, "{\"error\":\"introuvable\"}");
             write(s, r);
+            served = path;
         } catch (Exception ignored) {
         } finally {
             try { s.close(); } catch (IOException ignored) {}
         }
+        if (served != null) try { handler.served(served, tls, (System.nanoTime() - t0) / 1000000); } catch (Exception ignored) {}
     }
 
     private static void write(Socket s, Resp r) throws IOException {

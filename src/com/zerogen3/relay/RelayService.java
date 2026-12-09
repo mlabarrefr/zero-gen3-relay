@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.12";
+    static final String VERSION = "0.9.13";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -331,6 +331,9 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         return new WebServer.Resp(200, "text/html; charset=utf-8", html.getBytes(Proto.UTF8));
     }
 
+    @Override public void served(String path, long tlsMs, long totalMs) {
+        if (path.equals("/") || path.equals("/index.html")) log("Page envoyée à l'iPhone : connexion sécurisée " + tlsMs + " ms, total " + totalMs + " ms");
+    }
     @Override public WebServer.Resp authorize(String method, String path, Map<String, String> headers, InetAddress from, boolean secure) {
         if (!Access.hostOk(headers.get("host"), relayIpSet())) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");   // rattachement DNS
         boolean lo = from != null && from.isLoopbackAddress();

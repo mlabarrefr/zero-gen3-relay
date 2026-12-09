@@ -99,6 +99,7 @@
 </style>
 </head>
 <body>
+__SPLASH__
 <div class="wrap">
 
 <!-- ===== Code d'accès ===== -->
@@ -317,7 +318,7 @@
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
     <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
-    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div></div>
+    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div><div id="loadInfo" class="sub"></div></div>
     <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
@@ -613,6 +614,11 @@ const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
   $('vers').textContent = tr('iPhone (page) v', 'iPhone (page) v') + PAGE_VER + tr(' · relais ', ' · relay ') + (s.version ? 'v' + s.version : '–');
+  const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
+  $('loadInfo').textContent = !L0 ? tr('Dernière ouverture : page reçue sans service worker', 'Last opening: page received without service worker')
+    : L0.src === 'net' ? tr('Dernière ouverture : page du relais en ', 'Last opening: page from the relay in ') + L0.ms + ' ms'
+    : L0.src === 'cache' ? tr('Dernière ouverture : copie gardée (relais sans réponse en ', 'Last opening: saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)'
+    : tr('Dernière ouverture : relais sans réponse, aucune copie', 'Last opening: no relay answer, no copy');
   syncJrn(s.jrnVer);
   $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
   $('link').hidden = LOCAL;
@@ -1309,6 +1315,7 @@ $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMe
 
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
+document.querySelectorAll('.zgSplash').forEach(e => e.remove());   // écran de chargement retiré : page prête
 if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
 })();
 </script>

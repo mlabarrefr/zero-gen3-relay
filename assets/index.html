@@ -99,6 +99,7 @@
 </style>
 </head>
 <body>
+<style>@keyframes zgF{0%{stroke-dashoffset:283}60%,100%{stroke-dashoffset:0}}@keyframes zgB{0%,40%{opacity:.25}55%,100%{opacity:1}}.zgSplash{position:fixed;inset:0;z-index:9999;background:#0E1113;display:flex;align-items:center;justify-content:center}@media (prefers-reduced-motion:reduce){.zgSplash *{animation:none!important}}</style><div class="zgSplash" aria-hidden="true"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#2A3238" stroke-width="6"/><circle cx="50" cy="50" r="45" fill="none" stroke="#9BE564" stroke-width="6" stroke-linecap="round" stroke-dasharray="283" style="transform:rotate(-90deg);transform-origin:50px 50px;animation:zgF 1.6s ease-in-out infinite"/><path d="M56 18 38 52h12l-6 30 22-38H54l8-26z" fill="#9BE564" style="animation:zgB 1.6s ease-in-out infinite"/></svg></div>
 <div class="wrap">
 
 <!-- ===== Code d'accès ===== -->
@@ -317,7 +318,7 @@
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
     <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
-    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div></div>
+    <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div><div id="loadInfo" class="sub"></div></div>
     <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
@@ -396,7 +397,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.12';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.13';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -613,6 +614,11 @@ const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
   $('vers').textContent = tr('iPhone (page) v', 'iPhone (page) v') + PAGE_VER + tr(' · relais ', ' · relay ') + (s.version ? 'v' + s.version : '–');
+  const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
+  $('loadInfo').textContent = !L0 ? tr('Dernière ouverture : page reçue sans service worker', 'Last opening: page received without service worker')
+    : L0.src === 'net' ? tr('Dernière ouverture : page du relais en ', 'Last opening: page from the relay in ') + L0.ms + ' ms'
+    : L0.src === 'cache' ? tr('Dernière ouverture : copie gardée (relais sans réponse en ', 'Last opening: saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)'
+    : tr('Dernière ouverture : relais sans réponse, aucune copie', 'Last opening: no relay answer, no copy');
   syncJrn(s.jrnVer);
   $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
   $('link').hidden = LOCAL;
@@ -1309,6 +1315,7 @@ $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMe
 
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
+document.querySelectorAll('.zgSplash').forEach(e => e.remove());   // écran de chargement retiré : page prête
 if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
 })();
 </script>

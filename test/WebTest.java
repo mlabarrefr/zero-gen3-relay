@@ -20,6 +20,7 @@ public class WebTest {
       public void put(String k,String v){ if(v==null) pr.remove(k); else pr.setProperty(k,v); try (java.io.FileOutputStream o = new java.io.FileOutputStream(pf)) { pr.store(o, null); } catch (Exception e) {} } });
     final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
     WebServer.Handler H = new WebServer.Handler() {
+      public void served(String path, long tlsMs, long totalMs) { if (path.equals("/")) System.err.println("SERVED / tls=" + tlsMs + " total=" + totalMs); }
       public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f, boolean secure) {   // même logique que RelayService.authorize
         if (!Access.hostOk(h.get("host"), ips)) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");
         if (!secure && !f.isLoopbackAddress()) { if (path.equals("/") || path.endsWith(".mobileconfig") || path.endsWith(".crt")) return null; return WebServer.Resp.json(403, "{\"error\":\"https\"}"); }
