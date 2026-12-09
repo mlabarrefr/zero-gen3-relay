@@ -113,7 +113,10 @@ public final class Journal {
         return pct > 0 ? km / pct : 0;
     }
 
-    public synchronized void clear(String which) { if ("charges".equals(which)) store.put("jr.c", null); else if ("trips".equals(which)) store.put("jr.t", null); }
+    public synchronized void clear(String which) { if ("charges".equals(which)) store.put("jr.c", null); else if ("trips".equals(which)) store.put("jr.t", null); bump(); }
+    /** Version des journaux : change à chaque ajout ou effacement (l'iPhone recopie les journaux quand elle change). */
+    public synchronized long version() { try { return Long.parseLong(store.get("jr.v")); } catch (Exception e) { return 0; } }
+    private void bump() { store.put("jr.v", String.valueOf(version() + 1)); }
 
     // ---------- Stockage : une entrée par ligne ----------
     private List<String> lines(String k) {
@@ -126,5 +129,6 @@ public final class Journal {
         while (l.size() > MAX) l.remove(0);
         StringBuilder sb = new StringBuilder(); for (String s : l) sb.append(s).append('\n');
         store.put(k, sb.toString());
+        bump();
     }
 }

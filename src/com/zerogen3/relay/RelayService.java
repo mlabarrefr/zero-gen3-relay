@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.9";
+    static final String VERSION = "0.9.10";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -1089,6 +1089,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 st.radarsFileDate = prefs.getString("radarsFileDate", ""); st.radarsCheckedAt = prefs.getLong("radarsCheckedAt", 0); st.radarsMsg = radarsMsg;
                 int[] n = new int[1]; double k = journal.kmPerPct(n);
                 st.rangeKm = k > 0 && st.soc >= 0 ? (int) Math.round(st.soc * k) : -1; st.rangeN = n[0];
+                st.jrnVer = journal.version();
                 int[] cc = charges.current(); st.ccFrom = cc == null ? -1 : cc[0]; st.ccGap = cc != null && cc[1] == 1;
                 Journal.Trip lt = journal.lastTrip(); st.ltKm = lt == null ? -1 : lt.km; st.ltPct = lt == null ? 0 : lt.pct();
                 st.tripActive = journal.tripActive(); st.capOn = captureOn(); st.capLines = capture.lines(); }

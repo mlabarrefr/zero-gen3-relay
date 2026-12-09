@@ -5,7 +5,7 @@ public class WebTest {
   static Tls TLS;
   public static void main(String[] a) throws Exception {
     TLS = new Tls(new java.io.File("/tmp/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
-    final BikeState st = new BikeState();
+    final BikeState st = new BikeState(); final int[] JN = {1}, JCALLS = {0};
     st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de la Bourse, Bordeaux"; st.navDestM=18200; st.navEtaMin=27;
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04"), true));
     Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00"), true));
@@ -42,6 +42,10 @@ public class WebTest {
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");
           if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
           return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}"); }
+        if (path.equals("/api/x/addtrip")) { synchronized(st){ st.jrnVer++; } JN[0]++; return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/journal")) { JCALLS[0]++; StringBuilder t=new StringBuilder(); for(int i=0;i<JN[0];i++){ if(i>0)t.append(','); t.append("{\"start\":"+(1765000000000L+i*3600000L)+",\"end\":"+(1765001800000L+i*3600000L)+",\"km\":20.0,\"from\":80,\"to\":65,\"min\":30,\"temp\":8.0,\"ok\":true,\"used\":true,\"whKm\":"+(100+i*10)+"}"); }
+          return WebServer.Resp.json(200,"{\"trips\":["+t+"],\"charges\":[],\"capMeasured\":0,\"capN\":0,\"capNominal\":14.4}"); }
+        if (path.equals("/api/x/jcalls")) return WebServer.Resp.json(200,"{\"n\":"+JCALLS[0]+"}");
         if (path.equals("/api/state")) return WebServer.Resp.json(200, st.toJson(true));
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, "{\"version\":\"0.6.2\",\"appMode\":\"relay\",\"client\":\"iphone\",\"powerMode\":\"Plein régime (alimenté)\",\"phone\":\"samsung SM-G525F\",\"android\":\"14\",\"sdk\":34,\"batt\":81,\"plugged\":true,\"tempC\":46.2,\"wifiRssi\":-61,\"wifiLevel\":3,\"ips\":\"172.20.10.5\",\"relayUpMin\":74,\"phoneUpMin\":1510,\"bleLink\":\"Connectée\",\"bleConnected\":true,\"bleStuck\":false,\"bleRefused\":false,\"lastStatus\":1,\"maps\":\"11.150.0101\",\"setupOk\":7,\"setupTotal\":8,\"setupMissing\":[\"Accès aux données d'utilisation\"],\"now\":1}");
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));

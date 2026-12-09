@@ -271,6 +271,7 @@
     <button id="bJrnBack" class="nv sec" style="flex:0 0 auto" data-en="← Admin">← Admin</button>
   </div>
   <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button></div>
+  <div id="jrnCopy" class="sub" hidden></div>
   <div class="card"><div id="jrnSum" class="rl"></div></div>
   <div class="row"><button id="bJrnExp" class="sec nv" data-en="Export (CSV)">Exporter (CSV)</button><button id="bJrnClr" class="sec" data-en="Clear">Effacer</button></div>
   <div id="jrnList" style="display:flex; flex-direction:column; gap:8px"></div>
@@ -609,6 +610,7 @@ let S = null, accOpen = false, accIdx = null;
 const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
+  syncJrn(s.jrnVer);
   $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
   $('link').hidden = LOCAL;
   $('bikeName').textContent = s.model || '—';
@@ -1055,9 +1057,22 @@ async function shareCsv(txt, name, title) {
 const dtf = t => { const d = new Date(t); return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 const hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
 const kmTxt = km => MPH ? nf(km / 1.609344, 1) + ' mi' : nf(km, 1) + ' km';
+// Journaux : copie gardée sur l'iPhone, consultable hors ligne ; recopiée dès que leur version change sur le relais (y compris à la reconnexion)
+function saveJrn(j, ver) { JRN = j; store.set('lastJrn', JSON.stringify(j)); store.set('jrnAt', String(Date.now())); if (ver != null) store.set('jrnVer', String(ver)); }
+let jrnSyncing = false;
+async function syncJrn(ver) {
+  if (DEMO || jrnSyncing || ver == null || store.get('jrnVer', '') === String(ver)) return;
+  jrnSyncing = true;
+  try { saveJrn(await api('/api/journal'), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) {} finally { jrnSyncing = false; }
+}
 async function loadJrn() {
-  try { JRN = await api('/api/journal'); store.set('lastJrn', JSON.stringify(JRN)); }
-  catch (e) { try { JRN = JSON.parse(store.get('lastJrn', 'null')); } catch (x) { JRN = null; } }
+  try { saveJrn(await api('/api/journal'), S && S.jrnVer); $('jrnCopy').hidden = true; }
+  catch (e) {
+    try { JRN = JSON.parse(store.get('lastJrn', 'null')); } catch (x) { JRN = null; }
+    const at = +store.get('jrnAt', '0');
+    $('jrnCopy').hidden = false;
+    $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + new Date(at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : tr('Relais hors de portée : aucune copie des journaux sur cet iPhone.', 'Relay out of reach: no copy of the logs on this iPhone.');
+  }
   showJrn();
 }
 function showJrn() {
@@ -1067,7 +1082,11 @@ function showJrn() {
   if (jrnTab === 'trips') {
     const t = J.trips || [], used = t.filter(x => x.used).slice(-10), km = used.reduce((a, x) => a + x.km, 0), pc = used.reduce((a, x) => a + x.from - x.to, 0);
     S2.innerHTML = row(tr('Trajets enregistrés', 'Recorded trips'), t.length) + row(tr('Distance totale', 'Total distance'), kmTxt(t.reduce((a, x) => a + x.km, 0)))
-      + row(tr('Moyenne (10 derniers trajets retenus)', 'Average (last 10 trips used)'), pc > 0 ? (MPH ? nf(km / pc / 1.609344, 2) + ' mi/%' : nf(km / pc, 2) + ' km/%') + ` (${used.length})` : '–');
+      + row(tr('Moyenne (10 derniers trajets retenus)', 'Average (last 10 trips used)'), pc > 0 ? (MPH ? nf(km / pc / 1.609344, 2) + ' mi/%' : nf(km / pc, 2) + ' km/%') + ` (${used.length})` : '–')
+      + (() => { const w = used.filter(x => x.whKm != null && x.km > 0), wk = w.reduce((a, x) => a + x.km, 0);   // moyenne pondérée par la distance
+        if (!wk) return row(tr('Consommation moyenne', 'Average consumption'), '–');
+        const v = w.reduce((a, x) => a + x.whKm * x.km, 0) / wk;
+        return row(tr('Consommation moyenne', 'Average consumption'), (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km') + ` (${w.length})`); })();
     L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
@@ -1079,8 +1098,8 @@ function showJrn() {
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
     const months = {}; c.forEach(x => { const k = new Date(x.at).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' }); const o = months[k] || (months[k] = { kwh: 0, cost: 0, n: 0, t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.cost += x.cost || 0; o.n++; });
     const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
-    S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length) + row(tr('Total chargé', 'Total charged'), c.reduce((a, x) => a + Math.max(0, x.to - x.from), 0) + ' %')
-      + row(tr('Énergie mesurée', 'Measured energy'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
+    S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length)
+      + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
       + row(tr('Capacité batterie', 'Battery capacity'), cap)
       + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${eur(months[k].cost)}`)).join('');
     L.innerHTML = c.length ? c.slice().reverse().map(x => { const kw = (x.kwhHp || 0) + (x.kwhHc || 0);

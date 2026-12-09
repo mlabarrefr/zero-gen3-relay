@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.9
+# Zero Gen3 Relay (Android) – v0.9.10
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.10** (journaux hors ligne, totaux) :
+  - Journaux copiés sur l'iPhone dès que leur version change sur le relais (ajout ou effacement), y compris à la reconnexion ; consultables relais hors de portée, avec « copie du JJ/MM HH:MM ».
+  - Trajets : « Consommation moyenne » en Wh/km, pondérée par la distance, sur les 10 derniers trajets retenus.
+  - Charges : ligne « Total chargé » (somme des %) supprimée ; « Énergie mesurée » devient « Énergie totale chargée ».
 - **v0.9.9** (mode démo sur l'iPhone) :
   - Admin → Affichage : interrupteur « Mode démo ». Données simulées sur l'iPhone seulement, aucune requête vers le relais ; choix gardé sur l'iPhone. Pastille orange « Mode démo » sur l'accueil, qui ramène à l'interrupteur. Relais inchangé.
 - **v0.9.8** (cartes de l'accueil iPhone) :
