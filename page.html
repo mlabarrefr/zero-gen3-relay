@@ -64,6 +64,9 @@
   .accH .chev { transition:transform .15s; color:var(--mut); }
   .acc.open > .accH { border-color:var(--mode); }
   .acc.open > .accH .chev { transform:rotate(180deg); }
+  .histH { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:0; border:0; background:none; box-shadow:none; font:inherit; font-size:13px; color:var(--mut); }
+  .histH svg { width:18px; height:18px; transition:transform .15s; transform:rotate(180deg); }
+  .histH[aria-expanded="false"] svg { transform:none; }
   .accB { display:flex; flex-direction:column; gap:10px; }
   #pills { display:flex; flex-wrap:wrap; gap:6px; position:relative; }
   #pills:empty { display:none; }
@@ -203,35 +206,26 @@ __SPLASH__
   <!-- Navigation -->
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div style="display:flex; align-items:center; gap:8px; font-weight:500"><span data-icn="map-search"></span><span data-en="Destination">Destination</span></div>
-    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px">
-      <span><span data-en="Road limit:">Limite de la route :</span> <b id="lim">–</b> <span class="sub">(OpenStreetMap)</span></span>
-      <label style="display:flex; align-items:center; gap:6px" class="sub"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="on the bike">sur la moto</span></label>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
-      <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
-      <label style="display:flex; align-items:center; gap:8px"><input id="avH" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid motorways and expressways">Éviter les autoroutes et voies rapides</span></label>
-    </div>
     <form id="fAddr" style="display:flex; gap:8px">
       <input id="addr" class="nv" type="text" placeholder="Adresse de destination" data-en-ph="Destination address" autocomplete="street-address" enterkeyhint="search">
       <button type="submit" class="nv" style="flex:0 0 auto" data-en="Search">Chercher</button>
     </form>
     <div id="cands" style="display:flex; flex-direction:column; gap:8px"></div>
     <div id="hist" hidden style="display:flex; flex-direction:column; gap:6px">
-      <div style="display:flex; justify-content:space-between; align-items:center"><span class="k" data-en="Recent destinations">Destinations récentes</span>
-        <button id="bHistClr" class="sec" style="min-height:36px; padding:0 10px; font-size:13px" data-en="Clear all">Tout effacer</button></div>
+      <button id="histH" class="histH nv" aria-expanded="true"><span><span data-en="Recent destinations">Destinations récentes</span> <span id="histN"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div id="histList" style="display:flex; flex-direction:column; gap:6px"></div>
     </div>
     <div id="confirm" hidden style="display:flex; flex-direction:column; gap:10px">
-      <div class="k" data-en="1 · Check the address">1 · Vérifier l'adresse</div>
       <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
       <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
-      <div class="k" data-en="2 · Check the route">2 · Vérifier le trajet</div>
-      <div class="sub" data-en="Opens Google Maps with the same destination and restrictions, from your position. Same engine as on the relay, but the route may vary with traffic.">Ouvre Google Maps avec la même destination et les mêmes restrictions, au départ de ta position. C'est le même moteur que sur le relais, mais le trajet peut varier selon la circulation.</div>
       <div class="row"><a id="lnkRoute" class="lnk nv" target="_blank" rel="noopener" data-en="See the route in Google Maps">Voir l'itinéraire dans Google Maps</a></div>
-      <div class="row"><button id="bGo" class="nv" data-en="Send to the bike">Envoyer vers la moto</button><button id="bCancel" class="sec nv" data-en="Cancel">Annuler</button></div>
     </div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
+      <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
+      <label style="display:flex; align-items:center; gap:8px"><input id="avH" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid motorways and expressways">Éviter les autoroutes et voies rapides</span></label>
+    </div>
+      <div class="row" id="goRow" hidden><button id="bGo" class="nv" data-en="Send to the bike">Envoyer vers la moto</button><button id="bCancel" class="sec nv" data-en="Cancel">Annuler</button></div>
     <div id="check" hidden class="card" style="display:flex; flex-direction:column; gap:8px; background:var(--soft); border:1px solid var(--line); box-shadow:none">
-      <div class="k" data-en="3 · Sending and guidance">3 · Envoi et guidage</div>
       <div id="steps" style="display:flex; flex-direction:column; gap:6px; font-size:14px"></div>
       <div id="checkTxt" style="font-size:16px; font-weight:600"></div>
       <div id="checkSub" class="sub"></div>
@@ -316,8 +310,9 @@ __SPLASH__
     <div class="sub" data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
   <div class="grid">
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
-    <div class="card"><div class="k" data-en="Speed">Vitesse</div><div class="v" id="spd">–</div></div>
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
+    <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
+      <div class="sub" style="margin-top:6px"><span data-en="Current limit:">Limite actuelle :</span> <b id="lim">–</b> (OpenStreetMap)</div></div>
     <div class="card"><div class="k" data-en="Versions">Versions</div><div id="vers" style="font-size:14px">–</div><div id="loadInfo" class="sub"></div></div>
     <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
@@ -641,7 +636,6 @@ function render(s) {
   $('ips').textContent = s.relayIps || '–';
   $('ver').textContent = s.protocol || '–';
   $('plug').textContent = s.plugged ? tr('Oui', 'Yes') : tr('Non', 'No');
-  $('spd').textContent = speed(s.speedKmh);
   // batterie et jauge
   if (s.soc >= 0) {
     $('soc').textContent = s.soc;
@@ -842,7 +836,7 @@ function routeUrl(c) {
 }
 function choose(c) {
   chosen = c; $('cands').innerHTML = ''; $('navMsg').textContent = ''; $('check').hidden = true;
-  $('confirmTxt').textContent = c.label; $('confirm').hidden = false;
+  $('confirmTxt').textContent = c.label; confirmShow(true);
   miniMap(+c.lat, +c.lon);
   $('lnkRoute').href = routeUrl(c);
 }
@@ -877,7 +871,7 @@ function checkNav(s) {                         // 4 · première notification de
 $('fAddr').onsubmit = async ev => {
   ev.preventDefault();
   const q = $('addr').value.trim(); if (q.length < 3) { $('navMsg').textContent = tr('Saisis une adresse plus précise.', 'Enter a more precise address.'); return; }
-  $('navMsg').textContent = tr('Recherche…', 'Searching…'); $('cands').innerHTML = ''; $('confirm').hidden = true;
+  $('navMsg').textContent = tr('Recherche…', 'Searching…'); $('cands').innerHTML = ''; confirmShow(false);
   if (!waitNav) { $('check').hidden = true; navSeen = false; }
   try {
     let list;
@@ -899,7 +893,7 @@ async function loadHist() {
   let list = [];
   try { list = await api('/api/history'); store.set('lastHist', JSON.stringify(list)); }
   catch (e) { if (!offline) return; try { list = JSON.parse(store.get('lastHist', '[]')); } catch (x) { return; } }
-  $('hist').hidden = !list.length; $('histList').innerHTML = '';
+  $('hist').hidden = !list.length; $('histList').innerHTML = ''; $('histN').textContent = list.length ? '(' + list.length + ')' : '';
   list.forEach((h, i) => {
     const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px';
     const b = document.createElement('button'); b.className = 'cand nv'; b.style.flex = '1 1 auto';
@@ -911,9 +905,11 @@ async function loadHist() {
     row.append(b, x); $('histList').append(row);
   });
 }
-$('bHistClr').onclick = async () => { if (!confirm(tr('Effacer toutes les destinations récentes ?', 'Clear all recent destinations?'))) return;
-  try { await api('/api/history/delete', { all: '1' }); } catch (e) {} loadHist(); };
-$('bCancel').onclick = () => { chosen = null; $('confirm').hidden = true; };
+// Destinations récentes en accordéon : ouvert au repos, replié pendant la confirmation (rouvrable)
+function histOpen(o) { $('histH').setAttribute('aria-expanded', String(o)); $('histList').hidden = !o; }
+$('histH').onclick = () => histOpen($('histList').hidden);
+function confirmShow(on) { $('confirm').hidden = !on; $('goRow').hidden = !on; histOpen(!on); }
+$('bCancel').onclick = () => { chosen = null; confirmShow(false); };
 // ---------- Envoi en attente : relais hors de portée → la destination attend sur l'iPhone 15 min au plus ----------
 const PEND_MS = 15 * 60000;
 function pending() { try { const p = JSON.parse(store.get('pendNav', 'null')); return p && Date.now() - p.t < PEND_MS ? p : null; } catch (e) { return null; } }
@@ -961,7 +957,7 @@ async function geocodeOsm(q) {
 }
 $('bGo').onclick = () => { if (chosen) startNav(chosen, false); };
 async function startNav(dest, fromPending) {
-  $('confirm').hidden = true; $('check').hidden = false; $('stopMsg').hidden = true; navSeen = false;
+  confirmShow(false); $('check').hidden = false; $('stopMsg').hidden = true; navSeen = false;
   $('checkTxt').textContent = ''; $('checkSub').textContent = '';
   if (offline && !fromPending) { holdPending(dest); return; }
   mapsRetried = false; setSteps(['ok', 'wait', '', '']);

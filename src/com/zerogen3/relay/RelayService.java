@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.13";
+    static final String VERSION = "0.9.14";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -1247,9 +1247,15 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         }
     }
 
-    // ---------- Historique des destinations (10 dernières, sur le relais ; jamais dans le journal) ----------
+    // ---------- Historique des destinations (5 dernières, sur le relais ; jamais dans le journal) ----------
+    static final int HIST_MAX = 5;
     private synchronized org.json.JSONArray history() {
-        try { return new org.json.JSONArray(Checks.prefs(this).getString("history", "[]")); } catch (Exception e) { return new org.json.JSONArray(); }
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(Checks.prefs(this).getString("history", "[]"));
+            if (a.length() <= HIST_MAX) return a;
+            org.json.JSONArray out = new org.json.JSONArray(); for (int k = 0; k < HIST_MAX; k++) out.put(a.get(k));   // anciennes listes de 10 : les 5 plus récentes
+            return out;
+        } catch (Exception e) { return new org.json.JSONArray(); }
     }
     private synchronized void addHistory(String label, double lat, double lon) {
         try {
@@ -1258,7 +1264,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             o.put("label", label.length() > 0 ? label : String.format(Locale.US, "%.5f, %.5f", lat, lon));
             o.put("lat", lat); o.put("lon", lon); o.put("t", System.currentTimeMillis());
             out.put(o);
-            for (int k = 0; k < old.length() && out.length() < 10; k++) {          // sans doublon : même adresse ou à moins de 50 m
+            for (int k = 0; k < old.length() && out.length() < HIST_MAX; k++) {          // sans doublon : même adresse ou à moins de 50 m
                 org.json.JSONObject x = old.getJSONObject(k);
                 if (x.optString("label").equals(o.getString("label")) || SpeedLimit.dist(lat, lon, x.optDouble("lat"), x.optDouble("lon")) < 50) continue;
                 out.put(x);
