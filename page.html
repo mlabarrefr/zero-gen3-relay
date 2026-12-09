@@ -33,6 +33,7 @@
   .sub { font-size:12px; color:var(--mut); }
   button { font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; padding:0 16px; border-radius:14px; border:0; background:var(--mode); color:var(--onAcc); }
   button.sec { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  #bTest:disabled { opacity:.4; }
   .row { display:flex; gap:10px; flex-wrap:wrap; }
   .row > button { flex:1 1 140px; }
   .pill { display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:8px 12px; border-radius:999px; background:var(--pill); color:var(--mut); min-height:44px; border:0; }
@@ -316,9 +317,10 @@
     <div class="card"><div class="k" data-en="Relay (IP)">Relais (IP)</div><div id="ips" style="font-size:14px">–</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
-    <div class="k" data-en="Test a pictogram on the dashboard (30 s)">Test d'un pictogramme sur le tableau de bord (30 s)</div>
+    <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
     <select id="tMan"></select>
     <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
+    <div id="testWhy" class="sub" hidden></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
     <div class="seg" id="segDz"><button data-v="1" data-en="On">Activées</button><button data-v="0" data-en="Off">Désactivées</button></div>
@@ -672,6 +674,9 @@ function render(s) {
   }
   // guidage
   $('bNavStop').hidden = !(s.navActive || s.navWaiting);
+  // Test d'affichage : seulement moto connectée et sans guidage
+  const tWhy = !s.connected ? tr('Moto non connectée', 'Bike not connected') : (s.navActive ? tr('Indisponible pendant un guidage', 'Unavailable during guidance') : '');
+  $('bTest').disabled = !!tWhy; $('testWhy').hidden = !tWhy; $('testWhy').textContent = tWhy;
   $('navNowBig').textContent = s.navActive ? `${s.navSource} : ${man(s.navManeuver)} ${tr('dans', 'in')} ${dist(s.navDistM)}` + (s.navDestLabel ? ` → ${s.navDestLabel}` : '') : tr('Aucun guidage en cours', 'No guidance running');
   $('navDash').hidden = !(s.navActive && s.navShown); $('navDash').textContent = s.navShown || '';
   $('navTxt').textContent = s.navActive ? tr('En cours', 'Active') : tr('Guidage', 'Guidance');
@@ -1178,7 +1183,7 @@ $('tMan').value = 6;
 $('bCapture').onclick = async () => { $('capMsg').textContent = '…';
   try { const r = await api('/api/nav/capture', {}); $('capMsg').textContent = tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`); $('bLog').click(); }
   catch (e) { $('capMsg').textContent = e.message; } };
-$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value, dist: 250, next: tr('Test relais', 'Relay test'), dest: 12000, eta: 18 }); } catch (e) {} poll(); };
+$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value }); } catch (e) {} poll(); };
 
 // ---------- Zones de danger ----------
 const DZ_CHOICES = [4000, 3000, 2000, 1000, 500, 250];

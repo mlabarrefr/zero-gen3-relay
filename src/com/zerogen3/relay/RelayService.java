@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.6";
+    static final String VERSION = "0.9.7";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -1158,15 +1158,17 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
             return WebServer.Resp.json(200, "{\"ok\":true,\"lines\":" + lines.size() + "}");
         }
         if (path.equals("/api/nav/test")) {
-            MapsDecoder.Result r = new MapsDecoder.Result();
-            r.maneuver = num(p.get("maneuver"), 1); r.distM = num(p.get("dist"), 250); r.next = p.containsKey("next") ? p.get("next") : "Test";
-            r.destM = num(p.get("dest"), 12000); r.etaMin = num(p.get("eta"), 18);
-            synchronized (st) {
-                nav = r; navEtaMillis = System.currentTimeMillis() + r.etaMin * 60000L; navUntil = System.currentTimeMillis() + 30000;
-                st.navActive = true; st.navSource = "Test"; st.navNext = r.next; st.navManeuver = r.maneuver;
-                st.navDistM = r.distM; st.navDestM = r.destM; st.navEtaMin = r.etaMin;
-            }
-            h.post(new Runnable() { public void run() { sendNavIfActive(); } });
+            // Test d'affichage : une seule trame, valeurs fixes (250 m, « Rue du Centre », limite 50, 3 km, arrivée +10 min) ; le tableau de bord la masque seul (~15 s)
+            int man = num(p.get("maneuver"), 1), dist = 250, dest = 3000;
+            long eta = System.currentTimeMillis() + 10 * 60000L;
+            String text = SpeedLimit.layout(50, "Rue du Centre", null, I18n.en, I18n.mph);
+            boolean ready = ble.isReady(), guiding;
+            synchronized (st) { guiding = st.navActive; }
+            if (guiding) return WebServer.Resp.json(409, "{\"error\":\"Indisponible pendant un guidage\"}");
+            synchronized (st) { st.prevText = text; st.prevManeuver = man; st.prevDistM = dist; st.prevDestM = dest; st.prevEta = eta; st.prevSent = ready; }
+            if (!ready) return WebServer.Resp.json(409, "{\"error\":\"Moto non connectée\"}");
+            ble.sendNav(Proto.frame(Proto.T_NAV, Proto.navPayload(man, dist, text, "", dest, eta)), 0);
+            log("Test d'affichage envoyé (pictogramme " + man + ", une trame)");
             return ok();
         }
         return null;

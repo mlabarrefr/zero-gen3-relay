@@ -58,6 +58,7 @@ public class WebTest {
         }
         if (path.equals("/api/radars/update")) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Échec de la récupération : test hors ligne\"}");
         if (path.equals("/api/geocode")) return WebServer.Resp.json(200, "[{\"label\":\"1 Place de test, 33000 Bordeaux, France\",\"lat\":44.84,\"lon\":-0.57},{\"label\":\"1 Place de test, 75001 Paris, France\",\"lat\":48.86,\"lon\":2.34}]");
+        if (path.equals("/api/x/disc")) { synchronized(st){ st.connected=false; } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/nav/stop")) { synchronized(st){ st.navActive=false; } return WebServer.Resp.json(200,"{\"ok\":true,\"result\":\"display_only\",\"action\":\"no_button\"}"); }
         if (path.equals("/api/navigate")) { System.out.println("NAVIGATE " + p); synchronized(st){ st.navActive=true; st.navSource="Google Maps"; st.navManeuver=6; st.navDistM=250; st.navNext="Rue exemple"; st.navDestLabel=p.get("label"); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         return WebServer.Resp.json(200,"{\"ok\":true}");

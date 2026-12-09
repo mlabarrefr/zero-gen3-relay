@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.6
+# Zero Gen3 Relay (Android) – v0.9.7
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,13 +63,16 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.7** (test d'affichage simplifié) :
+  - Admin → Diagnostic : « Test affichage sur le tableau de bord (15 s) ». Une seule trame, valeurs fixes : pictogramme choisi, 250 m, « Rue du Centre », limite 50 km/h, arrivée à 3 km dans 10 min. Le tableau de bord masque l'écran seul (~15 s).
+  - Bouton grisé si la moto n'est pas connectée ou si un guidage est en cours (raison affichée dessous) ; le relais refuse aussi la demande dans ces deux cas.
 - **v0.9.6** (icône, code d'accès, certificat) :
   - Nouvelle icône (moto électrique avec éclair) pour l'appli Android et pour l'icône de l'écran d'accueil iPhone (servie par le relais : /icon-180.png, /apple-touch-icon.png).
   - Code d'accès à l'appli du relais : demandé à l'ouverture si l'iPhone associé n'a pas fait de requête valide depuis 60 s. Code à 6 chiffres calculé depuis le jeton d'association (HMAC-SHA256), affiché sur l'iPhone dans Admin → Diagnostic. Libre si aucun iPhone n'est associé. Reste ouvert jusqu'à 2 min sans utilisation. 5 erreurs → blocage 30 s. Ouverture automatique si l'iPhone revient. iPhone perdu : effacer les données de l'appli.
   - Le code d'association n'apparaît plus dans la notification.
   - Certificat du serveur : sa date de fin ne dépasse plus celle de l'autorité.
 - **v0.9.5** (Admin en accordéon) :
-  - Écran Admin de l'iPhone en 6 rubriques repliables, une seule ouverte à la fois, toutes fermées à l'arrivée : Affichage ; Moto (liaison, prise branchée, vitesse, protocole) ; Zones de danger ; Énergie et coûts (prix du kWh) ; Journaux ; Diagnostic (IP du relais, test de pictogramme, diagnostic guidage, octets inconnus, journal du relais).
+  - Écran Admin de l'iPhone en 6 rubriques repliables, une seule ouverte à la fois, toutes fermées à l'arrivée : Affichage ; Moto (liaison, prise branchée, vitesse, protocole) ; Zones de danger ; Énergie et coûts (prix du kWh) ; Journaux ; Diagnostic (IP du relais, test d'affichage sur le tableau de bord, diagnostic guidage, octets inconnus, journal du relais).
   - À l'ouverture, le titre de la rubrique passe en haut de l'écran. La pastille Radars de l'accueil ouvre la rubrique Zones de danger.
 - **v0.9.4** (pastilles sur l'accueil iPhone) :
   - Les bandeaux de l'accueil deviennent des pastilles sous l'en-tête : rouge = bloquant (relais hors de portée, moto muette, envoi abandonné), orange = à surveiller (envoi en attente avec minutes restantes, radars à importer ou à mettre à jour), vert = en cours (guidage avec heure d'arrivée).
