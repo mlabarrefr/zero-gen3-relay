@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.20
+# Zero Gen3 Relay (Android) – v0.9.21
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.21** (fond de carte) :
+  - Admin → Affichage (iPhone) : « Fond de carte » Standard (tile.openstreetmap.org), Humanitaire (OSM France, style HOT) ou Relief (OpenTopoMap, tile.openmaps.fr). Gratuits, sans clé ; choix gardé sur l'iPhone, mention de source propre à chaque fond sur la mini-carte. Appli Android : Standard.
+  - Une tuile qui ne se charge pas est reprise du fond Standard. La carte affichée est redessinée au changement de fond.
+  - Réglage regroupé (#mapPref) pour pouvoir le masquer si un fond Google est ajouté plus tard.
 - **v0.9.20** (départ du tracé estimé) :
   - Correctif 0.9.19 : le tracé partait de la position GPS de la moto, absente moto éteinte ou non connectée ; la carte ne montrait alors que la destination, sans message.
   - Départ du tracé : position de l'iPhone (demandée au choix de la destination, 5 s au plus, valable 1 min) ; sinon position du relais (GPS Android, sinon moto), transmise à la page par /api/state (relayPos, relayLat, relayLon) et ignorée relais hors de portée.
