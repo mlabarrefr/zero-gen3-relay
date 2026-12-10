@@ -544,7 +544,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
-  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
@@ -628,6 +628,11 @@ function limAge(sec) {
   }
   return tr('il y a ', '') + Math.round(sec / 60) + ' min' + tr('', ' ago');
 }
+// origine de la position utilisée par le relais (0.9.24)
+function limPos(src) {
+  const names = new Map([['gps', 'GPS'], ['network', tr('réseau', 'network')], ['passive', tr('via Google Maps', 'via Google Maps')], ['bike', tr('moto', 'bike')]]);
+  return names.has(src) ? tr(' · position : ', ' · position: ') + names.get(src) : '';
+}
 function limState(s) {
   const st = s.limStatus || (s.speedLimit > 0 ? 'ok' : 'none');
   const err = s.limError || 'timeout';
@@ -648,7 +653,7 @@ function renderLim(s) {
   const sub = $('limSub');
   sub.hidden = !((st === 'ok' || st === 'none') && s.limAgeS >= 0);
   if (!sub.hidden) {
-    sub.textContent = 'OpenStreetMap' + (s.limServer ? ' (' + s.limServer + ')' : '') + ' · ' + limAge(s.limAgeS);
+    sub.textContent = 'OpenStreetMap' + (s.limServer ? ' (' + s.limServer + ')' : '') + ' · ' + limAge(s.limAgeS) + limPos(s.limPos);
   }
 }
 

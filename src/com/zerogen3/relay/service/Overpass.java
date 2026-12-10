@@ -19,32 +19,35 @@ public final class Overpass {
 
   private Overpass() {}
 
-  /** Réponse brute (JSON) et nom du serveur qui a répondu. */
+  /** Réponse brute (JSON), serveur qui a répondu et motifs des serveurs essayés avant lui. */
   public static final class Reply {
     public final String body;
     public final String server;
+    public final String skipped;
 
-    Reply(String body, String server) {
+    Reply(String body, String server, String skipped) {
       this.body = body;
       this.server = server;
+      this.skipped = skipped;
     }
   }
 
-  /** Essaie chaque serveur ; lève l'erreur du dernier si aucun ne répond. */
+  /** Essaie chaque serveur ; si aucun ne répond, l'erreur cite chaque serveur et son motif. */
   public static Reply post(String query, int readMs) throws Exception {
     return post(ENDPOINTS, query, readMs);
   }
 
   static Reply post(String[] endpoints, String query, int readMs) throws Exception {
-    Exception last = new Exception("aucun serveur");
+    StringBuilder why = new StringBuilder();
     for (String url : endpoints) {
       try {
-        return new Reply(postOne(url, query, readMs), host(url));
+        return new Reply(postOne(url, query, readMs), host(url), why.toString());
       } catch (Exception e) {
-        last = e;
+        why.append(why.length() == 0 ? "" : " ; ").append(host(url)).append(" : ");
+        why.append(e.getMessage());
       }
     }
-    throw last;
+    throw new Exception(why.length() == 0 ? "aucun serveur" : why.toString());
   }
 
   private static String postOne(String url, String query, int readMs) throws Exception {
@@ -62,10 +65,28 @@ public final class Overpass {
       if (c.getResponseCode() != 200) {
         throw new Exception("HTTP " + c.getResponseCode());
       }
-      return new String(Http.readAll(c.getInputStream()), "UTF-8");
+      String body = new String(Http.readAll(c.getInputStream()), "UTF-8");
+      if (!body.trim().startsWith("{")) {
+        throw new Exception(excerpt(body)); // message d'erreur Overpass (XML/HTML) et non JSON
+      }
+      return body;
     } finally {
       c.disconnect();
     }
+  }
+
+  /** Texte d'un message d'erreur XML/HTML : balises retirées, à partir de « error » si présent. */
+  static String excerpt(String body) {
+    String t = body.replaceAll("(?s)<head.*?</head>", " ").replaceAll("<[^>]*>", " ");
+    t = t.replaceAll("\\s+", " ").replaceAll(" ([:.,])", "$1").trim();
+    int e = t.toLowerCase(java.util.Locale.ROOT).indexOf("error");
+    if (e > 0) {
+      t = t.substring(e);
+    }
+    if (t.isEmpty()) {
+      return "réponse vide";
+    }
+    return t.length() > 90 ? t.substring(0, 90) + "…" : t;
   }
 
   /** « overpass.private.coffee » pour « https://overpass.private.coffee/api/interpreter ». */

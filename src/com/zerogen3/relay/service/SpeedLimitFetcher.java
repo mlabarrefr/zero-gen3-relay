@@ -15,14 +15,17 @@ public final class SpeedLimitFetcher {
 
   private SpeedLimitFetcher() {}
 
-  /** Limite trouvée (km/h, 0 si aucune) et serveur qui a répondu. */
+  /** Limite trouvée (km/h, 0 si aucune), serveur qui a répondu, échecs des serveurs précédents. */
   public static final class Result {
     public final int kmh;
     public final String server;
+    public final String skipped;
 
-    Result(int kmh, String server) {
+    /** Résultat (skipped : "" si le premier serveur a répondu). */
+    public Result(int kmh, String server, String skipped) {
       this.kmh = kmh;
       this.server = server;
+      this.skipped = skipped;
     }
   }
 
@@ -45,6 +48,6 @@ public final class SpeedLimitFetcher {
       }
       ways.add(new SpeedLimit.Way(SpeedLimit.parse(tags.optString("maxspeed")), pts));
     }
-    return new Result(SpeedLimit.nearest(ways, lat, lon), r.server);
+    return new Result(SpeedLimit.nearest(ways, lat, lon), r.server, r.skipped);
   }
 }

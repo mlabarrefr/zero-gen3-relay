@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.23
+# Zero Gen3 Relay (Android) – v0.9.24
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.24** (limite de vitesse : position et réponses serveur) :
+  - Constat (journal 0.9.23) : un serveur Overpass a répondu « OK » avec un message d'erreur XML au lieu de JSON ; pas de passage au serveur de secours. Ensuite « En attente du GPS » en intérieur (puce GPS seule), alors que Google Maps avait une position.
+  - Overpass : une réponse qui n'est pas du JSON compte comme un échec, serveur suivant. Le journal et la ligne d'état citent chaque serveur et le début de son message (ex. « Error: runtime error: Query timed out… »). Si le secours répond, le journal donne aussi le motif du premier.
+  - Position du relais : puce GPS, position réseau (Wi-Fi, antennes) et source passive (positions demandées par les autres applis, dont Google Maps) ; la plus récente précise à 50 m ou mieux. Ligne d'état : « position : GPS / réseau / via Google Maps / moto ».
 - **v0.9.23** (limite de vitesse fiabilisée) :
   - Serveurs Overpass : overpass.private.coffee en premier (sans limite de requêtes), overpass-api.de en secours (réservé à la communauté OSM), pour la limite de vitesse et les zones de danger. Le journal indique le serveur qui a répondu.
   - Limite gardée à l'arrêt : tant que le téléphone reste à moins de 150 m du lieu de la dernière recherche réussie (avant : effacée au bout de 90 s sans 150 m parcourus).

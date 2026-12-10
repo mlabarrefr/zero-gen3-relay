@@ -138,7 +138,8 @@ public final class SpeedLimits {
       okAt = now;
       freshAt = now;
       if (failed || !r.server.equals(server)) {
-        log.log("Limite de vitesse : réponse de " + r.server);
+        String why = r.skipped.isEmpty() ? "" : " (" + r.skipped + ")";
+        log.log("Limite de vitesse : réponse de " + r.server + why);
       }
       server = r.server;
       failed = false;
@@ -180,5 +181,6 @@ public final class SpeedLimits {
     s.limAgeS = okAt > 0 ? (int) ((now - okAt) / 1000) : -1;
     s.limError = failed ? error : "";
     s.limRetryS = failed ? (int) Math.max(0, (RETRY_MS - (now - lastAt)) / 1000) : 0;
+    s.limPos = location.source(s, now);
   }
 }

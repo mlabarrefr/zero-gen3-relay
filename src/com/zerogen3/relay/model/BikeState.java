@@ -71,6 +71,8 @@ public final class BikeState {
   public int limAgeS = -1;
   public String limError = "";
   public int limRetryS;
+  // Origine de la position (PhoneLocation.SRC_… : gps, network, passive, bike ; "" si aucune)
+  public String limPos = "";
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
   // Relais et téléphone
   public String relayIps = "",
@@ -168,6 +170,7 @@ public final class BikeState {
     kv(s, "limAgeS", limAgeS);
     kv(s, "limError", limError);
     kv(s, "limRetryS", limRetryS);
+    kv(s, "limPos", limPos);
     kv(s, "limitOnDash", limitOnDash);
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);

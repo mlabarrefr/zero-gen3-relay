@@ -29,16 +29,18 @@ public class SpeedLimitsTest {
 
   static final List<String> LOG = new ArrayList<String>();
   static final Logger L = new Logger() { public void log(String l) { LOG.add(l); } };
-  static int calls; static int answer = 50; static Exception fail;
+  static int calls; static int answer = 50; static Exception fail; static String skip = "";
   static final SpeedLimits.Source SRC = new SpeedLimits.Source() {
     public SpeedLimitFetcher.Result fetch(double lat, double lon) throws Exception {
-      calls++; if (fail != null) throw fail; return new SpeedLimitFetcher.Result(answer, "overpass.private.coffee");
+      calls++; if (fail != null) throw fail; return new SpeedLimitFetcher.Result(answer, "overpass.private.coffee", skip);
     }
   };
 
   static void at(BikeState st, double lat, double lon, long now) {
     st.gpsValid = true; st.lat = lat; st.lon = lon; st.lastLive = now;
   }
+
+  static boolean at2(BikeState st, long now) { st.gpsValid = true; st.lat = 45; st.lon = -0.5; st.lastLive = now; return true; }
 
   public static void main(String[] a) throws Exception {
     long t0 = System.currentTimeMillis();
@@ -86,7 +88,33 @@ public class SpeedLimitsTest {
     boolean threw = false;
     try { Overpass.post(new String[] {"http://127.0.0.1:1/a", "http://127.0.0.1:2/b"}, "q", 2000); } catch (Exception e) { threw = true; }
     t("aucun serveur : erreur", threw);
+    // serveur qui répond « OK » avec un message d'erreur XML : échec, serveur suivant
+    String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE html><html><head><title>OSM3S Response</title></head><body><p>The data included in this document is from www.openstreetmap.org.</p><p><strong style=\"color:#FF0000\">Error</strong>: runtime error: Query timed out in \"query\" at line 1 after 10 seconds.</p></body></html>";
+    srv.createContext("/xml", x -> { byte[] b = xml.getBytes("UTF-8"); x.sendResponseHeaders(200, b.length); x.getResponseBody().write(b); x.close(); });
+    String bad = "http://127.0.0.1:" + port + "/xml";
+    r = Overpass.post(new String[] {bad, good}, "q", 3000);
+    t("réponse XML : passage au serveur suivant", r.body.contains("elements") && r.skipped.contains("runtime error: Query timed out"));
+    String why = "";
+    try { Overpass.post(new String[] {bad, "http://127.0.0.1:1/b"}, "q", 2000); } catch (Exception e) { why = e.getMessage(); }
+    System.out.println("  motif : " + why);
+    t("motif : chaque serveur et sa cause", why.startsWith("127.0.0.1:" + port + " : Error: runtime error") && why.contains(" ; 127.0.0.1:1 : "));
+    t("extrait vide", Overpass.excerpt("<html></html>").equals("réponse vide"));
     srv.stop(0);
+    // position : précision et origine
+    PhoneLocation pl = new PhoneLocation(null, null, L); BikeState sb = new BikeState(); long n = t0;
+    t("précision inconnue refusée", !pl.offer(44.8, -0.6, false, 0, PhoneLocation.SRC_NETWORK, n));
+    t("précision 120 m refusée", !pl.offer(44.8, -0.6, true, 120, PhoneLocation.SRC_NETWORK, n) && pl.phone(n, 20000) == null);
+    t("précision 30 m (réseau) acceptée", pl.offer(44.8, -0.6, true, 30, PhoneLocation.SRC_NETWORK, n) && "network".equals(pl.source(sb, n)));
+    t("plus récente : passive (Maps)", pl.offer(44.81, -0.6, true, 8, PhoneLocation.SRC_PASSIVE, n + 2000) && "passive".equals(pl.source(sb, n + 3000)) && pl.current(sb, n + 3000, false)[0] == 44.81);
+    t("position trop vieille : moto si récente", (at2(sb, n + 30000)) && "bike".equals(pl.source(sb, n + 30000)));
+    sb.gpsValid = false; t("aucune position", "".equals(pl.source(sb, n + 30000)));
+    BikeState s3 = new BikeState(); PhoneLocation pl3 = new PhoneLocation(null, null, L);
+    SpeedLimits s4 = new SpeedLimits(s3, pl3, new Exec(true), L, SRC);
+    skip = "overpass.private.coffee : Error: runtime error"; fail = null; answer = 70;
+    pl3.offer(44.9, -0.5, true, 5, PhoneLocation.SRC_PASSIVE, System.currentTimeMillis()); LOG.clear(); s4.tick(System.currentTimeMillis());
+    s4.fill(s3, true);
+    t("état : origine de la position", "passive".equals(s3.limPos) && s3.toJson(true).contains("\"limPos\":\"passive\""));
+    t("journal : secours et motif du premier", LOG.size() == 1 && LOG.get(0).equals("Limite de vitesse : réponse de overpass.private.coffee (overpass.private.coffee : Error: runtime error)"));
     t("ordre des serveurs", Overpass.ENDPOINTS[0].contains("private.coffee") && Overpass.ENDPOINTS[1].contains("overpass-api.de"));
     t("nom du serveur", Overpass.host("https://overpass.private.coffee/api/interpreter").equals("overpass.private.coffee"));
     System.out.println("SpeedLimitsTest : " + ok + " OK, " + ko + " échec(s)");
