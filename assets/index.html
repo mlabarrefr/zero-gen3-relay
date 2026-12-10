@@ -395,7 +395,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.19';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.20';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -900,7 +900,7 @@ function drawMap(pts, line) {
 }
 
 // Tracé estimé (0.9.19) : itinéraire voiture calculé par Valhalla (serveur OpenStreetMap de FOSSGIS, une requête
-// par seconde au plus), de la position de la moto à la destination ; sert à vérifier qu'on part au bon endroit.
+// par seconde au plus), de la position de l'iPhone (sinon du relais) à la destination ; sert à vérifier qu'on part au bon endroit.
 const ROUTER = 'https://valhalla1.openstreetmap.de/route?json=';
 let routeSeq = 0;
 let routeTimer = null;
@@ -964,22 +964,59 @@ function routeText(rt) {
   const est = tr('estimation OpenStreetMap, peut différer de Google Maps', 'OpenStreetMap estimate, may differ from Google Maps');
   return `≈ ${Math.round(rt.km)} km · ${Math.round(rt.min)} min · ${est}`;
 }
+// Départ du tracé : position de l'iPhone (5 s au plus, valable 1 min), sinon celle du relais s'il répond
+function phonePos() {
+  return new Promise((resolve) => {
+    const done = setTimeout(() => resolve(null), 5000);
+    const ok = (p) => {
+      clearTimeout(done);
+      resolve([p.coords.latitude, p.coords.longitude]);
+    };
+    const ko = () => {
+      clearTimeout(done);
+      resolve(null);
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(ok, ko, { maximumAge: 60000, timeout: 5000 });
+    } catch (e) {
+      ko();
+    }
+  });
+}
+async function routeFrom() {
+  const p = DEMO ? null : await phonePos();
+  if (p) {
+    return { pos: p, who: tr('vous', 'you') };
+  }
+  if (S && S.relayPos && !offline) {
+    return { pos: [S.relayLat, S.relayLon], who: tr('relais', 'relay') };
+  }
+  if (DEMO && S && S.gpsValid) {
+    return { pos: [S.lat, S.lon], who: tr('relais', 'relay') };
+  }
+  return null;
+}
 // again : recalcul après un changement de restriction (l'ancien tracé reste affiché pendant le calcul)
 async function routeShow(c, again) {
   const seq = ++routeSeq;
   const info = $('routeInfo');
-  info.hidden = !(S && S.gpsValid);
-  if (info.hidden) {
+  const to = [+c.lat, +c.lon];
+  info.hidden = false;
+  info.textContent = again ? tr('Recalcul…', 'Recalculating…') : tr('Calcul du tracé…', 'Computing the route…');
+  const from = await routeFrom();
+  if (seq !== routeSeq || chosen !== c) {
     return;
   }
-  const from = [S.lat, S.lon];
-  const to = [+c.lat, +c.lon];
-  info.textContent = again ? tr('Recalcul…', 'Recalculating…') : tr('Calcul du tracé…', 'Computing the route…');
+  if (!from) {
+    drawMap([to], null);
+    info.textContent = tr('Position inconnue : tracé impossible', 'Position unknown: no route');
+    return;
+  }
   try {
-    const rt = await routeFetch(from, to);
+    const rt = await routeFetch(from.pos, to);
     if (seq === routeSeq && chosen === c) {
-      drawMap([from, to], rt.pts);
-      info.textContent = routeText(rt);
+      drawMap([from.pos, to], rt.pts);
+      info.textContent = tr('Départ : ', 'From: ') + from.who + ' · ' + routeText(rt);
     }
   } catch (e) {
     if (seq === routeSeq && chosen === c) {
@@ -995,9 +1032,7 @@ function routeSoon() {
     return;
   }
   const c = chosen;
-  if (S && S.gpsValid) {
-    $('routeInfo').textContent = tr('Recalcul…', 'Recalculating…');
-  }
+  $('routeInfo').textContent = tr('Recalcul…', 'Recalculating…');
   routeTimer = setTimeout(() => routeShow(c, true), 1000);
 }
 function choose(c) {

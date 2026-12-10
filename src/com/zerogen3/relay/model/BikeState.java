@@ -26,6 +26,10 @@ public final class BikeState {
   public boolean plugged, charging, ready;
   public double odoKm = -1, speedKmh = 0, lat, lon;
   public boolean gpsValid;
+  // Position du relais pour la page (GPS Android, sinon moto) ; relayPos : connue
+  public double relayLat;
+  public double relayLon;
+  public boolean relayPos;
   public List<Mode> modes = new ArrayList<Mode>(), factoryModes = new ArrayList<Mode>();
   public int activeMode = -1;
   public long lastStatus, lastLive;
@@ -104,6 +108,11 @@ public final class BikeState {
     if (gpsValid && includeGps) {
       kv(s, "lat", lat);
       kv(s, "lon", lon);
+    }
+    kv(s, "relayPos", relayPos && includeGps);
+    if (relayPos && includeGps) {
+      kv(s, "relayLat", relayLat);
+      kv(s, "relayLon", relayLon);
     }
     kv(s, "activeMode", activeMode);
     s.append("\"modes\":");

@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.19
+# Zero Gen3 Relay (Android) – v0.9.20
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.20** (départ du tracé estimé) :
+  - Correctif 0.9.19 : le tracé partait de la position GPS de la moto, absente moto éteinte ou non connectée ; la carte ne montrait alors que la destination, sans message.
+  - Départ du tracé : position de l'iPhone (demandée au choix de la destination, 5 s au plus, valable 1 min) ; sinon position du relais (GPS Android, sinon moto), transmise à la page par /api/state (relayPos, relayLat, relayLon) et ignorée relais hors de portée.
+  - Sous la carte : « Départ : vous » ou « Départ : relais » ; sans position : « Position inconnue : tracé impossible ».
+  - iOS demande l'autorisation de localisation à la page ; selon la version d'iOS, la demande peut revenir à chaque ouverture.
 - **v0.9.19** (tracé estimé sur l'iPhone) :
   - Écran GPS, après le choix d'une destination : la mini-carte montre un tracé estimé de la position de la moto jusqu'à la destination, cadré sur tout le trajet, avec « ≈ km · min · estimation OpenStreetMap, peut différer de Google Maps ». Calcul par Valhalla (serveur OpenStreetMap de FOSSGIS, valhalla1.openstreetmap.de), profil voiture comme Google Maps, péages et autoroutes évités selon les cases. Demande faite par la connexion de l'iPhone ; le relais n'est pas sollicité.
   - Cases « Éviter… » modifiées : « Recalcul… », nouveau tracé 1 s après le dernier changement (une seule demande, limite FOSSGIS d'une par seconde). L'ancien tracé reste affiché pendant le calcul.

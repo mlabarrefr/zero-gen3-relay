@@ -62,6 +62,7 @@ final class StateApi {
     BikeState st = svc.state();
     synchronized (st) {
       settings(st);
+      position(st);
       dangers(st);
       journals(st);
       backup(st);
@@ -79,6 +80,16 @@ final class StateApi {
     st.dashUnit = I18n.mph ? "mph" : "kmh";
     st.measure = svc.guidance().measure();
     st.keepaliveSec = svc.guidance().keepaliveSec();
+  }
+
+  /** Position du relais, départ du tracé estimé si l'iPhone ne donne pas la sienne. */
+  private void position(BikeState st) {
+    double[] p = svc.location().current(st, System.currentTimeMillis(), false);
+    st.relayPos = p != null;
+    if (p != null) {
+      st.relayLat = p[0];
+      st.relayLon = p[1];
+    }
   }
 
   private void dangers(BikeState st) {
