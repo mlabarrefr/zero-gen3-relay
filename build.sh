@@ -10,6 +10,8 @@ BC=libs/bcprov-1.85.jar:libs/bcutil-1.85.jar:libs/bcpkix-1.85.jar
 javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath $AJ -classpath $AJ:$BC -d build/obj \
   $(find src build/gen -name '*.java') 2>&1 | grep -v -E "Picked up|warning|^Note:" || true
 test -f build/obj/com/zerogen3/relay/RelayService.class
+# Contrôle qualité bloquant (CONVENTIONS.md) : aucune nouvelle alerte par rapport à qa/baseline.txt
+[ "${SKIP_QA:-0}" = 1 ] && echo "Contrôle qualité sauté (SKIP_QA=1)" || ./qa/qa.sh
 # ProGuard : garde tout le code de l'appli, ne garde de Bouncy Castle que ce qui est utilisé (pas d'obfuscation ni d'optimisation)
 F='(!META-INF/versions/**,!module-info.class,!META-INF/**.SF,!META-INF/**.RSA,!META-INF/**.DSA,!META-INF/MANIFEST.MF)'
 java -jar libs/proguard-6.2.2.jar -injars build/obj -injars "libs/bcprov-1.85.jar$F" -injars "libs/bcutil-1.85.jar$F" -injars "libs/bcpkix-1.85.jar$F" \

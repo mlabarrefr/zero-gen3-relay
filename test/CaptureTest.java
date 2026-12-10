@@ -1,4 +1,6 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.ble.Capture;
+import com.zerogen3.relay.ble.Proto;
 import java.io.File;
 public class CaptureTest {
   public static void main(String[] a) throws Exception {

@@ -1,4 +1,4 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.Backup;
 import java.lang.reflect.*;
 import java.util.*;
 

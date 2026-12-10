@@ -1,0 +1,52 @@
+# Conventions de code – Zero Gen3 Relay
+
+Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modifié. Le contrôle qualité de `build.sh` les fait respecter.
+
+## Java (application Android)
+
+- **Style** : Google Java Style (vérifié par Checkstyle, `qa/checkstyle.xml`).
+  - Une instruction par ligne, une déclaration par ligne.
+  - Accolades toujours, même pour un `if` d'une ligne.
+  - Indentation de 2 espaces, lignes de 100 caractères au plus.
+  - Noms explicites : pas de variables d'une lettre, sauf compteurs de boucle.
+  - Formatage avec google-java-format.
+- **Taille et complexité** : 40 lignes au plus par méthode (hors lignes vides), complexité cyclomatique de 10 au plus.
+- **Organisation (MVC)**, un dossier par rôle :
+  - `model/` : données et règles métier, sans code Android si possible (testables sur ordinateur).
+  - `ble/` : liaison et protocole de la moto.
+  - `web/` : serveur HTTPS et contrôleurs, une classe par sujet de routes.
+  - `service/` : service Android qui orchestre, une classe par sujet (énergie, guidage, zones de danger…).
+  - `ui/` : écrans Android (vues), sans logique métier.
+  - `ui/settings/` : cartes de l'écran Réglages (une classe par carte).
+  - Dossier racine : `RelayService` (crée et relie les composants), `NavListener` et `MapsDecoder` (détection Maps, jamais modifiée ; Android lie l'accès aux notifications au nom de la classe), `MapsAccess` (accès public à NavListener depuis les autres dossiers).
+  - L'icône d'accueil garde le nom d'origine `.LauncherActivity` (alias dans le manifeste), pour que l'icône déjà posée reste valable.
+- **Erreurs** : pas de `catch` vide sans commentaire qui dit pourquoi l'erreur est ignorée ; ressources fermées avec `try (…)`.
+- **Textes** : tout texte affiché en français et en anglais (`t("…", "…")`).
+
+## JavaScript (page iPhone)
+
+- ESLint (`qa/eslint.config.mjs`) et Prettier (`qa/.prettierrc.json`).
+- Accolades toujours, une instruction par ligne, `===`, fonctions de 40 lignes au plus, complexité de 10 au plus.
+- Tout texte externe passe par `esc()` ou `textContent`, jamais directement dans `innerHTML`.
+- Organisation : données (API, état, stockage), écrans, navigation.
+
+## Python (outils de build)
+
+- ruff (`qa/ruff.toml`) : toutes les règles sauf documentation et annotations, lignes de 100 caractères, complexité de 10 au plus, formatage ruff.
+- Fichiers lus et écrits en UTF-8 explicite.
+
+## Règles du projet
+
+- KISS : la solution la plus simple qui répond au besoin.
+- Aucune donnée personnelle réelle dans le code, les tests ou les documents (exemples génériques).
+- Aucun secret dans les sources : le mot de passe du keystore est dans `relay.jks.pass`, hors du zip sources.
+- Après chaque build : README, notes de version et backlog à jour.
+- Tests : tout nouveau calcul ou format dans `model/` a son test unitaire dans `test/`.
+
+## Contrôle qualité bloquant
+
+- `build.sh` lance `qa/qa.sh` après la compilation : Checkstyle, PMD, CPD (duplication), SpotBugs, ESLint, Prettier, ruff.
+- Les alertes sont comptées par outil, fichier et règle, et comparées à `qa/baseline.txt`.
+- Le build échoue si une alerte apparaît ou augmente. Quand des alertes sont corrigées, `./qa/qa.sh --update` resserre la référence. Elle ne doit jamais remonter.
+- Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17. Elle doit continuer à baisser.
+- Outils attendus dans `$QA_HOME` (défaut `/opt/qa`). `SKIP_QA=1 ./build.sh` saute le contrôle (déconseillé, à signaler).

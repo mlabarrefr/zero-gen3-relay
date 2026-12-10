@@ -1,4 +1,4 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.Access;
 import java.util.*;
 public class AccessTest {
   static int ok=0, ko=0; static void t(String n, boolean c){ if(c) ok++; else { ko++; System.out.println("ÉCHEC " + n); } }

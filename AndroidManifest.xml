@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.zerogen3.relay"
-    android:versionCode="38"
-    android:versionName="0.9.16">
+    android:versionCode="39"
+    android:versionName="0.9.17">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="24" />
 
@@ -29,18 +29,20 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="true">
 
-        <activity android:name=".LauncherActivity" android:theme="@android:style/Theme.NoDisplay">
+        <activity android:name=".ui.LauncherActivity" android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Alias au nom d'origine : l'icône déjà posée sur l'écran d'accueil reste valable -->
+        <activity-alias android:name=".LauncherActivity" android:targetActivity=".ui.LauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity android:name=".LockActivity" android:excludeFromRecents="true" />
-        <activity android:name=".WakeActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" />
-        <activity android:name=".WizardActivity" />
-        <activity android:name=".SimActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
-        <activity android:name=".MotoActivity" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" />
-        <activity android:name=".MainActivity" android:label="Réglages" />
+        </activity-alias>
+        <activity android:name=".ui.LockActivity" android:excludeFromRecents="true" />
+        <activity android:name=".ui.WakeActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" />
+        <activity android:name=".ui.WizardActivity" />
+        <activity android:name=".ui.SimActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ui.MotoActivity" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ui.MainActivity" android:label="Réglages" />
 
         <service android:name=".RelayService" android:exported="false" />
 
@@ -53,7 +55,7 @@
             </intent-filter>
         </service>
 
-        <receiver android:name=".BootReceiver" android:exported="true">
+        <receiver android:name=".service.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>

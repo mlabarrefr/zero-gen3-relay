@@ -1,4 +1,5 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.ble.FrameQueue;
+import com.zerogen3.relay.ble.Proto;
 public class FrameQueueTest {
   static int ok=0, ko=0; static void t(String n, boolean c){ if(c) ok++; else { ko++; System.out.println("ÉCHEC " + n); } }
   static byte[] f(int type){ return Proto.request(type); }

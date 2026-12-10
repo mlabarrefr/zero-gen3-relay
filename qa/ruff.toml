@@ -1,0 +1,10 @@
+# ruff du projet (CONVENTIONS.md) : tools_page.py
+line-length = 100
+[lint]
+select = ["ALL"]
+ignore = ["D", "ANN", "COM812", "ISC001", "CPY001", "INP001", "T201"]
+[lint.mccabe]
+max-complexity = 10
+[lint.per-file-ignores]
+# rapports XML produits localement par Checkstyle et SpotBugs, pas de données externes
+"qa/qa_report.py" = ["S314"]

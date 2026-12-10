@@ -1,4 +1,11 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.model.Backup;
+import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.web.Tls;
+import com.zerogen3.relay.web.WebServer;
 import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }

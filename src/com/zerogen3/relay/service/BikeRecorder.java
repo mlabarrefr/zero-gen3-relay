@@ -1,0 +1,268 @@
+package com.zerogen3.relay.service;
+
+import android.content.SharedPreferences;
+import com.zerogen3.relay.ble.Capture;
+import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.ble.ZeroBle;
+import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.ChargeLog;
+import com.zerogen3.relay.model.Journal;
+import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.model.Tariff;
+import java.io.File;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import org.json.JSONObject;
+
+/**
+ * Enregistrement des données de la moto : trajets, charges (énergie et coût), capture des octets
+ * inconnus, température extérieure pendant un trajet ou une capture.
+ */
+public final class BikeRecorder {
+  static final long TEMP_EVERY_MS = 15 * 60000L;
+  static final long TEMP_RETRY_MS = 10 * 60000L;
+  static final long PHONE_FIX_MAX_MS = 20 * 60000L;
+
+  private final BikeState st;
+  private final SharedPreferences prefs;
+  private final Access.Store store;
+  private final ZeroBle ble;
+  private final ExecutorService net;
+  private final Logger log;
+  private final PhoneLocation location;
+  private final Journal journal;
+  private final ChargeLog charges;
+  private final Capture capture;
+  private volatile double extTemp = Double.NaN;
+  private volatile long extTempAt;
+  private boolean wasPlugged;
+
+  /** Crée l'enregistrement (journaux dans store, capture dans captureFile). */
+  public BikeRecorder(
+      BikeState st,
+      SharedPreferences prefs,
+      Access.Store store,
+      File captureFile,
+      ZeroBle ble,
+      ExecutorService net,
+      Logger log,
+      PhoneLocation location) {
+    this.st = st;
+    this.prefs = prefs;
+    this.store = store;
+    this.ble = ble;
+    this.net = net;
+    this.log = log;
+    this.location = location;
+    charges = new ChargeLog(store);
+    journal = new Journal(store);
+    capture = new Capture(captureFile);
+    showLastCharge();
+    journal.setCapacityDefault(tariff().capKwh);
+  }
+
+  /** Journal des trajets et des charges. */
+  public Journal journal() {
+    return journal;
+  }
+
+  /** Charges en cours et dernière charge. */
+  public ChargeLog charges() {
+    return charges;
+  }
+
+  /** Capture des octets inconnus. */
+  public Capture capture() {
+    return capture;
+  }
+
+  /** Prix du kWh, pertes et capacité nominale. */
+  public Tariff tariff() {
+    return Tariff.load(store);
+  }
+
+  /** Enregistre de nouveaux prix ; la capacité nominale sert de valeur par défaut. */
+  public void saveTariff(Tariff t) {
+    t.save(store);
+    journal.setCapacityDefault(t.capKwh);
+    log.log(
+        "Prix du kWh : "
+            + t.describe()
+            + String.format(Locale.ROOT, ", capacité nominale %.1f kWh", t.capKwh));
+  }
+
+  /** Capture des octets inconnus activée. */
+  public boolean captureOn() {
+    return prefs.getBoolean("capture", false);
+  }
+
+  /** Alimentation USB du téléphone (contact mis ou coupé) : début ou fin de trajet. */
+  public void power(boolean plugged) {
+    int before = journal.trips().size();
+    journal.power(plugged, System.currentTimeMillis());
+    if (journal.trips().size() != before) {
+      logTrip();
+    }
+  }
+
+  /** Trame reçue, déjà appliquée à l'état (à appeler sous le verrou de st). */
+  public void frame(Proto.Frame f) {
+    long now = System.currentTimeMillis();
+    if (f.type == Proto.T_STATUS || f.type == Proto.T_LIVE) {
+      if (captureOn()) {
+        capture.frame(f.type, f.payload, st, extTemp, now);
+      }
+      if (st.lastStatus > 0) {
+        int n = journal.trips().size();
+        journal.bike(st.plugged, st.soc, st.odoKm, now);
+        if (journal.trips().size() != n) {
+          logTrip();
+        }
+      }
+    }
+    if (f.type == Proto.T_STATUS) {
+      status(now);
+    }
+  }
+
+  private void status(long now) {
+    if (st.plugged && !wasPlugged) {
+      ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget"); // charge max au branchement
+    }
+    wasPlugged = st.plugged;
+    long before = st.lcAt;
+    charges.update(
+        st.plugged, st.charging, st.soc, now, st.chargePowerW, tariff(), TimeZone.getDefault());
+    showLastCharge();
+    if (st.lcAt != before) {
+      chargeEnded();
+    }
+  }
+
+  private void chargeEnded() {
+    ChargeLog.Last cl = charges.last();
+    int minutes = (int) Math.round(st.lcDurMs / 60000.0);
+    journal.addCharge(
+        st.lcAt,
+        st.lcFrom,
+        st.lcTo,
+        minutes,
+        st.lcExact,
+        cl.kwhHp,
+        cl.kwhHc,
+        cl.cost,
+        cl.complete,
+        cl.tariff);
+    if (cl.kwhHp + cl.kwhHc > 0) {
+      log.log(
+          String.format(
+              Locale.ROOT,
+              "Charge : %.2f kWh (HP %.2f, HC %.2f), %.2f €%s",
+              cl.kwhHp + cl.kwhHc,
+              cl.kwhHp,
+              cl.kwhHc,
+              cl.cost,
+              cl.complete ? "" : " (mesure incomplète)"));
+    }
+    log.log(
+        "Charge "
+            + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)")
+            + " : "
+            + st.lcFrom
+            + " → "
+            + st.lcTo
+            + " %"
+            + (st.lcDurMs > 0 ? " en " + minutes + " min" : ""));
+  }
+
+  private void showLastCharge() {
+    ChargeLog.Last l = charges.last();
+    if (l == null) {
+      return;
+    }
+    synchronized (st) {
+      st.lcAt = l.at;
+      st.lcFrom = l.from;
+      st.lcTo = l.to;
+      st.lcExact = l.exact;
+      st.lcDurMs = l.durMs;
+      st.lcKwh = l.kwhHp + l.kwhHc;
+      st.lcCost = l.cost;
+    }
+  }
+
+  private void logTrip() {
+    List<Journal.Trip> t = journal.trips();
+    if (t.isEmpty()) {
+      return;
+    }
+    Journal.Trip x = t.get(t.size() - 1);
+    log.log(
+        String.format(
+                Locale.ROOT,
+                "Trajet enregistré : %.1f km, %d → %d %%, %d min",
+                x.km,
+                x.from,
+                x.to,
+                x.min)
+            + (Double.isNaN(x.tempC) ? "" : String.format(Locale.ROOT, ", %.1f °C", x.tempC))
+            + (x.ok ? "" : " (incomplet)"));
+  }
+
+  /**
+   * Température extérieure (Open-Meteo) au point actuel : pendant un trajet ou une capture, toutes
+   * les 15 min.
+   */
+  public void tempTick() {
+    long now = System.currentTimeMillis();
+    if (!(journal.tripActive() || captureOn()) || now - extTempAt < TEMP_EVERY_MS) {
+      return;
+    }
+    double[] p = position(now);
+    if (p == null) {
+      return;
+    }
+    extTempAt = now;
+    final String u =
+        String.format(
+            Locale.ROOT,
+            "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=temperature_2m",
+            p[0],
+            p[1]);
+    net.execute(
+        new Runnable() {
+          @Override
+          public void run() {
+            fetchTemp(u);
+          }
+        });
+  }
+
+  private double[] position(long now) {
+    synchronized (st) {
+      if (st.gpsValid) {
+        return new double[] {st.lat, st.lon};
+      }
+    }
+    return location.phone(now, PHONE_FIX_MAX_MS);
+  }
+
+  private void fetchTemp(String url) {
+    try {
+      double c =
+          new JSONObject(new String(Http.get(url), "UTF-8"))
+              .getJSONObject("current")
+              .getDouble("temperature_2m");
+      extTemp = c;
+      journal.temp(c);
+      synchronized (st) {
+        st.extTempC = c;
+      }
+    } catch (Exception e) {
+      extTempAt = System.currentTimeMillis() - TEMP_RETRY_MS; // nouvel essai dans 5 min
+    }
+  }
+}

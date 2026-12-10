@@ -1,4 +1,7 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.MapsDecoder;
+import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.model.SpeedLimit;
 import java.util.*;
 public class ProtoTest {
   static int fails=0; static void ok(boolean c,String m){ System.out.println((c?"OK   ":"FAIL ")+m); if(!c)fails++; }

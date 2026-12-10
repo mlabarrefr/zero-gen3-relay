@@ -7,9 +7,7 @@ import sys
 from pathlib import Path
 
 U = "utf-8"
-SRC = Path(
-    sys.argv[1] if len(sys.argv) > 1 else "/home/claude/tabler/package/icons/outline"
-)
+SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/tabler/package/icons/outline")
 NAMES = [
     "gauge",
     "engine",
@@ -39,17 +37,12 @@ icons = {}
 for n in NAMES:
     t = (SRC / f"{n}.svg").read_text(encoding=U)
     icons[n] = "".join(
-        x.replace(" />", "/>")
-        for x in re.findall(r"<path[^>]*/>", t)
-        if 'stroke="none"' not in x
+        x.replace(" />", "/>") for x in re.findall(r"<path[^>]*/>", t) if 'stroke="none"' not in x
     )
-ver = re.search(
-    r'VERSION = "([^"]+)"', read("src/com/zerogen3/relay/RelayService.java")
-).group(1)
+ver = re.search(r'VERSION = "([^"]+)"', read("src/com/zerogen3/relay/RelayService.java")).group(1)
 # icône écran d'accueil iOS intégrée : aucun téléchargement
 touch = (
-    "data:image/png;base64,"
-    + base64.b64encode(Path("assets/icon-180.png").read_bytes()).decode()
+    "data:image/png;base64," + base64.b64encode(Path("assets/icon-180.png").read_bytes()).decode()
 )
 splash = read("art/splash.html")
 page = (
@@ -71,10 +64,6 @@ TAGS = "".join(
     )
 )
 prefix = '<!DOCTYPE html><html lang="fr"><head>' + TAGS + "</head><body>" + splash
-sw = (
-    read("sw.src.js")
-    .replace("__PAGE_VER__", ver)
-    .replace("__PREFIX__", json.dumps(prefix))
-)
+sw = read("sw.src.js").replace("__PAGE_VER__", ver).replace("__PREFIX__", json.dumps(prefix))
 Path("assets/sw.js").write_text(sw, encoding=U)
-print("assets/index.html", len(page))  # noqa: T201
+print("assets/index.html", len(page))

@@ -1,4 +1,7 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.model.ChargeLog;
+import com.zerogen3.relay.model.Journal;
+import com.zerogen3.relay.model.Tariff;
 import java.util.*;
 public class CostTest {
   static int ok=0, ko=0; static void t(String n, boolean c){ if(c) ok++; else { ko++; System.out.println("ÉCHEC " + n); } }

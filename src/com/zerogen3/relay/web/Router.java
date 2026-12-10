@@ -1,0 +1,177 @@
+package com.zerogen3.relay.web;
+
+import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.service.HttpsServers;
+import java.net.InetAddress;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Point d'entrée du serveur web : contrôle d'accès, pages, puis routes de l'API. Routes « toute
+ * méthode », « GET » (les autres méthodes que POST) et « POST » ; une méthode autre que POST sur
+ * une route inconnue reçoit 405.
+ */
+public final class Router implements WebServer.Handler {
+  static final int TOO_MANY = 429;
+  static final int MS_PER_S = 1000;
+
+  private final RelayService svc;
+  private Pages pages;
+  private final Map<String, Route> any = new HashMap<String, Route>();
+  private final Map<String, Route> get = new HashMap<String, Route>();
+  private final Map<String, Route> post = new HashMap<String, Route>();
+
+  /** Routes du relais. */
+  public Router(RelayService svc) {
+    this.svc = svc;
+  }
+
+  /** Pages et routes, une fois les composants du relais créés. */
+  public void init(Pages pages) {
+    this.pages = pages;
+    new StateApi(svc).register(this);
+    new LogsApi(svc).register(this);
+    new NavApi(svc).register(this);
+    new AdminApi(svc).register(this);
+  }
+
+  /** Route valable pour toutes les méthodes. */
+  public void any(String path, Route r) {
+    any.put(path, r);
+  }
+
+  /** Route pour les méthodes autres que POST. */
+  public void get(String path, Route r) {
+    get.put(path, r);
+  }
+
+  /** Route POST. */
+  public void post(String path, Route r) {
+    post.put(path, r);
+  }
+
+  @Override
+  public void served(String path, long tlsMs, long totalMs) {
+    if (path.equals("/") || path.equals("/index.html")) {
+      svc.log(
+          "Page envoyée à l'iPhone : connexion sécurisée "
+              + tlsMs
+              + " ms, total "
+              + totalMs
+              + " ms");
+    }
+  }
+
+  @Override
+  public WebServer.Resp authorize(
+      String method, String path, Map<String, String> headers, InetAddress from, boolean secure) {
+    if (!Access.hostOk(headers.get("host"), HttpsServers.ipSet())) {
+      return WebServer.Resp.json(403, "{\"error\":\"hote\"}"); // rattachement DNS
+    }
+    boolean lo = from != null && from.isLoopbackAddress();
+    if (!secure && !lo && !svc.legacyHttp()) { // HTTP 8080 : installation seulement
+      return installOnly(path);
+    }
+    if (!path.startsWith("/api/")) {
+      return null; // la page elle-même
+    }
+    if (path.equals("/api/pair")) {
+      return pairAllowed(method);
+    }
+    Access.Verdict v =
+        svc.access()
+            .check(
+                from == null ? "?" : from.getHostAddress(),
+                lo,
+                headers.get("x-token"),
+                headers.get("x-app-token"),
+                System.currentTimeMillis());
+    return v.ok() ? null : deny(v);
+  }
+
+  private static WebServer.Resp pairAllowed(String method) {
+    return "POST".equals(method) ? null : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+  }
+
+  private static WebServer.Resp installOnly(String path) {
+    if (path.equals("/")
+        || path.equals("/install")
+        || path.equals("/relais.mobileconfig")
+        || path.equals("/relais-ca.crt")) {
+      return null;
+    }
+    return WebServer.Resp.json(403, "{\"error\":\"https\"}");
+  }
+
+  /** Refus d'accès : trop d'essais (avec délai) ou erreur. */
+  static WebServer.Resp deny(Access.Verdict v) {
+    if (v.code == TOO_MANY) {
+      long retry = (v.retryMs + MS_PER_S - 1) / MS_PER_S;
+      return WebServer.Resp.json(TOO_MANY, "{\"error\":\"trop_d_essais\",\"retry\":" + retry + "}");
+    }
+    return WebServer.Resp.json(v.code, "{\"error\":" + BikeState.q(v.error) + "}");
+  }
+
+  @Override
+  public WebServer.Resp handle(
+      String method,
+      String path,
+      Map<String, String> params,
+      Map<String, String> headers,
+      InetAddress from,
+      boolean secure) {
+    Request r = new Request(method, path, params, headers, from, secure);
+    boolean installHome = path.equals("/") && !secure && !r.loopback() && !svc.legacyHttp();
+    WebServer.Resp page = pages.handle(r, installHome);
+    if (page != null || !path.startsWith("/api/")) {
+      return page;
+    }
+    if (path.equals("/api/pair")) {
+      return pair(r);
+    }
+    return api(r);
+  }
+
+  private WebServer.Resp api(Request r) {
+    Route route = any.get(r.path);
+    if (route != null) {
+      return route.handle(r);
+    }
+    if (!r.post()) {
+      route = get.get(r.path);
+      return route != null
+          ? route.handle(r)
+          : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+    }
+    route = post.get(r.path);
+    return route == null ? null : route.handle(r);
+  }
+
+  /** Association du téléphone (code saisi une fois). */
+  private WebServer.Resp pair(Request r) {
+    String ip = r.ip();
+    String[] out = new String[1];
+    Access access = svc.access();
+    Access.Verdict v =
+        access.pair(ip, r.headers.get("x-pin"), svc.pin(), System.currentTimeMillis(), out);
+    if (v.ok()) {
+      svc.log("Téléphone associé (adresse " + ip + ")");
+      return WebServer.Resp.json(200, "{\"ok\":true,\"token\":" + BikeState.q(out[0]) + "}");
+    }
+    if (v.code == TOO_MANY && "verrou".equals(v.error)) {
+      svc.log(
+          "Association : trop d'essais depuis "
+              + ip
+              + ", bloqué "
+              + (v.retryMs / 60000 + 1)
+              + " min");
+    } else if (v.code == 409) {
+      svc.log("Association refusée (" + ip + ") : un téléphone est déjà associé");
+    } else if (v.code == 401) {
+      svc.log("Association refusée (" + ip + ") : code faux (" + access.failCount(ip) + " échecs)");
+    }
+    return deny(v);
+  }
+}

@@ -1,4 +1,5 @@
-import com.zerogen3.relay.*;
+import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.web.Tls;
 import java.io.File;
 public class LockTlsTest {
   public static void main(String[] a) throws Exception {
