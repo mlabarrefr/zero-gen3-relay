@@ -65,6 +65,12 @@ public final class BikeState {
   public boolean prevSent;
   // Limitation de vitesse (OpenStreetMap)
   public int speedLimit;
+  // État de la recherche de limite (SpeedLimits.S_…), serveur, âge (s), erreur, nouvel essai (s)
+  public String limStatus = "off";
+  public String limServer = "";
+  public int limAgeS = -1;
+  public String limError = "";
+  public int limRetryS;
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
   // Relais et téléphone
   public String relayIps = "",
@@ -157,6 +163,11 @@ public final class BikeState {
     kv(s, "navLastSent", navLastSent);
     kv(s, "navShown", navShown);
     kv(s, "speedLimit", speedLimit);
+    kv(s, "limStatus", limStatus);
+    kv(s, "limServer", limServer);
+    kv(s, "limAgeS", limAgeS);
+    kv(s, "limError", limError);
+    kv(s, "limRetryS", limRetryS);
     kv(s, "limitOnDash", limitOnDash);
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);

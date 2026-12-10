@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.22
+# Zero Gen3 Relay (Android) – v0.9.23
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.23** (limite de vitesse fiabilisée) :
+  - Serveurs Overpass : overpass.private.coffee en premier (sans limite de requêtes), overpass-api.de en secours (réservé à la communauté OSM), pour la limite de vitesse et les zones de danger. Le journal indique le serveur qui a répondu.
+  - Limite gardée à l'arrêt : tant que le téléphone reste à moins de 150 m du lieu de la dernière recherche réussie (avant : effacée au bout de 90 s sans 150 m parcourus).
+  - Admin → Moto : ligne d'état avec pastille. Limite actuelle (vert, serveur et âge), recherche suspendue relais sur batterie (gris), en attente du GPS (orange), serveurs injoignables avec la cause et le délai du nouvel essai (rouge), pas de limite renseignée pour la route (gris), recherche en cours (gris). /api/state : limStatus, limServer, limAgeS, limError, limRetryS.
+  - Test unitaire SpeedLimitsTest (20 contrôles).
 - **v0.9.22** (teinte de la carte) :
   - Admin → Affichage (iPhone), sous « Fond de carte » : « Teinte de la carte » Auto (défaut, suit le thème de la page), Clair (rendu d'origine) ou Sombre (couleurs inversées, teintes rétablies, assombri de 15 %). Pour Standard et Humanitaire ; ligne masquée en Relief.
   - Le filtre ne touche que les images de carte (pas le tracé, les points ni la mention de source). Carte affichée redessinée au changement de teinte ou de thème, y compris thème Auto quand l'iPhone change de mode.

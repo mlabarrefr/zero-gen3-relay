@@ -5,36 +5,81 @@ import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.SpeedLimit;
 import java.util.concurrent.ExecutorService;
 
-/** Limite de vitesse OpenStreetMap (Overpass) à la position actuelle, relue tous les 150 m. */
+/**
+ * Limite de vitesse OpenStreetMap (Overpass) à la position actuelle, relue tous les 150 m. Elle
+ * reste valable tant que le téléphone est à moins de 150 m du lieu de la dernière recherche
+ * réussie.
+ */
 public final class SpeedLimits {
   static final long MIN_GAP_MS = 15000;
   static final long RETRY_MS = 30000;
   static final long FRESH_MS = 90000;
   static final double MIN_MOVE_M = 150;
 
+  /** États affichés sur la page (Admin → Moto). */
+  public static final String S_OK = "ok";
+
+  public static final String S_OFF = "off";
+  public static final String S_GPS = "gps";
+  public static final String S_ERROR = "error";
+  public static final String S_NONE = "none";
+  public static final String S_SEARCH = "search";
+
+  /** Source de la limite (Overpass ; remplaçable pour les tests). */
+  public interface Source {
+    /** Limite à cette position ; exception si la source ne répond pas. */
+    SpeedLimitFetcher.Result fetch(double lat, double lon) throws Exception;
+  }
+
+  private static final Source OVERPASS =
+      new Source() {
+        @Override
+        public SpeedLimitFetcher.Result fetch(double lat, double lon) throws Exception {
+          return SpeedLimitFetcher.fetch(lat, lon);
+        }
+      };
+
   private final BikeState st;
   private final PhoneLocation location;
   private final ExecutorService net;
   private final Logger log;
+  private final Source source;
   private double lastLat;
   private double lastLon;
   private long lastAt;
+  private volatile boolean hasPos;
   private volatile boolean failed;
+  private volatile String error = "";
+  private volatile String server = "";
   private volatile int kmh;
-  private volatile long kmhAt;
+  private volatile long okAt;
+  private volatile long freshAt;
+  private volatile double okLat;
+  private volatile double okLon;
 
   /** Crée le suivi de limite. */
   public SpeedLimits(BikeState st, PhoneLocation location, ExecutorService net, Logger log) {
+    this(st, location, net, log, OVERPASS);
+  }
+
+  /** Suivi avec une autre source (tests). */
+  public SpeedLimits(
+      BikeState st, PhoneLocation location, ExecutorService net, Logger log, Source source) {
     this.st = st;
     this.location = location;
     this.net = net;
     this.log = log;
+    this.source = source;
   }
 
-  /** Limite lue il y a moins de 90 s, sinon 0. */
+  /** Limite valable (lue il y a moins de 90 s, ou téléphone resté sur place), sinon 0. */
   public int current() {
-    boolean fresh = kmh > 0 && System.currentTimeMillis() - kmhAt < FRESH_MS;
-    return fresh ? kmh : 0;
+    return current(System.currentTimeMillis());
+  }
+
+  /** Même chose à l'instant now. */
+  public int current(long now) {
+    return kmh > 0 && now - freshAt < FRESH_MS ? kmh : 0;
   }
 
   /**
@@ -42,9 +87,20 @@ public final class SpeedLimits {
    * 30 s après un échec.
    */
   public void tick() {
-    long now = System.currentTimeMillis();
+    tick(System.currentTimeMillis());
+  }
+
+  /** Même chose à l'instant now. */
+  public void tick(long now) {
     double[] p = location.current(st, now, false);
-    if (p == null || !due(p, now)) {
+    hasPos = p != null;
+    if (p == null) {
+      return;
+    }
+    if (okAt > 0 && !failed && SpeedLimit.dist(p[0], p[1], okLat, okLon) < MIN_MOVE_M) {
+      freshAt = now; // toujours sur place : la limite lue reste valable
+    }
+    if (!due(p, now)) {
       return;
     }
     lastAt = now;
@@ -74,12 +130,17 @@ public final class SpeedLimits {
 
   private void fetch(double lat, double lon) {
     try {
-      int k = SpeedLimitFetcher.fetch(lat, lon);
-      kmh = k;
-      kmhAt = System.currentTimeMillis();
-      if (failed) {
-        log.log("Limite de vitesse : de nouveau disponible");
+      SpeedLimitFetcher.Result r = source.fetch(lat, lon);
+      kmh = r.kmh;
+      okLat = lat;
+      okLon = lon;
+      long now = System.currentTimeMillis();
+      okAt = now;
+      freshAt = now;
+      if (failed || !r.server.equals(server)) {
+        log.log("Limite de vitesse : réponse de " + r.server);
       }
+      server = r.server;
       failed = false;
     } catch (Exception e) {
       if (!failed) {
@@ -88,7 +149,36 @@ public final class SpeedLimits {
                 + e.getMessage()
                 + " (nouvel essai toutes les 30 s)");
       }
+      error = String.valueOf(e.getMessage());
       failed = true;
     }
+  }
+
+  /** État pour la page ; active : relais en plein régime (recherche permise). */
+  public String status(boolean active, long now) {
+    if (!active) {
+      return S_OFF;
+    }
+    if (!hasPos) {
+      return S_GPS;
+    }
+    if (failed) {
+      return S_ERROR;
+    }
+    if (current(now) > 0) {
+      return S_OK;
+    }
+    return okAt > 0 && now - freshAt < FRESH_MS ? S_NONE : S_SEARCH;
+  }
+
+  /** Recopie l'état dans st (appelant : synchronized (st)). */
+  public void fill(BikeState s, boolean active) {
+    long now = System.currentTimeMillis();
+    s.speedLimit = current(now);
+    s.limStatus = status(active, now);
+    s.limServer = server;
+    s.limAgeS = okAt > 0 ? (int) ((now - okAt) / 1000) : -1;
+    s.limError = failed ? error : "";
+    s.limRetryS = failed ? (int) Math.max(0, (RETRY_MS - (now - lastAt)) / 1000) : 0;
   }
 }

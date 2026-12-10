@@ -89,7 +89,7 @@ public final class Poller implements Runnable {
     }
     synchronized (parts.st) {
       parts.st.relayIps = HttpsServers.ips();
-      parts.st.speedLimit = parts.limits.current();
+      parts.limits.fill(parts.st, parts.energy.mode() == Energy.MODE_FULL);
     }
     parts.notifier.update();
     parts.handler.postDelayed(this, PERIOD_MS);

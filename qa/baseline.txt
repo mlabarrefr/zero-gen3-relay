@@ -103,8 +103,6 @@ checkstyle|src/com/zerogen3/relay/service/Checks.java|EmptyCatchBlockCheck	3
 checkstyle|src/com/zerogen3/relay/service/Checks.java|MissingJavadocMethodCheck	17
 checkstyle|src/com/zerogen3/relay/service/Checks.java|MultipleVariableDeclarationsCheck	2
 checkstyle|src/com/zerogen3/relay/service/Checks.java|VariableDeclarationUsageDistanceCheck	1
-checkstyle|src/com/zerogen3/relay/service/SpeedLimitFetcher.java|MethodLengthCheck	1
-checkstyle|src/com/zerogen3/relay/service/SpeedLimitFetcher.java|SummaryJavadocCheck	1
 checkstyle|src/com/zerogen3/relay/ui/AppLock.java|MultipleVariableDeclarationsCheck	1
 checkstyle|src/com/zerogen3/relay/ui/I18n.java|MethodNameCheck	2
 checkstyle|src/com/zerogen3/relay/ui/I18n.java|MissingJavadocMethodCheck	6
@@ -218,8 +216,6 @@ pmd|src/com/zerogen3/relay/service/Http.java|AvoidBranchingStatementAsLastInLoop
 pmd|src/com/zerogen3/relay/service/Http.java|UseTryWithResources	1
 pmd|src/com/zerogen3/relay/service/HttpsServers.java|AvoidCatchingThrowable	2
 pmd|src/com/zerogen3/relay/service/PhoneLocation.java|ReturnEmptyCollectionRatherThanNull	2
-pmd|src/com/zerogen3/relay/service/SpeedLimitFetcher.java|AssignmentInOperand	1
-pmd|src/com/zerogen3/relay/service/SpeedLimitFetcher.java|CloseResource	2
 pmd|src/com/zerogen3/relay/ui/AppLock.java|OneDeclarationPerLine	1
 pmd|src/com/zerogen3/relay/ui/I18n.java|SimplifyBooleanReturns	1
 pmd|src/com/zerogen3/relay/ui/LockActivity.java|AssignmentInOperand	1

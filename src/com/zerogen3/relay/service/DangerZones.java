@@ -5,10 +5,6 @@ import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.SpeedLimit;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -20,6 +16,7 @@ public final class DangerZones {
   static final long OSM_GAP_MS = 60000;
   static final double OSM_MOVE_M = 2000;
   static final int OSM_RADIUS_M = 6000;
+  static final int OSM_READ_MS = 20000;
   static final int ZONES = 4;
 
   /** Appelé à l'entrée ou à la sortie d'une zone (renvoi du guidage). */
@@ -167,24 +164,8 @@ public final class DangerZones {
   }
 
   private static JSONArray post(String query) throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(SpeedLimitFetcher.ENDPOINT).openConnection();
-    c.setConnectTimeout(8000);
-    c.setReadTimeout(20000);
-    c.setRequestMethod("POST");
-    c.setDoOutput(true);
-    c.setRequestProperty("User-Agent", Http.userAgent());
-    c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-    try (OutputStream out = c.getOutputStream()) {
-      out.write(("data=" + URLEncoder.encode(query, "UTF-8")).getBytes("UTF-8"));
-    }
-    if (c.getResponseCode() != 200) {
-      throw new Exception("Overpass HTTP " + c.getResponseCode());
-    }
-    JSONArray els =
-        new JSONObject(new String(Http.readAll(c.getInputStream()), "UTF-8"))
-            .optJSONArray("elements");
-    c.disconnect();
-    return els;
+    Overpass.Reply r = Overpass.post(query, OSM_READ_MS);
+    return new JSONObject(r.body).optJSONArray("elements");
   }
 
   private static List<Danger.Pt> parse(JSONArray els) throws Exception {

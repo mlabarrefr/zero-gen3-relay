@@ -320,7 +320,8 @@
     <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
     <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
-      <div class="sub" style="margin-top:6px"><span data-en="Current limit:">Limite actuelle :</span> <b id="lim">–</b> (OpenStreetMap)</div></div>
+      <div style="margin-top:8px; font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
+      <div id="limSub" class="sub" style="margin-left:14px" hidden></div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
@@ -403,7 +404,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.22';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.23';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -543,7 +544,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
-  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
@@ -619,6 +620,37 @@ $('bPin').onclick = async () => {
   } catch (e) { $('pinErr').textContent = tr('Relais injoignable.', 'Relay unreachable.'); }
   $('bPin').disabled = false;
 };
+
+// Limite de vitesse (Admin → Moto, 0.9.23) : état de la recherche, couleur de la pastille
+function limAge(sec) {
+  if (sec < 60) {
+    return tr('à l’instant', 'just now');
+  }
+  return tr('il y a ', '') + Math.round(sec / 60) + ' min' + tr('', ' ago');
+}
+function limState(s) {
+  const st = s.limStatus || (s.speedLimit > 0 ? 'ok' : 'none');
+  const err = s.limError || 'timeout';
+  const states = new Map([
+    ['ok', ['var(--ok)', tr('Limite actuelle : ', 'Current limit: ') + speed(s.speedLimit)]],
+    ['off', ['var(--mut)', tr('Recherche suspendue : relais sur batterie', 'Search paused: relay on battery')]],
+    ['gps', ['var(--warn)', tr('En attente du GPS', 'Waiting for GPS')]],
+    ['error', ['var(--err)', tr('Serveurs injoignables (', 'Servers unreachable (') + err + tr('), nouvel essai dans ', '), retry in ') + (s.limRetryS || 0) + ' s']],
+    ['none', ['var(--mut)', tr('Pas de limite renseignée pour cette route', 'No limit recorded for this road')]],
+    ['search', ['var(--mut)', tr('Recherche en cours…', 'Searching…')]],
+  ]);
+  return [st, states.get(st) || states.get('search')];
+}
+function renderLim(s) {
+  const [st, look] = limState(s);
+  $('limDot').style.background = look[0];
+  $('limTxt').textContent = look[1];
+  const sub = $('limSub');
+  sub.hidden = !((st === 'ok' || st === 'none') && s.limAgeS >= 0);
+  if (!sub.hidden) {
+    sub.textContent = 'OpenStreetMap' + (s.limServer ? ' (' + s.limServer + ')' : '') + ' · ' + limAge(s.limAgeS);
+  }
+}
 
 // ---------- Affichage ----------
 let S = null, accOpen = false, accIdx = null;
@@ -700,7 +732,7 @@ function render(s) {
   if (!$('gpsBox').hidden) showGps();
   checkNav(s);
   // limite de vitesse et téléphone
-  $('lim').textContent = s.speedLimit > 0 ? speed(s.speedLimit) : '–';
+  renderLim(s);
   if (document.activeElement !== $('limDash')) $('limDash').checked = !!s.limitOnDash;
   if (document.activeElement !== $('avT')) $('avT').checked = !!s.avoidTolls;
   if (document.activeElement !== $('avH')) $('avH').checked = !!s.avoidHighways;
