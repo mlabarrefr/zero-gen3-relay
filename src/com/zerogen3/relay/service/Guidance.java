@@ -151,7 +151,7 @@ public final class Guidance {
     synchronized (st) {
       r = nav;
       eta = etaMillis;
-      lim = limitOnDash() ? st.speedLimit : 0;
+      lim = !limitOnDash() ? 0 : st.speedLimit > 0 ? st.speedLimit : SpeedLimit.UNKNOWN;
     }
     if (r == null) {
       idle();

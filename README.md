@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.24
+# Zero Gen3 Relay (Android) – v0.9.25
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,8 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.25** (limite inconnue affichée) :
+  - Option « Limite de vitesse sur le tableau de bord » cochée et aucune valeur (serveurs en panne, position en attente, route sans limite renseignée, recherche en cours, relais sur batterie) : le tableau de bord affiche « Limit. : – km/h » (« Limit: – mph » en anglais) au lieu de rien. Option décochée : pas de ligne.
 - **v0.9.24** (limite de vitesse : position et réponses serveur) :
   - Constat (journal 0.9.23) : un serveur Overpass a répondu « OK » avec un message d'erreur XML au lieu de JSON ; pas de passage au serveur de secours. Ensuite « En attente du GPS » en intérieur (puce GPS seule), alors que Google Maps avait une position.
   - Overpass : une réponse qui n'est pas du JSON compte comme un échec, serveur suivant. Le journal et la ligne d'état citent chaque serveur et le début de son message (ex. « Error: runtime error: Query timed out… »). Si le secours répond, le journal donne aussi le motif du premier.

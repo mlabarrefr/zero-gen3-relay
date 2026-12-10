@@ -9,6 +9,9 @@ import java.util.Locale;
  * la route la plus proche). La requête réseau Overpass est faite côté Android (SpeedLimitFetcher).
  */
 public final class SpeedLimit {
+  /** Limite demandée sur le tableau de bord mais inconnue : « – km/h ». */
+  public static final int UNKNOWN = -1;
+
   private SpeedLimit() {}
 
   /** Requête Overpass : routes à moins de 30 m portant une limite, avec leur géométrie. */
@@ -132,13 +135,14 @@ public final class SpeedLimit {
 
   /**
    * Libellé de la limite : « Limit. : 50 km/h » (français) ou « Limit: 31 mph » (anglais) ; 16 car.
-   * max : tient sur une ligne de 19.
+   * max : tient sur une ligne de 19. UNKNOWN : « – km/h » ; 0 : pas de ligne.
    */
   public static String limitLabel(int kmh, boolean en, boolean mph) {
-    if (kmh <= 0) {
+    if (kmh == 0 || kmh < UNKNOWN) {
       return "";
     }
-    String v = mph ? Math.round(kmh / 1.609344) + " mph" : kmh + " km/h";
+    String n = kmh == UNKNOWN ? "–" : String.valueOf(mph ? Math.round(kmh / 1.609344) : kmh);
+    String v = n + (mph ? " mph" : " km/h");
     return (en ? "Limit: " : "Limit. : ") + v;
   }
 
