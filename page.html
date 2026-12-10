@@ -288,6 +288,10 @@ __SPLASH__
       <div id="mapPref" style="display:flex; flex-direction:column; gap:8px">
         <div style="font-size:14px; font-weight:600" data-en="Map background">Fond de carte</div>
         <div class="seg" id="segMap"><button data-v="std">Standard</button><button data-v="hot" data-en="Humanitarian">Humanitaire</button><button data-v="topo" data-en="Relief">Relief</button></div>
+        <div id="toneRow" style="display:flex; flex-direction:column; gap:8px">
+          <div style="font-size:14px; font-weight:600" data-en="Map shade">Teinte de la carte</div>
+          <div class="seg" id="segTone"><button data-v="auto">Auto</button><button data-v="light" data-en="Light">Clair</button><button data-v="dark" data-en="Dark">Sombre</button></div>
+        </div>
       </div>
       <div style="font-size:14px; font-weight:600" data-en="Units">Unités</div>
       <div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
@@ -406,7 +410,7 @@ const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du re
 
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
 const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: Q.get('size') || store.get('zgSize', '100'), map: store.get('zgMap', 'std') };
+const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: Q.get('size') || store.get('zgSize', '100'), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
 const SIZES = ['85', '100', '115', '130', '150', '175'];
 // Taille d'affichage : toute la page est mise à l'échelle (textes, boutons, jauge), sans dépasser sur les côtés
 function applySize() {
@@ -478,14 +482,19 @@ function applyLang() {
   document.querySelectorAll('[data-en-ph]').forEach(e => { if (e.dataset.frPh === undefined) e.dataset.frPh = e.placeholder; e.placeholder = EN ? e.dataset.enPh : e.dataset.frPh; });
   fillManeuvers();
 }
-if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
+function themeChanged() {
+  applyTheme();
+  mapRedraw();
+}
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeChanged);
 function setPref(k, v) {
-  pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize', map: 'zgMap' }[k], v); applySize(); mapRedraw();
-  applyTheme(); applyLang(); showSegs(); showLink(); if (S) render(S);
+  pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
+  applyTheme(); applyLang(); showSegs(); showLink(); if (S) render(S); mapRedraw();
 }
 function showSegs() {
-  [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map']].forEach(([id, k]) =>
+  [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']].forEach(([id, k]) =>
     $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pref[k])));
+  $('toneRow').hidden = pref.map === 'topo';
 }
 
 // ---------- Unités et formats ----------
@@ -820,13 +829,14 @@ async function pollOnce() {
 let chosen = null, waitNav = 0, waitTimer = null;
 // Mini-carte : tuiles chargées par le téléphone, cadrée sur les points donnés (zoom 16 au plus)
 const MAP_H = 180;
-// Fonds de carte gratuits (0.9.21), choisis dans Admin → Affichage (#mapPref, à masquer si un fond Google est ajouté).
+// Fonds de carte gratuits (0.9.21) et teinte (0.9.22), dans Admin → Affichage (#mapPref, à masquer si fond Google).
 // Une tuile qui ne se charge pas est reprise du fond Standard.
 const MAPS = {
-  std: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, credit: '© OpenStreetMap' },
+  std: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, credit: '© OpenStreetMap', dark: true },
   hot: {
     url: (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.openstreetmap.fr/hot/${z}/${x}/${y}.png`,
     credit: '© OpenStreetMap · Tiles courtesy of HOT · OSM France',
+    dark: true,
   },
   topo: {
     url: (z, x, y) => `https://tile.openmaps.fr/opentopomap/${z}/${x}/${y}.png`,
@@ -834,6 +844,15 @@ const MAPS = {
   },
 };
 const mapStyle = () => MAPS[pref.map] || MAPS.std;
+// Teinte (0.9.22) : Sombre = couleurs inversées, teintes rétablies (Standard et Humanitaire) ; Auto suit le thème.
+// Clair : rendu d'origine, assombri de 15 % en thème sombre.
+function mapFilter(style) {
+  const pageDark = document.documentElement.dataset.theme !== 'light';
+  if (style.dark && (pref.tone === 'dark' || (pref.tone === 'auto' && pageDark))) {
+    return 'invert(1) hue-rotate(180deg) brightness(0.85)';
+  }
+  return pageDark ? 'brightness(0.85)' : 'none';
+}
 let mapLast = null;
 function project(lat, lon, z) {
   const n = 256 * Math.pow(2, z);
@@ -858,7 +877,6 @@ function mapView(pts, w) {
 }
 function mapTile(v, tx, ty) {
   const img = document.createElement('img');
-  const light = document.documentElement.dataset.theme === 'light';
   const style = mapStyle();
   img.alt = '';
   img.onerror = () => {
@@ -870,7 +888,7 @@ function mapTile(v, tx, ty) {
     }
   };
   img.src = style.url(v.z, tx, ty);
-  img.style.cssText = `position:absolute; left:${Math.round(tx * 256 - v.x)}px; top:${Math.round(ty * 256 - v.y)}px; width:256px; height:256px; filter:brightness(${light ? 1 : 0.85})`;
+  img.style.cssText = `position:absolute; left:${Math.round(tx * 256 - v.x)}px; top:${Math.round(ty * 256 - v.y)}px; width:256px; height:256px; filter:${mapFilter(style)}`;
   return img;
 }
 function mapTiles(box, v, w) {
@@ -1249,7 +1267,7 @@ $('navNowBig').textContent = tr('Aucun guidage en cours', 'No guidance running')
 $('navTxt').textContent = tr('Guidage', 'Guidance');
 // réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
 $('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
-[['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map']].forEach(([id, k]) =>
+[['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']].forEach(([id, k]) =>
   $(id).querySelectorAll('button').forEach(b => { b.onclick = () => setPref(k, b.dataset.v); }));
 showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };

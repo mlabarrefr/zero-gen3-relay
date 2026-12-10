@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.21
+# Zero Gen3 Relay (Android) – v0.9.22
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.22** (teinte de la carte) :
+  - Admin → Affichage (iPhone), sous « Fond de carte » : « Teinte de la carte » Auto (défaut, suit le thème de la page), Clair (rendu d'origine) ou Sombre (couleurs inversées, teintes rétablies, assombri de 15 %). Pour Standard et Humanitaire ; ligne masquée en Relief.
+  - Le filtre ne touche que les images de carte (pas le tracé, les points ni la mention de source). Carte affichée redessinée au changement de teinte ou de thème, y compris thème Auto quand l'iPhone change de mode.
 - **v0.9.21** (fond de carte) :
   - Admin → Affichage (iPhone) : « Fond de carte » Standard (tile.openstreetmap.org), Humanitaire (OSM France, style HOT) ou Relief (OpenTopoMap, tile.openmaps.fr). Gratuits, sans clé ; choix gardé sur l'iPhone, mention de source propre à chaque fond sur la mini-carte. Appli Android : Standard.
   - Une tuile qui ne se charge pas est reprise du fond Standard. La carte affichée est redessinée au changement de fond.
