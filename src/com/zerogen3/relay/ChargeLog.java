@@ -23,7 +23,6 @@ public final class ChargeLog {
         boolean active = num("cl.active", 0) == 1;
         long seen = num("cl.seenSoc", -1);
         if (!active && charging) {                                   // début de charge
-            active = true;
             put("cl.active", 1); put("cl.from", seen >= 0 && seen < soc ? seen : soc); put("cl.endAt", 0); put("cl.to", soc);
             put("cl.dur", 0); put("cl.since", now);
             put("cl.mwhHp", 0); put("cl.mwhHc", 0); put("cl.ucost", 0); put("cl.lastS", now);

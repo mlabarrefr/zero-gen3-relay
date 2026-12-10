@@ -22,12 +22,12 @@ public final class Capture {
     public Capture(File file) { this.file = file; }
 
     public synchronized int lines() {
-        if (lines < 0) { lines = 0; try { java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(file)); while (r.readLine() != null) lines++; r.close(); lines = Math.max(0, lines - 1); } catch (Exception ignored) {} }
+        if (lines < 0) { lines = 0; try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(file), Proto.UTF8))) { while (r.readLine() != null) lines++; lines = Math.max(0, lines - 1); } catch (Exception ignored) {} }
         return lines;
     }
     public synchronized void clear() { file.delete(); lines = 0; lastStatus = lastLive = ""; }
     public synchronized byte[] csv() {
-        try { RandomAccessFile f = new RandomAccessFile(file, "r"); byte[] b = new byte[(int) f.length()]; f.readFully(b); f.close(); return b; }
+        try (RandomAccessFile f = new RandomAccessFile(file, "r")) { byte[] b = new byte[(int) f.length()]; f.readFully(b); return b; }
         catch (Exception e) { return HEAD.getBytes(Proto.UTF8); }
     }
 
@@ -54,9 +54,11 @@ public final class Capture {
             + String.format(Locale.ROOT, "%.1f", st.speedKmh) + ";" + (Double.isNaN(extTemp) ? "" : String.format(Locale.ROOT, "%.1f", extTemp)) + ";" + u + "\n";
         try {
             boolean head = !file.exists() || file.length() == 0;
-            FileOutputStream o = new FileOutputStream(file, true);
-            if (head) o.write(HEAD.getBytes(Proto.UTF8));
-            o.write(line.getBytes(Proto.UTF8)); o.close(); lines++;
+            try (FileOutputStream o = new FileOutputStream(file, true)) {
+                if (head) o.write(HEAD.getBytes(Proto.UTF8));
+                o.write(line.getBytes(Proto.UTF8));
+            }
+            lines++;
         } catch (Exception ignored) {}
     }
 }

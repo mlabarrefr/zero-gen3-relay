@@ -6,10 +6,12 @@ public class ProtoTest {
   public static void main(String[] a) throws Exception {
     // 1. requête ProtocolVersion = exemple de référence ESPHome
     ok(Proto.hex(Proto.request(1)).equals("f1f2f4f80000000001000000bd9067f9f8f4f2f1"), "requête type 1 = trame de référence");
-    // 2. nav : comparer avec la sortie de la page web validée sur la moto (fichier passé en argument)
-    long eta = Long.parseLong(a[1]);
+    // 2. nav : comparer avec la trame produite par la page web validée sur la moto (zero-ble/index.html),
+    //    pour une arrivée fixe (2025-12-10 10:00 UTC) ; référence enregistrée ici pour que le test soit autonome
+    final String REF = "f1f2f4f8200000001f00000002fa0000000e4176656e75652064652074657374000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e52e0000e9070d0a0a000000a2bd63dcf8f4f2f1";
+    long eta = 1765360800000L;
     byte[] f = Proto.frame(31, Proto.navPayload(2, 250, "Avenue de test", "Rue ignorée", 12000, eta));
-    ok(Proto.hex(f).equals(a[0].trim()), "trame navigation identique à la page web (rue actuelle vide) ("+f.length+" octets)");
+    ok(Proto.hex(f).equals(REF), "trame navigation identique à la page web (rue actuelle vide) ("+f.length+" octets)");
     // 3. parser : ModeConfig réel de la moto, coupé en morceaux
     byte[] modes = hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04");
     byte[] fr = Proto.frame(18, modes);
@@ -19,16 +21,16 @@ public class ProtoTest {
     Proto.apply(st, got.get(0));
     ok(st.modes.size()==5 && st.activeMode==4 && st.modes.get(4).name.equals("ML") && st.modes.get(4).color==5 && st.modes.get(4).regen==54, "ModeConfig : 5 modes, ML actif, couleur 5, régén 54");
     // 4. charge target réel
-    Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00"), true));
+    Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00")));
     ok(st.chargeTarget==90, "ChargeTarget = 90 %");
     // 5. Status / LiveData simulés
     byte[] s = new byte[72]; byte[] mk="Zero Motorcycles".getBytes(); System.arraycopy(mk,0,s,18,mk.length); s[35]='S'; s[53]=1; s[54]=1; s[55]=77; s[66]=13; s[68]=75;
-    Proto.apply(st, new Proto.Frame(3, s, true));
+    Proto.apply(st, new Proto.Frame(3, s));
     ok(st.model.equals("Zero Motorcycles S") && st.soc==77 && st.charging && st.chargePowerW==1300 && st.chargeRemainMin==75, "Status décodé");
     byte[] l = new byte[40]; int odo=52260; l[0]=(byte)odo; l[1]=(byte)(odo>>8); l[2]=(byte)(odo>>16); l[38]=90;
     int la=(int)Math.round(Math.toRadians(44.84)*1e8), lo=(int)Math.round(Math.toRadians(-0.58)*1e8);
     for(int k=0;k<4;k++){ l[30+k]=(byte)(lo>>(8*k)); l[34+k]=(byte)(la>>(8*k)); }
-    Proto.apply(st, new Proto.Frame(22, l, true));
+    Proto.apply(st, new Proto.Frame(22, l));
     ok(Math.round(st.odoKm)==5226 && st.soc==90 && st.gpsValid && Math.abs(st.lat-44.84)<1e-4 && Math.abs(st.lon+0.58)<1e-4, "LiveData : 5226 km, 90 %, GPS");
     String js = st.toJson(true);
     ok(js.contains("\"model\":\"Zero Motorcycles S\"") && js.contains("\"activeMode\":4") && js.startsWith("{") && js.endsWith("}"), "JSON produit");

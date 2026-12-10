@@ -57,7 +57,7 @@ public final class Journal {
 
     // ---------- Trajets ----------
     private boolean powered, active, have, late;
-    private long powerAt, startAt, lastSeen;
+    private long startAt, lastSeen;
     private double startOdo, lastOdo; private int startSoc, lastSoc;
     private double tempSum; private int tempN;
 
@@ -65,7 +65,7 @@ public final class Journal {
     public synchronized void power(boolean on, long now) {
         if (on == powered) return;
         powered = on;
-        if (on) { powerAt = now; begin(now); }
+        if (on) begin(now);
         else finish(now);
     }
     private void begin(long now) { active = true; have = false; late = false; startAt = now; tempSum = 0; tempN = 0; }

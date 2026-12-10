@@ -21,10 +21,8 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Handler;
 import android.os.ParcelUuid;
-import android.util.Log;
 
 import java.util.LinkedList;
-import java.util.List;
 import java.util.UUID;
 
 /**

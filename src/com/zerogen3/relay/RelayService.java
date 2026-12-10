@@ -55,7 +55,7 @@ import java.util.concurrent.Executors;
 public class RelayService extends Service implements ZeroBle.Listener, WebServer.Handler {
     public static volatile RelayService instance;
     public static final int PORT = 8080, PORT_TLS = 8443;
-    static final String VERSION = "0.9.15";
+    static final String VERSION = "0.9.16";
     static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
 
     // Modes d'énergie
@@ -453,6 +453,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         // État et Live : 5 s alimenté, 60 s sur batterie, et 60 s au plus pendant le guidage (ménager la puce Bluetooth de la moto)
         int every = mode == MODE_FULL && !guiding ? 1 : 12;
         if (tick % 12 == 0) measureTick(guiding);
+        if (tick % 12 == 6) { final long jv = journal.version(); net.execute(new Runnable() { public void run() { BackupStore.auto(RelayService.this, jv); } }); }   // sauvegarde carte SD
         if (ready && tick % every == 0) {
             ble.send(Proto.request(Proto.T_STATUS), "Status");
             ble.send(Proto.request(Proto.T_LIVE), "LiveData");
@@ -782,7 +783,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         boolean on = dzOn(), was = dangerNow, now = false;
         if (on) {
             double lat, lon; long t = System.currentTimeMillis();
-            boolean have = false;
+            boolean have;
             if (t - phoneFixAt < 20000) { lat = phoneLat; lon = phoneLon; have = true; }
             else synchronized (st) { lat = st.lat; lon = st.lon; have = st.gpsValid && t - st.lastLive < 20000; }
             if (have) {
@@ -1093,6 +1094,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
                 int[] n = new int[1]; double k = journal.kmPerPct(n);
                 st.rangeKm = k > 0 && st.soc >= 0 ? (int) Math.round(st.soc * k) : -1; st.rangeN = n[0];
                 st.jrnVer = journal.version();
+                st.bkDir = BackupStore.dir(this) != null; st.bkAt = prefs.getLong(BackupStore.K_AT, 0); st.bkErr = prefs.getString(BackupStore.K_ERR, "");
                 int[] cc = charges.current(); st.ccFrom = cc == null ? -1 : cc[0]; st.ccGap = cc != null && cc[1] == 1;
                 Journal.Trip lt = journal.lastTrip(); st.ltKm = lt == null ? -1 : lt.km; st.ltPct = lt == null ? 0 : lt.pct();
                 st.tripActive = journal.tripActive(); st.capOn = captureOn(); st.capLines = capture.lines(); }
@@ -1156,6 +1158,15 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
         if (path.equals("/api/nav/stop")) return stopNav();
         if (path.equals("/api/history")) return WebServer.Resp.json(200, history().toString());
         if (path.equals("/api/history/delete")) return historyDelete(p);
+        if (path.equals("/api/backup")) {
+            String err = prefs.getString(BackupStore.K_ERR, "");
+            return WebServer.Resp.json(200, "{\"pw\":" + BikeState.q(BackupStore.password(this)) + ",\"dir\":" + (BackupStore.dir(this) != null)
+                + ",\"at\":" + prefs.getLong(BackupStore.K_AT, 0) + ",\"file\":" + BikeState.q(prefs.getString(BackupStore.K_FILE, "")) + ",\"err\":" + BikeState.q(err) + "}");
+        }
+        if (path.equals("/api/backup/file")) {
+            try { return new WebServer.Resp(200, "application/octet-stream", BackupStore.bytes(this)); }
+            catch (Exception e) { return WebServer.Resp.json(500, "{\"error\":" + BikeState.q("Sauvegarde impossible : " + e.getMessage()) + "}"); }
+        }
         if (path.equals("/api/nav/capture")) {          // diagnostic : contenu brut des notifications Maps, copié dans le journal
             NavListener l = NavListener.instance;
             List<String> lines = l == null ? java.util.Collections.singletonList("Accès aux notifications inactif : capture impossible") : l.capture();
@@ -1185,7 +1196,7 @@ public class RelayService extends Service implements ZeroBle.Listener, WebServer
     /** Écran « Relais » de la page : téléphone, énergie, Bluetooth, préparation, Google Maps. */
     private String relayInfo() {
         StringBuilder s = new StringBuilder("{");
-        String maps = "";
+        String maps;
         try { maps = getPackageManager().getPackageInfo("com.google.android.apps.maps", 0).versionName; } catch (Exception e) { maps = ""; }
         int rssi = 0, level = -1;
         try {

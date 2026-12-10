@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.15
+# Zero Gen3 Relay (Android) – v0.9.16
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,13 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.16** (sauvegarde sur carte SD, audit qualité) :
+  - Sauvegarde chiffrée (AES-256-GCM, clé PBKDF2-SHA256) des réglages, du tarif, des journaux, des destinations récentes, des radars et du certificat HTTPS, dans un dossier choisi sur la carte SD (gardé si l'appli est désinstallée). Automatique après chaque charge ou trajet et une fois par jour ; les 5 plus récentes sont gardées.
+  - Mot de passe aléatoire de 10 caractères, affiché sur l'iPhone (Admin → Sauvegarde, bouton Copier). Bouton « Récupérer la sauvegarde » (partage iOS, sinon téléchargement).
+  - Restauration depuis l'appli Android (Réglages → Sauvegarde → Restaurer…) ou au premier lancement (« Restaurer une sauvegarde ? »), puis les étapes propres au téléphone (autorisations…). Le certificat et l'association de l'iPhone sont repris : rien à réinstaller sur l'iPhone si l'adresse IP est la même (sinon seul le certificat serveur est refait, signé par la même autorité).
+  - Pastille orange si aucun dossier n'est choisi, si la dernière sauvegarde a échoué ou si elle date de plus de 7 jours. Tuile « Dernière charge » toujours affichée (« – » sans charge enregistrée).
+  - Bouncy Castle 1.77 → 1.85 (corrections de sécurité). Certificats existants inchangés.
+  - Audit qualité : code mort retiré, fichiers de capture fermés en cas d'erreur (UTF-8 explicite), accès au certificat sous verrou, tools_page.py nettoyé (ruff, pylint 10/10), mot de passe du keystore sorti de build.sh (fichier local relay.jks.pass), ProtoTest autonome.
 - **v0.9.15** (écran Relais, Diagnostic) :
   - Écran Relais, carte Appli : « Version du relais », « Version de la page iPhone », « Dernière ouverture » (page du relais en N ms ou copie gardée).
   - Admin → Diagnostic : tuiles « Versions » et « Relais (IP) » retirées (déjà sur l'écran Relais).
@@ -149,7 +156,7 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Page et API sur https://<IP>:8443. Le port 8080 ne sert plus que la page d'installation : profil iOS (/relais.mobileconfig), certificat pour Android (/relais-ca.crt), empreinte SHA-256 à vérifier, lien vers la page HTTPS.
   - Réglage Android « Ancienne page HTTP (secours) », désactivé par défaut. L'écran moto de l'appli reste en HTTP local (127.0.0.1).
   - Carte « Certificat HTTPS » dans les Réglages Android : empreinte, dates, adresses couvertes, « Régénérer l'autorité ».
-  - Génération des certificats : Bouncy Castle 1.77 (paquets Debian), réduit par ProGuard au build (APK ≈ 220 Ko).
+  - Génération des certificats : Bouncy Castle 1.85, réduit par ProGuard au build.
   - Installation iPhone (une seule fois) :
     1. Safari : ouvrir http://<IP>:8080 → « Télécharger le certificat (iPhone) » → Autoriser → Fermer.
     2. App Réglages de l'iPhone (roue dentée grise, pas dans Safari) : tout en haut sous le nom, « Profil téléchargé » → Installer (code de l'iPhone) → Installer → OK. Si la ligne n'apparaît pas : Général → VPN et gestion de l'appareil.
@@ -207,10 +214,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
 
 ## Construction
 
-Bibliothèques dans `libs/` : Bouncy Castle 1.77 (bcprov, bcutil, bcpkix ; licence MIT, voir `libs/BOUNCYCASTLE-LICENSE.txt`) et ProGuard 6.2.2 (outil de build uniquement).
+Bibliothèques dans `libs/` : Bouncy Castle 1.85 (bcprov, bcutil, bcpkix ; licence MIT, voir `libs/BOUNCYCASTLE-LICENSE.txt`) et ProGuard 6.2.2 (outil de build uniquement).
 
 
-Sans Gradle, avec les outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`) : `python3 tools_page.py <dossier des icônes Tabler>` puis `./build.sh`. Les tests de protocole se trouvent dans `test/`.
+Sans Gradle, avec les outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`) : `python3 tools_page.py <dossier des icônes Tabler>` puis `./build.sh`. La signature utilise `relay.jks` et son mot de passe dans `relay.jks.pass` (fichiers locaux, hors sources ; créés au premier build). Les tests de protocole se trouvent dans `test/`.
 
 ## Crédits (licence MIT)
 

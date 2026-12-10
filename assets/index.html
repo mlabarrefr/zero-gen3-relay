@@ -351,6 +351,11 @@
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Trips and charges">Trajets et charges</div>
     <div class="sub" data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
     <button id="bJrn" class="sec nv" data-en="Open the logs">Ouvrir les journaux</button></div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div>
+    <div style="display:flex; align-items:center; gap:8px"><code id="bkPw" style="flex:1; font-size:20px; letter-spacing:2px">–</code><button id="bkCopy" class="sec nv" style="flex:0 0 auto" data-en="Copy">Copier</button></div>
+    <div class="sub" data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
+    <div id="bkSt" class="sub"></div>
+    <button id="bkGet" class="sec" data-en="Get the backup">Récupérer la sauvegarde</button><div id="bkMsg" class="sub"></div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Electricity price">Prix du kWh</div>
     <div class="sub" data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
     <div class="seg" id="segTar"><button data-v="base" data-en="Single price">Prix unique</button><button data-v="hphc" data-en="Peak / off-peak">HP / HC</button></div>
@@ -390,7 +395,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.15';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.16';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -427,13 +432,14 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('themeColor').setAttribute('content', dark ? '#0E1113' : '#F3F5F6');
 }
-// ---------- Admin en accordéon : 6 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
+// ---------- Admin en accordéon : 7 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
   ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
+  ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
   ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
@@ -659,7 +665,8 @@ function render(s) {
     $('chgV').textContent = s.lcFrom + ' → ' + s.lcTo + ' %';
     $('chgSub').textContent = !s.lcExact ? tr('constatée', 'noticed') : [s.lcDurMin > 0 ? hm(s.lcDurMin) : '', s.lcKwh > 0 ? eur(s.lcCost) : ''].filter(x => x).join(' · ');
   }
-  $('cChg').hidden = !(plugd || s.lcAt > 0);
+  else { $('chgT').textContent = tr('Dernière charge', 'Last charge'); $('chgV').textContent = '–'; $('chgSub').textContent = tr('aucune charge enregistrée', 'no charge recorded'); }
+  $('cChg').hidden = false;
   // mode actif
   const m = s.modes[s.activeMode];
   if (m) {
@@ -881,7 +888,7 @@ function histDate(t) {
   return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' });
 }
 async function loadHist() {
-  let list = [];
+  let list;
   try { list = await api('/api/history'); store.set('lastHist', JSON.stringify(list)); }
   catch (e) { if (!offline) return; try { list = JSON.parse(store.get('lastHist', '[]')); } catch (x) { return; } }
   $('hist').hidden = !list.length; $('histList').innerHTML = ''; $('histN').textContent = list.length ? '(' + list.length + ')' : '';
@@ -1010,7 +1017,7 @@ showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); loadBk(); };
 // Code d'accès à l'appli du relais : HMAC-SHA256(jeton, « zgr-app-lock »), 6 chiffres (même calcul sur le relais)
 async function showLockCode() {
   const el = $('lockCode');
@@ -1143,6 +1150,39 @@ let pillOpen = null;
 // Mode démo choisi sur cet iPhone (seulement sur le relais : hors relais, la page est toujours en démo)
 $('demoOn').checked = DEMO_SET; $('demoOn').disabled = !ONRELAY;
 $('demoOn').onchange = () => { try { if ($('demoOn').checked) localStorage.setItem('zgDemo', '1'); else localStorage.removeItem('zgDemo'); } catch (e) {} location.reload(); };
+// ---------- Sauvegarde : mot de passe, état, récupération du fichier chiffré (menu Partager d'iOS) ----------
+const demoBk = { pw: 'K7mP4xQ9rT', dir: true, at: Date.now() - 2 * 3600e3, file: 'zgr-sauvegarde-20261210-071200.zgrb', err: '' };
+function bkState(b) {
+  if (!b.dir) return tr('Aucun dossier de sauvegarde choisi sur le relais (appli Android → Sauvegarde).', 'No backup folder chosen on the relay (Android app → Backup).');
+  if (b.err) return tr('Dernière sauvegarde en échec : ', 'Last backup failed: ') + b.err;
+  if (!b.at) return tr('Dossier choisi, première sauvegarde en cours.', 'Folder chosen, first backup in progress.');
+  return tr('Dernière sauvegarde sur la carte SD : ', 'Last backup on the SD card: ') + new Date(b.at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+async function loadBk() {
+  try { const b = DEMO ? demoBk : await api('/api/backup'); $('bkPw').textContent = b.pw || '–'; $('bkSt').textContent = bkState(b); }
+  catch (e) { $('bkSt').textContent = tr('Relais hors de portée.', 'Relay out of reach.'); }
+}
+$('bkCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('bkPw').textContent); $('bkMsg').textContent = tr('Mot de passe copié.', 'Password copied.'); }
+  catch (e) { $('bkMsg').textContent = tr('Copie refusée : sélectionne le mot de passe à la main.', 'Copy refused: select the password by hand.'); }
+};
+$('bkGet').onclick = async () => {
+  $('bkMsg').textContent = tr('Préparation…', 'Preparing…');
+  try {
+    let blob;
+    if (DEMO) blob = new Blob(['ZGRB1 démo'], { type: 'application/octet-stream' });
+    else {
+      const r = await fetch('/api/backup/file', { headers: { 'X-Token': store.get('relayToken', '') }, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      blob = await r.blob();
+    }
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    const name = `zgr-sauvegarde-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.zgrb`;
+    const file = new File([blob], name, { type: 'application/octet-stream' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('bkMsg').textContent = ''; }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('bkMsg').textContent = tr('Fichier téléchargé.', 'File downloaded.'); }
+  } catch (e) { $('bkMsg').textContent = e.name === 'AbortError' ? '' : tr('Récupération impossible : ', 'Could not get it: ') + e.message; }
+};
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function updPills() {
   const L = [];
@@ -1157,6 +1197,9 @@ function updPills() {
     L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
   }
   if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
+  if (S && !DEMO && S.bkDir !== undefined && (!S.bkDir || S.bkErr || (S.bkAt > 0 && Date.now() - S.bkAt > 7 * 864e5)) && $('offBan').hidden)
+    L.push({ id: 'bk', c: 'o', ic: 'wait', t: !S.bkDir ? tr('Sauvegarde non configurée', 'Backup not set up') : S.bkErr ? tr('Sauvegarde en échec', 'Backup failed') : tr('Sauvegarde ancienne', 'Old backup'),
+      go: () => { $('bAdmin').click(); setTimeout(() => openAcc('bk'), 30); } });
   if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => { $('bAdmin').click(); setTimeout(() => openAcc('aff'), 30); } });
   if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: S && S.radarsState === 'none' ? tr('Radars à importer', 'Import speed cameras') : tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
   if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;

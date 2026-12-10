@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
 
     /** Une étape de préparation : vérification + action. */
     private abstract class Step {
-        final String title, help; TextView mark, btn; LinearLayout row;
+        final String title, help; TextView mark, btn;
         Step(String title, String help) { this.title = title; this.help = help; }
         abstract boolean done();
         abstract void fix();
@@ -306,6 +306,19 @@ public class MainActivity extends Activity {
         dz.addView(text(t("Tu restes responsable de la mise à jour : la ligne passe en rouge au-delà de 6 mois. Les réglages des zones se font sur la page (Admin).",
                           "Keeping the data up to date is your responsibility: the line turns red after 6 months. Zone settings are on the page (Admin)."), 12, false, Ui.MUT));
 
+        // ---- Sauvegarde (carte SD)
+        LinearLayout bk = Ui.card(this, col);
+        bk.addView(Ui.label(this, t("SAUVEGARDE", "BACKUP")));
+        bkTxt = text("", 13, false, Ui.MUT);
+        bk.addView(bkTxt);
+        LinearLayout bkr = Ui.hbox(this);
+        LinearLayout.LayoutParams b1 = new LinearLayout.LayoutParams(0, -2, 1); b1.setMargins(0, 0, dp(8), 0);
+        bkr.addView(Ui.button(this, t("Choisir le dossier", "Choose folder"), true, new View.OnClickListener() { public void onClick(View v) { RestoreUi.pickDir(MainActivity.this); } }), b1);
+        bkr.addView(Ui.button(this, t("Restaurer…", "Restore…"), false, new View.OnClickListener() { public void onClick(View v) { RestoreUi.pickFile(MainActivity.this); } }), new LinearLayout.LayoutParams(0, -2, 1));
+        bk.addView(bkr);
+        bk.addView(text(t("Choisis un dossier sur la carte SD : il est gardé si l'appli est désinstallée. Sauvegarde chiffrée après chaque charge ou trajet et une fois par jour (5 gardées). Mot de passe : sur l'iPhone, Admin → Sauvegarde.",
+                          "Choose a folder on the SD card: it is kept if the app is uninstalled. Encrypted backup after each charge or trip and once a day (5 kept). Password: on the iPhone, Admin → Backup."), 12, false, Ui.MUT));
+
         // ---- Moto
         LinearLayout moto = Ui.card(this, col);
         moto.addView(Ui.label(this, t("MOTO", "BIKE")));
@@ -438,6 +451,14 @@ public class MainActivity extends Activity {
               + t(" · fichier du ", " · file dated ") + s.prefs.getString("radarsFileDate", "?") + " · " + s.prefs.getInt("radarsCount", 0) + " radars"
               + ("old".equals(rs) ? t("\nPlus de 6 mois : à mettre à jour", "\nOlder than 6 months: update it") : ""));
         radarsTxt.setTextColor("ok".equals(rs) ? Ui.MUT : Ui.ERR);
+        android.content.SharedPreferences bp = Checks.prefs(MainActivity.this);
+        long bkAt = bp.getLong(BackupStore.K_AT, 0); String bkErr = bp.getString(BackupStore.K_ERR, null);
+        boolean bkDir = BackupStore.dir(MainActivity.this) != null;
+        bkTxt.setText(!bkDir ? t("Aucun dossier choisi : pas de sauvegarde automatique", "No folder chosen: no automatic backup")
+            : bkErr != null ? t("Dernière sauvegarde en échec : ", "Last backup failed: ") + bkErr
+            : bkAt == 0 ? t("Dossier choisi, première sauvegarde en cours", "Folder chosen, first backup in progress")
+            : t("Dernière sauvegarde : ", "Last backup: ") + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(new java.util.Date(bkAt)));
+        bkTxt.setTextColor(!bkDir || bkErr != null || System.currentTimeMillis() - bkAt > 7 * BackupStore.DAY ? Ui.ERR : Ui.MUT);
         setupHead.setText(all ? t("Installation : tout est prêt ✓", "Setup: all ready ✓") : t("Installation : ", "Setup: ") + ok + "/" + steps.length);
         setupHead.setTextColor(all ? Ui.OK : Ui.TXT);
         if (!setupUserToggled) { setupOpen = !all; setupRows.setVisibility(setupOpen ? View.VISIBLE : View.GONE); }
@@ -472,7 +493,6 @@ public class MainActivity extends Activity {
         row.addView(tb, new LinearLayout.LayoutParams(0, -2, 1));
         p.btn = Ui.pill(this, p.action(), new View.OnClickListener() { public void onClick(View v) { p.fix(); } });
         row.addView(p.btn);
-        p.row = row;
         setupRows.addView(row);
     }
 
@@ -483,7 +503,7 @@ public class MainActivity extends Activity {
     }
     static final int REQ_RADARS = 42;
     private TextView pairTxt, bUnpair, certTxt, installTxt;
-    private TextView radarsTxt;
+    private TextView radarsTxt, bkTxt;
 
     private void radarsUpdate() {
         final RelayService s = RelayService.instance; if (s == null) return;
@@ -496,6 +516,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, final Intent data) {
         super.onActivityResult(req, res, data);
+        if (RestoreUi.onResult(this, req, res, data, null)) return;
         if (req != REQ_RADARS || res != RESULT_OK || data == null || data.getData() == null) return;
         final RelayService s = RelayService.instance; if (s == null) return;
         new Thread(new Runnable() { public void run() {

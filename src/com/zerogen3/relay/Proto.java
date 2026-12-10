@@ -69,7 +69,7 @@ public final class Proto {
         p[i++] = (byte) c.get(Calendar.DAY_OF_MONTH);
         p[i++] = (byte) c.get(Calendar.HOUR_OF_DAY);
         p[i++] = (byte) c.get(Calendar.MINUTE);
-        p[i++] = (byte) c.get(Calendar.SECOND);
+        p[i] = (byte) c.get(Calendar.SECOND);
         return p;
     }
 
@@ -138,9 +138,8 @@ public final class Proto {
 
     // ---------- Lecture des trames (flux découpé en paquets BLE) ----------
     public static final class Frame {
-        public Frame(int t, byte[] p, boolean pub) { type = t; payload = p; }
         public final int type; public final byte[] payload;
-        Frame(int t, byte[] p) { type = t; payload = p; }
+        public Frame(int t, byte[] p) { type = t; payload = p; }
     }
 
     public static final class Parser {

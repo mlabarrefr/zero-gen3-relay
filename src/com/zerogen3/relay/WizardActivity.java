@@ -31,6 +31,7 @@ public class WizardActivity extends Activity {
     private TextView progress, bBack, bNext;
     private String mode = "", client = "";
     private int page = 0;
+    private boolean offerRestore;                                    // premier lancement : proposer une restauration d'abord
     private final List<Runnable> live = new ArrayList<Runnable>();   // vérifications de la page affichée
 
     // Enchaînement des pages selon les choix
@@ -72,6 +73,7 @@ public class WizardActivity extends Activity {
         root.addView(progress);
         root.addView(bar);
         setContentView(root);
+        offerRestore = Checks.mode(this).length() == 0;
         go(0);
     }
 
@@ -95,6 +97,11 @@ public class WizardActivity extends Activity {
         if (p < 0) return;
         page = p; live.clear(); body.removeAllViews();
         int[] f = flow();
+        if (p == 0 && offerRestore) {
+            pageRestore();
+            bBack.setVisibility(View.INVISIBLE); bNext.setVisibility(View.GONE); progress.setText("");
+            return;
+        }
         switch (f[Math.min(p, f.length - 1)]) {
             case P_CHOICE: pageChoice(); break;
             case P_CLIENT: pageClient(); break;
@@ -114,6 +121,31 @@ public class WizardActivity extends Activity {
     }
 
     // ---------- Pages ----------
+    private void pageRestore() {
+        title(t("Restaurer une sauvegarde ?", "Restore a backup?"),
+              t("Si tu as une sauvegarde de Zero Gen3 Relay (carte SD, Téléchargements, Drive…), restaure-la : réglages, journaux, destinations, radars et certificat reviennent tels quels.",
+                "If you have a Zero Gen3 Relay backup (SD card, Downloads, Drive…), restore it: settings, logs, destinations, speed cameras and certificate come back as they were."));
+        choice(t("Restaurer une sauvegarde", "Restore a backup"),
+            t("Choisis le fichier, puis saisis le mot de passe affiché sur l'iPhone (Admin → Sauvegarde).", "Choose the file, then enter the password shown on the iPhone (Admin → Backup)."),
+            new Runnable() { public void run() { RestoreUi.pickFile(WizardActivity.this); } });
+        choice(t("Nouvelle installation", "New installation"),
+            t("Aucune sauvegarde : on configure le relais pas à pas.", "No backup: set up the relay step by step."),
+            new Runnable() { public void run() { offerRestore = false; go(0); } });
+    }
+
+    /** Après une restauration : choix repris de la sauvegarde, on passe aux étapes propres à ce téléphone (autorisations…). */
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        RestoreUi.onResult(this, req, res, data, new RestoreUi.Done() { public void restored(Backup.Snapshot sn) {
+            offerRestore = false;
+            mode = Checks.mode(WizardActivity.this);
+            client = Checks.MODE_RELAY.equals(mode) ? Checks.client(WizardActivity.this) : "";
+            int[] f = flow(); int to = 0;
+            for (int i = 0; i < f.length; i++) if (f[i] == P_PERMS) to = i;
+            go(to);
+        } });
+    }
+
     private void pageChoice() {
         title(t("Bienvenue", "Welcome"), t("Comment veux-tu utiliser Zero Gen3 Relay ? Tu pourras changer plus tard dans les Réglages.",
                                          "How do you want to use Zero Gen3 Relay? You can change this later in Settings."));

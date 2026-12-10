@@ -55,8 +55,8 @@ public final class Tls {
 
     public Tls(File dir) { this.dir = dir; dir.mkdirs(); }
 
-    public X509Certificate ca() { return ca; }
-    public X509Certificate leaf() { return leaf; }
+    public synchronized X509Certificate ca() { return ca; }
+    public synchronized X509Certificate leaf() { return leaf; }
 
     /** Charge (ou crée) l'autorité, puis vérifie le certificat serveur : refait s'il manque, expire bientôt ou ne couvre pas les adresses. */
     public synchronized String ensure(List<String> ips, long now) throws Exception {
@@ -82,7 +82,7 @@ public final class Tls {
         return false;
     }
 
-    public List<String> sanIps() {
+    public synchronized List<String> sanIps() {
         List<String> l = new ArrayList<String>();
         try {
             if (leaf != null && leaf.getSubjectAlternativeNames() != null)
@@ -150,7 +150,7 @@ public final class Tls {
     }
 
     /** Empreinte SHA-256 du certificat de l'autorité, en groupes lisibles (vérification à l'installation). */
-    public String caFingerprint() {
+    public synchronized String caFingerprint() {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(ca.getEncoded());
             StringBuilder s = new StringBuilder();
@@ -159,10 +159,10 @@ public final class Tls {
         } catch (Exception e) { return "?"; }
     }
 
-    public String caName() { return ca == null ? "" : ca.getSubjectX500Principal().getName(); }
+    public synchronized String caName() { return ca == null ? "" : ca.getSubjectX500Principal().getName(); }
 
     /** Profil iOS (.mobileconfig) contenant le certificat de l'autorité. */
-    public String mobileconfig() throws Exception {
+    public synchronized String mobileconfig() throws Exception {
         String b64 = org.bouncycastle.util.encoders.Base64.toBase64String(ca.getEncoded());
         String id = hex(MessageDigest.getInstance("SHA-256").digest(ca.getEncoded())).substring(0, 32);
         String u1 = uuid(id, 0), u2 = uuid(id, 1);
