@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.18
+# Zero Gen3 Relay (Android) – v0.9.19
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.19** (tracé estimé sur l'iPhone) :
+  - Écran GPS, après le choix d'une destination : la mini-carte montre un tracé estimé de la position de la moto jusqu'à la destination, cadré sur tout le trajet, avec « ≈ km · min · estimation OpenStreetMap, peut différer de Google Maps ». Calcul par Valhalla (serveur OpenStreetMap de FOSSGIS, valhalla1.openstreetmap.de), profil voiture comme Google Maps, péages et autoroutes évités selon les cases. Demande faite par la connexion de l'iPhone ; le relais n'est pas sollicité.
+  - Cases « Éviter… » modifiées : « Recalcul… », nouveau tracé 1 s après le dernier changement (une seule demande, limite FOSSGIS d'une par seconde). L'ancien tracé reste affiché pendant le calcul.
+  - Sans position GPS de la moto : carte centrée sur la destination, comme avant. Serveur injoignable : « Tracé indisponible ». Mode démo : tracé fictif.
+  - Lien « Voir l'itinéraire dans Google Maps » retiré (il ouvrait une page web sans retour possible vers l'appli).
+  - Relais Android inchangé.
 - **v0.9.18** (correctif sauvegarde) :
   - Le mot de passe de sauvegarde n'apparaissait pas sur l'iPhone et « Récupérer la sauvegarde » échouait (depuis la 0.9.16) : la page lit ces données en GET, le relais ne les acceptait qu'en POST. Le relais les accepte maintenant en GET.
   - Le relais de test applique les mêmes règles de méthode que le vrai (table des routes partagée) ; nouveau test `ApiMethodsTest` : chaque appel de la page doit correspondre à une route du relais avec la bonne méthode.

@@ -48,5 +48,5 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 - `build.sh` lance `qa/qa.sh` après la compilation : Checkstyle, PMD, CPD (duplication), SpotBugs, ESLint, Prettier, ruff.
 - Les alertes sont comptées par outil, fichier et règle, et comparées à `qa/baseline.txt`.
 - Le build échoue si une alerte apparaît ou augmente. Quand des alertes sont corrigées, `./qa/qa.sh --update` resserre la référence. Elle ne doit jamais remonter.
-- Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17. Elle doit continuer à baisser.
+- Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17, 1 766 en 0.9.19. Elle doit continuer à baisser.
 - Outils attendus dans `$QA_HOME` (défaut `/opt/qa`). `SKIP_QA=1 ./build.sh` saute le contrôle (déconseillé, à signaler).

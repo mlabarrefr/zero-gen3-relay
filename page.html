@@ -218,7 +218,7 @@ __SPLASH__
     <div id="confirm" hidden style="display:flex; flex-direction:column; gap:10px">
       <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
       <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
-      <div class="row"><a id="lnkRoute" class="lnk nv" target="_blank" rel="noopener" data-en="See the route in Google Maps">Voir l'itinéraire dans Google Maps</a></div>
+      <div id="routeInfo" class="sub" hidden></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
       <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
@@ -814,29 +814,197 @@ async function pollOnce() {
 
 // ---------- Guidage ----------
 let chosen = null, waitNav = 0, waitTimer = null;
-// Carte de contrôle : 3×3 tuiles OpenStreetMap (zoom 16) chargées par le téléphone, point de destination au centre
-function miniMap(lat, lon) {
-  const box = $('miniMap'), z = 16, n = 256 * Math.pow(2, z), r = lat * Math.PI / 180;
-  const px = (lon + 180) / 360 * n, py = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
-  const tx = Math.floor(px / 256), ty = Math.floor(py / 256), w = box.clientWidth || 320, h = 180;
-  let html = '';
-  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-    const left = Math.round(w / 2 - (px - (tx + dx) * 256)), top = Math.round(h / 2 - (py - (ty + dy) * 256));
-    html += `<img alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${z}/${tx + dx}/${ty + dy}.png" style="position:absolute; left:${left}px; top:${top}px; width:256px; height:256px; filter:brightness(${document.documentElement.dataset.theme === 'light' ? 1 : .85})">`;
-  }
-  html += `<div style="position:absolute; left:${w / 2 - 9}px; top:${h / 2 - 9}px; width:18px; height:18px; border-radius:50%; background:var(--mode); border:3px solid var(--card); box-shadow:0 0 0 2px var(--mode)"></div>`;
-  html += `<div style="position:absolute; right:4px; bottom:2px; font-size:10px; color:#333; background:rgba(255,255,255,.7); padding:0 4px; border-radius:4px">© OpenStreetMap</div>`;
-  box.innerHTML = html;
+// Mini-carte : tuiles OpenStreetMap chargées par le téléphone, cadrée sur les points donnés (zoom 16 au plus)
+const MAP_H = 180;
+function project(lat, lon, z) {
+  const n = 256 * Math.pow(2, z);
+  const r = (lat * Math.PI) / 180;
+  return [((lon + 180) / 360) * n, ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n];
 }
-function routeUrl(c) {
-  const av = [S && S.avoidTolls ? 'tolls' : '', S && S.avoidHighways ? 'highways' : ''].filter(Boolean).join(',');
-  return `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}&travelmode=driving` + (av ? '&avoid=' + encodeURIComponent(av) : '');
+function mapView(pts, w) {
+  for (let z = 16; z > 3; z--) {
+    const p = pts.map((q) => project(q[0], q[1], z));
+    const xs = p.map((q) => q[0]);
+    const ys = p.map((q) => q[1]);
+    const x0 = Math.min(...xs);
+    const x1 = Math.max(...xs);
+    const y0 = Math.min(...ys);
+    const y1 = Math.max(...ys);
+    if (x1 - x0 <= w - 40 && y1 - y0 <= MAP_H - 40) {
+      return { z, x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - MAP_H / 2 };
+    }
+  }
+  const p = project(pts[0][0], pts[0][1], 3);
+  return { z: 3, x: p[0] - w / 2, y: p[1] - MAP_H / 2 };
+}
+function mapTile(v, tx, ty) {
+  const img = document.createElement('img');
+  const light = document.documentElement.dataset.theme === 'light';
+  img.alt = '';
+  img.onerror = () => img.remove();
+  img.src = `https://tile.openstreetmap.org/${v.z}/${tx}/${ty}.png`;
+  img.style.cssText = `position:absolute; left:${Math.round(tx * 256 - v.x)}px; top:${Math.round(ty * 256 - v.y)}px; width:256px; height:256px; filter:brightness(${light ? 1 : 0.85})`;
+  return img;
+}
+function mapTiles(box, v, w) {
+  const max = Math.pow(2, v.z) - 1;
+  for (let tx = Math.floor(v.x / 256); tx <= Math.floor((v.x + w) / 256); tx++) {
+    for (let ty = Math.floor(v.y / 256); ty <= Math.floor((v.y + MAP_H) / 256); ty++) {
+      if (tx >= 0 && ty >= 0 && tx <= max && ty <= max) {
+        box.appendChild(mapTile(v, tx, ty));
+      }
+    }
+  }
+}
+function mapPx(v, q) {
+  const p = project(q[0], q[1], v.z);
+  return [Math.round(p[0] - v.x), Math.round(p[1] - v.y)];
+}
+function mapLine(v, w, pts) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const line = document.createElementNS(ns, 'polyline');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', MAP_H);
+  svg.style.cssText = 'position:absolute; left:0; top:0';
+  line.setAttribute('points', pts.map((q) => mapPx(v, q).join(',')).join(' '));
+  line.style.cssText = 'fill:none; stroke:var(--mode); stroke-width:4; stroke-linejoin:round; stroke-linecap:round';
+  svg.appendChild(line);
+  return svg;
+}
+function mapDot(v, q, size, color) {
+  const d = document.createElement('div');
+  const p = mapPx(v, q);
+  d.style.cssText = `position:absolute; left:${p[0] - size / 2}px; top:${p[1] - size / 2}px; width:${size}px; height:${size}px; border-radius:50%; box-sizing:border-box; background:${color}; border:3px solid var(--card); box-shadow:0 0 0 2px ${color}`;
+  return d;
+}
+function mapCredit() {
+  const d = document.createElement('div');
+  d.textContent = '© OpenStreetMap';
+  d.style.cssText = 'position:absolute; right:4px; bottom:2px; font-size:10px; color:#333; background:rgba(255,255,255,.7); padding:0 4px; border-radius:4px';
+  return d;
+}
+// pts : [[lat, lon]…] (le dernier point est la destination) ; line : tracé estimé, ou null
+function drawMap(pts, line) {
+  const box = $('miniMap');
+  const w = box.clientWidth || 320;
+  const v = mapView(line ? line.concat(pts) : pts, w);
+  box.textContent = '';
+  mapTiles(box, v, w);
+  if (line) {
+    box.appendChild(mapLine(v, w, line));
+    box.appendChild(mapDot(v, pts[0], 16, 'var(--txt)'));
+  }
+  box.appendChild(mapDot(v, pts[pts.length - 1], 18, 'var(--mode)'));
+  box.appendChild(mapCredit());
+}
+
+// Tracé estimé (0.9.19) : itinéraire voiture calculé par Valhalla (serveur OpenStreetMap de FOSSGIS, une requête
+// par seconde au plus), de la position de la moto à la destination ; sert à vérifier qu'on part au bon endroit.
+const ROUTER = 'https://valhalla1.openstreetmap.de/route?json=';
+let routeSeq = 0;
+let routeTimer = null;
+function routeQuery(from, to) {
+  const opt = {};
+  if ($('avT').checked) {
+    opt.use_tolls = 0;
+  }
+  if ($('avH').checked) {
+    opt.use_highways = 0;
+  }
+  const locations = [{ lat: from[0], lon: from[1] }, { lat: to[0], lon: to[1] }];
+  return { locations, costing: 'auto', costing_options: { auto: opt }, directions_type: 'none' };
+}
+function shapeValue(str, at) {
+  let shift = 0;
+  let res = 0;
+  let b = 32;
+  while (b >= 32) {
+    b = str.charCodeAt(at.i) - 63;
+    at.i += 1;
+    res |= (b & 31) << shift;
+    shift += 5;
+  }
+  return res & 1 ? ~(res >> 1) : res >> 1;
+}
+function decodeShape(str) {
+  const pts = [];
+  const at = { i: 0 };
+  let lat = 0;
+  let lon = 0;
+  while (at.i < str.length) {
+    lat += shapeValue(str, at);
+    lon += shapeValue(str, at);
+    pts.push([lat / 1e6, lon / 1e6]);
+  }
+  return pts;
+}
+function demoRoute(from, to) {
+  const pts = [];
+  for (let k = 0; k <= 8; k++) {
+    const f = k / 8;
+    const bend = Math.sin(f * Math.PI) * 0.15;
+    pts.push([from[0] + (to[0] - from[0]) * f + (to[1] - from[1]) * bend, from[1] + (to[1] - from[1]) * f - (to[0] - from[0]) * bend]);
+  }
+  const km = Math.hypot((to[0] - from[0]) * 111, (to[1] - from[1]) * 79) * 1.3;
+  return { pts, km, min: (km / 50) * 60 };
+}
+async function routeFetch(from, to) {
+  if (DEMO) {
+    return demoRoute(from, to);
+  }
+  const r = await fetch(ROUTER + encodeURIComponent(JSON.stringify(routeQuery(from, to))));
+  if (!r.ok) {
+    throw new Error('HTTP ' + r.status);
+  }
+  const trip = (await r.json()).trip;
+  return { pts: decodeShape(trip.legs[0].shape), km: trip.summary.length, min: trip.summary.time / 60 };
+}
+function routeText(rt) {
+  const est = tr('estimation OpenStreetMap, peut différer de Google Maps', 'OpenStreetMap estimate, may differ from Google Maps');
+  return `≈ ${Math.round(rt.km)} km · ${Math.round(rt.min)} min · ${est}`;
+}
+// again : recalcul après un changement de restriction (l'ancien tracé reste affiché pendant le calcul)
+async function routeShow(c, again) {
+  const seq = ++routeSeq;
+  const info = $('routeInfo');
+  info.hidden = !(S && S.gpsValid);
+  if (info.hidden) {
+    return;
+  }
+  const from = [S.lat, S.lon];
+  const to = [+c.lat, +c.lon];
+  info.textContent = again ? tr('Recalcul…', 'Recalculating…') : tr('Calcul du tracé…', 'Computing the route…');
+  try {
+    const rt = await routeFetch(from, to);
+    if (seq === routeSeq && chosen === c) {
+      drawMap([from, to], rt.pts);
+      info.textContent = routeText(rt);
+    }
+  } catch (e) {
+    if (seq === routeSeq && chosen === c) {
+      drawMap([to], null);
+      info.textContent = tr('Tracé indisponible', 'Route unavailable');
+    }
+  }
+}
+// cases « Éviter… » : nouveau tracé 1 s après le dernier changement
+function routeSoon() {
+  clearTimeout(routeTimer);
+  if (!chosen || $('confirm').hidden) {
+    return;
+  }
+  const c = chosen;
+  if (S && S.gpsValid) {
+    $('routeInfo').textContent = tr('Recalcul…', 'Recalculating…');
+  }
+  routeTimer = setTimeout(() => routeShow(c, true), 1000);
 }
 function choose(c) {
   chosen = c; $('cands').innerHTML = ''; $('navMsg').textContent = ''; $('check').hidden = true;
   $('confirmTxt').textContent = c.label; confirmShow(true);
-  miniMap(+c.lat, +c.lon);
-  $('lnkRoute').href = routeUrl(c);
+  drawMap([[+c.lat, +c.lon]], null);
+  routeShow(c, false);
 }
 function hhmm(min) { const d = new Date(Date.now() + min * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 // Suivi de l'envoi : Envoyé → Reçu par le relais → Google Maps ouvert → Guidage détecté
@@ -974,8 +1142,8 @@ async function startNav(dest, fromPending) {
     setSteps(e.stage === 'maps' ? ['ok', 'ok', 'ko', ''] : ['ok', 'ko', '', ''], e.message);
   }
 }
-$('avT').onchange = async () => { try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) {} };
-$('avH').onchange = async () => { try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) {} };
+$('avT').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) {} };
+$('avH').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) {} };
 $('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) {} };
 // Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
 $('bNavStop').onclick = async () => {
