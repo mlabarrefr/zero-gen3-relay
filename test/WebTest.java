@@ -1,3 +1,4 @@
+import com.zerogen3.relay.web.Router;
 import com.zerogen3.relay.model.Access;
 import com.zerogen3.relay.model.Backup;
 import com.zerogen3.relay.model.BikeState;
@@ -8,6 +9,9 @@ import com.zerogen3.relay.web.Tls;
 import com.zerogen3.relay.web.WebServer;
 import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
+  static final Router RULES = new Router(null);
+  static { RULES.init(null); }
+
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
   static Tls TLS;
   public static void main(String[] a) throws Exception {
@@ -46,6 +50,12 @@ public class WebTest {
         if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
         if (path.equals("/sw.js")) { try { return new WebServer.Resp(200, "application/javascript; charset=utf-8", Files.readAllBytes(Paths.get("assets/sw.js"))); } catch (Exception e) { return null; } }
         if (path.equals("/icon-180.png") || path.equals("/apple-touch-icon.png")) { try { return new WebServer.Resp(200, "image/png", Files.readAllBytes(Paths.get("assets/icon-180.png"))); } catch (Exception e) { return null; } }
+        // mêmes règles de méthode que le vrai relais (table des routes de Router)
+        if (path.startsWith("/api/") && !path.startsWith("/api/x/") && !path.equals("/api/unpair") && !path.equals("/api/pair")) {
+          int rule = RULES.match(m, path);
+          if (rule == Router.NOT_ALLOWED) return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+          if (rule == Router.NONE) return null;
+        }
         if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
         if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");

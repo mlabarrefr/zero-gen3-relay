@@ -134,19 +134,40 @@ public final class Router implements WebServer.Handler {
     return api(r);
   }
 
+  /** Route trouvée pour la méthode et le chemin. */
+  public static final int FOUND = 0;
+  /** Chemin connu ou inconnu, méthode refusée (405). */
+  public static final int NOT_ALLOWED = 1;
+  /** Aucune route (404). */
+  public static final int NONE = 2;
+
+  /**
+   * Règle de méthode d'une route de l'API : FOUND, NOT_ALLOWED ou NONE. Partagée avec le relais de
+   * test, pour qu'il applique exactement les mêmes règles.
+   */
+  public int match(String method, String path) {
+    if (any.containsKey(path)) {
+      return FOUND;
+    }
+    if (!"POST".equals(method)) {
+      return get.containsKey(path) ? FOUND : NOT_ALLOWED;
+    }
+    return post.containsKey(path) ? FOUND : NONE;
+  }
+
   private WebServer.Resp api(Request r) {
+    int m = match(r.method, r.path);
+    if (m == NOT_ALLOWED) {
+      return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+    }
+    if (m == NONE) {
+      return null;
+    }
     Route route = any.get(r.path);
-    if (route != null) {
-      return route.handle(r);
+    if (route == null) {
+      route = r.post() ? post.get(r.path) : get.get(r.path);
     }
-    if (!r.post()) {
-      route = get.get(r.path);
-      return route != null
-          ? route.handle(r)
-          : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
-    }
-    route = post.get(r.path);
-    return route == null ? null : route.handle(r);
+    return route.handle(r);
   }
 
   /** Association du téléphone (code saisi une fois). */

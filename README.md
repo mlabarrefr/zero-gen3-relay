@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.17
+# Zero Gen3 Relay (Android) – v0.9.18
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.18** (correctif sauvegarde) :
+  - Le mot de passe de sauvegarde n'apparaissait pas sur l'iPhone et « Récupérer la sauvegarde » échouait (depuis la 0.9.16) : la page lit ces données en GET, le relais ne les acceptait qu'en POST. Le relais les accepte maintenant en GET.
+  - Le relais de test applique les mêmes règles de méthode que le vrai (table des routes partagée) ; nouveau test `ApiMethodsTest` : chaque appel de la page doit correspondre à une route du relais avec la bonne méthode.
 - **v0.9.17** (code réorganisé, sans changement de fonctionnement) :
   - Organisation MVC : `model/` (données et règles), `ble/` (moto), `web/` (serveur et API, une classe par sujet), `service/` (énergie, guidage, Maps, zones de danger, limite de vitesse, enregistrement, serveurs HTTPS…), `ui/` et `ui/settings/` (écrans). Détection Maps (`NavListener`, `MapsDecoder`) inchangée.
   - `RelayService` passe de 1 346 lignes à l'assemblage des composants ; l'écran Réglages est découpé en cartes. Page d'installation HTTP en fichiers (`assets/install-fr.html`, `install-en.html`).

@@ -185,8 +185,9 @@ final class AdminApi {
         });
   }
 
+  /** Lecture (GET) : mot de passe et état, fichier chiffré. */
   private void registerBackup(Router r) {
-    r.post(
+    r.get(
         "/api/backup",
         new Route() {
           @Override
@@ -194,7 +195,7 @@ final class AdminApi {
             return backupInfo();
           }
         });
-    r.post(
+    r.get(
         "/api/backup/file",
         new Route() {
           @Override
