@@ -108,6 +108,17 @@ public class SpeedLimitsTest {
     t("plus récente : passive (Maps)", pl.offer(44.81, -0.6, true, 8, PhoneLocation.SRC_PASSIVE, n + 2000) && "passive".equals(pl.source(sb, n + 3000)) && pl.current(sb, n + 3000, false)[0] == 44.81);
     t("position trop vieille : moto si récente", (at2(sb, n + 30000)) && "bike".equals(pl.source(sb, n + 30000)));
     sb.gpsValid = false; t("aucune position", "".equals(pl.source(sb, n + 30000)));
+    // 0.9.26 : journal de la position et ordre des positions
+    LOG.clear(); PhoneLocation pj = new PhoneLocation(null, null, L);
+    pj.offer(1, 1, true, 200, PhoneLocation.SRC_NETWORK, n); pj.offer(1, 1, true, 300, PhoneLocation.SRC_NETWORK, n + 1000);
+    t("refus journalisé une fois par source", LOG.size() == 1 && LOG.get(0).equals("Position réseau refusée : précision 200 m (50 m au plus)"));
+    pj.offer(1, 1, false, 0, PhoneLocation.SRC_GPS, n);
+    t("précision inconnue journalisée", LOG.size() == 2 && LOG.get(1).equals("Position GPS refusée : précision inconnue (50 m au plus)"));
+    pj.offer(2, 2, true, 12.4f, PhoneLocation.SRC_PASSIVE, n + 5000); pj.offer(3, 3, true, 8, PhoneLocation.SRC_GPS, n + 6000);
+    t("première position journalisée une seule fois", LOG.size() == 3 && LOG.get(2).equals("Position du téléphone : via les autres applis, précision 12 m"));
+    t("position plus ancienne ignorée", !pj.offer(4, 4, true, 5, PhoneLocation.SRC_NETWORK, n + 1000) && pj.phone(n + 6000, 20000)[0] == 3);
+    t("immobile : pas de distance minimale", PhoneLocation.MIN_DIST_M == 0 && PhoneLocation.MIN_TIME_MS == 3000);
+    t("compteur 133 remis à zéro au contact", ble133());
     BikeState s3 = new BikeState(); PhoneLocation pl3 = new PhoneLocation(null, null, L);
     SpeedLimits s4 = new SpeedLimits(s3, pl3, new Exec(true), L, SRC);
     skip = "overpass.private.coffee : Error: runtime error"; fail = null; answer = 70;
@@ -119,5 +130,19 @@ public class SpeedLimitsTest {
     t("nom du serveur", Overpass.host("https://overpass.private.coffee/api/interpreter").equals("overpass.private.coffee"));
     System.out.println("SpeedLimitsTest : " + ok + " OK, " + ko + " échec(s)");
     if (ko > 0) System.exit(1);
+  }
+
+  static boolean ble133() {
+    try {
+      java.lang.reflect.Field uf = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); uf.setAccessible(true);
+      sun.misc.Unsafe u = (sun.misc.Unsafe) uf.get(null);
+      Object b = u.allocateInstance(com.zerogen3.relay.ble.ZeroBle.class);
+      java.lang.reflect.Field f = b.getClass().getDeclaredField("fails133"); f.setAccessible(true);
+      java.lang.reflect.Method m = b.getClass().getMethod("setPowered", boolean.class);
+      f.setInt(b, 7); m.invoke(b, false); boolean keptOff = f.getInt(b) == 7;
+      m.invoke(b, true); boolean reset = f.getInt(b) == 0;
+      f.setInt(b, 4); m.invoke(b, true); boolean keptOn = f.getInt(b) == 4;
+      return keptOff && reset && keptOn;
+    } catch (Exception e) { System.out.println(e); return false; }
   }
 }

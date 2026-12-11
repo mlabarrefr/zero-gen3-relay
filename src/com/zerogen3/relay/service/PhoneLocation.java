@@ -28,7 +28,9 @@ public final class PhoneLocation {
   public static final String SRC_BIKE = "bike";
 
   static final long MIN_TIME_MS = 3000;
-  static final float MIN_DIST_M = 15;
+
+  /** Pas de distance minimale : téléphone immobile, la position reste fraîche (0.9.26). */
+  static final float MIN_DIST_M = 0;
   static final String[] PROVIDERS = {
     LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER
   };
@@ -43,6 +45,8 @@ public final class PhoneLocation {
   private volatile double lon;
   private volatile long fixAt;
   private volatile String source = "";
+  private boolean firstLogged;
+  private final boolean[] refusedLogged = new boolean[SOURCES.length];
 
   /** Crée le suivi (inactif). */
   public PhoneLocation(LocationManager manager, Looper looper, Logger log) {
@@ -84,23 +88,81 @@ public final class PhoneLocation {
     };
   }
 
-  /** Nouvelle position d'une source ; gardée si sa précision est connue et de 50 m ou mieux. */
-  public boolean offer(double la, double lo, boolean hasAcc, float accM, String src, long now) {
+  /**
+   * Nouvelle position d'une source, datée de at ; gardée si sa précision est connue et de 50 m ou
+   * mieux, et si elle n'est pas plus ancienne que la position en place. Journal : première position
+   * gardée, et premier refus de chaque source, depuis le démarrage.
+   */
+  public boolean offer(double la, double lo, boolean hasAcc, float accM, String src, long at) {
     if (!hasAcc || accM > MAX_ACCURACY_M) {
+      noteRefused(src, hasAcc, accM);
+      return false;
+    }
+    if (at < fixAt) {
       return false;
     }
     lat = la;
     lon = lo;
-    fixAt = now;
+    fixAt = at;
     source = src;
+    if (!firstLogged) {
+      firstLogged = true;
+      log.log("Position du téléphone : " + label(src) + ", précision " + Math.round(accM) + " m");
+    }
     return true;
   }
 
-  /** Démarre les trois sources (toutes les 3 s ou 15 m). */
+  private void noteRefused(String src, boolean hasAcc, float accM) {
+    int i = index(src);
+    if (i < 0 || refusedLogged[i]) {
+      return;
+    }
+    refusedLogged[i] = true;
+    String why = hasAcc ? "précision " + Math.round(accM) + " m" : "précision inconnue";
+    log.log("Position " + label(src) + " refusée : " + why + " (50 m au plus)");
+  }
+
+  private static int index(String src) {
+    for (int i = 0; i < SOURCES.length; i++) {
+      if (SOURCES[i].equals(src)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /** Libellé de la source pour le journal. */
+  static String label(String src) {
+    if (SRC_GPS.equals(src)) {
+      return "GPS";
+    }
+    return SRC_NETWORK.equals(src) ? "réseau" : "via les autres applis";
+  }
+
+  /** Reprend la dernière position connue de chaque source si elle a moins de 20 s. */
+  private void seed(long now) {
+    for (int i = 0; i < PROVIDERS.length; i++) {
+      try {
+        Location l = manager.getLastKnownLocation(PROVIDERS[i]);
+        if (l != null && now - l.getTime() < FRESH_MS) {
+          offer(
+              l.getLatitude(), l.getLongitude(), l.hasAccuracy(), l.getAccuracy(), SOURCES[i],
+              l.getTime());
+        }
+      } catch (SecurityException | IllegalArgumentException e) {
+        continue; // source non autorisée ou absente : signalé par start()
+      }
+    }
+  }
+
+  /** Démarre les trois sources (toutes les 3 s, même immobile), après la dernière connue. */
   public void start() {
     if (on || manager == null) {
       return;
     }
+    firstLogged = false;
+    java.util.Arrays.fill(refusedLogged, false);
+    seed(System.currentTimeMillis());
     int ok = 0;
     for (int i = 0; i < PROVIDERS.length; i++) {
       try {

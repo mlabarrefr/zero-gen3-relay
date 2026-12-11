@@ -1,14 +1,14 @@
-# Zero Gen3 Relay (Android) – v0.9.25
+# Zero Gen3 Relay (Android) – v0.9.26
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
 ## Ce qu'il fait
 
-- **Liaison moto** : connexion BLE permanente, avec reconnexion automatique. Il interroge l'état (Status + LiveData) **toutes les 5 s**, et les modes et la charge max toutes les minutes.
+- **Liaison moto** : connexion BLE permanente, avec reconnexion automatique. Il interroge l'état (Status + LiveData) **toutes les 5 s** sur alimentation hors guidage (60 s sur batterie ou pendant le guidage), le mode de conduite et la charge max à la connexion puis toutes les 5 min hors guidage (charge max : moto à l'arrêt seulement).
 - **Page pour l'iPhone** : `http://<IP de l'Android>:8080`, à ouvrir dans Safari (pas besoin de Bluefy). Accès protégé par un code à 4 chiffres, affiché sur l'Android et dans sa notification.
 - **Guidage** : sur l'iPhone, on saisit une adresse, on choisit le bon résultat et on valide. L'Android lance Google Maps, puis traduit ses notifications de guidage en pictogrammes sur le tableau de bord (trame type 31).
 - **Libérer la moto** : coupe la liaison à la demande.
-- **Limite de vitesse** (v0.2) : le relais lit la limite de la route actuelle dans OpenStreetMap (étiquette `maxspeed`, via Overpass), à partir du GPS du téléphone, ou de celui de la moto à défaut. Il la relit tous les 150 m. Pendant un guidage, elle s'affiche en tête de la ligne de texte du tableau de bord (`50 km/h · Avenue X`), et peut être désactivée depuis la page. Elle demande internet (partage de connexion de l'iPhone). La couverture d'OpenStreetMap est incomplète : rien ne s'affiche quand la route n'a pas de limite renseignée.
+- **Limite de vitesse** (v0.2) : le relais lit la limite de la route actuelle dans OpenStreetMap (étiquette `maxspeed`, via Overpass), à partir du GPS du téléphone, ou de celui de la moto à défaut. Il la relit tous les 150 m, seulement relais alimenté. Pendant un guidage, elle s'affiche en fin de texte du tableau de bord (`Limit. : 50 km/h`), et peut être désactivée depuis la page. Elle demande internet (partage de connexion de l'iPhone). La couverture d'OpenStreetMap est incomplète : sans limite connue, le tableau de bord affiche `Limit. : – km/h` (v0.9.25). Serveurs, position et ligne d'état : voir v0.9.23 et v0.9.24.
 - **Énergie** (v0.2) : comme les prises USB de la moto ne sont alimentées que contact mis, le relais fonctionne selon quatre modes :
   - *plein régime* (alimenté) : lecture toutes les 5 s ;
   - *éco* (sur batterie, moto joignable, par exemple en charge) : lecture toutes les 60 s ;
@@ -17,7 +17,7 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
 
   La page affiche le niveau et la température de la batterie du téléphone, en rouge au-delà de 45 °C.
 - **Inspection de Waze** (v0.2) : le contenu brut des notifications Waze (textes, présence d'icône) est enregistré dans le journal, sans doublon, pour évaluer une future prise en charge de Waze. Lancer un guidage Waze sur l'Android, puis envoyer le journal (page → « … » → Journal du relais).
-- **Texte du tableau de bord** (v0.3) : réglé d'après les essais sur la moto. Mise en page sur plusieurs lignes : rue (ramenée à une ligne d'environ 19 caractères) / ligne vide / alerte éventuelle / limite (« Limit. : 50 km/h »). Sans limite, la rue seule. Accents, « · », « – » et « ! » sont gardés ; les autres symboles sont retirés (⚠ en tête faisait disparaître tout le texte). Mots coupés à 16 caractères, 53 caractères au total ; sans alerte, la rue peut occuper 2 lignes. La rue actuelle, jamais affichée, est envoyée vide.
+- **Texte du tableau de bord** (v0.3) : réglé d'après les essais sur la moto. Mise en page sur plusieurs lignes : rue (ramenée à une ligne d'environ 19 caractères) / ligne vide / alerte éventuelle / limite (« Limit. : 50 km/h »). Sans limite connue : « Limit. : – km/h » (v0.9.25) ; case de la limite décochée : la rue seule. Accents, « · », « – » et « ! » sont gardés ; les autres symboles sont retirés (⚠ en tête faisait disparaître tout le texte). Mots coupés à 16 caractères, 53 caractères au total ; sans alerte, la rue peut occuper 2 lignes. La rue actuelle, jamais affichée, est envoyée vide.
 - **Page iPhone** (v0.3) : accueil avec, sous le cercle de batterie, l'état de la liaison iPhone ↔ relais (à gauche) et un bouton GPS (à droite) qui ouvre l'écran de recherche d'adresse et d'envoi vers la moto. Ouverte ailleurs que sur le relais (port 8080), la page passe en mode démo avec des données simulées, pour juger de la forme.
 - **Restrictions d'itinéraire** (v0.3) : deux cases dans l'écran GPS, « Éviter les péages » et « Éviter les autoroutes et voies rapides », cochées par défaut et mémorisées sur l'Android. Elles sont transmises à Google Maps au lancement du guidage (paramètre `avoid=t` / `avoid=h`). Google décide lui-même de ce qu'il considère comme une autoroute : les voies rapides non autoroutières ne sont peut-être pas évitées (à vérifier sur un trajet réel).
 - **Écran Android** (v0.3) : même style que la page iPhone. De haut en bas : état de la moto (pastille de couleur, batterie, mode du relais) ; « Sur l'iPhone » avec l'adresse à ouvrir (toucher pour copier) et le code en grand ; carte du guidage en cours ; « Préparation » en 5 étapes cochées automatiquement, avec un bouton « Autoriser » sur chaque étape manquante (repliée quand tout est prêt) ; actions moto (Libérer / Reprendre selon l'état, Oublier avec confirmation) ; journal replié avec Partager / Copier et les 15 dernières lignes. Le journal s'exporte aussi depuis l'iPhone (« … » → Exporter le journal). La destination saisie n'est pas écrite dans le journal.
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.26** (position à l'arrêt, Bluetooth au contact) :
+  - Position du téléphone : plus de distance minimale (position toutes les 3 s, même immobile) ; au démarrage, reprise de la dernière position connue de moins de 20 s ; une position plus ancienne que celle en place est ignorée.
+  - Journal : première position gardée (source, précision) et premier refus de chaque source (précision trop faible ou inconnue).
+  - Bluetooth : à la mise du contact, le compteur d'erreurs 133 de la veille repart à zéro (plus de relance du Bluetooth 5 s après le contact).
 - **v0.9.25** (limite inconnue affichée) :
   - Option « Limite de vitesse sur le tableau de bord » cochée et aucune valeur (serveurs en panne, position en attente, route sans limite renseignée, recherche en cours, relais sur batterie) : le tableau de bord affiche « Limit. : – km/h » (« Limit: – mph » en anglais) au lieu de rien. Option décochée : pas de ligne.
 - **v0.9.24** (limite de vitesse : position et réponses serveur) :

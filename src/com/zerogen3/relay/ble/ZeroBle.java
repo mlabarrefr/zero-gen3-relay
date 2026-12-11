@@ -134,7 +134,11 @@ public final class ZeroBle extends BluetoothGattCallback {
 
   private volatile boolean powered;
 
+  /** Alimentation (contact mis) ; contact mis : échecs 133 de la veille remis à 0. */
   public void setPowered(boolean p) {
+    if (p && !powered) {
+      fails133 = 0;
+    }
     powered = p;
   }
 
