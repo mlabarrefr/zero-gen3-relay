@@ -23,6 +23,7 @@ final class AdminApi {
     "limVerbose",
     "avoidTolls",
     "avoidHighways",
+    "routeRain",
     "navMeasure",
     "dzOn",
     "dzPn",

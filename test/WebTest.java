@@ -72,7 +72,7 @@ public class WebTest {
         if (path.equals("/api/relay")) return WebServer.Resp.json(200, "{\"version\":\"0.6.2\",\"appMode\":\"relay\",\"client\":\"iphone\",\"powerMode\":\"Plein régime (alimenté)\",\"phone\":\"samsung SM-G525F\",\"android\":\"14\",\"sdk\":34,\"batt\":81,\"plugged\":true,\"tempC\":46.2,\"wifiRssi\":-61,\"wifiLevel\":3,\"ips\":\"172.20.10.5\",\"relayUpMin\":74,\"phoneUpMin\":1510,\"bleLink\":\"Connectée\",\"bleConnected\":true,\"bleStuck\":false,\"bleRefused\":false,\"lastStatus\":1,\"maps\":\"11.150.0101\",\"setupOk\":7,\"setupTotal\":8,\"setupMissing\":[\"Accès aux données d'utilisation\"],\"now\":1}");
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
             for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
-            if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+            if (p.containsKey("routeRain")) st.routeRain="1".equals(p.get("routeRain")); if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/history")) return WebServer.Resp.json(200, "[]");
         if (path.equals("/api/radars/import")) {
             String raw = p.get("_raw"); if (raw == null) return WebServer.Resp.json(400, "{\"error\":\"vide\"}");

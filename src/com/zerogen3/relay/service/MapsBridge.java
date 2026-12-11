@@ -67,6 +67,11 @@ public final class MapsBridge {
     this.history = history;
   }
 
+  /** Pluie sur le trajet affichée par l'iPhone sous le tracé (activée par défaut). */
+  public boolean routeRain() {
+    return Checks.prefs(service).getBoolean("routeRain", true);
+  }
+
   /** Éviter les péages. */
   public boolean avoidTolls() {
     return Checks.prefs(service).getBoolean("avoidTolls", true);

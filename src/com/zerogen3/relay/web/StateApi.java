@@ -75,6 +75,7 @@ final class StateApi {
     st.limVerbose = svc.limVerbose();
     st.avoidTolls = svc.maps().avoidTolls();
     st.avoidHighways = svc.maps().avoidHighways();
+    st.routeRain = svc.maps().routeRain();
     st.version = RelayService.VERSION;
     st.appMode = Checks.mode(svc);
     st.client = Checks.client(svc);

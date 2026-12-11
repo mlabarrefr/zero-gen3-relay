@@ -219,6 +219,7 @@
       <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
       <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
       <div id="routeInfo" class="sub" hidden></div>
+      <div id="rainInfo" class="sub" hidden></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
       <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
@@ -330,6 +331,9 @@
     <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
     <div id="testWhy" class="sub" hidden></div>
   </div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Weather">Météo</div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="routeRain" type="checkbox" style="width:auto"> <span data-en="Rain on the route (under the route, before sending)">Pluie sur le trajet (sous le tracé, avant l'envoi)</span></label>
+    <div class="sub" data-en="Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
     <div class="seg" id="segDz"><button data-v="1" data-en="On">Activées</button><button data-v="0" data-en="Off">Désactivées</button></div>
     <div style="font-size:14px; font-weight:600" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div>
@@ -405,7 +409,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.27';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.28';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -445,7 +449,7 @@ function applyTheme() {
 // ---------- Admin en accordéon : 7 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
-  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug']],
+  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug', 'routeRain']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
@@ -545,7 +549,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
-  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, avoidTolls: true, avoidHighways: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
@@ -745,6 +749,9 @@ function render(s) {
   }
   if (document.activeElement !== $('avT')) $('avT').checked = !!s.avoidTolls;
   if (document.activeElement !== $('avH')) $('avH').checked = !!s.avoidHighways;
+  if (document.activeElement !== $('routeRain')) {
+    $('routeRain').checked = s.routeRain !== false;
+  }
   // mesure des envois (case cochée dans Admin) : compteurs sur l'écran GPS
   $('navMeas').hidden = !(s.measure && s.navActive);
   if (s.measure) $('navMeas').textContent = tr(`Mesure (dernière minute) : ${s.mFramesMin} trames · ${s.mBytesMin} octets · ${s.mCreditsMin} crédits rendus · ${s.mRepliesMin} réponses · total ${s.mFramesTotal} trames · maintien ${s.keepaliveSec} s`,
@@ -1096,6 +1103,7 @@ async function routeShow(c, again) {
   const info = $('routeInfo');
   const to = [+c.lat, +c.lon];
   info.hidden = false;
+  $('rainInfo').hidden = true;
   info.textContent = again ? tr('Recalcul…', 'Recalculating…') : tr('Calcul du tracé…', 'Computing the route…');
   const from = await routeFrom();
   if (seq !== routeSeq || chosen !== c) {
@@ -1111,6 +1119,7 @@ async function routeShow(c, again) {
     if (seq === routeSeq && chosen === c) {
       drawMap([from.pos, to], rt.pts);
       info.textContent = tr('Départ : ', 'From: ') + from.who + ' · ' + routeText(rt);
+      rainShow(rt, c, seq);
     }
   } catch (e) {
     if (seq === routeSeq && chosen === c) {
@@ -1119,6 +1128,137 @@ async function routeShow(c, again) {
     }
   }
 }
+// ---------- Pluie sur le trajet (0.9.28) : Open-Meteo demandé par l'iPhone, pas de 15 min sur 6 h ----------
+// 5 points : départ, quart, moitié, trois quarts et arrivée du tracé, chacun à son heure de passage estimée.
+// Pluie = valeur supérieure à 0 (mm par quart d'heure).
+const RAIN_URL = 'https://api.open-meteo.com/v1/forecast';
+const RAIN_F = [0, 0.25, 0.5, 0.75, 1];
+const Q15 = 900;
+// point du tracé à la fraction f de sa longueur
+function along(pts, f) {
+  let total = 0;
+  const d = pts.map((p, i) => {
+    const q = i > 0 ? pts.at(i - 1) : p;
+    total += Math.hypot(p[0] - q[0], (p[1] - q[1]) * Math.cos((p[0] * Math.PI) / 180));
+    return total;
+  });
+  const i = d.findIndex((x) => x >= f * total);
+  return pts.at(i < 0 ? -1 : i);
+}
+function rainPoints(rt, now) {
+  return RAIN_F.map((f) => ({ p: along(rt.pts, f), t: now + f * rt.min * 60, f }));
+}
+function rainUrl(pp) {
+  const la = pp.map((x) => x.p[0].toFixed(3)).join(',');
+  const lo = pp.map((x) => x.p[1].toFixed(3)).join(',');
+  return `${RAIN_URL}?latitude=${la}&longitude=${lo}&minutely_15=precipitation&forecast_minutely_15=24&timeformat=unixtime`;
+}
+// quart d'heure de loc qui contient l'instant t (s) : { t: début, v: pluie en mm } ; null si hors des 6 h ou absent
+function rainSlot(loc, t) {
+  const m = loc && loc.minutely_15;
+  if (!m || !Array.isArray(m.time) || !Array.isArray(m.precipitation) || !m.time.length) {
+    return null;
+  }
+  const i = Math.floor((t - m.time[0]) / Q15);
+  const v = i >= 0 ? m.precipitation.at(i) : null;
+  return typeof v === 'number' ? { t: m.time.at(i), v } : null;
+}
+function clock(t) {
+  const d = new Date(t * 1000);
+  const h = d.getHours();
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return EN ? `${String(h).padStart(2, '0')}:${mm}` : `${h} h ${mm}`;
+}
+function rainWhere(f) {
+  if (f <= 0.25) {
+    return tr('en début de trajet', 'early in the trip');
+  }
+  if (f <= 0.5) {
+    return tr('à mi-parcours', 'halfway');
+  }
+  return f < 1 ? tr('en fin de trajet', 'late in the trip') : tr('à l’arrivée', 'at arrival');
+}
+// il pleut au départ : premier quart d'heure sec qui suit
+function rainEnd(loc, now) {
+  const m = loc.minutely_15;
+  const dry = m.time.find((t, i) => t > now && m.precipitation.at(i) === 0);
+  if (dry !== undefined) {
+    return tr(`Pluie en ce moment · fin prévue vers ${clock(dry)} : partir après pour rouler au sec`,
+      `Raining now · expected to stop around ${clock(dry)}: leave after that to ride dry`);
+  }
+  return tr('Pluie en ce moment · pas de fin prévue avant au moins 6 h', 'Raining now · no end expected for at least 6 h');
+}
+// locs : réponse d'Open-Meteo (un élément par point, dans l'ordre demandé)
+function rainText(locs, pp, now) {
+  const here = rainSlot(locs.at(0), now);
+  if (here === null) {
+    return tr('Météo indisponible', 'Weather unavailable');
+  }
+  if (here.v > 0) {
+    return rainEnd(locs.at(0), now);
+  }
+  const slots = pp.slice(1).map((x, k) => ({ s: rainSlot(locs.at(k + 1), x.t), f: x.f }));
+  const wet = slots.find((x) => x.s && x.s.v > 0);
+  if (wet) {
+    return tr(`Pluie prévue vers ${clock(wet.s.t)}, ${rainWhere(wet.f)}`, `Rain expected around ${clock(wet.s.t)}, ${rainWhere(wet.f)}`);
+  }
+  return slots.some((x) => !x.s) ? tr('Pas de pluie prévue dans les 6 h', 'No rain expected within 6 h')
+    : tr('Pas de pluie prévue avant l’arrivée', 'No rain expected before arrival');
+}
+// démo : pluie au départ jusqu'à dans 30 min environ
+function demoRain(pp, now) {
+  const t0 = Math.floor(now / Q15) * Q15;
+  const time = Array.from({ length: 24 }, (x, i) => t0 + i * Q15);
+  return pp.map((x, k) => ({ minutely_15: { time, precipitation: time.map((t, i) => (k === 0 && i < 2 ? 0.4 : 0)) } }));
+}
+async function rainFetch(pp, now) {
+  if (DEMO) {
+    return demoRain(pp, now);
+  }
+  const ac = window.AbortController ? new AbortController() : null;
+  const to = ac ? setTimeout(() => ac.abort(), 8000) : null;
+  try {
+    const r = await fetch(rainUrl(pp), ac ? { signal: ac.signal } : {});
+    if (!r.ok) {
+      throw new Error('HTTP ' + r.status);
+    }
+    const j = await r.json();
+    return Array.isArray(j) ? j : [j];
+  } finally {
+    if (to) {
+      clearTimeout(to);
+    }
+  }
+}
+async function rainShow(rt, c, seq) {
+  const box = $('rainInfo');
+  if (!S || S.routeRain === false || !rt.pts || rt.pts.length < 2) {
+    box.hidden = true;
+    return;
+  }
+  const now = Date.now() / 1000;
+  const pp = rainPoints(rt, now);
+  box.hidden = false;
+  box.textContent = tr('Météo…', 'Weather…');
+  let txt;
+  try {
+    txt = rainText(await rainFetch(pp, now), pp, now);
+  } catch (e) {
+    txt = tr('Météo indisponible', 'Weather unavailable');
+  }
+  if (seq === routeSeq && chosen === c) {
+    box.textContent = txt;
+  }
+}
+// case Admin → Moto (0.9.28) : remise en place si le relais ne répond pas
+$('routeRain').onchange = async () => {
+  const on = $('routeRain').checked;
+  try {
+    await api('/api/setting', { routeRain: on ? '1' : '0' });
+  } catch (e) {
+    $('routeRain').checked = !on;
+  }
+};
 // cases « Éviter… » : nouveau tracé 1 s après le dernier changement
 function routeSoon() {
   clearTimeout(routeTimer);

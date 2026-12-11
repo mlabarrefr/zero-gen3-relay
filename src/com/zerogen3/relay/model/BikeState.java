@@ -77,6 +77,9 @@ public final class BikeState {
   /** Journal détaillé de la limite de vitesse (réglage, Admin → Moto). */
   public boolean limVerbose;
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
+
+  /** Pluie sur le trajet (0.9.28, Admin → Moto) : calcul fait par l'iPhone. */
+  public boolean routeRain = true;
   // Relais et téléphone
   public String relayIps = "",
       powerMode = "",
@@ -178,6 +181,7 @@ public final class BikeState {
     kv(s, "limVerbose", limVerbose);
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);
+    kv(s, "routeRain", routeRain);
     kv(s, "relayIps", relayIps);
     kv(s, "powerMode", powerMode);
     kv(s, "version", version);

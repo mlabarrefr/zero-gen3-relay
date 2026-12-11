@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.27
+# Zero Gen3 Relay (Android) – v0.9.28
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.28** (pluie sur le trajet) :
+  - Écran GPS de l'iPhone : une ligne sous le tracé, avant l'envoi. Il pleut au départ : heure de fin prévue (« partir après pour rouler au sec ») ou « pas de fin prévue avant au moins 6 h ». Il ne pleut pas : « pas de pluie prévue avant l'arrivée », ou heure et endroit de la pluie prévue (début, mi-parcours, fin de trajet, arrivée).
+  - Une requête Open-Meteo par tracé, faite par l'iPhone : 5 points (départ, quart, moitié, trois quarts, arrivée) à leur heure de passage estimée, pas de 15 min sur 6 h (modèle AROME de Météo-France). Pluie = valeur supérieure à 0. Pas de réponse : « Météo indisponible », l'envoi n'est pas bloqué.
+  - Admin → Moto → Météo : case « Pluie sur le trajet », activée par défaut, enregistrée sur le relais (sauvegarde comprise).
 - **v0.9.27** (limite de vitesse : serveurs et journal) :
   - Overpass : overpass-api.de en premier, overpass.private.coffee en secours (en panne par moments le 10 et le 11/12) ; en-tête `Accept: */*` ajouté (overpass-api.de répond 406 à certains clients).
   - Journal : une ligne à chaque changement d'état de la limite (valeur, pas de limite renseignée, attente de position après 60 s, suspendue sur batterie) ; les échecs restent journalisés au premier de la série.
