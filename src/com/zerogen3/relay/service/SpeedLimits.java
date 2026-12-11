@@ -15,6 +15,7 @@ public final class SpeedLimits {
   static final long RETRY_MS = 30000;
   static final long FRESH_MS = 90000;
   static final double MIN_MOVE_M = 150;
+  static final long NO_POS_LOG_MS = 60000;
 
   /** États affichés sur la page (Admin → Moto). */
   public static final String S_OK = "ok";
@@ -56,6 +57,9 @@ public final class SpeedLimits {
   private volatile long freshAt;
   private volatile double okLat;
   private volatile double okLon;
+  private volatile boolean verbose;
+  private volatile long noPosSince;
+  private String lastKey = "";
 
   /** Crée le suivi de limite. */
   public SpeedLimits(BikeState st, PhoneLocation location, ExecutorService net, Logger log) {
@@ -70,6 +74,16 @@ public final class SpeedLimits {
     this.net = net;
     this.log = log;
     this.source = source;
+  }
+
+  /** Journal détaillé : chaque requête, serveurs essayés, durées, nombre de voies et limite. */
+  public void setVerbose(boolean on) {
+    verbose = on;
+  }
+
+  /** Journal détaillé actif. */
+  public boolean verbose() {
+    return verbose;
   }
 
   /** Limite valable (lue il y a moins de 90 s, ou téléphone resté sur place), sinon 0. */
@@ -95,8 +109,10 @@ public final class SpeedLimits {
     double[] p = location.current(st, now, false);
     hasPos = p != null;
     if (p == null) {
+      noPosSince = noPosSince == 0 ? now : noPosSince;
       return;
     }
+    noPosSince = 0;
     if (okAt > 0 && !failed && SpeedLimit.dist(p[0], p[1], okLat, okLon) < MIN_MOVE_M) {
       freshAt = now; // toujours sur place : la limite lue reste valable
     }
@@ -143,7 +159,14 @@ public final class SpeedLimits {
       }
       server = r.server;
       failed = false;
+      if (verbose) {
+        String v = r.kmh > 0 ? r.kmh + " km/h" : "aucune limite";
+        log.log("Limite de vitesse (détail) : " + r.trace + " ; " + r.ways + " voie(s), " + v);
+      }
     } catch (Exception e) {
+      if (verbose && failed) {
+        log.log("Limite de vitesse (détail) : échec : " + e.getMessage());
+      }
       if (!failed) {
         log.log(
             "Limite de vitesse indisponible : "
@@ -182,5 +205,38 @@ public final class SpeedLimits {
     s.limError = failed ? error : "";
     s.limRetryS = failed ? (int) Math.max(0, (RETRY_MS - (now - lastAt)) / 1000) : 0;
     s.limPos = location.source(s, now);
+    logState(s.limStatus, s.speedLimit, now);
+  }
+
+  /** Une ligne de journal à chaque changement d'état (les échecs sont journalisés par fetch). */
+  void logState(String state, int v, long now) {
+    if (S_SEARCH.equals(state)) {
+      return; // passage bref entre deux états
+    }
+    if (S_GPS.equals(state) && (noPosSince == 0 || now - noPosSince < NO_POS_LOG_MS)) {
+      return;
+    }
+    String key = S_OK.equals(state) ? state + v : state;
+    if (key.equals(lastKey)) {
+      return;
+    }
+    lastKey = key;
+    String line = stateLine(state, v);
+    if (line != null) {
+      log.log("Limite de vitesse : " + line);
+    }
+  }
+
+  static String stateLine(String state, int v) {
+    if (S_OK.equals(state)) {
+      return v + " km/h";
+    }
+    if (S_NONE.equals(state)) {
+      return "pas de limite renseignée pour cette voie";
+    }
+    if (S_GPS.equals(state)) {
+      return "en attente de position (aucune source depuis 60 s)";
+    }
+    return S_OFF.equals(state) ? "suspendue (relais sur batterie)" : null;
   }
 }

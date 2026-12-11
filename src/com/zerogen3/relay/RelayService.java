@@ -53,7 +53,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.9.26";
+  public static final String VERSION = "0.9.27";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -132,6 +132,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     danger = new DangerZones(prefs, st, location, radars, net, this, dangerListener);
     guidance.setDanger(danger);
     limits = new SpeedLimits(st, location, net, this);
+    limits.setVerbose(prefs.getBoolean("limVerbose", false));
     autoStop = new AutoStop(this, st, net, this, maps);
     Router router = new Router(this);
     https = new HttpsServers(new File(files, "tls"), router, net, this);
@@ -319,7 +320,19 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     return history;
   }
 
+  /** Journal détaillé de la limite de vitesse (réglage Admin → Moto). */
+  public void setLimVerbose(boolean on) {
+    limits.setVerbose(on);
+    log("Limite de vitesse : journal détaillé " + (on ? "activé" : "coupé"));
+  }
+
+  /** Journal détaillé de la limite de vitesse actif. */
+  public boolean limVerbose() {
+    return limits.verbose();
+  }
+
   /** Position du téléphone relais (GPS Android, sinon moto). */
+
   public PhoneLocation location() {
     return location;
   }

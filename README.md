@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.26
+# Zero Gen3 Relay (Android) – v0.9.27
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.27** (limite de vitesse : serveurs et journal) :
+  - Overpass : overpass-api.de en premier, overpass.private.coffee en secours (en panne par moments le 10 et le 11/12) ; en-tête `Accept: */*` ajouté (overpass-api.de répond 406 à certains clients).
+  - Journal : une ligne à chaque changement d'état de la limite (valeur, pas de limite renseignée, attente de position après 60 s, suspendue sur batterie) ; les échecs restent journalisés au premier de la série.
+  - Admin → Moto : case « Journal détaillé (chaque requête) » : serveurs essayés avec leur résultat et leur durée, nombre de voies, limite ; chaque échec. Jamais de coordonnées.
+  - Build : la page iPhone est régénérée à chaque build, son numéro de version suit celui du relais.
 - **v0.9.26** (position à l'arrêt, Bluetooth au contact) :
   - Position du téléphone : plus de distance minimale (position toutes les 3 s, même immobile) ; au démarrage, reprise de la dernière position connue de moins de 20 s ; une position plus ancienne que celle en place est ignorée.
   - Journal : première position gardée (source, précision) et premier refus de chaque source (précision trop faible ou inconnue).

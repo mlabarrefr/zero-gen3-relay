@@ -28,6 +28,7 @@ public class SpeedLimitsTest {
   }
 
   static final List<String> LOG = new ArrayList<String>();
+  static final String[] ACCEPT = new String[1], UA = new String[1];
   static final Logger L = new Logger() { public void log(String l) { LOG.add(l); } };
   static int calls; static int answer = 50; static Exception fail; static String skip = "";
   static final SpeedLimits.Source SRC = new SpeedLimits.Source() {
@@ -97,6 +98,11 @@ public class SpeedLimitsTest {
     String why = "";
     try { Overpass.post(new String[] {bad, "http://127.0.0.1:1/b"}, "q", 2000); } catch (Exception e) { why = e.getMessage(); }
     System.out.println("  motif : " + why);
+    r = Overpass.post(new String[] {bad, good}, "q", 3000);
+    t("détail des essais avec durées", r.trace.startsWith("127.0.0.1:" + port + " : Error: runtime error") && r.trace.contains(" ms) ; 127.0.0.1:" + port + " : OK (") && r.trace.endsWith(" ms)"));
+    srv.createContext("/hdr", x -> { ACCEPT[0] = x.getRequestHeaders().getFirst("Accept"); UA[0] = x.getRequestHeaders().getFirst("User-Agent"); byte[] b = "{}".getBytes("UTF-8"); x.sendResponseHeaders(200, b.length); x.getResponseBody().write(b); x.close(); });
+    Overpass.post(new String[] {"http://127.0.0.1:" + port + "/hdr"}, "q", 3000);
+    t("en-têtes : Accept */* et User-Agent du relais", "*/*".equals(ACCEPT[0]) && UA[0] != null && UA[0].startsWith("ZeroGen3Relay/"));
     t("motif : chaque serveur et sa cause", why.startsWith("127.0.0.1:" + port + " : Error: runtime error") && why.contains(" ; 127.0.0.1:1 : "));
     t("extrait vide", Overpass.excerpt("<html></html>").equals("réponse vide"));
     srv.stop(0);
@@ -125,8 +131,32 @@ public class SpeedLimitsTest {
     pl3.offer(44.9, -0.5, true, 5, PhoneLocation.SRC_PASSIVE, System.currentTimeMillis()); LOG.clear(); s4.tick(System.currentTimeMillis());
     s4.fill(s3, true);
     t("état : origine de la position", "passive".equals(s3.limPos) && s3.toJson(true).contains("\"limPos\":\"passive\""));
-    t("journal : secours et motif du premier", LOG.size() == 1 && LOG.get(0).equals("Limite de vitesse : réponse de overpass.private.coffee (overpass.private.coffee : Error: runtime error)"));
-    t("ordre des serveurs", Overpass.ENDPOINTS[0].contains("private.coffee") && Overpass.ENDPOINTS[1].contains("overpass-api.de"));
+    t("journal : secours et motif du premier", LOG.size() == 2 && LOG.get(0).equals("Limite de vitesse : réponse de overpass.private.coffee (overpass.private.coffee : Error: runtime error)") && LOG.get(1).equals("Limite de vitesse : 70 km/h"));
+    t("ordre des serveurs (0.9.27)", Overpass.ENDPOINTS[0].contains("overpass-api.de") && Overpass.ENDPOINTS[1].contains("private.coffee"));
+    // 0.9.27 : une ligne par changement d'état
+    LOG.clear(); BikeState s5 = new BikeState(); PhoneLocation pl5 = new PhoneLocation(null, null, L);
+    SpeedLimits s6 = new SpeedLimits(s5, pl5, new Exec(true), L, SRC); long m = t0 + 1000000;
+    s6.logState(SpeedLimits.S_OFF, 0, m); s6.logState(SpeedLimits.S_OK, 50, m); s6.logState(SpeedLimits.S_OK, 50, m + 5000);
+    s6.logState(SpeedLimits.S_SEARCH, 0, m + 6000); s6.logState(SpeedLimits.S_OK, 70, m + 7000); s6.logState(SpeedLimits.S_NONE, 0, m + 8000);
+    s6.logState(SpeedLimits.S_ERROR, 0, m + 9000); s6.logState(SpeedLimits.S_GPS, 0, m + 10000);
+    t("états journalisés une fois chacun", String.join("|", LOG).equals("Limite de vitesse : suspendue (relais sur batterie)|Limite de vitesse : 50 km/h|Limite de vitesse : 70 km/h|Limite de vitesse : pas de limite renseignée pour cette voie"));
+    LOG.clear(); s6.tick(m + 20000); s6.logState(SpeedLimits.S_GPS, 0, m + 50000);
+    t("attente de position : pas avant 60 s", LOG.isEmpty());
+    s6.logState(SpeedLimits.S_GPS, 0, m + 81000); s6.logState(SpeedLimits.S_GPS, 0, m + 90000);
+    t("attente de position : après 60 s, une fois", LOG.size() == 1 && LOG.get(0).equals("Limite de vitesse : en attente de position (aucune source depuis 60 s)"));
+    // journal détaillé
+    LOG.clear(); BikeState s7 = new BikeState(); PhoneLocation pl7 = new PhoneLocation(null, null, L);
+    SpeedLimits s8 = new SpeedLimits(s7, pl7, new Exec(true), L, SRC); fail = null; skip = ""; answer = 50;
+    pl7.offer(44.7, -0.6, true, 5, PhoneLocation.SRC_GPS, System.currentTimeMillis()); LOG.clear();
+    s8.tick(System.currentTimeMillis()); boolean quiet = LOG.size() == 1 && LOG.get(0).startsWith("Limite de vitesse : réponse de");
+    t("sans détail : pas de ligne par requête", quiet && !s8.verbose());
+    s8.setVerbose(true); LOG.clear(); s8.tick(System.currentTimeMillis() + 20000);
+    pl7.offer(44.71, -0.6, true, 5, PhoneLocation.SRC_GPS, System.currentTimeMillis() + 21000); LOG.clear(); s8.tick(System.currentTimeMillis() + 22000);
+    t("détail : une ligne par requête", LOG.size() == 1 && LOG.get(0).equals("Limite de vitesse (détail) : overpass.private.coffee ; 0 voie(s), 50 km/h"));
+    fail = new Exception("HTTP 406"); pl7.offer(44.72, -0.6, true, 5, PhoneLocation.SRC_GPS, System.currentTimeMillis() + 40000); LOG.clear(); s8.tick(System.currentTimeMillis() + 40000);
+    pl7.offer(44.72, -0.6, true, 5, PhoneLocation.SRC_GPS, System.currentTimeMillis() + 75000); s8.tick(System.currentTimeMillis() + 75000);
+    t("détail : chaque échec", LOG.size() == 2 && LOG.get(0).startsWith("Limite de vitesse indisponible : HTTP 406") && LOG.get(1).equals("Limite de vitesse (détail) : échec : HTTP 406"));
+    fail = null;
     t("nom du serveur", Overpass.host("https://overpass.private.coffee/api/interpreter").equals("overpass.private.coffee"));
     System.out.println("SpeedLimitsTest : " + ok + " OK, " + ko + " échec(s)");
     if (ko > 0) System.exit(1);

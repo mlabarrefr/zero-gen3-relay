@@ -20,6 +20,7 @@ final class AdminApi {
   static final int ZONES = 4;
   static final String[] BOOLEANS = {
     "limitOnDash",
+    "limVerbose",
     "avoidTolls",
     "avoidHighways",
     "navMeasure",
@@ -113,6 +114,9 @@ final class AdminApi {
       if (p.containsKey(k)) {
         prefs.edit().putBoolean(k, "1".equals(p.get(k))).apply();
       }
+    }
+    if (p.containsKey("limVerbose")) {
+      svc.setLimVerbose("1".equals(p.get("limVerbose")));
     }
     navSettings(prefs, p);
   }

@@ -4,6 +4,8 @@
 set -e
 cd "$(dirname "$0")"
 AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
+# Page iPhone régénérée à chaque build : son numéro de version suit celui du relais (0.9.27)
+python3 tools_page.py
 rm -rf build && mkdir -p build/gen build/obj
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I $AJ
 BC=libs/bcprov-1.85.jar:libs/bcutil-1.85.jar:libs/bcpkix-1.85.jar

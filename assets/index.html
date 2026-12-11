@@ -321,7 +321,8 @@
     <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
     <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
       <div style="margin-top:8px; font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
-      <div id="limSub" class="sub" style="margin-left:14px" hidden></div></div>
+      <div id="limSub" class="sub" style="margin-left:14px" hidden></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px"><input id="limVerb" type="checkbox" style="width:auto"> <span data-en="Detailed log (each request)">Journal détaillé (chaque requête)</span></label></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
@@ -404,7 +405,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.24';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.27';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -739,6 +740,9 @@ function render(s) {
   // limite de vitesse et téléphone
   renderLim(s);
   if (document.activeElement !== $('limDash')) $('limDash').checked = !!s.limitOnDash;
+  if (document.activeElement !== $('limVerb')) {
+    $('limVerb').checked = !!s.limVerbose;
+  }
   if (document.activeElement !== $('avT')) $('avT').checked = !!s.avoidTolls;
   if (document.activeElement !== $('avH')) $('avH').checked = !!s.avoidHighways;
   // mesure des envois (case cochée dans Admin) : compteurs sur l'écran GPS
@@ -1269,6 +1273,15 @@ async function startNav(dest, fromPending) {
 }
 $('avT').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) {} };
 $('avH').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) {} };
+// journal détaillé de la limite (0.9.27) : case remise en place si le relais ne répond pas
+$('limVerb').onchange = async () => {
+  const on = $('limVerb').checked;
+  try {
+    await api('/api/setting', { limVerbose: on ? '1' : '0' });
+  } catch (e) {
+    $('limVerb').checked = !on;
+  }
+};
 $('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) {} };
 // Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
 $('bNavStop').onclick = async () => {

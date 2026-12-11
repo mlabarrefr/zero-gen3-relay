@@ -6,29 +6,34 @@ import java.net.URL;
 import java.net.URLEncoder;
 
 /**
- * Requêtes Overpass (OpenStreetMap) : Private.coffee en premier (sans limite de requêtes),
- * overpass-api.de en secours (réservé à la communauté OSM). À appeler hors du fil principal.
+ * Requêtes Overpass (OpenStreetMap) : overpass-api.de en premier, Private.coffee en secours
+ * (0.9.27 : Private.coffee en panne par moments). À appeler hors du fil principal.
  */
 public final class Overpass {
   /** Serveurs interrogés dans l'ordre. */
   static final String[] ENDPOINTS = {
-    "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"
+    "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"
   };
 
   static final int CONNECT_MS = 8000;
 
   private Overpass() {}
 
-  /** Réponse brute (JSON), serveur qui a répondu et motifs des serveurs essayés avant lui. */
+  /**
+   * Réponse brute (JSON), serveur qui a répondu, motifs des serveurs essayés avant lui, et détail
+   * de chaque essai avec sa durée (journal détaillé).
+   */
   public static final class Reply {
     public final String body;
     public final String server;
     public final String skipped;
+    public final String trace;
 
-    Reply(String body, String server, String skipped) {
+    Reply(String body, String server, String skipped, String trace) {
       this.body = body;
       this.server = server;
       this.skipped = skipped;
+      this.trace = trace;
     }
   }
 
@@ -39,15 +44,28 @@ public final class Overpass {
 
   static Reply post(String[] endpoints, String query, int readMs) throws Exception {
     StringBuilder why = new StringBuilder();
+    StringBuilder trace = new StringBuilder();
     for (String url : endpoints) {
+      long t0 = System.currentTimeMillis();
       try {
-        return new Reply(postOne(url, query, readMs), host(url), why.toString());
+        String body = postOne(url, query, readMs);
+        sep(trace).append(host(url)).append(" : OK (").append(ms(t0)).append(" ms)");
+        return new Reply(body, host(url), why.toString(), trace.toString());
       } catch (Exception e) {
-        why.append(why.length() == 0 ? "" : " ; ").append(host(url)).append(" : ");
-        why.append(e.getMessage());
+        sep(why).append(host(url)).append(" : ").append(e.getMessage());
+        sep(trace).append(host(url)).append(" : ").append(e.getMessage());
+        trace.append(" (").append(ms(t0)).append(" ms)");
       }
     }
     throw new Exception(why.length() == 0 ? "aucun serveur" : why.toString());
+  }
+
+  private static StringBuilder sep(StringBuilder b) {
+    return b.append(b.length() == 0 ? "" : " ; ");
+  }
+
+  private static long ms(long t0) {
+    return System.currentTimeMillis() - t0;
   }
 
   private static String postOne(String url, String query, int readMs) throws Exception {
@@ -58,6 +76,7 @@ public final class Overpass {
       c.setRequestMethod("POST");
       c.setDoOutput(true);
       c.setRequestProperty("User-Agent", Http.userAgent());
+      c.setRequestProperty("Accept", "*/*"); // overpass-api.de refuse (406) certains clients
       c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
       try (OutputStream out = c.getOutputStream()) {
         out.write(("data=" + URLEncoder.encode(query, "UTF-8")).getBytes("UTF-8"));

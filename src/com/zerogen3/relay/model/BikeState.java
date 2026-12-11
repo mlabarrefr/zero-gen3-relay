@@ -73,6 +73,9 @@ public final class BikeState {
   public int limRetryS;
   // Origine de la position (PhoneLocation.SRC_… : gps, network, passive, bike ; "" si aucune)
   public String limPos = "";
+
+  /** Journal détaillé de la limite de vitesse (réglage, Admin → Moto). */
+  public boolean limVerbose;
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
   // Relais et téléphone
   public String relayIps = "",
@@ -172,6 +175,7 @@ public final class BikeState {
     kv(s, "limRetryS", limRetryS);
     kv(s, "limPos", limPos);
     kv(s, "limitOnDash", limitOnDash);
+    kv(s, "limVerbose", limVerbose);
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);
     kv(s, "relayIps", relayIps);

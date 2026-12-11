@@ -20,12 +20,21 @@ public final class SpeedLimitFetcher {
     public final int kmh;
     public final String server;
     public final String skipped;
+    public final String trace;
+    public final int ways;
 
     /** Résultat (skipped : "" si le premier serveur a répondu). */
     public Result(int kmh, String server, String skipped) {
+      this(kmh, server, skipped, server, 0);
+    }
+
+    /** Résultat avec le détail des essais et le nombre de voies trouvées (journal détaillé). */
+    public Result(int kmh, String server, String skipped, String trace, int ways) {
       this.kmh = kmh;
       this.server = server;
       this.skipped = skipped;
+      this.trace = trace;
+      this.ways = ways;
     }
   }
 
@@ -48,6 +57,7 @@ public final class SpeedLimitFetcher {
       }
       ways.add(new SpeedLimit.Way(SpeedLimit.parse(tags.optString("maxspeed")), pts));
     }
-    return new Result(SpeedLimit.nearest(ways, lat, lon), r.server, r.skipped);
+    int kmh = SpeedLimit.nearest(ways, lat, lon);
+    return new Result(kmh, r.server, r.skipped, r.trace, ways.size());
   }
 }

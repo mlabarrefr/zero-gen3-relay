@@ -72,6 +72,7 @@ final class StateApi {
 
   private void settings(BikeState st) {
     st.limitOnDash = svc.guidance().limitOnDash();
+    st.limVerbose = svc.limVerbose();
     st.avoidTolls = svc.maps().avoidTolls();
     st.avoidHighways = svc.maps().avoidHighways();
     st.version = RelayService.VERSION;
