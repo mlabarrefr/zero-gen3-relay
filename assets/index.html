@@ -409,7 +409,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.28';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.29';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -1324,10 +1324,9 @@ function histDate(t) {
   if (d.toDateString() === today.toDateString()) return tr('aujourd’hui', 'today') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' });
 }
-async function loadHist() {
-  let list;
-  try { list = await api('/api/history'); store.set('lastHist', JSON.stringify(list)); }
-  catch (e) { if (!offline) return; try { list = JSON.parse(store.get('lastHist', '[]')); } catch (x) { return; } }
+// Destinations récentes : copie gardée par l'iPhone affichée tout de suite (relais hors de portée compris),
+// puis remplacée par la liste du relais s'il répond en 3 s (0.9.29)
+function histShow(list) {
   $('hist').hidden = !list.length; $('histList').innerHTML = ''; $('histN').textContent = list.length ? '(' + list.length + ')' : '';
   list.forEach((h, i) => {
     const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px';
@@ -1339,6 +1338,24 @@ async function loadHist() {
     x.onclick = async () => { try { await api('/api/history/delete', { i: String(i) }); } catch (e) {} loadHist(); };
     row.append(b, x); $('histList').append(row);
   });
+}
+async function loadHist() {
+  if (!DEMO) {
+    try {
+      histShow(JSON.parse(store.get('lastHist', '[]')));
+    } catch (x) {
+      // copie illisible : rien à afficher en attendant le relais
+    }
+  }
+  try {
+    const list = await api('/api/history', null, 3000);
+    if (!DEMO) {
+      store.set('lastHist', JSON.stringify(list));
+    }
+    histShow(list);
+  } catch (e) {
+    // relais injoignable : la copie reste affichée
+  }
 }
 // Destinations récentes en accordéon : ouvert au repos, replié pendant la confirmation (rouvrable)
 function histOpen(o) { $('histH').setAttribute('aria-expanded', String(o)); $('histList').hidden = !o; }
