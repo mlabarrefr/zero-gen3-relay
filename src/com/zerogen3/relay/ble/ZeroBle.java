@@ -65,7 +65,9 @@ public final class ZeroBle extends BluetoothGattCallback {
   /** Réponse reçue après une trame de guidage : type de trame, pour le journal en mode mesure. */
   private boolean navAwaiting;
 
-  // Détection « moto muette » pendant le guidage : crédits rendus après les trames de guidage
+  // Détection « moto muette » pendant le guidage : ni crédit rendu ni réponse après les trames de
+  // guidage (0.9.31 : une réponse compte ; trajet du 12/12 : 8 fausses alertes avec les crédits
+  // seuls)
   static final int NAV_CREDIT_WAIT = 5000, NAV_CREDIT_MISSES = 2;
   private boolean navCreditSeen;
   private int navCreditMisses;
@@ -82,7 +84,7 @@ public final class ZeroBle extends BluetoothGattCallback {
           statNavNoCredit++;
           if (measure) {
             l.onLog(
-                "Mesure : aucun crédit rendu "
+                "Mesure : ni crédit ni réponse "
                     + (NAV_CREDIT_WAIT / 1000)
                     + " s après la trame de guidage");
           }
@@ -93,7 +95,7 @@ public final class ZeroBle extends BluetoothGattCallback {
               l.onStuck(true);
             }
             l.onLog(
-                "Moto muette : aucun crédit rendu après "
+                "Moto muette : ni crédit ni réponse après "
                     + NAV_CREDIT_MISSES
                     + " trames de guidage, reconnexion Bluetooth");
             closeGatt();
@@ -101,6 +103,16 @@ public final class ZeroBle extends BluetoothGattCallback {
           }
         }
       };
+
+  /** Réponse de la moto à une trame de guidage : preuve de vie, comme un crédit rendu (0.9.31). */
+  void navReplied(int type) {
+    navAwaiting = false;
+    navCreditSeen = true;
+    navCreditMisses = 0;
+    if (measure) {
+      l.onLog("Mesure : réponse de la moto à la trame de guidage (type " + type + ")");
+    }
+  }
 
   /**
    * Refus définitif (statut 5 après un nouvel appairage) : plus aucune tentative jusqu'à resume()
@@ -794,12 +806,8 @@ public final class ZeroBle extends BluetoothGattCallback {
                   }
                 }
                 if (navAwaiting) {
-                  navAwaiting = false;
                   statNavReplies++;
-                  if (measure) {
-                    l.onLog(
-                        "Mesure : réponse de la moto à la trame de guidage (type " + f.type + ")");
-                  }
+                  navReplied(f.type);
                 }
                 l.onFrame(f);
                 misses = 0;

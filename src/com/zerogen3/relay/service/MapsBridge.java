@@ -105,6 +105,7 @@ public final class MapsBridge {
       st.navDestLabel = label;
     }
     guidance.drop();
+    guidance.setDestination(lat, lon);
     log.log("Guidage : Google Maps ouvert (destination non journalisée)" + avoidText(avoid));
     notifLogged = false;
     notifSeen = false;

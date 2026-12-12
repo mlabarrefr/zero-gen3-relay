@@ -16,10 +16,25 @@ import java.util.Arrays;
 /**
  * Guidage en cours (lu dans les notifications Google Maps) et envoi au tableau de bord : seulement
  * si l'affichage change (1 s au moins entre deux trames), sinon maintien toutes les 5, 8 ou 10 s.
+ * Arrivée (0.9.31) : pictogramme 44 « Vous êtes arrivé » pendant 30 s, puis plus de trame jusqu'à
+ * la fin du guidage Maps ou une nouvelle destination. Vitesse GPS facultative à côté de la limite.
  */
 public final class Guidance {
   static final long MIN_GAP_MS = 1000;
   static final int DEFAULT_KEEP = 8;
+
+  /** Nouvel examen (arrivée, vitesse GPS) toutes les 2 s pendant le guidage. */
+  static final long POLL_MS = 2000;
+
+  /** Arrivée : à 50 m ou moins de la destination. */
+  static final int ARRIVAL_M = 50;
+
+  /** Position GPS gardée pour l'arrivée et la vitesse : précise à 25 m, de moins de 5 s. */
+  static final float FIX_ACC_M = 25;
+
+  static final long FIX_AGE_MS = 5000;
+  static final long ARRIVAL_SHOW_MS = 30000;
+  static final int PICTO_ARRIVAL = 44;
 
   private final BikeState st;
   private final SharedPreferences prefs;
@@ -33,6 +48,16 @@ public final class Guidance {
   private long lastAt;
   private int changedFrames;
   private int keptFrames;
+  private final PhoneLocation location;
+  private boolean hasDest;
+  private double destLat;
+  private double destLon;
+  private boolean arrived;
+  private long arrivalUntil;
+  private byte[] arrivalPayload;
+  private String arrivalText;
+  private int gpsShown = -1;
+  private long gpsAt = -POLL_MS;
 
   private final Runnable kick =
       new Runnable() {
@@ -42,8 +67,15 @@ public final class Guidance {
         }
       };
 
-  /** Crée le guidage (inactif). */
-  public Guidance(BikeState st, SharedPreferences prefs, Handler handler, ZeroBle ble, Logger log) {
+  /** Crée le guidage (inactif) ; location : position du téléphone (arrivée, vitesse GPS). */
+  public Guidance(
+      BikeState st,
+      SharedPreferences prefs,
+      Handler handler,
+      ZeroBle ble,
+      Logger log,
+      PhoneLocation location) {
+    this.location = location;
     this.st = st;
     this.prefs = prefs;
     this.handler = handler;
@@ -54,6 +86,21 @@ public final class Guidance {
   /** Zones de danger (alerte en fin de texte). */
   public void setDanger(DangerZones danger) {
     this.danger = danger;
+  }
+
+  /** Destination envoyée par l'iPhone : arrivée détectée par le GPS du relais. */
+  public void setDestination(double lat, double lon) {
+    synchronized (st) {
+      destLat = lat;
+      destLon = lon;
+      hasDest = true;
+      arrived = false;
+    }
+  }
+
+  /** Vitesse GPS affichée à côté de la limite (décochée par défaut). */
+  public boolean speedOnDash() {
+    return prefs.getBoolean("speedOnDash", false);
   }
 
   /** Limite de vitesse affichée sur le tableau de bord. */
@@ -99,6 +146,7 @@ public final class Guidance {
       if ("Google Maps".equals(st.navSource)) {
         nav = null;
         st.navActive = false;
+        hasDest = false;
       }
     }
     ble.setFast(false);
@@ -119,6 +167,8 @@ public final class Guidance {
       nav = null;
       st.navActive = false;
       st.navWaiting = false;
+      hasDest = false;
+      arrived = false;
     }
     ble.setFast(false);
   }
@@ -145,33 +195,137 @@ public final class Guidance {
 
   /** Envoie la trame de guidage si elle a changé ou si le maintien est dû. */
   public void sendIfActive() {
+    long now = SystemClock.elapsedRealtime();
     MapsDecoder.Result r;
     long eta;
     int lim;
+    boolean done;
     synchronized (st) {
       r = nav;
       eta = etaMillis;
       lim = !limitOnDash() ? 0 : st.speedLimit > 0 ? st.speedLimit : SpeedLimit.UNKNOWN;
+      done = arrived;
+    }
+    if (done) {
+      showArrival(r, now);
+      return;
     }
     if (r == null) {
       idle();
       return;
     }
+    String why = arrivalCheck(r);
+    if (why != null) {
+      arrive(eta, why, now);
+      showArrival(r, now);
+      return;
+    }
     boolean alert = danger != null && danger.inside();
     String text =
-        SpeedLimit.layout(lim, r.next, alert ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
-    boolean ready = ble.isReady();
+        SpeedLimit.layout(
+            lim, gpsForDash(now), r.next, alert ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
+    preview(r, text, eta);
+    if (ble.isReady()) {
+      send(Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta), text);
+    }
+  }
+
+  private void preview(MapsDecoder.Result r, String text, long eta) {
     synchronized (st) { // aperçu pour le simulateur du relais, même sans moto
       st.prevText = text;
       st.prevManeuver = r.maneuver;
       st.prevDistM = r.distM;
       st.prevDestM = r.destM;
       st.prevEta = eta;
-      st.prevSent = ready;
+      st.prevSent = ble.isReady();
     }
-    if (ready) {
-      send(Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta), text);
+  }
+
+  /**
+   * Arrivée : GPS du relais à 50 m ou moins de la destination (position précise) ; sans position
+   * précise ou sans destination connue, Maps à 50 m ou moins. Motif pour le journal, ou null.
+   */
+  String arrivalCheck(MapsDecoder.Result r) {
+    GpsFix f = location == null ? null : location.fix();
+    boolean ok = f != null && f.precise(System.currentTimeMillis(), FIX_AGE_MS, FIX_ACC_M);
+    double la;
+    double lo;
+    boolean dest;
+    synchronized (st) {
+      dest = hasDest;
+      la = destLat;
+      lo = destLon;
     }
+    if (dest && ok) {
+      long d = Math.round(SpeedLimit.dist(f.lat(), f.lon(), la, lo));
+      return d <= ARRIVAL_M
+          ? "GPS " + d + " m, précision " + Math.round(f.accuracy()) + " m"
+          : null;
+    }
+    return r.destM > 0 && r.destM <= ARRIVAL_M ? "Maps " + r.destM + " m" : null;
+  }
+
+  private void arrive(long eta, String why, long now) {
+    String label;
+    synchronized (st) {
+      arrived = true;
+      label = st.navDestLabel;
+    }
+    arrivalUntil = now + ARRIVAL_SHOW_MS;
+    String dest = Proto.dashText(label == null ? "" : label).replace('\n', ' ');
+    arrivalText =
+        Proto.dashText(
+            (I18n.en ? "You have arrived" : "Vous êtes arrivé")
+                + (dest.isEmpty() ? "" : "\n" + Proto.fitLine(dest, SpeedLimit.LINE)));
+    arrivalPayload = Proto.navPayload(PICTO_ARRIVAL, 0, arrivalText, "", 0, eta);
+    log.log("Guidage : arrivée (" + why + ")");
+  }
+
+  /** Message d'arrivée pendant 30 s, puis plus rien ; Maps terminé : prêt pour un autre guidage. */
+  private void showArrival(MapsDecoder.Result r, long now) {
+    if (now >= arrivalUntil) {
+      idle();
+      if (r == null) {
+        synchronized (st) {
+          arrived = false;
+        }
+      }
+      return;
+    }
+    synchronized (st) {
+      st.prevText = arrivalText;
+      st.prevManeuver = PICTO_ARRIVAL;
+    }
+    if (ble.isReady()) {
+      send(arrivalPayload, arrivalText);
+    }
+    handler.postDelayed(kick, arrivalUntil - now);
+  }
+
+  /** Vitesse GPS (km/h, -1 inconnue) mise à jour toutes les 2 s au plus si l'écart dépasse 1. */
+  int gpsForDash(long now) {
+    if (!speedOnDash()) {
+      return SpeedLimit.NO_GPS;
+    }
+    int v =
+        location == null
+            ? -1
+            : location.fix().speedKmh(System.currentTimeMillis(), FIX_AGE_MS, FIX_ACC_M);
+    boolean changed = (v >= 0) != (gpsShown >= 0) || Math.abs(v - gpsShown) > 1;
+    if (changed && now - gpsAt >= POLL_MS) {
+      gpsShown = v;
+      gpsAt = now;
+    }
+    return gpsShown;
+  }
+
+  /** Délai avant le prochain examen : 2 s au plus si la vitesse GPS ou l'arrivée sont suivies. */
+  private long next(long wait) {
+    boolean watch;
+    synchronized (st) {
+      watch = hasDest;
+    }
+    return watch || speedOnDash() ? Math.min(wait, POLL_MS) : wait;
   }
 
   private void idle() {
@@ -197,7 +351,7 @@ public final class Guidance {
       return;
     }
     if (!changed && now - lastAt < keep) {
-      handler.postDelayed(kick, keep - (now - lastAt));
+      handler.postDelayed(kick, next(keep - (now - lastAt)));
       return;
     }
     ble.sendNav(Proto.frame(Proto.T_NAV, payload), keep);
@@ -208,7 +362,7 @@ public final class Guidance {
     } else {
       keptFrames++;
     }
-    handler.postDelayed(kick, keep);
+    handler.postDelayed(kick, next(keep));
     synchronized (st) {
       st.navLastSent = System.currentTimeMillis();
       st.navShown = text;

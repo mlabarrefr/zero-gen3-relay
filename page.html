@@ -323,7 +323,9 @@ __SPLASH__
     <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
       <div style="margin-top:8px; font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
       <div id="limSub" class="sub" style="margin-left:14px" hidden></div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px"><input id="limVerb" type="checkbox" style="width:auto"> <span data-en="Detailed log (each request)">Journal détaillé (chaque requête)</span></label></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px"><input id="limVerb" type="checkbox" style="width:auto"> <span data-en="Detailed log (each request)">Journal détaillé (chaque requête)</span></label>
+      <label style="display:flex; align-items:center; gap:8px; font-size:15px; margin-top:12px"><input id="speedDash" type="checkbox" style="width:auto"> <span data-en="GPS speed on the dashboard (next to the limit)">Vitesse GPS sur le tableau de bord (à côté de la limite)</span></label>
+      <div class="sub" data-en="Relay phone GPS, accurate to 25 m; updated every 2 s at most.">GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
@@ -549,7 +551,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
-  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
@@ -744,6 +746,9 @@ function render(s) {
   // limite de vitesse et téléphone
   renderLim(s);
   if (document.activeElement !== $('limDash')) $('limDash').checked = !!s.limitOnDash;
+  if (document.activeElement !== $('speedDash')) {
+    $('speedDash').checked = !!s.speedOnDash;
+  }
   if (document.activeElement !== $('limVerb')) {
     $('limVerb').checked = !!s.limVerbose;
   }
@@ -1440,6 +1445,15 @@ $('limVerb').onchange = async () => {
   }
 };
 $('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) {} };
+// vitesse GPS sur le tableau de bord (0.9.31) : remise en place si le relais ne répond pas
+$('speedDash').onchange = async () => {
+  const on = $('speedDash').checked;
+  try {
+    await api('/api/setting', { speedOnDash: on ? '1' : '0' });
+  } catch (e) {
+    $('speedDash').checked = !on;
+  }
+};
 // Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
 $('bNavStop').onclick = async () => {
   // confirmation dans le bouton (confirm() n'est pas affiché par la vue web de l'appli) : 2e appui dans les 5 s

@@ -45,6 +45,8 @@ public final class PhoneLocation {
   private volatile double lon;
   private volatile long fixAt;
   private volatile String source = "";
+  private volatile float accuracy;
+  private volatile float speedMs = -1;
   private boolean firstLogged;
   private final boolean[] refusedLogged = new boolean[SOURCES.length];
 
@@ -67,6 +69,7 @@ public final class PhoneLocation {
             l.getLongitude(),
             l.hasAccuracy(),
             l.getAccuracy(),
+            l.hasSpeed() ? l.getSpeed() : -1,
             src,
             System.currentTimeMillis());
       }
@@ -94,6 +97,12 @@ public final class PhoneLocation {
    * gardée, et premier refus de chaque source, depuis le démarrage.
    */
   public boolean offer(double la, double lo, boolean hasAcc, float accM, String src, long at) {
+    return offer(la, lo, hasAcc, accM, -1, src, at);
+  }
+
+  /** Même chose avec la vitesse (m/s, -1 si inconnue). */
+  public boolean offer(
+      double la, double lo, boolean hasAcc, float accM, float speed, String src, long at) {
     if (!hasAcc || accM > MAX_ACCURACY_M) {
       noteRefused(src, hasAcc, accM);
       return false;
@@ -105,6 +114,8 @@ public final class PhoneLocation {
     lon = lo;
     fixAt = at;
     source = src;
+    accuracy = accM;
+    speedMs = speed;
     if (!firstLogged) {
       firstLogged = true;
       log.log("Position du téléphone : " + label(src) + ", précision " + Math.round(accM) + " m");
@@ -190,6 +201,11 @@ public final class PhoneLocation {
       }
     }
     on = false;
+  }
+
+  /** Dernière position gardée, figée avec sa précision et sa vitesse (-1 si inconnue). */
+  public GpsFix fix() {
+    return new GpsFix(lat, lon, accuracy, speedMs, fixAt);
   }
 
   /** Dernière position du téléphone si elle date de moins de maxAgeMs, sinon null. */

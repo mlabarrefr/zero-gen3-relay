@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.30
+# Zero Gen3 Relay (Android) – v0.9.31
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.31** (arrivée, vitesse GPS, moto muette, capture) :
+  - Arrivée : position GPS du relais (précise à 25 m, de moins de 5 s) à 50 m ou moins de la destination envoyée par l'iPhone ; sans position précise ou sans destination connue, Maps à 50 m ou moins. Tableau de bord : pictogramme 44, « Vous êtes arrivé » et la destination, 30 s, puis plus de trame jusqu'à la fin du guidage Maps ou une nouvelle destination. Journal : « Guidage : arrivée (GPS 35 m, précision 12 m) » ou « (Maps 40 m) ».
+  - Admin → Moto : case « Vitesse GPS sur le tableau de bord » (décochée par défaut) : « Limit. 50 · GPS 47 » (« Lim. » au-delà de 19 caractères), vitesse seule « GPS : 47 km/h », « – » sans position précise à 25 m ; mise à jour toutes les 2 s au plus, si l'écart dépasse 1 km/h.
+  - Moto muette pendant le guidage : une réponse de la moto compte comme un crédit rendu ; alerte seulement si 2 trames d'affilée n'ont ni crédit ni réponse en 5 s (trajet du 12/12 : 8 fausses alertes avec les crédits seuls).
+  - Capture des octets inconnus : moto lue toutes les 5 s pendant la capture, guidage compris (sinon 1 fois par minute en guidage) ; octets 58 à 65 et 70 de l'état (texte lisible) plus enregistrés.
 - **v0.9.30** (tuiles de carte gardées sur l'iPhone) :
   - Service worker : chaque tuile affichée (OSM standard, OSM France HOT, OpenTopoMap) est gardée dans un cache à part (`zgr-tiles`, conservé d'une version à l'autre), réutilisée 7 jours sans nouvelle demande, puis redemandée ; réseau absent, la copie plus ancienne est affichée.
   - 1 500 tuiles au plus, les plus anciennes effacées. Jamais de préchargement ni de téléchargement de zone (règles d'usage d'OSM et d'openmaps.fr).

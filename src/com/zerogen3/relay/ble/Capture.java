@@ -59,13 +59,15 @@ public final class Capture {
     }
   }
 
-  /** Octets non décodés : état 56, 58..65, 70.. ; Live 4..9, 12..29, 39.. */
+  /**
+   * Octets non décodés : état 56, 71.. ; Live 4..9, 12..29, 39.. Les octets 58..65 et 70 de l'état
+   * (texte lisible, peut-être un identifiant) ne sont plus enregistrés (0.9.31).
+   */
   static String unknown(int type, byte[] p) {
     StringBuilder s = new StringBuilder();
     if (type == Proto.T_STATUS) {
       hex(s, p, 56, 57);
-      hex(s, p, 58, 66);
-      hex(s, p, 70, p.length);
+      hex(s, p, 71, p.length);
     } else if (type == Proto.T_LIVE) {
       hex(s, p, 4, 10);
       hex(s, p, 12, 30);

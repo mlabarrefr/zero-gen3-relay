@@ -109,10 +109,12 @@ public final class Poller implements Runnable {
 
   /**
    * État et Live : 5 s alimenté, 60 s sur batterie ou pendant le guidage (ménager la puce Bluetooth
-   * de la moto). Mode de conduite toutes les 5 min hors guidage ; charge max moto à l'arrêt.
+   * de la moto), sauf capture des octets inconnus en cours (5 s alimenté, guidage compris, 0.9.31).
+   * Mode de conduite toutes les 5 min hors guidage ; charge max moto à l'arrêt.
    */
   private void askBike(boolean guiding) {
-    int every = parts.energy.mode() == Energy.MODE_FULL && !guiding ? 1 : PER_MINUTE;
+    boolean fast = !guiding || parts.recorder.captureOn();
+    int every = parts.energy.mode() == Energy.MODE_FULL && fast ? 1 : PER_MINUTE;
     if (tick % every == 0) {
       parts.ble.send(Proto.request(Proto.T_STATUS), "Status");
       parts.ble.send(Proto.request(Proto.T_LIVE), "LiveData");

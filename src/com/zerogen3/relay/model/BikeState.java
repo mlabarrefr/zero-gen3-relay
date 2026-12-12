@@ -78,6 +78,9 @@ public final class BikeState {
   public boolean limVerbose;
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
 
+  /** Vitesse GPS à côté de la limite sur le tableau de bord (0.9.31, décochée par défaut). */
+  public boolean speedOnDash;
+
   /** Pluie sur le trajet (0.9.28, Admin → Moto) : calcul fait par l'iPhone. */
   public boolean routeRain = true;
   // Relais et téléphone
@@ -178,6 +181,7 @@ public final class BikeState {
     kv(s, "limRetryS", limRetryS);
     kv(s, "limPos", limPos);
     kv(s, "limitOnDash", limitOnDash);
+    kv(s, "speedOnDash", speedOnDash);
     kv(s, "limVerbose", limVerbose);
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);

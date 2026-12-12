@@ -20,6 +20,7 @@ final class AdminApi {
   static final int ZONES = 4;
   static final String[] BOOLEANS = {
     "limitOnDash",
+    "speedOnDash",
     "limVerbose",
     "avoidTolls",
     "avoidHighways",

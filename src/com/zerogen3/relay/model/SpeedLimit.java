@@ -146,10 +146,19 @@ public final class SpeedLimit {
     return (en ? "Limit: " : "Limit. : ") + v;
   }
 
+  /** Vitesse GPS non affichée (option « Vitesse GPS sur le tableau de bord » décochée). */
+  public static final int NO_GPS = Integer.MIN_VALUE;
+
   /** Même mise en page, avec la langue et l'unité choisies sur le relais. */
   public static String layout(int kmh, String street, String alert, boolean en, boolean mph) {
+    return layout(kmh, NO_GPS, street, alert, en, mph);
+  }
+
+  /** Mise en page avec la vitesse GPS (gps en km/h, -1 inconnue, NO_GPS non affichée). */
+  public static String layout(
+      int kmh, int gps, String street, String alert, boolean en, boolean mph) {
     String a = alert == null ? "" : Proto.fitLine(Proto.dashText(alert).replace('\n', ' '), LINE);
-    String lim = limitLabel(kmh, en, mph);
+    String lim = SpeedLine.label(kmh, gps, en, mph);
     String st = Proto.dashText(street == null ? "" : street).replace('\n', ' ');
     if (a.isEmpty() && lim.isEmpty()) {
       return Proto.dashText(st);

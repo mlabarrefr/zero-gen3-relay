@@ -53,7 +53,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.9.30";
+  public static final String VERSION = "0.9.31";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -125,7 +125,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
             st, prefs, prefsStore(this), new File(files, "capture.csv"), ble, net, this, location);
     phone = new PhoneControl(this, st, handler, this);
     energy = new Energy(this, st, handler, ble, this, energyListener);
-    guidance = new Guidance(st, prefs, handler, ble, this);
+    guidance = new Guidance(st, prefs, handler, ble, this, location);
     history = new History(prefs);
     maps = new MapsBridge(this, st, handler, this, guidance, phone, history);
     radars = new Radars(prefs, new File(files, "radars.csv"), this);
