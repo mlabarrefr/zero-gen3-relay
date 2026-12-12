@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.29
+# Zero Gen3 Relay (Android) – v0.9.30
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.30** (tuiles de carte gardées sur l'iPhone) :
+  - Service worker : chaque tuile affichée (OSM standard, OSM France HOT, OpenTopoMap) est gardée dans un cache à part (`zgr-tiles`, conservé d'une version à l'autre), réutilisée 7 jours sans nouvelle demande, puis redemandée ; réseau absent, la copie plus ancienne est affichée.
+  - 1 500 tuiles au plus, les plus anciennes effacées. Jamais de préchargement ni de téléchargement de zone (règles d'usage d'OSM et d'openmaps.fr).
+  - Serveur qui ne répond pas en CORS : ses tuiles sont servies normalement et non gardées pendant la session.
 - **v0.9.29** (destinations récentes hors ligne) :
   - Écran GPS : la copie des destinations récentes gardée par l'iPhone s'affiche tout de suite, puis la liste du relais la remplace s'il répond en 3 s ; relais hors de portée, la copie reste affichée (auparavant rien si l'écran était ouvert avant le passage hors ligne).
   - Hors ligne, une destination récente part en envoi en attente (15 min) comme une adresse cherchée ; ✕ (effacer) reste grisé.
