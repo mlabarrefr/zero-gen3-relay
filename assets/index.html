@@ -411,7 +411,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.31';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.32';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -600,7 +600,11 @@ async function api(path, form, timeoutMs) {
   if (timeoutMs && window.AbortController) { const ac = new AbortController(); opt.signal = ac.signal; to = setTimeout(() => ac.abort(), timeoutMs); }
   let r;
   try { r = await fetch(path, opt); } finally { if (to) clearTimeout(to); }
-  if (r.status === 401) { showGate(tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')); throw new Error('code'); }
+  if (r.status === 401) {
+    showGate(token ? tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')
+      : tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
+    throw new Error('code');
+  }
   if (r.status === 429) { const j = await r.json().catch(() => ({})); showGate(waitMsg(j.retry)); throw new Error('code'); }
   if (r.status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
   const j = await r.json();
@@ -1827,7 +1831,10 @@ $('navMeasure').onchange = async () => { try { await api('/api/setting', { navMe
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});
 store.set('relayPin', '');   // ancien code mémorisé (avant 0.6.4) : plus utilisé
 document.querySelectorAll('.zgSplash').forEach(e => e.remove());   // écran de chargement retiré : page prête
-if (token || DEMO || APP_TOK) { $('home').hidden = false; poll(); } else showGate(tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
+// sans jeton, on essaie quand même : l'iPhone du partage de connexion est admis sans code (0.9.32) ;
+// le relais répond 401 sinon, et la page demande alors le code
+$('home').hidden = false;
+poll();
 })();
 </script>
 </body>

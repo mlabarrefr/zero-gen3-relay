@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.31
+# Zero Gen3 Relay (Android) – v0.9.32
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.32** (accès de l'iPhone simplifié) :
+  - Relais sur le partage de connexion de l'iPhone (adresse en 172.20.10.x) : l'iPhone, toujours à l'adresse 172.20.10.1 sur son propre partage, est admis sans code ni jeton (icône, Safari, navigation privée). Les autres appareils du partage gardent le code.
+  - Un nouveau code juste remplace l'ancienne association au lieu d'être refusé (« déjà associé » supprimé) ; l'ancien jeton devient invalide. Protections inchangées (délai après 5 échecs, blocage 15 min après 20).
+  - La page essaie le relais même sans jeton et ne demande le code que si le relais le réclame.
+  - Journal : adresse de l'iPhone à la première requête (« accès sans code » ou « accès par jeton »). Verrou de l'appli sur le relais inchangé : code demandé si l'iPhone n'a rien envoyé depuis 60 s.
 - **v0.9.31** (arrivée, vitesse GPS, moto muette, capture) :
   - Arrivée : position GPS du relais (précise à 25 m, de moins de 5 s) à 50 m ou moins de la destination envoyée par l'iPhone ; sans position précise ou sans destination connue, Maps à 50 m ou moins. Tableau de bord : pictogramme 44, « Vous êtes arrivé » et la destination, 30 s, puis plus de trame jusqu'à la fin du guidage Maps ou une nouvelle destination. Journal : « Guidage : arrivée (GPS 35 m, précision 12 m) » ou « (Maps 40 m) ».
   - Admin → Moto : case « Vitesse GPS sur le tableau de bord » (décochée par défaut) : « Limit. 50 · GPS 47 » (« Lim. » au-delà de 19 caractères), vitesse seule « GPS : 47 km/h », « – » sans position précise à 25 m ; mise à jour toutes les 2 s au plus, si l'écart dépasse 1 km/h.

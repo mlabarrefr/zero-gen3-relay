@@ -24,7 +24,17 @@ public class AccessTest {
     String tok = out[0];
     t("jeton valide -> ok", ac.check("10.0.0.8", false, tok, null, tt).ok());
     t("jeton valide depuis autre IP -> ok (IP peut changer)", ac.check("10.0.0.7", false, tok, null, tt).ok());
-    t("2e association -> 409", ac.pair("10.0.0.6","4321","4321",tt,out).code==409);
+    t("2e association, code juste -> nouveau jeton qui remplace l'ancien", ac.pair("10.0.0.6","4321","4321",tt,out).ok() && !out[0].equals(tok));
+    String tok2 = out[0];
+    t("ancien jeton refusé après remplacement", !ac.check("10.0.0.8", false, tok, null, tt).ok());
+    t("nouveau jeton admis", ac.check("10.0.0.6", false, tok2, null, tt).ok());
+    t("2e association, code faux -> 401", ac.pair("10.0.0.6","9999","4321",tt,out).code==401);
+    t("iPhone du partage (172.20.10.1) sans jeton -> ok", ac.check("172.20.10.1", false, null, null, true, tt).ok());
+    t("présence notée (verrou de l'appli relais)", ac.lastSeen() == tt);
+    t("172.20.10.1 sans jeton, relais hors partage -> 401", !ac.check("172.20.10.1", false, null, null, false, tt).ok());
+    t("autre appareil du partage (172.20.10.5) sans jeton -> 401", !ac.check("172.20.10.5", false, null, null, true, tt).ok());
+    t("iPhone du partage avec un vieux jeton -> ok", ac.check("172.20.10.1", false, tok, null, true, tt).ok());
+    tok = tok2;
     t("faux jeton -> 401 jeton", "jeton".equals(ac.check("10.0.0.5", false, "abc", null, tt).error));
     ac.unpair();
     t("après dissociation : ancien jeton refusé", !ac.check("10.0.0.8", false, tok, null, tt).ok());

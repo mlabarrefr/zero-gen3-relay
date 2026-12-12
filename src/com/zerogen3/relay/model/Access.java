@@ -10,7 +10,9 @@ import java.util.Set;
 
 /**
  * Contrôle d'accès à l'API du relais (Java pur, testable hors Android). - Un seul téléphone associé
- * : il reçoit un jeton secret (X-Token) en saisissant le code (X-Pin) une fois. - L'écran moto de
+ * : il reçoit un jeton secret (X-Token) en saisissant le code (X-Pin) ; un nouveau code juste
+ * remplace l'ancienne association (0.9.32). - Relais sur le partage de connexion de l'iPhone :
+ * l'iPhone (172.20.10.1, passerelle) est admis sans jeton (0.9.32). - L'écran moto de
  * l'appli (WebView, 127.0.0.1) présente un jeton interne (X-App-Token). - Anti-forçage par adresse
  * IP : délai croissant après 5 échecs, blocage 15 min après 20. - En-tête Host limité aux adresses
  * du relais (contre le rattachement DNS).
@@ -18,6 +20,12 @@ import java.util.Set;
 public final class Access {
   public static final int FREE_FAILS = 5, LOCK_FAILS = 20;
   public static final long LOCK_MS = 15 * 60 * 1000L, MAX_DELAY_MS = 60 * 1000L;
+
+  /** Réseau du partage de connexion de l'iPhone (172.20.10.0/28). */
+  public static final String HOTSPOT_NET = "172.20.10.";
+
+  /** Adresse de l'iPhone sur son propre partage de connexion (la passerelle, .1). */
+  public static final String HOTSPOT_PHONE = HOTSPOT_NET + "1";
 
   /** Stockage des secrets (préférences Android sur le relais, mémoire dans les tests). */
   public interface Store {
@@ -140,15 +148,30 @@ public final class Access {
     fails.remove(ip);
   }
 
-  /** Accès à l'API pour une requête ordinaire. */
+  /** Accès à l'API, relais hors du partage de connexion de l'iPhone. */
   public Verdict check(String ip, boolean loopback, String token, String appTok, long now) {
+    return check(ip, loopback, token, appTok, false, now);
+  }
+
+  /**
+   * Accès à l'API : onHotspot = le relais est sur le partage de connexion de l'iPhone ; l'iPhone
+   * (172.20.10.1) est alors admis sans jeton.
+   */
+  public Verdict check(
+      String ip, boolean loopback, String token, String appTok, boolean onHotspot, long now) {
     if (loopback && same(appTok, appToken())) {
       return OK;
     }
-    Verdict t = throttled(ip, now);
-    if (t != null) {
-      return t;
+    if (onHotspot && HOTSPOT_PHONE.equals(ip)) {
+      lastSeenAt = now;
+      return OK;
     }
+    Verdict t = throttled(ip, now);
+    return t != null ? t : byToken(ip, token, now);
+  }
+
+  /** Jeton du téléphone associé. */
+  private Verdict byToken(String ip, String token, long now) {
     String dev = store.get("devToken");
     if (dev != null && same(token, dev)) {
       success(ip);
@@ -166,18 +189,14 @@ public final class Access {
   }
 
   /**
-   * Association : code juste et aucun téléphone déjà associé → nouveau jeton. Renvoie le verdict,
-   * et le jeton dans out[0].
+   * Association : code juste → nouveau jeton, qui remplace l'ancien s'il y en avait un (0.9.32).
+   * Renvoie le verdict, et le jeton dans out[0].
    */
   public Verdict pair(String ip, String pin, String expectedPin, long now, String[] out) {
     Verdict t = throttled(ip, now);
     if (t != null) {
       return t;
     }
-    if (paired()) {
-      fail(ip, now);
-      return new Verdict(409, "deja_associe", 0);
-    } // sans vérifier le code : aucune information donnée
     if (!same(pin, expectedPin)) {
       fail(ip, now);
       return new Verdict(401, "code", 0);

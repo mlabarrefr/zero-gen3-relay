@@ -37,7 +37,7 @@ public class WebTest {
         if (!Access.hostOk(h.get("host"), ips)) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");
         if (!secure && !f.isLoopbackAddress()) { if (path.equals("/") || path.endsWith(".mobileconfig") || path.endsWith(".crt")) return null; return WebServer.Resp.json(403, "{\"error\":\"https\"}"); }
         if (!path.startsWith("/api/") || path.equals("/api/pair")) return null;
-        Access.Verdict v = ac.check(f.getHostAddress(), f.isLoopbackAddress(), h.get("x-token"), h.get("x-app-token"), System.currentTimeMillis());
+        Access.Verdict v = ac.check(System.getProperty("clientAs", f.getHostAddress()), f.isLoopbackAddress(), h.get("x-token"), h.get("x-app-token"), System.getProperty("hotspot") != null, System.currentTimeMillis());
         if (v.ok()) return null;
         if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
         return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}");

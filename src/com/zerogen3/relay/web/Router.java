@@ -80,15 +80,50 @@ public final class Router implements WebServer.Handler {
     if (path.equals("/api/pair")) {
       return pairAllowed(method);
     }
+    return checkApi(headers, from, lo);
+  }
+
+  private WebServer.Resp checkApi(Map<String, String> headers, InetAddress from, boolean lo) {
+    String ip = from == null ? "?" : from.getHostAddress();
+    boolean hot = onHotspot();
     Access.Verdict v =
         svc.access()
             .check(
-                from == null ? "?" : from.getHostAddress(),
+                ip,
                 lo,
                 headers.get("x-token"),
                 headers.get("x-app-token"),
+                hot,
                 System.currentTimeMillis());
+    if (v.ok() && !lo) {
+      firstClient(ip, hot);
+    }
     return v.ok() ? null : deny(v);
+  }
+
+  private volatile boolean clientLogged;
+
+  /** Première requête admise depuis le démarrage : adresse de l'iPhone au journal (0.9.32). */
+  private void firstClient(String ip, boolean hot) {
+    if (clientLogged) {
+      return;
+    }
+    clientLogged = true;
+    boolean phone = hot && Access.HOTSPOT_PHONE.equals(ip);
+    svc.log(
+        "Appli du relais : iPhone à l'adresse "
+            + ip
+            + (phone ? " (partage de connexion : accès sans code)" : " (accès par jeton)"));
+  }
+
+  /** Relais sur le partage de connexion de l'iPhone (une adresse du réseau 172.20.10.0/28). */
+  static boolean onHotspot() {
+    for (String ip : HttpsServers.ipSet()) {
+      if (ip.startsWith(Access.HOTSPOT_NET)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static WebServer.Resp pairAllowed(String method) {
@@ -175,10 +210,14 @@ public final class Router implements WebServer.Handler {
     String ip = r.ip();
     String[] out = new String[1];
     Access access = svc.access();
+    boolean had = access.paired();
     Access.Verdict v =
         access.pair(ip, r.headers.get("x-pin"), svc.pin(), System.currentTimeMillis(), out);
     if (v.ok()) {
-      svc.log("Téléphone associé (adresse " + ip + ")");
+      svc.log(
+          "Téléphone associé (adresse "
+              + ip
+              + (had ? ") : l'ancienne association est remplacée" : ")"));
       return WebServer.Resp.json(200, "{\"ok\":true,\"token\":" + BikeState.q(out[0]) + "}");
     }
     if (v.code == TOO_MANY && "verrou".equals(v.error)) {
@@ -188,8 +227,6 @@ public final class Router implements WebServer.Handler {
               + ", bloqué "
               + (v.retryMs / 60000 + 1)
               + " min");
-    } else if (v.code == 409) {
-      svc.log("Association refusée (" + ip + ") : un téléphone est déjà associé");
     } else if (v.code == 401) {
       svc.log("Association refusée (" + ip + ") : code faux (" + access.failCount(ip) + " échecs)");
     }
