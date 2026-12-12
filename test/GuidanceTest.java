@@ -108,8 +108,8 @@ public class GuidanceTest {
     // ----- ligne du tableau de bord -----
     t("« Limit. 50 · GPS 47 »", SpeedLine.label(50, 47, false, false).equals("Limit. 50 · GPS 47"));
     t("trop long : « Lim. 130 · GPS 130 »", SpeedLine.label(130, 130, false, false).equals("Lim. 130 · GPS 130"));
-    t("vitesse inconnue : « Limit. 50 · GPS – »", SpeedLine.label(50, -1, false, false).equals("Limit. 50 · GPS –"));
-    t("limite inconnue : « Limit. – · GPS 47 »", SpeedLine.label(SpeedLimit.UNKNOWN, 47, false, false).equals("Limit. – · GPS 47"));
+    t("vitesse inconnue : « Limit. 50 · GPS - »", SpeedLine.label(50, -1, false, false).equals("Limit. 50 · GPS -"));
+    t("limite inconnue : « Limit. - · GPS 47 »", SpeedLine.label(SpeedLimit.UNKNOWN, 47, false, false).equals("Limit. - · GPS 47"));
     t("vitesse seule : « GPS : 47 km/h »", SpeedLine.label(0, 47, false, false).equals("GPS : 47 km/h"));
     t("anglais, mph : « Limit 50 · GPS 30 »", SpeedLine.label(80, 48, true, true).equals("Limit 50 · GPS 30"));
     t("option décochée : limite seule inchangée", SpeedLine.label(50, SpeedLimit.NO_GPS, false, false).equals("Limit. : 50 km/h"));

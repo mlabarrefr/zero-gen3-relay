@@ -85,7 +85,18 @@ public final class BackupStore {
     if (radars.isFile()) {
       s.files.put("radars.csv", readAll(radars));
     }
+    zones(c, s);
     return s;
+  }
+
+  /** Zones hors ligne de limites de vitesse (0.9.33). */
+  private static void zones(Context c, Backup.Snapshot s) throws IOException {
+    File[] zs = new File(c.getFilesDir(), "limits").listFiles();
+    for (int i = 0; zs != null && i < zs.length; i++) {
+      if (zs[i].isFile() && zs[i].getName().endsWith(".zgl")) {
+        s.files.put("limits/" + zs[i].getName(), readAll(zs[i]));
+      }
+    }
   }
 
   /** Fichier de sauvegarde chiffré de l'état actuel (aussi servi à l'iPhone). */
@@ -280,6 +291,11 @@ public final class BackupStore {
     return s;
   }
 
+  /** « limits/FR-33.zgl » : zone hors ligne. */
+  static boolean zoneFile(String name) {
+    return name.matches("^limits/[A-Z]{2}-[A-Z0-9]{1,3}\\.zgl$");
+  }
+
   private static boolean hasTls(Backup.Snapshot s) {
     for (String k : s.files.keySet()) {
       if (k.startsWith("tls/")) {
@@ -290,12 +306,15 @@ public final class BackupStore {
   }
 
   /**
-   * Seuls « radars.csv » et « tls/<nom> » sont restaurés (jamais de chemin qui sort du dossier de
-   * l'appli).
+   * Seuls « radars.csv », « tls/<nom> » et « limits/<code>.zgl » (zones hors ligne, 0.9.33) sont
+   * restaurés (jamais de chemin qui sort du dossier de l'appli).
    */
   static File target(File base, String name) {
     if ("radars.csv".equals(name)) {
       return new File(base, name);
+    }
+    if (zoneFile(name)) {
+      return new File(new File(base, "limits"), name.substring(7));
     }
     if (name.startsWith("tls/")) {
       String n = name.substring(4);

@@ -131,7 +131,7 @@ public class SpeedLimitsTest {
     pl3.offer(44.9, -0.5, true, 5, PhoneLocation.SRC_PASSIVE, System.currentTimeMillis()); LOG.clear(); s4.tick(System.currentTimeMillis());
     s4.fill(s3, true);
     t("état : origine de la position", "passive".equals(s3.limPos) && s3.toJson(true).contains("\"limPos\":\"passive\""));
-    t("journal : secours et motif du premier", LOG.size() == 2 && LOG.get(0).equals("Limite de vitesse : réponse de overpass.private.coffee (overpass.private.coffee : Error: runtime error)") && LOG.get(1).equals("Limite de vitesse : 70 km/h"));
+    t("journal : secours et motif du premier", LOG.size() == 2 && LOG.get(0).equals("Limite de vitesse : réponse de overpass.private.coffee (overpass.private.coffee : Error: runtime error)") && LOG.get(1).equals("Limite de vitesse : 70 km/h (overpass.private.coffee)"));
     t("ordre des serveurs (0.9.27)", Overpass.ENDPOINTS[0].contains("overpass-api.de") && Overpass.ENDPOINTS[1].contains("private.coffee"));
     // 0.9.27 : une ligne par changement d'état
     LOG.clear(); BikeState s5 = new BikeState(); PhoneLocation pl5 = new PhoneLocation(null, null, L);

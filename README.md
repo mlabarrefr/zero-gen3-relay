@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.32
+# Zero Gen3 Relay (Android) – v0.9.33
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,13 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.33** (limites de vitesse hors ligne) :
+  - Admin → Moto → « Limites de vitesse hors ligne » : « Zone autour de moi » demande à Overpass les zones administratives codées (ISO 3166-2) qui contiennent la position de l'iPhone (sinon celle du relais), puis les subdivisions de la région ; cases à cocher, la zone actuelle pré-cochée. Fonctionne hors de France si les contours OSM sont codés.
+  - Le relais télécharge chaque zone cochée, une à la fois (routes carrossables avec une limite chiffrée, `out tags geom`), lit la réponse au fil de l'eau et écrit un fichier compact par zone (`limits/FR-33.zgl`, index par cases de 0,01°). Échec : ancienne version gardée, 3 essais automatiques toutes les 30 min relais alimenté, bouton « Réessayer ». Liste : nom, code, tronçons, taille, date, ↻ (mettre à jour), ✕ (supprimer). Zones incluses dans la sauvegarde.
+  - Recherche : tronçon le plus proche à 30 m ou moins dans les zones ; sans limite à cet endroit ou hors zone, Overpass en secours. Aucune limite déduite.
+  - Tableau de bord : le tiret long « – », non affiché par la moto, devient « - » (« Limit. : - km/h », « GPS - »).
+  - Journal : source de la limite (« Limite de vitesse : 50 km/h (zone hors ligne) »), une ligne par import (tronçons, taille, durée, serveur) ou échec ; aucune coordonnée.
+  - Mesures sur l'extrait Geofabrik du 11/12/2026 : Aquitaine 70 604 tronçons avec limite (17 % des km de routes carrossables ; autoroutes 99 %, routes principales 66 %, rues 22 %) ; recherche identique à une recherche exhaustive sur 600 points.
 - **v0.9.32** (accès de l'iPhone simplifié) :
   - Relais sur le partage de connexion de l'iPhone (adresse en 172.20.10.x) : l'iPhone, toujours à l'adresse 172.20.10.1 sur son propre partage, est admis sans code ni jeton (icône, Safari, navigation privée). Les autres appareils du partage gardent le code.
   - Un nouveau code juste remplace l'ancienne association au lieu d'être refusé (« déjà associé » supprimé) ; l'ancien jeton devient invalide. Protections inchangées (délai après 5 échecs, blocage 15 min après 20).

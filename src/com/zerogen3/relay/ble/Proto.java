@@ -115,13 +115,16 @@ public final class Proto {
         if (c == '\u2019' || c == '\u2018') {
           c = '\'';
         }
+        if (c == '–' || c == '—') {
+          c = '-'; // tiret long : non affiché par le tableau de bord (constat du 12/12, 0.9.33)
+        }
         if (Character.isWhitespace(c)) {
           c = ' ';
         }
         if (c < 0x20) {
           continue;
         }
-        if (c <= 0xFF || c == '\u2013') {
+        if (c <= 0xFF) {
           b.append(c);
         }
       }

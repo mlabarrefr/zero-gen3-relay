@@ -9,7 +9,7 @@ import java.util.Locale;
  * la route la plus proche). La requête réseau Overpass est faite côté Android (SpeedLimitFetcher).
  */
 public final class SpeedLimit {
-  /** Limite demandée sur le tableau de bord mais inconnue : « – km/h ». */
+  /** Limite demandée sur le tableau de bord mais inconnue : « - km/h » (tiret simple, 0.9.33). */
   public static final int UNKNOWN = -1;
 
   private SpeedLimit() {}
@@ -102,7 +102,8 @@ public final class SpeedLimit {
   }
 
   /** Distance approximative (m) d'un point à un segment, en projection locale équirectangulaire. */
-  static double segDist(double lat, double lon, double la1, double lo1, double la2, double lo2) {
+  public static double segDist(
+      double lat, double lon, double la1, double lo1, double la2, double lo2) {
     double k = Math.cos(Math.toRadians(lat)) * 111320.0, m = 110540.0;
     double px = (lon - lo1) * k, py = (lat - la1) * m, sx = (lo2 - lo1) * k, sy = (la2 - la1) * m;
     double len2 = sx * sx + sy * sy;
@@ -135,13 +136,13 @@ public final class SpeedLimit {
 
   /**
    * Libellé de la limite : « Limit. : 50 km/h » (français) ou « Limit: 31 mph » (anglais) ; 16 car.
-   * max : tient sur une ligne de 19. UNKNOWN : « – km/h » ; 0 : pas de ligne.
+   * max : tient sur une ligne de 19. UNKNOWN : « - km/h » ; 0 : pas de ligne.
    */
   public static String limitLabel(int kmh, boolean en, boolean mph) {
     if (kmh == 0 || kmh < UNKNOWN) {
       return "";
     }
-    String n = kmh == UNKNOWN ? "–" : String.valueOf(mph ? Math.round(kmh / 1.609344) : kmh);
+    String n = kmh == UNKNOWN ? "-" : String.valueOf(mph ? Math.round(kmh / 1.609344) : kmh);
     String v = n + (mph ? " mph" : " km/h");
     return (en ? "Limit: " : "Limit. : ") + v;
   }

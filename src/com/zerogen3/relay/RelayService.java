@@ -25,6 +25,7 @@ import com.zerogen3.relay.service.Energy;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.History;
 import com.zerogen3.relay.service.HttpsServers;
+import com.zerogen3.relay.service.LimitZones;
 import com.zerogen3.relay.service.MapsBridge;
 import com.zerogen3.relay.service.NavMeasure;
 import com.zerogen3.relay.service.Notifier;
@@ -53,7 +54,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.9.32";
+  public static final String VERSION = "0.9.33";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -76,6 +77,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   private ZeroBle ble;
   private Notifier notifier;
   private Energy energy;
+  private LimitZones zones;
   private PhoneLocation location;
   private PhoneControl phone;
   private BikeRecorder recorder;
@@ -131,7 +133,18 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     radars = new Radars(prefs, new File(files, "radars.csv"), this);
     danger = new DangerZones(prefs, st, location, radars, net, this, dangerListener);
     guidance.setDanger(danger);
-    limits = new SpeedLimits(st, location, net, this);
+    zones =
+        new LimitZones(
+            new File(files, "limits"),
+            this,
+            new LimitZones.Powered() {
+              @Override
+              public boolean on() {
+                return energy.mode() == Energy.MODE_FULL;
+              }
+            });
+    zones.start();
+    limits = new SpeedLimits(st, location, net, this, zones.source());
     limits.setVerbose(prefs.getBoolean("limVerbose", false));
     autoStop = new AutoStop(this, st, net, this, maps);
     Router router = new Router(this);
@@ -226,6 +239,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     instance = null;
     poller.stop();
     energy.stop();
+    zones.stop();
     location.stop();
     ble.shutdown();
     https.stop();
@@ -338,6 +352,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   }
 
   /** Données radars. */
+  public LimitZones zones() {
+    return zones;
+  }
+
+  /** Radars (fichier data.gouv.fr). */
   public Radars radars() {
     return radars;
   }

@@ -223,7 +223,8 @@ public final class SpeedLimits {
     lastKey = key;
     String line = stateLine(state, v);
     if (line != null) {
-      log.log("Limite de vitesse : " + line);
+      String src = S_OK.equals(state) && !server.isEmpty() ? " (" + server + ")" : "";
+      log.log("Limite de vitesse : " + line + src);
     }
   }
 

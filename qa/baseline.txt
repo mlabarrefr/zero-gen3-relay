@@ -32,7 +32,7 @@ checkstyle|src/com/zerogen3/relay/ble/Capture.java|MultipleVariableDeclarationsC
 checkstyle|src/com/zerogen3/relay/ble/FrameQueue.java|MissingJavadocMethodCheck	6
 checkstyle|src/com/zerogen3/relay/ble/FrameQueue.java|MissingJavadocTypeCheck	1
 checkstyle|src/com/zerogen3/relay/ble/FrameQueue.java|MultipleVariableDeclarationsCheck	2
-checkstyle|src/com/zerogen3/relay/ble/Proto.java|AvoidEscapedUnicodeCharactersCheck	3
+checkstyle|src/com/zerogen3/relay/ble/Proto.java|AvoidEscapedUnicodeCharactersCheck	2
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|CyclomaticComplexityCheck	3
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|MethodLengthCheck	3
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|MissingJavadocMethodCheck	6

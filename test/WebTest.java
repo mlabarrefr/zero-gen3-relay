@@ -10,6 +10,9 @@ import com.zerogen3.relay.web.WebServer;
 import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static final Router RULES = new Router(null);
+  static final Map<String,String> ZS = new java.util.LinkedHashMap<String,String>(), ZJ = new java.util.LinkedHashMap<String,String>();
+  static final long[] ZT = new long[1];
+  static final String[] NEAR = new String[1];
   static { RULES.init(null); }
 
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
@@ -61,6 +64,13 @@ public class WebTest {
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");
           if (v.code == 429) return WebServer.Resp.json(429, "{\"error\":\"trop_d_essais\",\"retry\":" + ((v.retryMs + 999) / 1000) + "}");
           return WebServer.Resp.json(v.code, "{\"error\":\"" + v.error + "\"}"); }
+        if (path.equals("/api/zones")) { synchronized (ZJ) { if (!ZJ.isEmpty() && System.currentTimeMillis() - ZT[0] > 2500) { for (String c : ZJ.keySet()) ZS.put(c, ZJ.get(c)); ZJ.clear(); }
+            StringBuilder b = new StringBuilder("{\"zones\":["); String sp = ""; for (Map.Entry<String,String> e : ZS.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"at\":" + System.currentTimeMillis() + ",\"ways\":21000,\"kb\":820}"); sp = ","; }
+            b.append("],\"jobs\":["); sp = ""; for (Map.Entry<String,String> e : ZJ.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"state\":\"téléchargement\",\"msg\":\"\",\"tries\":0}"); sp = ","; }
+            return WebServer.Resp.json(200, b.append("]}").toString()); } }
+        if (path.equals("/api/zones/near")) { NEAR[0] = p.get("lat") + "," + p.get("lon"); return WebServer.Resp.json(200, "{\"here\":\"FR-33\",\"region\":\"Nouvelle-Aquitaine\",\"items\":[{\"code\":\"FR-24\",\"name\":\"Dordogne\",\"have\":false},{\"code\":\"FR-33\",\"name\":\"Gironde\",\"have\":" + ZS.containsKey("FR-33") + "},{\"code\":\"FR-40\",\"name\":\"Landes\",\"have\":false}]}"); }
+        if (path.equals("/api/zones/add")) { synchronized (ZJ) { ZJ.put(p.get("code"), p.get("name")); ZT[0] = System.currentTimeMillis(); } System.out.println("ZONE ADD " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement demandé\"}"); }
+        if (path.equals("/api/zones/delete")) { ZS.remove(p.get("code")); System.out.println("ZONE DEL " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"supprimée\"}"); }
         if (path.equals("/api/x/addtrip")) { synchronized(st){ st.jrnVer++; } JN[0]++; return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/journal")) { JCALLS[0]++; StringBuilder t=new StringBuilder(); for(int i=0;i<JN[0];i++){ if(i>0)t.append(','); t.append("{\"start\":"+(1765000000000L+i*3600000L)+",\"end\":"+(1765001800000L+i*3600000L)+",\"km\":20.0,\"from\":80,\"to\":65,\"min\":30,\"temp\":8.0,\"ok\":true,\"used\":true,\"whKm\":"+(100+i*10)+"}"); }
           return WebServer.Resp.json(200,"{\"trips\":["+t+"],\"charges\":[],\"capMeasured\":0,\"capN\":0,\"capNominal\":14.4}"); }

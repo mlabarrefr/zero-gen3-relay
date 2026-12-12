@@ -80,19 +80,19 @@ public class ProtoTest {
     String t3 = SpeedLimit.layout(50, "Avenue du Général de Gaulle prolongée", null);
     ok(t3.equals("Avenue du Général de Gaulle\n\nLimit. : 50 km/h"), "sans alerte, rue sur 2 lignes : « "+t3.replace("\n","⏎")+" »");
     ok(SpeedLimit.layout(0, "Rue exemple", null).equals("Rue exemple"), "sans limite : rue seule");
-    ok(SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,false,false).equals("Limit. : \u2013 km/h")
-       && SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,true,true).equals("Limit: \u2013 mph")
+    ok(SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,false,false).equals("Limit. : - km/h")
+       && SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,true,true).equals("Limit: - mph")
        && SpeedLimit.limitLabel(-5,false,false).equals(""), "limite inconnue : tiret");
-    ok(SpeedLimit.layout(SpeedLimit.UNKNOWN, "Rue exemple", null).equals("Rue exemple\n\nLimit. : \u2013 km/h"), "limite inconnue : ligne gardée");
+    ok(SpeedLimit.layout(SpeedLimit.UNKNOWN, "Rue exemple", null).equals("Rue exemple\n\nLimit. : - km/h"), "limite inconnue : ligne gardée");
     String tu = SpeedLimit.layout(SpeedLimit.UNKNOWN, "Avenue du Maréchal de Lattre de Tassigny", "Radar 80 · 300 m");
-    ok(tu.endsWith("Radar 80 · 300 m\nLimit. : \u2013 km/h") && tu.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 53, "limite inconnue + alerte : 53 octets max");
-    ok(Proto.dashText("Limit. : \u2013 km/h").contains("\u2013"), "tiret accepté par le tableau de bord");
+    ok(tu.endsWith("Radar 80 · 300 m\nLimit. : - km/h") && tu.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 53, "limite inconnue + alerte : 53 octets max");
+    ok(Proto.dashText("Limit. : \u2013 km/h").equals("Limit. : - km/h"), "tiret long remplacé par « - » (non affiché par la moto, 0.9.33)");
     ok(Proto.dashText("Rue\r\n\r\n50 km/h").equals("Rue\n\n50 km/h"), "CR LF -> LF, ligne vide gardée");
     byte[] np = Proto.navPayload(6, 250, SpeedLimit.prefix(130, "Autoroute des Deux-Mers direction Toulouse Montauban"), "", 1000, 0);
     ok((np[5]&0xFF)<=53, "texte long tronqué à "+(np[5]&0xFF)+" octets");
     // 9. nettoyage du texte pour le tableau de bord (résultats des tests sur la moto)
     ok(Proto.dashText("⚠ Radar ▲ fixe").equals("Radar fixe"), "symboles non affichables retirés : « "+Proto.dashText("⚠ Radar ▲ fixe")+" »");
-    ok(Proto.dashText("Véhicule arrêté – l’accotement · 80").equals("Véhicule arrêté – l'accotement · 80"), "accents, –, · gardés ; ’ -> '");
+    ok(Proto.dashText("Véhicule arrêté – l’accotement · 80").equals("Véhicule arrêté - l'accotement · 80"), "accents, · gardés ; – -> - (0.9.33) ; ’ -> '");
     ok(Proto.dashText("Radar 123456789A1234567890").equals("Radar 123456789A123456 7890"), "mot > 16 car. coupé : « "+Proto.dashText("Radar 123456789A1234567890")+" »");
     String L = Proto.dashText("1234 6789A1234 6789B1234 6789C1234 6789D1234 6789E1234 6789F");
     ok(L.equals("1234 6789A1234 6789B1234 6789C1234 6789D1234"), "53 car. max coupé entre deux mots : « "+L+" » ("+L.length()+")");

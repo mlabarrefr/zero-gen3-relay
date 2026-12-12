@@ -327,6 +327,13 @@
       <label style="display:flex; align-items:center; gap:8px; font-size:15px; margin-top:12px"><input id="speedDash" type="checkbox" style="width:auto"> <span data-en="GPS speed on the dashboard (next to the limit)">Vitesse GPS sur le tableau de bord (à côté de la limite)</span></label>
       <div class="sub" data-en="Relay phone GPS, accurate to 25 m; updated every 2 s at most.">GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
   </div>
+  <div class="card" id="zonesCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Offline speed limits">Limites de vitesse hors ligne</div>
+    <div class="sub" data-en="Zones downloaded once by the relay: the limit is then found without internet (Overpass as a fallback).">Zones téléchargées une fois par le relais : la limite est ensuite trouvée sans internet (Overpass en secours).</div>
+    <div id="zoneList" class="sub"></div>
+    <button id="bZoneNear" class="sec" data-en="Zone around me">Zone autour de moi</button>
+    <div id="zonePick" hidden style="display:flex; flex-direction:column; gap:6px"></div>
+    <div id="zoneMsg" class="sub"></div>
+    <div class="sub" style="font-size:11px" data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
     <select id="tMan"></select>
@@ -411,7 +418,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.32';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.33';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -451,7 +458,7 @@ function applyTheme() {
 // ---------- Admin en accordéon : 7 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
-  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug', 'routeRain']],
+  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug', 'zonesCard', 'routeRain']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
@@ -480,6 +487,9 @@ function openAcc(id) {
   document.querySelectorAll('#admin .acc').forEach(g => { const on = g.id === 'acc-' + id;
     g.classList.toggle('open', on); g.querySelector('.accB').hidden = !on; g.querySelector('.accH').setAttribute('aria-expanded', on); });
   if (id) { const h = $('acc-' + id); const y = h.getBoundingClientRect().top + scrollY - 8; scrollTo({ top: y }); }
+  if (id === 'moto') {
+    loadZones();
+  }
 }
 buildAcc();
 function applyLang() {
@@ -1266,6 +1276,116 @@ $('routeRain').onchange = async () => {
     await api('/api/setting', { routeRain: on ? '1' : '0' });
   } catch (e) {
     $('routeRain').checked = !on;
+  }
+};
+// ---------- Limites de vitesse hors ligne (0.9.33) : zones téléchargées par le relais ----------
+let zonesTimer = null;
+function zoneDate(t) {
+  return new Date(t).toLocaleDateString(EN ? 'en-GB' : 'fr-FR');
+}
+function zoneRow(text, buttons) {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex; gap:6px; align-items:center';
+  const s = document.createElement('span');
+  s.style.flex = '1 1 auto';
+  s.textContent = text;
+  row.append(s, ...buttons);
+  return row;
+}
+function zoneBtn(label, title, fn) {
+  const b = document.createElement('button');
+  b.className = 'sec';
+  b.textContent = label;
+  b.setAttribute('aria-label', title);
+  b.style.cssText = 'flex:0 0 auto; width:auto; padding:6px 10px; min-height:36px';
+  b.onclick = fn;
+  return b;
+}
+async function zoneAct(path, form) {
+  try {
+    const r = await api(path, form);
+    $('zoneMsg').textContent = r.msg || '';
+  } catch (e) {
+    $('zoneMsg').textContent = tr('Relais injoignable', 'Relay unreachable');
+  }
+  loadZones();
+}
+function zoneShow(z) {
+  const box = $('zoneList');
+  box.innerHTML = '';
+  (z.zones || []).forEach((x) => {
+    const t = `${x.name} (${x.code}) · ${x.ways.toLocaleString(EN ? 'en-GB' : 'fr-FR')} ${tr('tronçons', 'segments')} · ${(x.kb / 1024).toLocaleString(EN ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${tr('Mo', 'MB')} · ${zoneDate(x.at)}`;
+    box.append(zoneRow(t, [zoneBtn('↻', tr('Mettre à jour', 'Update'), () => zoneAct('/api/zones/add', { code: x.code, name: x.name })),
+      zoneBtn('✕', tr('Supprimer', 'Delete'), () => zoneAct('/api/zones/delete', { code: x.code }))]));
+  });
+  (z.jobs || []).forEach((j) => {
+    const failed = j.state === 'échec';
+    const t = `${j.name} (${j.code}) : ${failed ? tr('échec', 'failed') + ' : ' + j.msg + ` (${j.tries}/3)` : j.state + '…'}`;
+    box.append(zoneRow(t, failed ? [zoneBtn(tr('Réessayer', 'Retry'), tr('Réessayer', 'Retry'), () => zoneAct('/api/zones/add', { code: j.code, name: j.name }))] : []));
+  });
+  if (!box.children.length) {
+    box.textContent = tr('Aucune zone : Overpass seul (internet nécessaire).', 'No zone: Overpass only (internet needed).');
+  }
+  const busy = (z.jobs || []).some((j) => j.state !== 'échec');
+  clearTimeout(zonesTimer);
+  zonesTimer = busy ? setTimeout(loadZones, 3000) : null;
+}
+async function loadZones() {
+  if (DEMO) {
+    zoneShow({ zones: [{ code: 'FR-33', name: 'Gironde', ways: 21000, kb: 820, at: Date.now() }], jobs: [] });
+    return;
+  }
+  try {
+    zoneShow(await api('/api/zones', null, 8000));
+  } catch (e) {
+    $('zoneList').textContent = tr('Relais injoignable', 'Relay unreachable');
+  }
+}
+function zonePickShow(p) {
+  const box = $('zonePick');
+  box.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sub';
+  head.textContent = p.region ? tr(`Zones de ${p.region} :`, `Zones of ${p.region}:`) : tr('Zone trouvée :', 'Zone found:');
+  box.append(head);
+  p.items.forEach((x) => {
+    const l = document.createElement('label');
+    l.style.cssText = 'display:flex; align-items:center; gap:8px; font-size:15px';
+    const c = document.createElement('input');
+    c.type = 'checkbox';
+    c.style.width = 'auto';
+    c.checked = x.code === p.here && !x.have;
+    c.dataset.code = x.code;
+    c.dataset.name = x.name;
+    l.append(c, ` ${x.name} (${x.code})${x.have ? tr(' · déjà chargée', ' · already loaded') : ''}`);
+    box.append(l);
+  });
+  const go = document.createElement('button');
+  go.textContent = tr('Télécharger', 'Download');
+  go.onclick = async () => {
+    const picked = [...box.querySelectorAll('input:checked')];
+    box.hidden = true;
+    for (const c of picked) {
+      await zoneAct('/api/zones/add', { code: c.dataset.code, name: c.dataset.name });
+    }
+  };
+  box.append(go);
+  box.hidden = false;
+}
+$('bZoneNear').onclick = async () => {
+  $('zoneMsg').textContent = tr('Recherche des zones…', 'Looking for zones…');
+  if (DEMO) {
+    zonePickShow({ here: 'FR-33', region: 'Nouvelle-Aquitaine', items: [{ code: 'FR-33', name: 'Gironde', have: true }, { code: 'FR-40', name: 'Landes', have: false }] });
+    $('zoneMsg').textContent = '';
+    return;
+  }
+  const p = await phonePos();
+  try {
+    const r = await api('/api/zones/near', p ? { lat: p[0].toFixed(5), lon: p[1].toFixed(5) } : { lat: '', lon: '' }, 70000);
+    zonePickShow(r);
+    $('zoneMsg').textContent = '';
+  } catch (e) {
+    $('zoneMsg').textContent = String(e.message || e);
   }
 };
 // cases « Éviter… » : nouveau tracé 1 s après le dernier changement

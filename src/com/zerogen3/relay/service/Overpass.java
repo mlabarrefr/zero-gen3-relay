@@ -1,5 +1,8 @@
 package com.zerogen3.relay.service;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -42,13 +45,51 @@ public final class Overpass {
     return post(ENDPOINTS, query, readMs);
   }
 
-  static Reply post(String[] endpoints, String query, int readMs) throws Exception {
+  static Reply post(String[] endpoints, final String query, final int readMs) throws Exception {
+    return each(
+        endpoints,
+        new Call() {
+          @Override
+          public String run(String url) throws Exception {
+            return postOne(url, query, readMs, null);
+          }
+        });
+  }
+
+  /**
+   * Réponse écrite dans un fichier (zones hors ligne, 0.9.33 : plusieurs Mo), mêmes serveurs dans
+   * le même ordre ; le fichier contient la réponse du serveur qui a répondu.
+   */
+  public static Reply download(final String query, final File out, final int readMs)
+      throws Exception {
+    return download(ENDPOINTS, query, out, readMs);
+  }
+
+  static Reply download(String[] endpoints, final String query, final File out, final int readMs)
+      throws Exception {
+    return each(
+        endpoints,
+        new Call() {
+          @Override
+          public String run(String url) throws Exception {
+            return postOne(url, query, readMs, out);
+          }
+        });
+  }
+
+  /** Un essai sur un serveur. */
+  interface Call {
+    /** Corps de la réponse (vide si écrit dans un fichier) ; exception si le serveur échoue. */
+    String run(String url) throws Exception;
+  }
+
+  private static Reply each(String[] endpoints, Call call) throws Exception {
     StringBuilder why = new StringBuilder();
     StringBuilder trace = new StringBuilder();
     for (String url : endpoints) {
       long t0 = System.currentTimeMillis();
       try {
-        String body = postOne(url, query, readMs);
+        String body = call.run(url);
         sep(trace).append(host(url)).append(" : OK (").append(ms(t0)).append(" ms)");
         return new Reply(body, host(url), why.toString(), trace.toString());
       } catch (Exception e) {
@@ -68,7 +109,8 @@ public final class Overpass {
     return System.currentTimeMillis() - t0;
   }
 
-  private static String postOne(String url, String query, int readMs) throws Exception {
+  private static String postOne(String url, String query, int readMs, File dest)
+      throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     try {
       c.setConnectTimeout(CONNECT_MS);
@@ -84,6 +126,10 @@ public final class Overpass {
       if (c.getResponseCode() != 200) {
         throw new Exception("HTTP " + c.getResponseCode());
       }
+      if (dest != null) {
+        toFile(c.getInputStream(), dest);
+        return "";
+      }
       String body = new String(Http.readAll(c.getInputStream()), "UTF-8");
       if (!body.trim().startsWith("{")) {
         throw new Exception(excerpt(body)); // message d'erreur Overpass (XML/HTML) et non JSON
@@ -91,6 +137,26 @@ public final class Overpass {
       return body;
     } finally {
       c.disconnect();
+    }
+  }
+
+  /** Copie la réponse dans le fichier ; erreur si elle ne commence pas par « { » (pas du JSON). */
+  private static void toFile(InputStream in, File out) throws Exception {
+    byte[] buf = new byte[16384];
+    boolean first = true;
+    try (InputStream i = in;
+        OutputStream o = new FileOutputStream(out)) {
+      int n = i.read(buf);
+      for (; n > 0; n = i.read(buf)) {
+        if (first) {
+          String head = new String(buf, 0, Math.min(n, 512), "UTF-8");
+          if (!head.trim().startsWith("{")) {
+            throw new Exception(excerpt(head));
+          }
+          first = false;
+        }
+        o.write(buf, 0, n);
+      }
     }
   }
 
