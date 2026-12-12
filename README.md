@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.33
+# Zero Gen3 Relay (Android) – v0.9.34
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.34** (page iPhone allégée) :
+  - Toutes les cases de réglage deviennent des interrupteurs (vert = activé), placés en bout de ligne ; les cases de sélection (zones à télécharger) restent des cases.
+  - Admin → Moto réorganisé : Liaison moto (prise et protocole sur une ligne), « Sur le tableau de bord » (limite de vitesse et son état, vitesse GPS), Limites hors ligne (nom, taille, date ; tronçons et mention OpenStreetMap dans la bulle), Journal détaillé des limites à part, Météo.
+  - Les textes longs passent dans des bulles « i » (bouton rond, zone tactile élargie), fermées par défaut.
 - **v0.9.33** (limites de vitesse hors ligne) :
   - Admin → Moto → « Limites de vitesse hors ligne » : « Zone autour de moi » demande à Overpass les zones administratives codées (ISO 3166-2) qui contiennent la position de l'iPhone (sinon celle du relais), puis les subdivisions de la région ; cases à cocher, la zone actuelle pré-cochée. Fonctionne hors de France si les contours OSM sont codés.
   - Le relais télécharge chaque zone cochée, une à la fois (routes carrossables avec une limite chiffrée, `out tags geom`), lit la réponse au fil de l'eau et écrit un fichier compact par zone (`limits/FR-33.zgl`, index par cases de 0,01°). Échec : ancienne version gardée, 3 essais automatiques toutes les 30 min relais alimenté, bouton « Réessayer ». Liste : nom, code, tronçons, taille, date, ↻ (mettre à jour), ✕ (supprimer). Zones incluses dans la sauvegarde.

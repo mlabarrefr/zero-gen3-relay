@@ -89,6 +89,20 @@
   .round.ko { background:var(--koBg); color:var(--err); }
   .lnk { flex:1 1 140px; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:14px; color:var(--txt); text-decoration:none; font-weight:600; font-size:15px; }
   [hidden] { display:none !important; }
+  /* interrupteurs et bulles « i » (0.9.34) */
+  input.tg { appearance:none; -webkit-appearance:none; width:44px !important; height:26px; min-height:26px; flex:0 0 44px; margin:0 0 0 auto; padding:0; border:none; border-radius:13px; background:var(--line); position:relative; order:9; cursor:pointer; transition:background .15s; }
+  input.tg::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
+  input.tg:checked { background:var(--ok); }
+  input.tg:checked::after { left:21px; }
+  label > input.tg ~ span:first-of-type, label.sw > span:first-child { flex:1; }
+  label.sw { display:flex; align-items:center; gap:10px; font-size:15px; min-height:36px; }
+  .rowk { display:flex; align-items:center; gap:8px; } .rowk .k { flex:1; }
+  .ib { width:22px; height:22px; min-height:22px; flex:0 0 22px; padding:0; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--mut); font-size:12px; font-weight:600; line-height:20px; position:relative; order:8; }
+  .ib::after { content:""; position:absolute; inset:-11px; }
+  .tipb { font-size:13px; color:var(--mut); background:var(--line); border-radius:10px; padding:8px 10px; }
+  .zr { display:flex; align-items:center; gap:8px; font-size:15px; padding:6px 0; border-top:1px solid var(--line); }
+  .zr > span { flex:1; }
+  .zr > button { width:40px; min-height:36px; padding:0; flex:0 0 40px; }
   /* Jauge : pastilles « Relais » et « GPS » en bas des coins ; si l'écran (ou la taille choisie) laisse moins de 345 px, elles passent sous la jauge */
   #gaugeBox { position:relative; display:flex; justify-content:center; align-items:center; height:250px; }
   #ring { position:relative; display:flex; justify-content:center; align-items:center; }
@@ -306,34 +320,34 @@ __SPLASH__
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
   </div>
   <div class="card">
-    <div class="k" data-en="Bike link">Liaison moto</div>
-    <div id="admLink" style="margin:6px 0 10px"></div>
+    <div class="rowk"><div class="k" data-en="Bike link">Liaison moto</div><button class="ib nv" type="button" data-tip="tipLink" aria-label="Info">i</button></div>
+    <div id="tipLink" class="tipb" hidden data-en="“Release” drops the link so the official Zero app can connect (it is no longer paired while the relay is).">« Libérer » coupe la liaison pour laisser l'app Zero officielle se connecter (elle n'est plus appairée tant que le relais l'est).</div>
+    <div id="admLink" style="margin:6px 0 2px"></div>
+    <div class="sub" style="margin-bottom:10px"><span data-en="Plugged in:">Prise branchée :</span> <span id="plug">–</span> · <span data-en="protocol">protocole</span> <span id="ver">–</span></div>
     <div class="row">
       <button id="bRelease" class="sec" data-en="Release the bike">Libérer la moto</button>
       <button id="bResume" class="sec" data-en="Resume">Reprendre</button>
     </div>
-    <div class="sub" style="margin-top:8px" data-en="“Release” drops the link so the official Zero app can connect (it is no longer paired while the relay is).">« Libérer » coupe la liaison pour laisser l'app Zero officielle se connecter (mais elle n'est plus appairée tant que le relais l'est).</div>
   </div>
   <div class="card"><div class="k" data-en="Relay access code">Code d'accès au relais</div>
     <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
     <div class="sub" data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
-  <div class="grid">
-    <div class="card"><div class="k" data-en="Plugged in">Prise branchée</div><div class="v" id="plug">–</div></div>
-    <div class="card"><div class="k" data-en="Protocol">Protocole</div><div class="v" id="ver">–</div></div>
-    <div class="card" style="grid-column:1 / -1"><label style="display:flex; align-items:center; gap:8px; font-size:15px"><input id="limDash" type="checkbox" style="width:auto"> <span data-en="Speed limit on the dashboard">Limite de vitesse sur le tableau de bord</span></label>
-      <div style="margin-top:8px; font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
-      <div id="limSub" class="sub" style="margin-left:14px" hidden></div>
-      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:8px"><input id="limVerb" type="checkbox" style="width:auto"> <span data-en="Detailed log (each request)">Journal détaillé (chaque requête)</span></label>
-      <label style="display:flex; align-items:center; gap:8px; font-size:15px; margin-top:12px"><input id="speedDash" type="checkbox" style="width:auto"> <span data-en="GPS speed on the dashboard (next to the limit)">Vitesse GPS sur le tableau de bord (à côté de la limite)</span></label>
-      <div class="sub" data-en="Relay phone GPS, accurate to 25 m; updated every 2 s at most.">GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
-  </div>
-  <div class="card" id="zonesCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Offline speed limits">Limites de vitesse hors ligne</div>
-    <div class="sub" data-en="Zones downloaded once by the relay: the limit is then found without internet (Overpass as a fallback).">Zones téléchargées une fois par le relais : la limite est ensuite trouvée sans internet (Overpass en secours).</div>
-    <div id="zoneList" class="sub"></div>
-    <button id="bZoneNear" class="sec" data-en="Zone around me">Zone autour de moi</button>
+  <div class="card" id="dashCard" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
+    <label class="sw"><span data-en="Speed limit">Limite de vitesse</span><input id="limDash" type="checkbox"></label>
+    <div style="font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
+    <div id="limSub" class="sub" style="margin-left:14px" hidden></div>
+    <label class="sw" for="speedDash" style="margin-top:6px"><span data-en="GPS speed">Vitesse GPS</span><button class="ib nv" type="button" data-tip="tipGps" aria-label="Info">i</button><input id="speedDash" type="checkbox"></label>
+    <div id="tipGps" class="tipb" hidden data-en="Shown next to the limit: “Limit. 50 · GPS 47”. Relay phone GPS, accurate to 25 m; updated every 2 s at most.">Affichée à côté de la limite : « Limit. 50 · GPS 47 ». GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
+  <div class="card" id="zonesCard" style="display:flex; flex-direction:column; gap:6px">
+    <div class="rowk"><div class="k" data-en="Offline speed limits">Limites hors ligne</div><button class="ib nv" type="button" data-tip="tipZones" aria-label="Info">i</button></div>
+    <div id="tipZones" class="tipb" hidden><span data-en="Zones downloaded once by the relay: the limit is then found without internet, Overpass as a fallback.">Zones téléchargées une fois par le relais : la limite est ensuite trouvée sans internet, Overpass en secours.</span><span id="zoneWays"></span><br><span data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</span></div>
+    <div id="zoneList"></div>
+    <button id="bZoneNear" class="sec" style="margin-top:4px" data-en="Zone around me">Zone autour de moi</button>
     <div id="zonePick" hidden style="display:flex; flex-direction:column; gap:6px"></div>
-    <div id="zoneMsg" class="sub"></div>
-    <div class="sub" style="font-size:11px" data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</div></div>
+    <div id="zoneMsg" class="sub"></div></div>
+  <div class="card" id="limVerbCard" style="padding:10px 16px">
+    <label class="sw" for="limVerb" style="font-size:14px; color:var(--mut)"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
+    <div id="tipVerb" class="tipb" hidden style="margin-top:8px" data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
     <select id="tMan"></select>
@@ -341,8 +355,8 @@ __SPLASH__
     <div id="testWhy" class="sub" hidden></div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Weather">Météo</div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="routeRain" type="checkbox" style="width:auto"> <span data-en="Rain on the route (under the route, before sending)">Pluie sur le trajet (sous le tracé, avant l'envoi)</span></label>
-    <div class="sub" data-en="Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
+    <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
+    <div id="tipRain" class="tipb" hidden data-en="Under the route, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">Sous le tracé, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
     <div class="seg" id="segDz"><button data-v="1" data-en="On">Activées</button><button data-v="0" data-en="Off">Désactivées</button></div>
     <div style="font-size:14px; font-weight:600" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div>
@@ -458,7 +472,7 @@ function applyTheme() {
 // ---------- Admin en accordéon : 7 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
-  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'plug', 'zonesCard', 'routeRain']],
+  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'dashCard', 'zonesCard', 'limVerbCard', 'routeRain']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
@@ -475,7 +489,7 @@ function buildAcc() {
     const body = g.querySelector('.accB');
     keys.forEach(k => {
       let el = $(k); if (!el) return;
-      el = el.closest('.grid > .card') && k === 'ips' ? el.closest('.card') : (k === 'plug' ? el.closest('.grid') : el.closest('.card'));
+      el = el.closest('.card');
       if (el && !seen.has(el)) { seen.add(el); body.append(el); }
     });
     g.querySelector('.accH').onclick = () => openAcc(accOpenId === id ? null : id);
@@ -1278,16 +1292,31 @@ $('routeRain').onchange = async () => {
     $('routeRain').checked = !on;
   }
 };
+// ---------- Interrupteurs et bulles « i » (0.9.34) ----------
+document.querySelectorAll('label input[type=checkbox]').forEach((c) => {
+  c.classList.add('tg');
+  c.setAttribute('role', 'switch');
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.ib');
+  if (!b) {
+    return;
+  }
+  e.preventDefault();
+  const t = $(b.dataset.tip);
+  if (t) {
+    t.hidden = !t.hidden;
+  }
+});
 // ---------- Limites de vitesse hors ligne (0.9.33) : zones téléchargées par le relais ----------
 let zonesTimer = null;
 function zoneDate(t) {
-  return new Date(t).toLocaleDateString(EN ? 'en-GB' : 'fr-FR');
+  return new Date(t).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' });
 }
 function zoneRow(text, buttons) {
   const row = document.createElement('div');
-  row.style.cssText = 'display:flex; gap:6px; align-items:center';
+  row.className = 'zr';
   const s = document.createElement('span');
-  s.style.flex = '1 1 auto';
   s.textContent = text;
   row.append(s, ...buttons);
   return row;
@@ -1297,7 +1326,9 @@ function zoneBtn(label, title, fn) {
   b.className = 'sec';
   b.textContent = label;
   b.setAttribute('aria-label', title);
-  b.style.cssText = 'flex:0 0 auto; width:auto; padding:6px 10px; min-height:36px';
+  if (label.length > 1) {
+    b.style.cssText = 'width:auto; flex:0 0 auto; padding:0 10px';
+  }
   b.onclick = fn;
   return b;
 }
@@ -1313,18 +1344,23 @@ async function zoneAct(path, form) {
 function zoneShow(z) {
   const box = $('zoneList');
   box.innerHTML = '';
+  const loc = EN ? 'en-GB' : 'fr-FR';
+  $('zoneWays').textContent = (z.zones || []).map((x) => ` ${x.name} (${x.code}) : ${x.ways.toLocaleString(loc)} ${tr('tronçons', 'segments')}.`).join('');
   (z.zones || []).forEach((x) => {
-    const t = `${x.name} (${x.code}) · ${x.ways.toLocaleString(EN ? 'en-GB' : 'fr-FR')} ${tr('tronçons', 'segments')} · ${(x.kb / 1024).toLocaleString(EN ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${tr('Mo', 'MB')} · ${zoneDate(x.at)}`;
+    const t = `${x.name} · ${(x.kb / 1024).toLocaleString(loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${tr('Mo', 'MB')} · ${zoneDate(x.at)}`;
     box.append(zoneRow(t, [zoneBtn('↻', tr('Mettre à jour', 'Update'), () => zoneAct('/api/zones/add', { code: x.code, name: x.name })),
       zoneBtn('✕', tr('Supprimer', 'Delete'), () => zoneAct('/api/zones/delete', { code: x.code }))]));
   });
   (z.jobs || []).forEach((j) => {
     const failed = j.state === 'échec';
-    const t = `${j.name} (${j.code}) : ${failed ? tr('échec', 'failed') + ' : ' + j.msg + ` (${j.tries}/3)` : j.state + '…'}`;
+    const t = `${j.name} : ${failed ? tr('échec', 'failed') + ' : ' + j.msg + ` (${j.tries}/3)` : j.state + '…'}`;
     box.append(zoneRow(t, failed ? [zoneBtn(tr('Réessayer', 'Retry'), tr('Réessayer', 'Retry'), () => zoneAct('/api/zones/add', { code: j.code, name: j.name }))] : []));
   });
   if (!box.children.length) {
+    box.className = 'sub';
     box.textContent = tr('Aucune zone : Overpass seul (internet nécessaire).', 'No zone: Overpass only (internet needed).');
+  } else {
+    box.className = '';
   }
   const busy = (z.jobs || []).some((j) => j.state !== 'échec');
   clearTimeout(zonesTimer);
