@@ -9,17 +9,16 @@ import java.security.MessageDigest;
 import java.util.Map;
 
 /**
- * WebSocket de l'état (0.10.0) : une connexion ouverte par la page, état poussé dès qu'il change
- * (vérifié chaque seconde, renvoyé au moins toutes les 10 s). Les commandes restent en HTTP.
- * Accès : mêmes règles que l'API ; jeton dans le premier message (Safari n'envoie pas d'en-tête
- * personnalisé sur un WebSocket).
+ * WebSocket de la page (0.10.0, complet en 0.10.2) : une connexion ouverte, état poussé dès qu'il
+ * change (vérifié chaque seconde, renvoyé au moins toutes les 10 s), requêtes de l'API et sujets
+ * suivis (WsCalls). Accès : mêmes règles que l'API ; jeton dans le premier message (Safari
+ * n'envoie pas d'en-tête personnalisé sur un WebSocket). Les fichiers restent en HTTP.
  */
 final class WsSession {
   static final String PATH = "/api/ws";
   static final String GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
   static final int TICK_MS = 1000;
   static final int AUTH_MS = 5000;
-  static final long KEEP_MS = 10000;
   static final int DENIED = 4401;
 
   private final Socket sock;
@@ -106,43 +105,56 @@ final class WsSession {
 
   private void push() throws IOException {
     sock.setSoTimeout(TICK_MS);
-    String last = null;
-    long sent = 0;
-    while (listen()) {
-      String st = state();
-      long now = System.currentTimeMillis();
-      if (st != null && (!st.equals(last) || now - sent >= KEEP_MS)) {
-        io.write(WsFrames.OP_TEXT, st.getBytes(Proto.UTF8));
-        last = st;
-        sent = now;
+    WsCalls calls =
+        new WsCalls(
+            handler,
+            headers,
+            from,
+            secure,
+            new WsCalls.Out() {
+              @Override
+              public void send(String msg) throws IOException {
+                write(msg);
+              }
+            });
+    try {
+      calls.push();
+      long tick = System.currentTimeMillis();
+      while (listen(calls)) {
+        long now = System.currentTimeMillis();
+        if (now - tick >= TICK_MS) {
+          calls.push();
+          tick = now;
+        }
       }
+    } finally {
+      calls.close();
     }
   }
 
+  private synchronized void write(String msg) throws IOException {
+    io.write(WsFrames.OP_TEXT, msg.getBytes(Proto.UTF8));
+  }
+
   /** Attend au plus 1 s un message de la page ; faux si elle ferme. */
-  private boolean listen() throws IOException {
+  private boolean listen(WsCalls calls) throws IOException {
     WsFrames.Frame f = io.read();
     if (f == null) {
       return true;
     }
     if (f.op == WsFrames.OP_CLOSE) {
-      io.close(1000);
+      synchronized (this) {
+        io.close(1000);
+      }
       return false;
     }
     if (f.op == WsFrames.OP_PING) {
-      io.write(WsFrames.OP_PONG, f.data);
+      synchronized (this) {
+        io.write(WsFrames.OP_PONG, f.data);
+      }
+    } else if (f.op == WsFrames.OP_TEXT) {
+      calls.message(f.text());
     }
     return true;
-  }
-
-  private String state() {
-    try {
-      WebServer.Resp r =
-          handler.handle(
-              "GET", "/api/state", new java.util.HashMap<String, String>(), headers, from, secure);
-      return r != null && r.code == 200 ? new String(r.body, Proto.UTF8) : null;
-    } catch (RuntimeException e) {
-      return null;
-    }
   }
 }

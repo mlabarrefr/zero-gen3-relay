@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.1
+# Zero Gen3 Relay (Android) – v0.10.2
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.2** (WebSocket complet, avancement Geofabrik) :
+  - Toutes les requêtes de la page passent par le WebSocket (`{i, p, f}` → `{i, s, b}`), traitées par le même routeur que le HTTP, accès vérifié à chaque requête ; délai 15 s au plus ; 2 requêtes en parallèle, 16 en attente, sans bloquer l'état poussé. HTTP seulement pour les fichiers (Geofabrik, sauvegarde, radars) et en secours quand le WebSocket est fermé.
+  - Poussés sans demande : état ; écran Relais quand il est ouvert ; zones quand Admin est ouvert (`{"w":"relay,zones"}`). Messages du relais : `{"k":"state"|"relay"|"zones","b":…}`.
+  - Avancement Geofabrik dans l'état (`gf`) : pastille verte sur l'accueil (« Zones : téléchargement », « envoi », « lecture 1/2 », « lecture 2/2 », sans pourcentage), un appui ouvre Admin → Zones ; bandeau du résultat à la fin, où que l'on soit dans la page.
 - **v0.10.1** (dates unifiées, bandeau) :
   - Dates au même format partout (page et relais) : français et anglais UK 13/12/2026 (« à 14:20 » / « at 14:20 »), anglais US 12/13/2026 (« at 2:20 PM »), mois « décembre 2026 » / « December 2026 ». Le format UK ou US suit la langue du téléphone ; English choisi sur un téléphone en français : format UK. Journal du relais en français, dates au même format. Noms de fichiers inchangés (2026-12-13).
   - Bandeau de notification 16 px plus bas (hors de la partie floue de l'iPhone) ; info et réussite affichées 6 s.

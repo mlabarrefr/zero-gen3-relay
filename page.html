@@ -676,6 +676,12 @@ async function demoApi(path, form) {
 }
 async function api(path, form, timeoutMs) {
   if (DEMO) return demoApi(path, form);
+  if (wsLive()) {
+    const m = await wsCall(path, form, timeoutMs);
+    if (m.s !== 0) {   // 0 : le relais demande de passer en HTTP
+      return apiResult(m.s, m.b || {});
+    }
+  }
   const opt = { headers: authHeaders() };
   if (form) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
   // délai maximum : Wi-Fi perdu sans coupure propre → la requête est abandonnée au lieu de rester bloquée
@@ -683,15 +689,19 @@ async function api(path, form, timeoutMs) {
   if (timeoutMs && window.AbortController) { const ac = new AbortController(); opt.signal = ac.signal; to = setTimeout(() => ac.abort(), timeoutMs); }
   let r;
   try { r = await fetch(path, opt); } finally { if (to) clearTimeout(to); }
-  if (r.status === 401) {
+  const j = r.status === 401 || r.status === 403 ? {} : await r.json().catch(() => ({}));
+  return apiResult(r.status, j);
+}
+// réponse de l'API (HTTP ou WebSocket) : refus d'accès → écran du code, erreur → exception, sinon l'objet
+function apiResult(status, j) {
+  if (status === 401) {
     showGate(token ? tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')
       : tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
     throw new Error('code');
   }
-  if (r.status === 429) { const j = await r.json().catch(() => ({})); showGate(waitMsg(j.retry)); throw new Error('code'); }
-  if (r.status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
-  const j = await r.json();
-  if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.http = r.status; e.stage = j.stage; throw e; }
+  if (status === 429) { showGate(waitMsg(j.retry)); throw new Error('code'); }
+  if (status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
+  if (status < 200 || status >= 300) { const e = new Error(j.error || ('HTTP ' + status)); e.http = status; e.stage = j.stage; throw e; }
   return j;
 }
 function showGate(msg) { $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('jrnScr').hidden = true; $('pinErr').textContent = msg || ''; }
@@ -948,11 +958,89 @@ async function poll() {
   polling = true;
   try { await pollOnce(); } finally { polling = false; }
 }
-// ---------- Liaison avec le relais (0.10.0) : WebSocket de l'état, requêtes toutes les 2 s en secours ----------
+// ---------- Liaison avec le relais (0.10.0, complète en 0.10.2) : WebSocket pour l'état poussé et les requêtes ----------
+// requêtes HTTP seulement en secours (WebSocket fermé) et pour les fichiers
 // une coupure de moins de 15 s ne change rien à l'écran (ni « Hors ligne », ni bandeau, ni pastille)
 const OFFLINE_MS = 15000;
 let ws = null, wsFails = 0, wsDenied = false, awakeAt = Date.now();
+let wsReady = false, wsSeq = 0, wsSeen = '';
+const wsWait = new Map();   // requêtes envoyées par le WebSocket, en attente de réponse (par numéro)
+const WS_CALL_MS = 15000;
+function wsLive() {
+  return !!ws && wsReady && ws.readyState === 1;
+}
+// sujets suivis : écran Relais ouvert → informations du relais ; Admin ouvert → zones (poussés quand ils changent)
+function wsWatch() {
+  if (!wsLive()) {
+    return;
+  }
+  const w = [$('relayScr').hidden ? '' : 'relay', $('admin').hidden ? '' : 'zones'].filter(Boolean).join(',');
+  if (w !== wsSeen) {
+    wsSeen = w;
+    ws.send(JSON.stringify({ w }));
+  }
+}
+function wsCall(path, form, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const i = ++wsSeq;
+    const msg = { i, p: path };
+    if (form) {
+      msg.f = new URLSearchParams(form).toString();
+    }
+    const to = setTimeout(() => {
+      wsWait.delete(i);
+      reject(new Error(tr('Pas de réponse du relais', 'No answer from the relay')));
+    }, timeoutMs || WS_CALL_MS);
+    wsWait.set(i, { resolve, reject, to });
+    ws.send(JSON.stringify(msg));
+  });
+}
+function wsParse(d) {
+  try {
+    return JSON.parse(d);
+  } catch (e) {
+    return null;   // trame illisible : ignorée, la suivante arrive dans la seconde
+  }
+}
+function wsReply(m) {
+  const w = wsWait.get(m.i);
+  if (!w) {
+    return;
+  }
+  wsWait.delete(m.i);
+  clearTimeout(w.to);
+  w.resolve(m);
+}
+function wsPush(m) {
+  if (m.k === 'state') {
+    wsReady = true;
+    onState(m.b);
+  } else if (m.k === 'relay' && !$('relayScr').hidden) {
+    relayShow(m.b);
+  } else if (m.k === 'zones' && !$('admin').hidden) {
+    zoneShow(m.b);
+  }
+}
+function wsDown() {
+  wsReady = false;
+  wsSeen = '';
+  wsWait.forEach((w) => {
+    clearTimeout(w.to);
+    w.reject(new Error(tr('Liaison avec le relais coupée', 'Link with the relay lost')));
+  });
+  wsWait.clear();
+}
+// fin d'un traitement Geofabrik (état du relais, 0.10.2) : bandeau du résultat, où que l'on soit dans la page
+let gfPhase = '';
+function gfEnd(g) {
+  const ph = g && g.phase ? g.phase : '';
+  if (gfPhase && !ph && g && g.last) {
+    notify(g.last, g.ok ? 'ok' : 'err');
+  }
+  gfPhase = ph;
+}
 function onState(s) {
+  gfEnd(s.gf);
   lastOk = Date.now();
   fails = 0;
   if (offline) {
@@ -1008,15 +1096,18 @@ function wsOpen() {
     w.send(JSON.stringify(APP_TOK ? { a: APP_TOK } : { t: token }));
   };
   w.onmessage = (ev) => {
-    try {
-      onState(JSON.parse(ev.data));
-    } catch (e) {
-      // trame illisible : ignorée, la suivante arrive dans la seconde
+    const m = wsParse(ev.data);
+    if (m && m.i !== undefined) {
+      wsReply(m);
+    } else if (m && m.k) {
+      wsPush(m);
+      wsWatch();
     }
   };
   w.onclose = (ev) => {
     if (ws === w) {
       ws = null;
+      wsDown();
     }
     if (!opened) {
       wsFails++;
@@ -1030,6 +1121,7 @@ async function pollOnce() {
   wsOpen();
   const live = ws && ws.readyState === 1;
   if (live && Date.now() - lastOk < 12000) {   // le relais pousse au moins toutes les 10 s
+    wsWatch();
     showLink();
     timer = setTimeout(poll, 2000);
     return;
@@ -1581,7 +1673,7 @@ function zoneShow(z) {
   }
   const busy = (z.jobs || []).some((j) => j.state !== 'échec') || gfShow(z.gf);
   clearTimeout(zonesTimer);
-  zonesTimer = busy ? setTimeout(loadZones, 2000) : null;
+  zonesTimer = busy && !wsLive() ? setTimeout(loadZones, 2000) : null;   // sinon poussé par le WebSocket
 }
 async function loadZones() {
   if (DEMO) {
@@ -1777,7 +1869,6 @@ $('bGfStop').onclick = async () => {
 };
 // état du relais : avancement, puis bandeau à la fin (réussite ou échec) ; vrai si en cours
 function gfShow(g) {
-  const was = !!gfState.phase;
   gfState = g || { phase: '', powered: true };
   if (gfXhr) {
     return true;
@@ -1785,9 +1876,6 @@ function gfShow(g) {
   if (!gfState.phase) {
     $('gfJob').hidden = true;
     $('bZoneAdd').hidden = !$('zoneSrc').hidden || !$('gfBox').hidden || !$('zonePick').hidden;
-    if (was && gfState.last) {
-      notify(gfState.last, gfState.ok ? 'ok' : 'err');
-    }
     return false;
   }
   $('bZoneAdd').hidden = true;
@@ -2301,10 +2389,33 @@ $('bkGet').onclick = async () => {
   } catch (e) { if (e.name === 'AbortError') notifyClear(); else notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
 };
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
+function openZones() {
+  $('bAdmin').click();
+  setTimeout(() => {
+    openAcc('moto');
+    $('zonesCard').scrollIntoView();
+  }, 30);
+}
+// pastille d'accueil pendant un traitement Geofabrik : étape seulement (0.10.2)
+function gfPill(g) {
+  if (!g || !g.phase) {
+    return '';
+  }
+  const t = new Map([
+    ['téléchargement', tr('téléchargement', 'download')],
+    ['réception', tr('envoi', 'upload')],
+    ['lecture', tr('lecture ', 'reading ') + Math.max(1, g.pass) + '/2'],
+  ]);
+  return tr('Zones : ', 'Zones: ') + (t.get(g.phase) || g.phase);
+}
 function updPills() {
   const L = [];
   if (!$('offBan').hidden) L.push({ id: 'off', c: 'r', ic: 'off', t: tr('Relais hors de portée', 'Relay out of reach'), detail: esc(($('offBan').querySelector('.sub') || $('offBan')).textContent) });
   if (!$('stuck').hidden) L.push({ id: 'mute', c: 'r', ic: 'mute', t: tr('Moto muette', 'Bike not answering'), go: () => $('link').click() });
+  const gf = gfPill(S && S.gf);
+  if (gf) {
+    L.push({ id: 'gf', c: 'g', ic: 'wait', t: gf, go: openZones });
+  }
   const p = typeof pending === 'function' ? pending() : null;
   if (p) { const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
     L.push({ id: 'pend', c: 'o', ic: 'wait', t: tr('Envoi en attente · ', 'Pending send · ') + left + ' min', go: () => $('bNavScr').click() }); }
@@ -2417,37 +2528,51 @@ $('radFile').onchange = async () => {
 let relTimer = null;
 const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' style="color:var(--err)"' : ''}>${v}</span></div>`;
 const dur = m => m >= 1440 ? `${Math.floor(m / 1440)} ${tr('j', 'd')} ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+let relLast = null;   // dernières informations du relais (poussées par le WebSocket, 0.10.2)
 async function loadRelay() {
   clearTimeout(relTimer);
   if ($('relayScr').hidden) return;
+  relTimer = setTimeout(loadRelay, 5000);
+  if (wsLive()) {   // poussées par le relais : seul l'âge de la dernière réponse est recalculé ici
+    wsWatch();
+    relayShow(relLast);
+    return;
+  }
+  try {
+    relayShow(await api('/api/relay'));
+  } catch (e) {
+    if (e.message !== 'code') notify(tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'), 'warn');
+  }
+}
+function relayShow(r) {
   const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = lastOk && fails === 0;
   $('rLink').innerHTML = row(tr('État', 'State'), DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'), !ok && !DEMO)
     + row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
     + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'));
-  const relPair = DEMO ? tr('Associé le 08/12/2026 11:50', 'Paired on 08/12/2026 11:50') : '';
-  try {
-    const r = await api('/api/relay');
-    const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
-    $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
-    const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
-    const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
-      : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
-    $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
-      + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
-    const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
-    $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
-      + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
-      + row(tr('Température', 'Temperature'), r.tempC ? nf(r.tempC, 1) + ' °C' : '–', r.tempC >= 45)
-      + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, r.wifiLevel >= 0 && r.wifiLevel <= 1)
-      + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
-    $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
-      + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
-    $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
-      + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
-      + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
-    $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
-  } catch (e) { if (e.message !== 'code') notify(tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'), 'warn'); }
-  relTimer = setTimeout(loadRelay, 5000);
+  const relPair = DEMO ? tr('Associé le ', 'Paired on ') + Dates.dayTime(new Date(2026, 11, 8, 11, 50)) : '';
+  relLast = r;
+  if (!r) {
+    return;
+  }
+  const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
+  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
+  const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
+  const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
+    : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
+  $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
+    + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
+  const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
+  $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
+    + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
+    + row(tr('Température', 'Temperature'), r.tempC ? nf(r.tempC, 1) + ' °C' : '–', r.tempC >= 45)
+    + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, r.wifiLevel >= 0 && r.wifiLevel <= 1)
+    + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
+  $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
+    + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
+  $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
+    + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
+    + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
+  $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
 }
 $('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };

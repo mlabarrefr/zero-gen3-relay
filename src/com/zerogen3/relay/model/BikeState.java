@@ -99,6 +99,9 @@ public final class BikeState {
   public int[] dzLen = {4000, 2000, 500, 250};
   public int radarsCount;
   public String radarsState = "none", radarsFileDate = "", radarsMsg = "";
+
+  /** Traitement Geofabrik en cours (objet JSON de GfJob), pour la pastille d'accueil (0.10.2). */
+  public String gfJson = "";
   public long radarsCheckedAt;
   public boolean measure;
   public int keepaliveSec = 8, mFramesMin, mBytesMin, mCreditsMin, mRepliesMin, mFramesTotal;
@@ -213,6 +216,7 @@ public final class BikeState {
     kv(s, "radarsFileDate", radarsFileDate);
     kv(s, "radarsCheckedAt", radarsCheckedAt);
     kv(s, "radarsMsg", radarsMsg);
+    s.append("\"gf\":").append(gfJson.isEmpty() ? "null" : gfJson).append(',');
     kv(s, "measure", measure);
     kv(s, "keepaliveSec", keepaliveSec);
     kv(s, "mFramesMin", mFramesMin);

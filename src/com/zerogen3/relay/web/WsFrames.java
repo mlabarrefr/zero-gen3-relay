@@ -13,7 +13,7 @@ final class WsFrames {
   static final int OP_CLOSE = 8;
   static final int OP_PING = 9;
   static final int OP_PONG = 10;
-  static final int MAX_IN = 4096;
+  static final int MAX_IN = 65535;
   static final int PART_MS = 5000;
 
   private final Socket sock;
@@ -55,7 +55,7 @@ final class WsFrames {
     return new Frame(b0 & 0x0f, payload());
   }
 
-  /** Charge utile d'une trame de la page (masquée, 4 Ko au plus). */
+  /** Charge utile d'une trame de la page (masquée, 64 Ko au plus : requête avec formulaire). */
   private byte[] payload() throws IOException {
     int saved = sock.getSoTimeout();
     sock.setSoTimeout(PART_MS);

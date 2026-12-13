@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 13/12/2026, version 0.10.0.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 13/12/2026, version 0.10.2.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -16,20 +16,16 @@ garde que ce qui reste à faire.
 - Première mise à jour par ce moyen : confirmation à l'écran du relais dans tous les cas (la version en place a été installée depuis un gestionnaire de fichiers).
 - À étudier avant de coder : impact du passage à l'API 31+, ou à défaut confirmation sur le relais.
 
-### 2. Liaison iPhone ↔ relais en WebSocket (étape 1 livrée en 0.10.0 : état poussé ; reste l'étape 2 : commandes par le WebSocket, si utile)
-- Livré en 0.10.0 : état poussé par le relais sur une seule connexion (/api/ws), plus de demande toutes les 2 s, jeton dans le premier message, repli automatique sur les demandes, « Hors ligne » après 15 s seulement.
-- Reste (étape 2) : commandes (destination, arrêt, réglages) par le WebSocket, seulement si les tests sur le XCover 5 et l'iPhone montrent un gain ; l'envoi de fichiers reste en HTTP.
-
-### 3. Pression des pneus
+### 2. Pression des pneus
 - Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle BLE au format connu (ZEEPIN TP630, BR, DJTPMS), version avec appli et sans écran.
 - Sinon rétro-ingénierie : appli du fabricant sur l'Android, relevé des annonces brutes avec nRF Connect, variation d'une valeur à la fois (pression, température) pour trouver les octets, comparaison avec les formats connus.
 - À vérifier : écoute des capteurs sans perturber la liaison moto.
 
-### 4. Bouton « Fréquence GPS »
+### 3. Bouton « Fréquence GPS »
 - Dans Admin : mesure la fréquence réelle du GPS (écart entre deux positions reçues), de l'accéléromètre et du gyroscope ; résultat dans le journal et gardé pour le calcul de précision des relevés de performance.
 
-### 5. Option « Performance » (mesures d'accélération)
-- Prérequis : version 4 (bouton « Fréquence GPS ») ; précision annoncée fixée selon son résultat.
+### 4. Option « Performance » (mesures d'accélération)
+- Prérequis : version 3 (bouton « Fréquence GPS ») ; précision annoncée fixée selon son résultat.
 - Mesures : tableau ci-dessous, en km/h ou en mph selon l'unité choisie dans le relais ; tout est enregistré, le tableau de bord (53 octets) n'en affiche que 3 ou 4 lignes, à choisir.
 - Option activée = guidage désactivé : pas de mesure et de guidage en même temps.
 - Téléphone relais seul : la moto n'est pas interrogée plus souvent (LiveData reste à 5 s).
@@ -76,37 +72,37 @@ Stockage de chaque essai :
 - Déclivité : altitude GPS du téléphone entre début et fin, peu précise (pas de baromètre sur le XCover 5).
 - Validité d'un essai : essai marqué « non comparable » au-delà d'un seuil de pente ou de vent (à fixer).
 
-### 6. Trajets, étape 1 : suppression et vitesse maximale
+### 5. Trajets, étape 1 : suppression et vitesse maximale
 - Suppression d'un trajet du journal, ligne par ligne (✕), comme les destinations récentes (aujourd'hui : effacement de toute la liste seulement).
 - Vitesse maximale par trajet, et autres valeurs à lister (ex. temps à l'arrêt).
 
-### 7. Trajets, étape 2 : tracé et météo
+### 6. Trajets, étape 2 : tracé et météo
 - Tracé : positions GPS du téléphone du contact mis à la coupure, affichées sur une carte dans Journaux → Trajets (relais alimenté : pas d'impact batterie).
 - Réglage de l'enregistrement du tracé : tous les trajets / trajets guidés seulement / aucun.
 - Météo par trajet : pluie, vitesse et direction du vent, ajoutées au même appel Open-Meteo ; vent de face ou de dos calculé avec le cap de la moto.
 
-### 8. Trajets, étape 3 : analyse par type de trajet et température
+### 7. Trajets, étape 3 : analyse par type de trajet et température
 - Regroupement par typologie selon la vitesse moyenne, tranches à fixer (ex. ville < 35 km/h, mixte 35-60, route 60-90, voie rapide > 90).
 - Regroupement par tranche de température, tranches à fixer (ex. de 5 en 5 °C).
 - Tableau croisé typologie × température : nombre de trajets, Wh/km moyen, autonomie estimée ; trajets sans température écartés.
 
-### 9. Prévisions à l'arrivée : heure corrigée pour la moto et batterie
+### 8. Prévisions à l'arrivée : heure corrigée pour la moto et batterie
 - iPhone : après le calcul de Google Maps, ligne « Arrivée 4:32 · 18 km · batterie à l'arrivée 32 % » dans le suivi d'envoi et sur l'écran GPS. Tableau de bord : « Arr. 32 % » pendant 20 à 30 s au départ, puis retour à la limite de vitesse.
-- Prévision notée au départ, batterie réelle à l'arrivée, l'écart corrige les prévisions suivantes ; s'appuie sur l'analyse de la version 8 (type de trajet, température).
+- Prévision notée au départ, batterie réelle à l'arrivée, l'écart corrige les prévisions suivantes ; s'appuie sur l'analyse de la version 7 (type de trajet, température).
 - Limite connue : batterie lue au pourcent près, consommation fiable seulement sur des tronçons de plusieurs pourcents.
 - Heure d'arrivée corrigée (idée du 12/12) : les durées de Google Maps sont calculées pour une voiture. Enregistrement par trajet guidé : durée prévue par Maps au départ, durée réelle jusqu'à l'arrivée détectée (0.9.31), distance, heure de départ, jour.
 - Calcul : médiane du rapport durée réelle ÷ durée Maps, par tranche (heures de pointe ou creuses, courte ou longue distance) ; pas de correction sous 5 trajets dans la tranche ; trajets écartés si arrivée non détectée ou durée anormale (arrêt en route).
 - Affichage : « Arrivée 17:32 · moto ~17:26 » sur l'écran GPS de l'iPhone, tableau de bord à décider. Même enregistrement que la batterie prévue.
 - À décider : livrer l'enregistrement seul plus tôt, pour accumuler des trajets avant le calcul.
 
-### 10. Option API Google (après les tests sur le XCover 5)
+### 9. Option API Google (après les tests sur le XCover 5)
 - Clé API Google facultative : tracé fidèle (Routes API) et jusqu'à 3 « passer par ».
 - Masque le choix du fond de carte quand elle est active.
 
-### 11. Changer de mode de conduite depuis la page
+### 10. Changer de mode de conduite depuis la page
 - Passer d'un mode à un autre (les valeurs des modes restent réglées dans l'appli Zero). Condition : vérifier que la moto accepte l'écriture.
 
-### 12. Refonte de la page iPhone, puis réduction des alertes qualité
+### 11. Refonte de la page iPhone, puis réduction des alertes qualité
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne après les tests sur le XCover 5.
 - Ensuite baisse des alertes du contrôle qualité (référence 1 710).
 
@@ -119,7 +115,7 @@ Stockage de chaque essai :
 | Bornes de recharge sur le trajet (Open Charge Map) | Internet |
 | Météo sur le trajet, bouton « Rentrer », pictogramme sur l'écran GPS | — |
 | Import d'itinéraire GPX avec points de passage | — |
-| Export des trajets en GPX (Strava ou autre) | Tracé des trajets (version 7) |
+| Export des trajets en GPX (Strava ou autre) | Tracé des trajets (version 6) |
 | Carnet de bord CSV, santé de la batterie sur plusieurs mois, rappels d'entretien au kilométrage | Historique des trajets et charges |
 | Plusieurs pilotes (pas plusieurs motos) : séparer les trajets de chacun | Voir comment appairer 2 téléphones et identifier le porteur |
 | Alerte 90 jours avant l'expiration de l'autorité HTTPS (10 ans) | — |
@@ -142,4 +138,5 @@ Stockage de chaque essai :
 | Limites de vitesse hors ligne (0.9.33) | Zones par code ISO 3166-2, téléchargées par le relais auprès d'Overpass ; complété en 0.9.37 par Geofabrik (voir « Sources des zones hors ligne ») | Geofabrik sur le relais : 284 Mo à chaque mise à jour et lecteur PBF à écrire ; essai Overpass d'abord (FR-33 : 26 270 tronçons) |
 | Recherche d'adresse (0.9.35) | 100 km autour de la position, puis sans limite à la relance (code postal ajouté), un seul bouton, aucun pays imposé | La plupart des trajets font moins de 100 km ; près d'une frontière (France et Espagne), un filtre par pays exclurait des destinations |
 | Messages de retour (0.9.35) | Bandeau en haut, un seul à la fois, sur la page et les écrans Android | Choix C, préféré à un encadré sous le champ, pour la cohérence de toute l'appli |
+| Liaison iPhone ↔ relais (0.10.0, complète en 0.10.2) | Un seul WebSocket : état poussé, requêtes de l'API, informations du relais et zones poussées quand leur écran est ouvert ; HTTP en secours et pour les fichiers | Plus de connexions et déconnexions répétées ; un seul chemin d'accès (mêmes contrôles que l'API) |
 | Sources des zones hors ligne (0.9.37) | Choix sur le téléphone : Geofabrik ou Overpass, avec mises en garde. Geofabrik (0.9.38) : lien collé, téléchargé par le relais avec progression, ou fichier choisi sur le téléphone client (en Wi-Fi, sans forfait) ; pas de recherche automatique de la région ; relais sur batterie : simple information | Overpass en panne 4 fois sur 4 le 13/12 ; Geofabrik fiable mais région entière (298 Mo pour l'Aquitaine) ; relais jamais sur un Wi-Fi, d'où l'envoi depuis le téléphone |

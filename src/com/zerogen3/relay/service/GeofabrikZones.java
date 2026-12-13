@@ -60,8 +60,8 @@ public final class GeofabrikZones {
     return I18n.t("annulation demandée", "cancel requested");
   }
 
-  /** État pour la page. */
-  String json() {
+  /** État pour la page (carte Zones, et état poussé pour la pastille d'accueil, 0.10.2). */
+  public String json() {
     return job.json(powered.on());
   }
 

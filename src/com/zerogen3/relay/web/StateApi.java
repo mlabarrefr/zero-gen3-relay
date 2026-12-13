@@ -108,6 +108,7 @@ final class StateApi {
     st.radarsFileDate = radars.fileDate();
     st.radarsCheckedAt = radars.checkedAt();
     st.radarsMsg = radars.message();
+    st.gfJson = svc.zones().geofabrik().json();
   }
 
   private void journals(BikeState st) {

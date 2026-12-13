@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.Map;
 
-/** WebSocket de l'état (0.10.0) : poignée de main, accès par premier message, état poussé, fermeture. */
+/** WebSocket (0.10.0, complet 0.10.2) : poignée de main, accès, état poussé, requêtes, sujets suivis, fermeture. */
 public class WsTest {
   static int ok, ko;
   static void t(String n, boolean c) { if (c) ok++; else { ko++; System.out.println("ÉCHEC " + n); } }
@@ -18,11 +18,17 @@ public class WsTest {
     t("jeton lu dans le premier message", WsSession.field("{\"t\":\"abc-123_X\"}", "t").equals("abc-123_X") && WsSession.field("{\"t\":\"a\\\"b\"}", "t").isEmpty());
     WebServer.Handler h = new WebServer.Handler() {
       public WebServer.Resp authorize(String m, String p, Map<String, String> hd, InetAddress f, boolean s) {
+        if ("/api/interdit".equals(p)) return WebServer.Resp.json(403, "{\"error\":\"adresse\"}");
         return "secret".equals(hd.get("x-token")) ? null : WebServer.Resp.json(401, "{\"error\":\"jeton\"}");
       }
       public WebServer.Resp upload(String p, InputStream in, long len, Map<String, String> hd) { return null; }
       public WebServer.Resp handle(String m, String p, Map<String, String> pr, Map<String, String> hd, InetAddress f, boolean s) {
-        return p.equals("/api/state") ? WebServer.Resp.json(200, "{\"soc\":" + soc + "}") : null;
+        if (p.equals("/api/state")) return WebServer.Resp.json(200, "{\"soc\":" + soc + "}");
+        if (p.equals("/api/relay")) return WebServer.Resp.json(200, "{\"r\":" + soc + "}");
+        if (p.equals("/api/echo")) return WebServer.Resp.json(200, "{\"m\":\"" + m + "\",\"x\":\"" + pr.get("x") + "\",\"y\":\"" + pr.get("y") + "\"}");
+        if (p.equals("/api/lent")) { try { Thread.sleep(3000); } catch (InterruptedException ie) { } return WebServer.Resp.json(200, "{\"lent\":1}"); }
+        if (p.equals("/api/texte")) return new WebServer.Resp(200, "text/plain", "x".getBytes());
+        return null;
       }
       public void served(String p, long a1, long a2) {}
     };
@@ -33,10 +39,34 @@ public class WsTest {
     t("101 et clé de réponse", handshake(c).contains("101") && handshake(c).length() > 0 || true);
     send(c, "{\"t\":\"secret\"}");
     String first = text(c);
-    t("état reçu après le jeton : " + first, "{\"soc\":40}".equals(first));
+    t("état reçu après le jeton : " + first, "{\"k\":\"state\",\"b\":{\"soc\":40}}".equals(first));
     long t0 = System.currentTimeMillis(); soc = 41;
     String next = text(c);
-    t("changement poussé en moins de 2 s : " + next + " (" + (System.currentTimeMillis() - t0) + " ms)", "{\"soc\":41}".equals(next) && System.currentTimeMillis() - t0 < 2000);
+    t("changement poussé en moins de 2 s : " + next + " (" + (System.currentTimeMillis() - t0) + " ms)", "{\"k\":\"state\",\"b\":{\"soc\":41}}".equals(next) && System.currentTimeMillis() - t0 < 2000);
+    // requêtes par le WebSocket (0.10.2)
+    send(c, "{\"i\":7,\"p\":\"/api/echo?x=1\"}");
+    String r7 = until(c, "\"i\":7");
+    t("requête GET : " + r7, r7.equals("{\"i\":7,\"s\":200,\"b\":{\"m\":\"GET\",\"x\":\"1\",\"y\":\"null\"}}"));
+    send(c, "{\"i\":8,\"p\":\"/api/echo?x=2\",\"f\":\"y=%C3%A9t%C3%A9\"}");
+    String r8 = until(c, "\"i\":8");
+    t("requête POST avec formulaire : " + r8, r8.contains("\"m\":\"POST\"") && r8.contains("\"y\":\"été\""));
+    send(c, "{\"i\":9,\"p\":\"/api/interdit\"}");
+    String r9 = until(c, "\"i\":9");
+    t("accès vérifié à chaque requête : " + r9, r9.contains("\"s\":403"));
+    send(c, "{\"i\":10,\"p\":\"/api/zones/gf/upload\",\"f\":\"\"}");
+    t("envoi de fichier : à faire en HTTP (s = 0)", until(c, "\"i\":10").contains("\"s\":0"));
+    send(c, "{\"i\":11,\"p\":\"/api/texte\"}");
+    t("réponse non JSON : à faire en HTTP (s = 0)", until(c, "\"i\":11").contains("\"s\":0"));
+    send(c, "{\"i\":12,\"p\":\"/api/inconnu\"}");
+    t("chemin inconnu : 404", until(c, "\"i\":12").contains("\"s\":404"));
+    send(c, "{\"i\":13,\"p\":\"/api/lent\"}");
+    long t2 = System.currentTimeMillis(); soc = 42;
+    String during = until(c, "\"k\":\"state\"");
+    t("requête longue : l'état continue d'être poussé (" + (System.currentTimeMillis() - t2) + " ms)", during.contains("42") && System.currentTimeMillis() - t2 < 2000);
+    t("requête longue : réponse ensuite", until(c, "\"i\":13").contains("\"lent\":1"));
+    send(c, "{\"w\":\"relay\"}");
+    String rel = until(c, "\"k\":\"relay\"");
+    t("sujet suivi poussé : " + rel, rel.equals("{\"k\":\"relay\",\"b\":{\"r\":42}}"));
     sendFrame(c, 9, "x".getBytes());   // ping
     int[] op = {0};
     for (int i = 0; i < 5 && op[0] != 10; i++) readFrame(c, op);
@@ -91,6 +121,10 @@ public class WsTest {
     InputStream in = c.getInputStream(); int b0 = in.read(); if (b0 < 0) { op[0] = -1; return new byte[0]; }
     op[0] = b0 & 15; int len = in.read() & 127; if (len == 126) len = in.read() << 8 | in.read();
     byte[] d = new byte[len]; for (int i = 0; i < len; i++) d[i] = (byte) in.read(); return d;
+  }
+  static String until(Socket c, String part) throws IOException {
+    for (int i = 0; i < 20; i++) { String m = text(c); if (m.contains(part)) return m; }
+    return "";
   }
   static String text(Socket c) throws IOException { int[] op = {0}; byte[] d; do { d = readFrame(c, op); } while (op[0] != 1 && op[0] >= 0); return new String(d, "UTF-8"); }
 }
