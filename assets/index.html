@@ -47,6 +47,17 @@
   input, select { font:inherit; background:var(--field); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px; width:100%; }
   #log { font:12px ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; color:var(--mut); }
   .err { color:var(--err); }
+  /* Bandeau de retour (0.9.35) : un seul à la fois, en haut, sous l'encoche */
+  .ban { position:fixed; z-index:50; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 8px); display:flex; align-items:flex-start; gap:10px;
+         padding:12px 8px 12px 14px; border-radius:14px; font-size:14px; line-height:1.35; background:var(--pill); color:var(--txt);
+         border:1px solid var(--line); box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:560px; margin:0 auto; }
+  .ban.ok { background:var(--okBg); border-color:var(--ok); } .ban.warn { background:var(--warnBg); border-color:var(--warn); }
+  .ban.err { background:var(--koBg); border-color:var(--err); }
+  .ban .bi { flex:0 0 auto; font-weight:700; width:20px; text-align:center; } .ban.ok .bi { color:var(--ok); } .ban.warn .bi { color:var(--warn); } .ban.err .bi { color:var(--err); }
+  .ban #banTxt { flex:1 1 auto; white-space:pre-line; padding-top:1px; }
+  .ban #banX { flex:0 0 auto; min-height:32px; width:32px; padding:0; background:transparent; color:var(--mut); font-size:16px; }
+  button.arm { border-color:var(--err) !important; color:var(--err) !important; }
+  .cand.km { display:flex; justify-content:space-between; align-items:center; gap:10px; } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
   .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:14px; padding:10px 14px; min-height:44px; }
   .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:8px; background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
   .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
@@ -117,17 +128,18 @@
 </head>
 <body>
 <style>@keyframes zgF{0%{stroke-dashoffset:283}60%,100%{stroke-dashoffset:0}}@keyframes zgB{0%,40%{opacity:.25}55%,100%{opacity:1}}.zgSplash{position:fixed;inset:0;z-index:9999;background:#0E1113;display:flex;align-items:center;justify-content:center}@media (prefers-reduced-motion:reduce){.zgSplash *{animation:none!important}}</style><div class="zgSplash" aria-hidden="true"><svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#2A3238" stroke-width="6"/><circle cx="50" cy="50" r="45" fill="none" stroke="#9BE564" stroke-width="6" stroke-linecap="round" stroke-dasharray="283" style="transform:rotate(-90deg);transform-origin:50px 50px;animation:zgF 1.6s ease-in-out infinite"/><path d="M56 18 38 52h12l-6 30 22-38H54l8-26z" fill="#9BE564" style="animation:zgB 1.6s ease-in-out infinite"/></svg></div>
+<div id="ban" class="ban" role="status" aria-live="polite" hidden><span class="bi" id="banIco"></span><span id="banTxt"></span><button id="banX" type="button" aria-label="Fermer" data-en-aria="Close">✕</button></div>
 <div class="wrap">
 
 <!-- ===== Code d'accès ===== -->
 <section id="gate" class="wrap" style="margin:0; width:100%" hidden>
   <span class="disp" style="font-size:22px">Zero Gen3 Reader</span>
   <div class="card">
-    <label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label>
+    <div class="rowk"><label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label><button class="ib nv" type="button" data-tip="tipGate" aria-label="Info">i</button></div>
     <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code" style="margin-top:8px; font-size:22px; letter-spacing:6px">
     <div id="pinErr" class="sub err" style="margin-top:6px"></div>
     <button id="bPin" style="margin-top:12px; width:100%" data-en="Pair this phone">Associer ce téléphone</button>
-    <div class="sub" style="margin-top:8px" data-en="The code is asked only once: this phone then keeps its own access key. Only one phone can be paired.">Le code n'est demandé qu'une fois : ce téléphone garde ensuite sa propre clé d'accès. Un seul téléphone peut être associé.</div>
+    <div id="tipGate" class="tipb" hidden data-en="The code is asked only once: this phone then keeps its own access key. Only one phone can be paired.">Le code n'est demandé qu'une fois : ce téléphone garde ensuite sa propre clé d'accès. Un seul téléphone peut être associé.</div>
   </div>
 </section>
 
@@ -188,9 +200,9 @@
           <div style="height:1px; background:var(--sep)"></div>
           <div id="shTag" class="sub"></div>
           <div id="shBody" style="display:flex; flex-direction:column; gap:12px"></div>
-          <div class="k" style="margin-top:4px" data-en="Other modes">Autres modes</div>
+          <div class="rowk"><div class="k" style="margin-top:4px" data-en="Other modes">Autres modes</div><button class="ib nv" type="button" data-tip="tipModes" aria-label="Info">i</button></div>
           <div id="shChips" style="display:flex; flex-wrap:wrap; gap:8px"></div>
-          <div class="sub" style="font-size:11px" data-en="Raw values read from the bike (0–100). In brackets: factory setting for the same slot. Read only.">Valeurs brutes lues sur la moto (0–100). Entre parenthèses : réglage d'usine du même emplacement. Lecture seule.</div>
+          <div id="tipModes" class="tipb" hidden data-en="Raw values read from the bike (0–100). In brackets: factory setting for the same slot. Read only.">Valeurs brutes lues sur la moto (0–100). Entre parenthèses : réglage d'usine du même emplacement. Lecture seule.</div>
         </div>
       </div>
     </div>
@@ -214,7 +226,6 @@
     <div id="navNowBig" style="font-size:15px">–</div>
     <pre id="navDash" hidden style="margin:0; padding:10px; background:var(--soft); color:var(--txt); border-radius:10px; font:13px ui-monospace, Menlo, monospace; white-space:pre-wrap"></pre>
     <button id="bNavStop" class="sec" hidden data-en="Stop guidance">Arrêter le guidage</button>
-    <div id="stopMsg" class="sub" hidden></div>
     <div id="navMeas" class="sub" hidden></div>
   </div>
   <!-- Navigation -->
@@ -224,6 +235,7 @@
       <input id="addr" class="nv" type="text" placeholder="Adresse de destination" data-en-ph="Destination address" autocomplete="street-address" enterkeyhint="search">
       <button type="submit" class="nv" style="flex:0 0 auto" data-en="Search">Chercher</button>
     </form>
+    <div id="srchLine" class="sub" aria-live="polite"></div>
     <div id="cands" style="display:flex; flex-direction:column; gap:8px"></div>
     <div id="hist" hidden style="display:flex; flex-direction:column; gap:6px">
       <button id="histH" class="histH nv" aria-expanded="true"><span><span data-en="Recent destinations">Destinations récentes</span> <span id="histN"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -233,7 +245,6 @@
       <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
       <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
       <div id="routeInfo" class="sub" hidden></div>
-      <div id="rainInfo" class="sub" hidden></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
       <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
@@ -246,7 +257,6 @@
       <div id="checkSub" class="sub"></div>
       <button id="bPendCancel" class="sec nv" hidden data-en="Cancel the pending send">Annuler l'envoi en attente</button>
     </div>
-    <div id="navMsg" class="sub"></div>
   </div>
 
   <div class="card">
@@ -272,7 +282,6 @@
   <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Setup">Installation</div><div id="rSetup" class="rl"></div></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
-  <div id="rErr" class="sub"></div>
 </section>
 
 <section id="jrnScr" class="wrap" style="margin:0; width:100%" hidden>
@@ -296,7 +305,8 @@
   <div class="card" style="display:flex; flex-direction:column; gap:8px">
     <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
     <div id="dispPrefs" style="display:flex; flex-direction:column; gap:8px">
-      <div style="font-size:14px; font-weight:600" data-en="Language">Langue</div>
+      <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="Language">Langue</div><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button></div>
+      <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
       <div class="seg" id="segLang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">English</button></div>
       <div style="font-size:14px; font-weight:600" data-en="Theme">Thème</div>
       <div class="seg" id="segTheme"><button data-v="auto">Auto</button><button data-v="light" data-en="Light">Clair</button><button data-v="dark" data-en="Dark">Sombre</button></div>
@@ -315,7 +325,6 @@
       <div id="scaleDiag" class="sub" style="font-size:11px"></div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
       <div class="sub" data-en="Simulated data on this iPhone only; nothing is sent to the relay.">Données simulées sur cet iPhone seulement ; rien n'est envoyé au relais.</div>
-      <div class="sub" data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
     </div>
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
   </div>
@@ -329,9 +338,9 @@
       <button id="bResume" class="sec" data-en="Resume">Reprendre</button>
     </div>
   </div>
-  <div class="card"><div class="k" data-en="Relay access code">Code d'accès au relais</div>
+  <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
     <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
-    <div class="sub" data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
+    <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
   <div class="card" id="dashCard" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <label class="sw"><span data-en="Speed limit">Limite de vitesse</span><input id="limDash" type="checkbox"></label>
     <div style="font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
@@ -344,7 +353,7 @@
     <div id="zoneList"></div>
     <button id="bZoneNear" class="sec" style="margin-top:4px" data-en="Zone around me">Zone autour de moi</button>
     <div id="zonePick" hidden style="display:flex; flex-direction:column; gap:6px"></div>
-    <div id="zoneMsg" class="sub"></div></div>
+</div>
   <div class="card" id="limVerbCard" style="padding:10px 16px">
     <label class="sw" for="limVerb" style="font-size:14px; color:var(--mut)"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
     <div id="tipVerb" class="tipb" hidden style="margin-top:8px" data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
@@ -356,45 +365,45 @@
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Weather">Météo</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
-    <div id="tipRain" class="tipb" hidden data-en="Under the route, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">Sous le tracé, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
+    <div id="tipRain" class="tipb" hidden data-en="In the top banner, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">En bandeau en haut, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
-    <div class="seg" id="segDz"><button data-v="1" data-en="On">Activées</button><button data-v="0" data-en="Off">Désactivées</button></div>
-    <div style="font-size:14px; font-weight:600" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div>
+    <label class="sw" for="dzOn"><span data-en="Danger zones on the dashboard">Zones de danger sur le tableau de bord</span><input id="dzOn" type="checkbox"></label>
+    <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div><button class="ib nv" type="button" data-tip="tipRad" aria-label="Info">i</button></div>
+      <div id="tipRad" class="tipb" hidden data-en="Keeping the data up to date is your responsibility: a warning appears after 6 months. Speed cameras are never shown: only a zone around them.">Vous restez responsable de la mise à jour : un avertissement apparaît au-delà de 6 mois. Les radars ne sont jamais affichés : seulement une zone autour.</div>
     <div id="radStat" class="sub"></div>
     <div class="row">
       <button id="bRadUp" class="sec" data-en="Download now">Récupérer maintenant</button>
       <button id="bRadImp" class="sec" data-en="Import a file">Importer un fichier</button>
     </div>
     <input id="radFile" type="file" accept=".csv,text/csv,text/plain" hidden>
-    <div id="radMsg" class="sub"></div>
-    <div class="sub" data-en="Keeping the data up to date is your responsibility: a warning appears after 6 months. Speed cameras are never shown: only a zone around them.">Tu restes responsable de la mise à jour : un avertissement apparaît au-delà de 6 mois. Les radars ne sont jamais affichés : seulement une zone autour.</div>
     <div style="font-size:14px; font-weight:600" data-en="OpenStreetMap data">Données OpenStreetMap</div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzPn" type="checkbox" style="width:auto"> <span data-en="Level crossings">Passages à niveau</span></label>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzHaz" type="checkbox" style="width:auto"> <span data-en="Reported hazards (bends, junctions…)">Dangers signalés (virages, carrefours…)</span></label>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzCam" type="checkbox" style="width:auto"> <span data-en="OpenStreetMap speed cameras, as zones (complements the national file)">Radars OpenStreetMap, en zones (complète le fichier national)</span></label>
-    <div style="font-size:14px; font-weight:600" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div>
+    <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div><button class="ib nv" type="button" data-tip="tipDzLen" aria-label="Info">i</button></div>
     <div class="dzRow"><span>130 / 110</span><select id="dzLen0"></select></div>
     <div class="dzRow"><span>90 / 80</span><select id="dzLen1"></select></div>
     <div class="dzRow"><span>70 / 50</span><select id="dzLen2"></select></div>
     <div class="dzRow"><span data-en="Below 50">Moins de 50</span><select id="dzLen3"></select></div>
-    <div class="sub" data-en="Speed camera without a speed in the file (red lights, level crossings…) and OpenStreetMap data: length of the current road (from its speed limit), otherwise 70 / 50. Zones apply in both directions.">Radar sans vitesse dans le fichier (feux rouges, passages à niveau…) et données OpenStreetMap : longueur de la route actuelle (selon sa limite), sinon 70 / 50. Les zones valent dans les deux sens.</div>
+    <div id="tipDzLen" class="tipb" hidden data-en="Speed camera without a speed in the file (red lights, level crossings…) and OpenStreetMap data: length of the current road (from its speed limit), otherwise 70 / 50. Zones apply in both directions.">Radar sans vitesse dans le fichier (feux rouges, passages à niveau…) et données OpenStreetMap : longueur de la route actuelle (selon sa limite), sinon 70 / 50. Les zones valent dans les deux sens.</div>
   </div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div>
-    <div class="sub" data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
-    <button id="bCapture" class="sec" data-en="Capture the Maps notification">Capturer la notification Maps</button><div id="capMsg" class="sub"></div>
-    <div class="sub" data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame). Repeat every:">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame). Répéter toutes les :</div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div><button class="ib nv" type="button" data-tip="tipDiag" aria-label="Info">i</button></div>
+    <div id="tipDiag" class="tipb" hidden data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
+    <button id="bCapture" class="sec" data-en="Capture the Maps notification">Capturer la notification Maps</button>
+    <div class="rowk"><div style="font-size:14px; flex:1" data-en="Repeat every">Répéter toutes les</div><button class="ib nv" type="button" data-tip="tipKeep" aria-label="Info">i</button></div>
+    <div id="tipKeep" class="tipb" hidden data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame).">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame).</div>
     <div class="seg" id="segKeep"><button data-v="5">5&nbsp;s</button><button data-v="8">8&nbsp;s</button><button data-v="10">10&nbsp;s</button></div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Trips and charges">Trajets et charges</div>
-    <div class="sub" data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Trips and charges">Trajets et charges</div><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></div>
+    <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
     <button id="bJrn" class="sec nv" data-en="Open the logs">Ouvrir les journaux</button></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
     <div style="display:flex; align-items:center; gap:8px"><code id="bkPw" style="flex:1; font-size:20px; letter-spacing:2px">–</code><button id="bkCopy" class="sec nv" style="flex:0 0 auto" data-en="Copy">Copier</button></div>
-    <div class="sub" data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
+    <div id="tipBk" class="tipb" hidden data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
     <div id="bkSt" class="sub"></div>
-    <button id="bkGet" class="sec" data-en="Get the backup">Récupérer la sauvegarde</button><div id="bkMsg" class="sub"></div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Electricity price">Prix du kWh</div>
-    <div class="sub" data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
+    <button id="bkGet" class="sec" data-en="Get the backup">Récupérer la sauvegarde</button></div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
+    <div id="tipTar" class="tipb" hidden data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
     <div class="seg" id="segTar"><button data-v="base" data-en="Single price">Prix unique</button><button data-v="hphc" data-en="Peak / off-peak">HP / HC</button></div>
     <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input id="tBase" inputmode="decimal" style="width:96px; text-align:right"></span></div></div>
     <div id="tarHphc" class="rl" hidden>
@@ -405,14 +414,14 @@
     </div>
     <div class="rl">
       <div><span data-en="Charger losses (%)">Pertes du chargeur (%)</span><span><input id="tLoss" inputmode="decimal" style="width:96px; text-align:right"></span></div>
-      <div><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><span><input id="tCap" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+      <div><span style="display:inline-flex; align-items:center; gap:6px"><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><button class="ib nv" type="button" data-tip="tipTarDef" aria-label="Info">i</button></span><span><input id="tCap" inputmode="decimal" style="width:96px; text-align:right"></span></div>
     </div>
-    <div class="sub" data-en="Defaults: regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut : tarif réglementé TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
-    <button id="bTarSave" class="sec" data-en="Save">Enregistrer</button><div id="tarMsg" class="sub"></div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div>
-    <div class="sub" data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
+    <div id="tipTarDef" class="tipb" hidden data-en="Defaults: regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut : tarif réglementé TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
+    <button id="bTarSave" class="sec" data-en="Save">Enregistrer</button></div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div><button class="ib nv" type="button" data-tip="tipCap" aria-label="Info">i</button></div>
+    <div id="tipCap" class="tipb" hidden data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="capOn" type="checkbox" style="width:auto"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
-    <div class="row"><button id="bCapExp" class="sec" data-en="Export (CSV)">Exporter (CSV)</button><button id="bCapClr" class="sec" data-en="Clear">Effacer</button></div><div id="capErr" class="sub"></div></div>
+    <div class="row"><button id="bCapExp" class="sec" data-en="Export (CSV)">Exporter (CSV)</button><button id="bCapClr" class="sec" data-en="Clear">Effacer</button></div></div>
   <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row" style="margin:8px 0"><button id="bLog" class="sec" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
 </section>
 </div>
@@ -432,7 +441,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.34';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.35';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -473,7 +482,7 @@ function applyTheme() {
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
   ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'dashCard', 'zonesCard', 'limVerbCard', 'routeRain']],
-  ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['segDz']],
+  ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
@@ -536,6 +545,7 @@ function dist(m) {                                   // distances : m/km ou ft/m
   if (MPH) { const mi = m / 1609.344; return mi >= 0.1 ? nf(mi, 1) + ' mi' : Math.round(m * 3.28084) + ' ft'; }
   return m >= 1000 ? nf(m / 1000, 1) + ' km' : m + ' m';
 }
+const kmRound = (km) => (MPH ? Math.round(km / 1.609344) + ' mi' : Math.round(km) + ' km');
 const odo = km => MPH ? nf(Math.round(km / 1.609344)) + ' mi' : nf(Math.round(km)) + ' km';
 
 const MAN_FR = ['Indéfini','Tout droit','Demi-tour à droite','Demi-tour à gauche','Voie de droite','Légèrement à droite','À droite','Fortement à droite',
@@ -593,13 +603,13 @@ if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW
 const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
   maps: '11.150.0101', setupOk: 8, setupTotal: 9, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupMissing: ['Accès aux données d\u2019utilisation'] };
-const demoHist = [{ label: '1 place de la Bourse, 33000 Bordeaux', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
-  { label: 'Dune du Pilat, 33115 La Teste-de-Buch', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
+const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
+  { label: 'Plage de test, 00000 Bourg-exemple', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
 async function demoApi(path, form) {
   await new Promise(r => setTimeout(r, 300));
   if (path === '/api/state') return demo;
   if (path === '/api/log') return ['Mode démo : aucun relais'];
-  if (path === '/api/geocode') return [1, 2, 3].map(i => ({ label: `${form.q} (${tr('résultat', 'result')} ${i}), 33000 Bordeaux`, lat: 44.84 + i / 100, lon: -0.57 }));
+  if (path === '/api/geocode') return { source: 'Google', nearKm: form.wide === '1' ? 0 : 100, items: [2, 6, 51].map((km, i) => ({ label: `${form.q} (${tr('résultat', 'result')} ${i + 1}), 00000 Ville-exemple`, lat: 44.84 + i / 100, lon: -0.57, km })) };
   if (path === '/api/navigate') { demo.navActive = false; demo.navWaiting = true;
     const k = demoHist.findIndex(h => h.label === form.label); if (k >= 0) demoHist.splice(k, 1);
     demoHist.unshift({ label: form.label, lat: +form.lat, lon: +form.lon, t: Date.now() }); demoHist.length = Math.min(demoHist.length, 10); if (Q.get('fail') === 'maps') { const e = new Error('Google Maps introuvable sur l’Android'); e.http = 500; e.stage = 'maps'; throw e; } setTimeout(() => Object.assign(demo, { navActive: true, navEtaMin: 24, navDestM: 18300, navSource: 'Google Maps', navManeuver: 6, navDistM: 250, navNext: 'Rue des Lilas', navDestLabel: form.label,
@@ -640,19 +650,17 @@ function waitMsg(sec) { sec = +sec || 1; return sec >= 120 ? tr(`Trop d’essais
   : tr(`Trop d’essais : réessayer dans ${sec} s.`, `Too many attempts: try again in ${sec} s.`); }
 $('bPin').onclick = async () => {
   const code = $('pinIn').value.trim(); if (!code) return;
-  $('bPin').disabled = true; $('pinErr').textContent = '';
+  $('bPin').disabled = true;
   try {
     const r = await fetch('/api/pair', { method: 'POST', headers: { 'X-Pin': code } });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.token) {
       token = j.token; store.set('relayToken', token); $('pinIn').value = '';
-      $('gate').hidden = true; $('home').hidden = false; poll(); loadHist();
-    } else if (r.status === 409) $('pinErr').textContent = tr('Le relais est déjà associé à un autre téléphone. Pour changer : Réglages de l’Android relais → Téléphone associé → Dissocier.',
-      'The relay is already paired with another phone. To change: relay Android Settings → Paired phone → Unpair.');
-    else if (r.status === 429) $('pinErr').textContent = waitMsg(j.retry);
-    else if (r.status === 403) $('pinErr').textContent = tr('Adresse non reconnue par le relais.', 'Address not recognised by the relay.');
-    else $('pinErr').textContent = tr('Code incorrect.', 'Wrong code.');
-  } catch (e) { $('pinErr').textContent = tr('Relais injoignable.', 'Relay unreachable.'); }
+      $('gate').hidden = true; $('home').hidden = false; notify(tr('Téléphone associé au relais.', 'Phone paired with the relay.'), 'ok'); poll(); loadHist();
+    } else if (r.status === 429) notify(waitMsg(j.retry), 'err');
+    else if (r.status === 403) notify(tr('Adresse non reconnue par le relais.', 'Address not recognised by the relay.'), 'err');
+    else notify(tr('Code incorrect.', 'Wrong code.'), 'err');
+  } catch (e) { notify(tr('Relais injoignable.', 'Relay unreachable.'), 'err'); }
   $('bPin').disabled = false;
 };
 
@@ -1136,7 +1144,6 @@ async function routeShow(c, again) {
   const info = $('routeInfo');
   const to = [+c.lat, +c.lon];
   info.hidden = false;
-  $('rainInfo').hidden = true;
   info.textContent = again ? tr('Recalcul…', 'Recalculating…') : tr('Calcul du tracé…', 'Computing the route…');
   const from = await routeFrom();
   if (seq !== routeSeq || chosen !== c) {
@@ -1225,18 +1232,19 @@ function rainEnd(loc, now) {
 function rainText(locs, pp, now) {
   const here = rainSlot(locs.at(0), now);
   if (here === null) {
-    return tr('Météo indisponible', 'Weather unavailable');
+    return [tr('Météo indisponible', 'Weather unavailable'), 'info'];
   }
   if (here.v > 0) {
-    return rainEnd(locs.at(0), now);
+    return [rainEnd(locs.at(0), now), 'warn'];
   }
   const slots = pp.slice(1).map((x, k) => ({ s: rainSlot(locs.at(k + 1), x.t), f: x.f }));
   const wet = slots.find((x) => x.s && x.s.v > 0);
   if (wet) {
-    return tr(`Pluie prévue vers ${clock(wet.s.t)}, ${rainWhere(wet.f)}`, `Rain expected around ${clock(wet.s.t)}, ${rainWhere(wet.f)}`);
+    return [tr(`Pluie prévue vers ${clock(wet.s.t)}, ${rainWhere(wet.f)}`, `Rain expected around ${clock(wet.s.t)}, ${rainWhere(wet.f)}`), 'warn'];
   }
-  return slots.some((x) => !x.s) ? tr('Pas de pluie prévue dans les 6 h', 'No rain expected within 6 h')
+  const txt = slots.some((x) => !x.s) ? tr('Pas de pluie prévue dans les 6 h', 'No rain expected within 6 h')
     : tr('Pas de pluie prévue avant l’arrivée', 'No rain expected before arrival');
+  return [txt, 'info'];
 }
 // démo : pluie au départ jusqu'à dans 30 min environ
 function demoRain(pp, now) {
@@ -1263,24 +1271,21 @@ async function rainFetch(pp, now) {
     }
   }
 }
+// pluie sur le trajet (0.9.35) : en bandeau, avertissement s'il pleut ou s'il risque de pleuvoir
 async function rainShow(rt, c, seq) {
-  const box = $('rainInfo');
   if (!S || S.routeRain === false || !rt.pts || rt.pts.length < 2) {
-    box.hidden = true;
     return;
   }
   const now = Date.now() / 1000;
   const pp = rainPoints(rt, now);
-  box.hidden = false;
-  box.textContent = tr('Météo…', 'Weather…');
-  let txt;
+  let res;
   try {
-    txt = rainText(await rainFetch(pp, now), pp, now);
+    res = rainText(await rainFetch(pp, now), pp, now);
   } catch (e) {
-    txt = tr('Météo indisponible', 'Weather unavailable');
+    res = [tr('Météo indisponible', 'Weather unavailable'), 'info'];
   }
   if (seq === routeSeq && chosen === c) {
-    box.textContent = txt;
+    notify(res[0], res[1]);
   }
 }
 // case Admin → Moto (0.9.28) : remise en place si le relais ne répond pas
@@ -1290,6 +1295,7 @@ $('routeRain').onchange = async () => {
     await api('/api/setting', { routeRain: on ? '1' : '0' });
   } catch (e) {
     $('routeRain').checked = !on;
+    failNote(e);
   }
 };
 // ---------- Interrupteurs et bulles « i » (0.9.34) ----------
@@ -1308,6 +1314,70 @@ document.addEventListener('click', (e) => {
     t.hidden = !t.hidden;
   }
 });
+// ---------- Bandeau de retour (0.9.35) : un seul à la fois ----------
+// info et ok : 4 s ; warn et err : jusqu'à ✕ ou l'action suivante
+const BAN_ICO = new Map([['info', 'i'], ['ok', '✓'], ['warn', '!'], ['err', '✕']]);
+let banTimer = 0;
+function notify(text, tone) {
+  const t = BAN_ICO.has(tone) ? tone : 'info';
+  const b = $('ban');
+  clearTimeout(banTimer);
+  b.className = 'ban ' + t;
+  b.dataset.tone = t;
+  $('banIco').textContent = BAN_ICO.get(t);
+  $('banTxt').textContent = text;
+  b.hidden = false;
+  if (t === 'info' || t === 'ok') {
+    banTimer = setTimeout(notifyClear, 4000);
+  }
+}
+function notifyClear() {
+  clearTimeout(banTimer);
+  $('ban').hidden = true;
+}
+$('banX').onclick = notifyClear;
+// ton d'un message texte du relais : échec ou refus → erreur, sinon réussite
+function msgTone(m) {
+  return /^(échec|fichier refusé|failed|file refused)/i.test(String(m || '')) ? 'err' : 'ok';
+}
+// second appui dans les 5 s à la place de confirm(), que la vue web de l'appli relais n'affiche pas
+function secondTap(b, ask) {
+  if (b.dataset.armed) {
+    clearTimeout(Number(b.dataset.armed));
+    disarm(b);
+    return true;
+  }
+  b.dataset.label = b.textContent;
+  b.textContent = ask;
+  b.classList.add('arm');
+  b.dataset.armed = String(setTimeout(() => disarm(b), 5000));
+  return false;
+}
+function disarm(b) {
+  if (b.dataset.label !== undefined) {
+    b.textContent = b.dataset.label;
+  }
+  delete b.dataset.armed;
+  delete b.dataset.label;
+  b.classList.remove('arm');
+}
+// action ou réglage refusé : bandeau d'erreur (sauf code demandé, la page du code s'affiche)
+function failNote(e) {
+  if (e && e.message !== 'code') {
+    notify(tr('Non enregistré : ', 'Not saved: ') + (e.http ? e.message : tr('relais injoignable', 'relay unreachable')), 'err');
+  }
+}
+// action suivante : un appui sur un bouton ou un champ en dehors du bandeau retire warn et err
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = $('ban');
+    if (!b.hidden && !e.target.closest('#ban') && e.target.closest('button, input, select, a')) {
+      notifyClear();
+    }
+  },
+  true,
+);
 // ---------- Limites de vitesse hors ligne (0.9.33) : zones téléchargées par le relais ----------
 let zonesTimer = null;
 function zoneDate(t) {
@@ -1335,9 +1405,11 @@ function zoneBtn(label, title, fn) {
 async function zoneAct(path, form) {
   try {
     const r = await api(path, form);
-    $('zoneMsg').textContent = r.msg || '';
+    if (r.msg) {
+      notify(r.msg, 'info');
+    }
   } catch (e) {
-    $('zoneMsg').textContent = tr('Relais injoignable', 'Relay unreachable');
+    notify(tr('Relais injoignable', 'Relay unreachable'), 'err');
   }
   loadZones();
 }
@@ -1409,19 +1481,19 @@ function zonePickShow(p) {
   box.hidden = false;
 }
 $('bZoneNear').onclick = async () => {
-  $('zoneMsg').textContent = tr('Recherche des zones…', 'Looking for zones…');
+  notify(tr('Recherche des zones…', 'Looking for zones…'), 'info');
   if (DEMO) {
     zonePickShow({ here: 'FR-33', region: 'Nouvelle-Aquitaine', items: [{ code: 'FR-33', name: 'Gironde', have: true }, { code: 'FR-40', name: 'Landes', have: false }] });
-    $('zoneMsg').textContent = '';
+    notifyClear();
     return;
   }
   const p = await phonePos();
   try {
     const r = await api('/api/zones/near', p ? { lat: p[0].toFixed(5), lon: p[1].toFixed(5) } : { lat: '', lon: '' }, 70000);
     zonePickShow(r);
-    $('zoneMsg').textContent = '';
+    notifyClear();
   } catch (e) {
-    $('zoneMsg').textContent = String(e.message || e);
+    notify(String(e.message || e), 'err');
   }
 };
 // cases « Éviter… » : nouveau tracé 1 s après le dernier changement
@@ -1435,7 +1507,8 @@ function routeSoon() {
   routeTimer = setTimeout(() => routeShow(c, true), 1000);
 }
 function choose(c) {
-  chosen = c; $('cands').innerHTML = ''; $('navMsg').textContent = ''; $('check').hidden = true;
+  searchWide = false; $('srchLine').textContent = '';
+  chosen = c; $('cands').innerHTML = ''; $('check').hidden = true;
   $('confirmTxt').textContent = c.label; confirmShow(true);
   drawMap([[+c.lat, +c.lon]], null);
   routeShow(c, false);
@@ -1466,23 +1539,86 @@ function checkNav(s) {                         // 4 · première notification de
   $('checkTxt').textContent = `${s.navEtaMin} min · ${dist(s.navDestM)} · ${tr('arrivée vers', 'arriving around')} ${hhmm(s.navEtaMin)}`;
   $('checkSub').textContent = tr('À comparer avec l’itinéraire vu sur ce téléphone. Première indication : ', 'Compare with the route seen on this phone. First instruction: ')
     + man(s.navManeuver) + ' ' + tr('dans', 'in') + ' ' + dist(s.navDistM) + (s.navNext ? ' · ' + s.navNext : '') + '.';
-  $('check').hidden = false; $('navMsg').textContent = ''; navSeen = true;
+  $('check').hidden = false; navSeen = true;
 }
-$('fAddr').onsubmit = async ev => {
-  ev.preventDefault();
-  const q = $('addr').value.trim(); if (q.length < 3) { $('navMsg').textContent = tr('Saisis une adresse plus précise.', 'Enter a more precise address.'); return; }
-  $('navMsg').textContent = tr('Recherche…', 'Searching…'); $('cands').innerHTML = ''; confirmShow(false);
-  if (!waitNav) { $('check').hidden = true; navSeen = false; }
+// Recherche d'adresse (0.9.35) : à moins de 100 km, puis sans limite à la relance (même bouton)
+let searchWide = false;
+function searchLine(r) {
+  const n = r.items.length;
+  const what = n + ' ' + (n > 1 ? tr('adresses', 'addresses') : tr('adresse', 'address'));
+  const where = r.nearKm ? tr('à moins de ', 'within ') + kmRound(r.nearKm) : tr('sans limite de distance', 'no distance limit');
+  return what + ' ' + where + ' · ' + r.source;
+}
+function candButton(c) {
+  const b = document.createElement('button');
+  b.className = 'cand km nv';
+  const l = document.createElement('span');
+  l.textContent = c.label;
+  b.append(l);
+  if (c.km >= 0) {
+    const d = document.createElement('span');
+    d.className = 'd';
+    d.textContent = (EN ? '' : 'à ') + kmRound(c.km);
+    b.append(d);
+  }
+  b.onclick = () => choose(c);
+  return b;
+}
+function searchShow(r) {
+  $('srchLine').textContent = r.items.length ? searchLine(r) : '';
+  r.items.forEach((c) => $('cands').append(candButton(c)));
+  if (r.items.length) {
+    return;
+  }
+  if (r.nearKm) {
+    searchWide = true;
+    notify(tr('Rien à moins de 100 km. Ajoutez le code postal (et le pays si besoin), puis relancez la recherche.',
+      'Nothing within 100 km. Add the postcode (and the country if needed), then search again.'), 'warn');
+  } else {
+    notify(tr('Aucune adresse trouvée (', 'No address found (') + r.source + ').', 'warn');
+  }
+}
+async function searchRun(q) {
+  const wide = searchWide;
+  if (offline) {
+    return geocodeOsm(q, wide);
+  }
   try {
-    let list;
-    try { if (offline) throw new Error('offline'); list = await api('/api/geocode', { q }); }
-    catch (e) { if (e.http) throw e; list = await geocodeOsm(q); }   // relais injoignable : recherche OpenStreetMap par la connexion de l'iPhone
-    $('navMsg').textContent = list.length ? tr('Choisis la bonne adresse :', 'Pick the right address:') : tr('Aucun résultat.', 'No results.');
-    list.forEach(c => { const b = document.createElement('button'); b.className = 'cand nv'; b.textContent = c.label;
-      b.onclick = () => choose(c);
-      $('cands').append(b); });
-  } catch (e) { $('navMsg').textContent = e.message; }
+    return await api('/api/geocode', { q, wide: wide ? '1' : '0' }, 20000);
+  } catch (e) {
+    if (e.http) {
+      throw e;
+    }
+    return geocodeOsm(q, wide); // relais injoignable : OpenStreetMap par la connexion de l'iPhone
+  }
+}
+$('fAddr').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const q = $('addr').value.trim();
+  if (q.length < 3) {
+    notify(tr('Saisissez une adresse plus précise.', 'Enter a more precise address.'), 'warn');
+    return;
+  }
+  $('cands').innerHTML = '';
+  confirmShow(false);
+  if (!waitNav) {
+    $('check').hidden = true;
+    navSeen = false;
+  }
+  $('srchLine').textContent = searchWide ? tr('Recherche sans limite de distance…', 'Searching with no distance limit…') : tr('Recherche autour de vous…', 'Searching around you…');
+  try {
+    searchShow(await searchRun(q));
+  } catch (e) {
+    $('srchLine').textContent = '';
+    notify(e.message, 'err');
+  }
 };
+$('addr').addEventListener('input', () => {
+  if (!$('addr').value.trim()) {
+    searchWide = false;
+    $('srchLine').textContent = '';
+  }
+});
 // ---------- Historique des destinations (stocké sur le relais) ----------
 function histDate(t) {
   const d = new Date(t), today = new Date();
@@ -1500,7 +1636,7 @@ function histShow(list) {
     b.onclick = () => { $('cands').innerHTML = ''; choose({ label: h.label, lat: h.lat, lon: h.lon }); };
     const x = document.createElement('button'); x.className = 'sec'; x.textContent = '✕'; x.setAttribute('aria-label', tr('Effacer', 'Delete'));
     x.style.cssText = 'flex:0 0 44px; padding:0; min-height:44px';
-    x.onclick = async () => { try { await api('/api/history/delete', { i: String(i) }); } catch (e) {} loadHist(); };
+    x.onclick = async () => { try { await api('/api/history/delete', { i: String(i) }); } catch (e) { failNote(e); } loadHist(); };
     row.append(b, x); $('histList').append(row);
   });
 }
@@ -1531,18 +1667,17 @@ $('bCancel').onclick = () => { chosen = null; confirmShow(false); };
 const PEND_MS = 15 * 60000;
 function pending() { try { const p = JSON.parse(store.get('pendNav', 'null')); return p && Date.now() - p.t < PEND_MS ? p : null; } catch (e) { return null; } }
 function pendAbandoned() { try { const p = JSON.parse(store.get('pendNav', 'null')); return p && Date.now() - p.t >= PEND_MS ? p : null; } catch (e) { return null; } }
-let pendSending = false, pendGone = 0;
+let pendSending = false;
 function showPend() {
   const p = pending(), gone = pendAbandoned();
-  if (gone) { store.set('pendNav', 'null'); pendGone = Date.now(); $('bPendCancel').hidden = true;
+  if (gone) { store.set('pendNav', 'null'); $('bPendCancel').hidden = true;
+    notify(tr('Envoi abandonné : relais non joint en 15 min.', 'Send dropped: relay not reached within 15 min.'), 'warn');
     if (!$('check').hidden) setSteps(['ok', 'ko', '', ''], tr('Envoi abandonné : relais non joint en 15 min', 'Send dropped: relay not reached within 15 min')); }
   const b = $('pendBan');
   if (p) {
     const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
     b.innerHTML = `<span>${tr('Envoi en attente vers ', 'Pending send to ')}${esc(p.label)}</span><span class="sub">${tr('relais hors de portée · encore ', 'relay out of reach · ')}${left} min${EN ? ' left' : ''}</span>`;
     b.hidden = false;
-  } else if (pendGone && Date.now() - pendGone < 60000) {
-    b.innerHTML = `<span>${tr('Envoi abandonné', 'Send dropped')}</span><span class="sub">${tr('relais non joint en 15 min', 'relay not reached within 15 min')}</span>`; b.hidden = false;
   } else b.hidden = true;
   updPills();
 }
@@ -1553,7 +1688,7 @@ function holdPending(c) {
   store.set('pendNav', JSON.stringify({ lat: c.lat, lon: c.lon, label: c.label, avT: c.avT != null ? c.avT : $('avT').checked, avH: c.avH != null ? c.avH : $('avH').checked, t: c.t || Date.now() }));
   setSteps(['wait', '', '', '']);
   $('checkTxt').textContent = tr('Relais hors de portée : envoi en attente', 'Relay out of reach: send pending');
-  $('checkSub').textContent = tr('La destination part toute seule dès que le relais répond, pendant 15 min. Garde cette page ouverte (iOS ne la fait pas tourner en arrière-plan).',
+  $('checkSub').textContent = tr('La destination part toute seule dès que le relais répond, pendant 15 min. Gardez cette page ouverte (iOS ne la fait pas tourner en arrière-plan).',
                                  'The destination is sent as soon as the relay answers, for 15 min. Keep this page open (iOS does not run it in the background).');
   $('bPendCancel').hidden = false; showPend();
 }
@@ -1567,14 +1702,46 @@ async function sendPending() {
     await startNav(p, true);
   } catch (e) {} finally { pendSending = false; }
 }
-async function geocodeOsm(q) {
-  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=fr&accept-language=' + (EN ? 'en' : 'fr') + '&q=' + encodeURIComponent(q));
-  if (!r.ok) throw new Error(tr('Recherche OpenStreetMap indisponible', 'OpenStreetMap search unavailable'));
-  return (await r.json()).map(x => ({ label: x.display_name, lat: (+x.lat).toFixed(6), lon: (+x.lon).toFixed(6) }));
+// Relais hors de portée : Nominatim depuis l'iPhone, autour de sa position (8 s au plus)
+async function geocodeOsm(q, wide) {
+  const pos = wide || DEMO ? null : await phonePos();
+  const km = pos ? 100 : 0;
+  let url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&accept-language=' + (EN ? 'en' : 'fr') + '&q=' + encodeURIComponent(q);
+  if (pos) {
+    const dLat = km / 110.574;
+    const dLon = km / (111.32 * Math.max(0.01, Math.cos((pos[0] * Math.PI) / 180)));
+    url += '&viewbox=' + [pos[1] - dLon, pos[0] + dLat, pos[1] + dLon, pos[0] - dLat].map((v) => v.toFixed(5)).join(',') + '&bounded=1';
+  }
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 8000);
+  let r;
+  try {
+    r = await fetch(url, { signal: ctl.signal });
+  } catch (e) {
+    throw new Error(tr('OpenStreetMap ne répond pas (8 s)', 'OpenStreetMap not answering (8 s)'), { cause: e });
+  } finally {
+    clearTimeout(t);
+  }
+  if (!r.ok) {
+    throw new Error(tr('Recherche OpenStreetMap indisponible', 'OpenStreetMap search unavailable'));
+  }
+  return placesNear(await r.json(), pos, km);
+}
+// Distance, filtre au rayon et tri (même calcul que le relais)
+function placesNear(raw, pos, km) {
+  let items = raw.map((x) => ({ label: x.display_name, lat: (+x.lat).toFixed(6), lon: (+x.lon).toFixed(6), km: -1 }));
+  if (pos) {
+    const k = Math.cos((pos[0] * Math.PI) / 180) * 111.32;
+    items.forEach((c) => {
+      c.km = Math.round(Math.hypot((c.lon - pos[1]) * k, (c.lat - pos[0]) * 110.54));
+    });
+    items = items.filter((c) => c.km <= km).sort((a, b) => a.km - b.km);
+  }
+  return { source: 'OpenStreetMap', nearKm: km, items: items.slice(0, 5) };
 }
 $('bGo').onclick = () => { if (chosen) startNav(chosen, false); };
 async function startNav(dest, fromPending) {
-  confirmShow(false); $('check').hidden = false; $('stopMsg').hidden = true; navSeen = false;
+  confirmShow(false); $('check').hidden = false; navSeen = false;
   $('checkTxt').textContent = ''; $('checkSub').textContent = '';
   if (offline && !fromPending) { holdPending(dest); return; }
   mapsRetried = false; setSteps(['ok', 'wait', '', '']);
@@ -1593,8 +1760,8 @@ async function startNav(dest, fromPending) {
     setSteps(e.stage === 'maps' ? ['ok', 'ok', 'ko', ''] : ['ok', 'ko', '', ''], e.message);
   }
 }
-$('avT').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) {} };
-$('avH').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) {} };
+$('avT').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
+$('avH').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
 // journal détaillé de la limite (0.9.27) : case remise en place si le relais ne répond pas
 $('limVerb').onchange = async () => {
   const on = $('limVerb').checked;
@@ -1602,9 +1769,10 @@ $('limVerb').onchange = async () => {
     await api('/api/setting', { limVerbose: on ? '1' : '0' });
   } catch (e) {
     $('limVerb').checked = !on;
+    failNote(e);
   }
 };
-$('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) {} };
+$('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
 // vitesse GPS sur le tableau de bord (0.9.31) : remise en place si le relais ne répond pas
 $('speedDash').onchange = async () => {
   const on = $('speedDash').checked;
@@ -1612,23 +1780,20 @@ $('speedDash').onchange = async () => {
     await api('/api/setting', { speedOnDash: on ? '1' : '0' });
   } catch (e) {
     $('speedDash').checked = !on;
+    failNote(e);
   }
 };
 // Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
 $('bNavStop').onclick = async () => {
-  // confirmation dans le bouton (confirm() n'est pas affiché par la vue web de l'appli) : 2e appui dans les 5 s
-  const bt = $('bNavStop');
-  if (!bt.dataset.armed) { bt.dataset.armed = '1'; bt.textContent = tr('Confirmer l’arrêt ?', 'Confirm stop?'); bt.style.borderColor = 'var(--err)'; bt.style.color = 'var(--err)';
-    setTimeout(() => { delete bt.dataset.armed; bt.textContent = tr('Arrêter le guidage', 'Stop guidance'); bt.style.borderColor = ''; bt.style.color = ''; }, 5000); return; }
-  delete bt.dataset.armed; bt.textContent = tr('Arrêter le guidage', 'Stop guidance'); bt.style.borderColor = ''; bt.style.color = '';
-  const m = $('stopMsg'); m.hidden = false; m.style.color = ''; m.textContent = tr('Arrêt en cours…', 'Stopping…');
+  if (!secondTap($('bNavStop'), tr('Confirmer l’arrêt ?', 'Confirm stop?'))) return;
+  notify(tr('Arrêt en cours…', 'Stopping…'), 'info');
   $('bNavStop').disabled = true; waitNav = 0; clearTimeout(waitTimer); $('check').hidden = true;
   try {
     const r = await api('/api/nav/stop', {});
-    if (r.result === 'stopped') { m.style.color = 'var(--ok)'; m.textContent = tr('Guidage arrêté ✓', 'Guidance stopped ✓'); }
-    else { m.style.color = 'var(--err)'; m.textContent = tr('Affichage arrêté, mais Google Maps continue sur le relais', 'Display stopped, but Google Maps keeps guiding on the relay')
-      + (r.action === 'no_button' ? tr(' (bouton « Quitter » introuvable)', ' (“Exit” button not found)') : r.action === 'no_listener' ? tr(' (accès aux notifications inactif)', ' (notification access off)') : '') + '.'; }
-  } catch (e) { m.style.color = 'var(--err)'; m.textContent = e.http ? e.message : tr('Relais injoignable (Wi-Fi ?)', 'Relay unreachable (Wi-Fi?)'); }
+    if (r.result === 'stopped') { notify(tr('Guidage arrêté', 'Guidance stopped'), 'ok'); }
+    else { notify(tr('Affichage arrêté, mais Google Maps continue sur le relais', 'Display stopped, but Google Maps keeps guiding on the relay')
+      + (r.action === 'no_button' ? tr(' (bouton « Quitter » introuvable)', ' (“Exit” button not found)') : r.action === 'no_listener' ? tr(' (accès aux notifications inactif)', ' (notification access off)') : '') + '.', 'err'); }
+  } catch (e) { notify(e.http ? e.message : tr('Relais injoignable (Wi-Fi ?)', 'Relay unreachable (Wi-Fi?)'), 'err'); }
   $('bNavStop').disabled = false; poll();
 };
 
@@ -1653,7 +1818,7 @@ $('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
 showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
-$('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) {} poll(); };
+$('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) { failNote(e); } poll(); };
 $('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); loadBk(); };
 // Code d'accès à l'appli du relais : HMAC-SHA256(jeton, « zgr-app-lock »), 6 chiffres (même calcul sur le relais)
 async function showLockCode() {
@@ -1672,8 +1837,8 @@ $('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = fal
   const p = pending(); if (p && $('check').hidden) { $('check').hidden = false; holdPending(p); } };
 $('bNavBack').onclick = () => { $('navScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
 $('bBack').onclick = () => { $('admin').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
-$('bRelease').onclick = async () => { try { await api('/api/release', {}); } catch (e) {} poll(); };
-$('bResume').onclick = async () => { try { await api('/api/resume', {}); } catch (e) {} poll(); };
+$('bRelease').onclick = async () => { try { await api('/api/release', {}); } catch (e) { failNote(e); } poll(); };
+$('bResume').onclick = async () => { try { await api('/api/resume', {}); } catch (e) { failNote(e); } poll(); };
 if (INAPP) { $('bLogExp').textContent = tr('Partager : ⚙ → Journal', 'Share: ⚙ → Log'); delete $('bLogExp').dataset.en; }
 $('bLogExp').onclick = async () => {
   if (INAPP) return;
@@ -1703,7 +1868,7 @@ let jrnSyncing = false;
 async function syncJrn(ver) {
   if (DEMO || jrnSyncing || ver == null || store.get('jrnVer', '') === String(ver)) return;
   jrnSyncing = true;
-  try { saveJrn(await api('/api/journal'), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) {} finally { jrnSyncing = false; }
+  try { saveJrn(await api('/api/journal'), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
 }
 async function loadJrn() {
   try { saveJrn(await api('/api/journal'), S && S.jrnVer); $('jrnCopy').hidden = true; }
@@ -1769,8 +1934,12 @@ $('bJrnExp').onclick = () => {
   shareCsv(csv, (jrnTab === 'trips' ? 'trajets-' : 'charges-') + new Date().toISOString().slice(0, 10) + '.csv', jrnTab === 'trips' ? tr('Journal des trajets', 'Trip log') : tr('Journal des charges', 'Charge log'));
 };
 $('bJrnClr').onclick = async () => {
-  if (!confirm(jrnTab === 'trips' ? tr('Effacer tout le journal des trajets ? La portée estimée repartira de zéro.', 'Clear the whole trip log? The range estimate will start from scratch.') : tr('Effacer tout le journal des charges ?', 'Clear the whole charge log?'))) return;
-  try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); poll(); } catch (e) {}
+  if (!secondTap($('bJrnClr'), tr('Confirmer ?', 'Confirm?'))) {
+    notify(jrnTab === 'trips' ? tr('Appuyez encore pour effacer tout le journal des trajets. La portée estimée repartira de zéro.', 'Tap again to clear the whole trip log. The range estimate will start from scratch.')
+      : tr('Appuyez encore pour effacer tout le journal des charges.', 'Tap again to clear the whole charge log.'), 'warn');
+    return;
+  }
+  try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); notify(tr('Journal effacé.', 'Log cleared.'), 'ok'); poll(); } catch (e) { failNote(e); }
 };
 // ---------- Pastilles de l'accueil : un message court par pastille ----------
 // rouge = bloquant, orange = à surveiller, vert = en cours ; avec lien : ouvre la bonne partie de l'appli ; sans lien : chevron + bulle de détail
@@ -1800,11 +1969,11 @@ async function loadBk() {
   catch (e) { $('bkSt').textContent = tr('Relais hors de portée.', 'Relay out of reach.'); }
 }
 $('bkCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('bkPw').textContent); $('bkMsg').textContent = tr('Mot de passe copié.', 'Password copied.'); }
-  catch (e) { $('bkMsg').textContent = tr('Copie refusée : sélectionne le mot de passe à la main.', 'Copy refused: select the password by hand.'); }
+  try { await navigator.clipboard.writeText($('bkPw').textContent); notify(tr('Mot de passe copié.', 'Password copied.'), 'ok'); }
+  catch (e) { notify(tr('Copie refusée : sélectionnez le mot de passe à la main.', 'Copy refused: select the password by hand.'), 'warn'); }
 };
 $('bkGet').onclick = async () => {
-  $('bkMsg').textContent = tr('Préparation…', 'Preparing…');
+  notify(tr('Préparation…', 'Preparing…'), 'info');
   try {
     let blob;
     if (DEMO) blob = new Blob(['ZGRB1 démo'], { type: 'application/octet-stream' });
@@ -1816,9 +1985,9 @@ $('bkGet').onclick = async () => {
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const name = `zgr-sauvegarde-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.zgrb`;
     const file = new File([blob], name, { type: 'application/octet-stream' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('bkMsg').textContent = ''; }
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('bkMsg').textContent = tr('Fichier téléchargé.', 'File downloaded.'); }
-  } catch (e) { $('bkMsg').textContent = e.name === 'AbortError' ? '' : tr('Récupération impossible : ', 'Could not get it: ') + e.message; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); notifyClear(); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); notify(tr('Fichier téléchargé.', 'File downloaded.'), 'ok'); }
+  } catch (e) { if (e.name === 'AbortError') notifyClear(); else notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
 };
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function updPills() {
@@ -1828,7 +1997,6 @@ function updPills() {
   const p = typeof pending === 'function' ? pending() : null;
   if (p) { const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
     L.push({ id: 'pend', c: 'o', ic: 'wait', t: tr('Envoi en attente · ', 'Pending send · ') + left + ' min', go: () => $('bNavScr').click() }); }
-  else if (!$('pendBan').hidden) L.push({ id: 'gone', c: 'r', ic: 'x', t: tr('Envoi abandonné', 'Send dropped'), detail: tr('Le relais n’a pas répondu dans les 15 min : la destination n’a pas été envoyée.', 'The relay did not answer within 15 min: the destination was not sent.') });
   if (!$('navBan').hidden && S) {
     const eta = S.navEtaMin > 0 ? new Date(Date.now() + S.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
     L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
@@ -1869,26 +2037,25 @@ async function loadTar() {
 }
 document.querySelectorAll('#segTar button').forEach(b => b.onclick = () => { tarMode = b.dataset.v; document.querySelectorAll('#segTar button').forEach(x => x.classList.toggle('on', x === b)); $('tarBase').hidden = tarMode !== 'base'; $('tarHphc').hidden = tarMode !== 'hphc'; });
 $('bTarSave').onclick = async () => {
-  $('tarMsg').textContent = '';
   const f = { mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
-  if (DEMO) { $('tarMsg').textContent = tr('Démo : non enregistré.', 'Demo: not saved.'); return; }
-  try { showTar(await api('/api/tariff', f)); $('tarMsg').textContent = tr('Enregistré. S’applique aux prochaines charges.', 'Saved. Applies to the next charges.'); }
-  catch (e) { $('tarMsg').textContent = e.message; }
+  if (DEMO) { notify(tr('Démo : non enregistré.', 'Demo: not saved.'), 'info'); return; }
+  try { showTar(await api('/api/tariff', f)); notify(tr('Enregistré. S’applique aux prochaines charges.', 'Saved. Applies to the next charges.'), 'ok'); }
+  catch (e) { notify(e.message, 'err'); }
 };
 // ---------- Capture des octets inconnus ----------
-$('capOn').onchange = async () => { try { await api('/api/setting', { capture: $('capOn').checked ? '1' : '0' }); } catch (e) {} poll(); };
-$('bCapExp').onclick = async () => { $('capErr').textContent = '';
-  if (DEMO) { $('capErr').textContent = tr('Démo : rien à exporter.', 'Demo: nothing to export.'); return; }
+$('capOn').onchange = async () => { try { await api('/api/setting', { capture: $('capOn').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
+$('bCapExp').onclick = async () => {
+  if (DEMO) { notify(tr('Démo : rien à exporter.', 'Demo: nothing to export.'), 'info'); return; }
   try { const r = await fetch('/api/capture', { headers: authHeaders() }); if (!r.ok) throw new Error('HTTP ' + r.status);
     await shareCsv(await r.text(), 'octets-moto-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv', tr('Octets inconnus', 'Unknown bytes')); }
-  catch (e) { $('capErr').textContent = e.message; } };
-$('bCapClr').onclick = async () => { if (!confirm(tr('Effacer la capture ?', 'Clear the capture?'))) return; try { await api('/api/capture/clear', {}); } catch (e) {} poll(); };
+  catch (e) { notify(e.message, 'err'); } };
+$('bCapClr').onclick = async () => { if (!secondTap($('bCapClr'), tr('Confirmer ?', 'Confirm?'))) return; try { await api('/api/capture/clear', {}); notify(tr('Capture effacée.', 'Capture cleared.'), 'ok'); } catch (e) { failNote(e); } poll(); };
 $('bLog').onclick = async () => { try { $('log').textContent = (await api('/api/log')).reverse().join('\n'); } catch (e) { $('log').textContent = e.message; } };
 $('tMan').value = 6;
-$('bCapture').onclick = async () => { $('capMsg').textContent = '…';
-  try { const r = await api('/api/nav/capture', {}); $('capMsg').textContent = tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`); $('bLog').click(); }
-  catch (e) { $('capMsg').textContent = e.message; } };
-$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value }); } catch (e) {} poll(); };
+$('bCapture').onclick = async () => {
+  try { const r = await api('/api/nav/capture', {}); notify(tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`), 'ok'); $('bLog').click(); }
+  catch (e) { notify(e.message, 'err'); } };
+$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value }); } catch (e) { failNote(e); } poll(); };
 
 // ---------- Zones de danger ----------
 const DZ_CHOICES = [4000, 3000, 2000, 1000, 500, 250];
@@ -1896,16 +2063,12 @@ const lenTxt = m => m >= 1000 ? (m / 1000) + ' km' : m + ' m';
 for (let i = 0; i < 4; i++) {
   const sel = $('dzLen' + i);
   sel.innerHTML = DZ_CHOICES.map(v => `<option value="${v}">${lenTxt(v)}</option>`).join('');
-  sel.onchange = async () => { try { await api('/api/setting', { ['dzLen' + i]: sel.value }); } catch (e) {} poll(); };
+  sel.onchange = async () => { try { await api('/api/setting', { ['dzLen' + i]: sel.value }); } catch (e) { failNote(e); } poll(); };
 }
-['dzPn', 'dzHaz', 'dzCam'].forEach(k => { $(k).onchange = async () => { try { await api('/api/setting', { [k]: $(k).checked ? '1' : '0' }); } catch (e) {} poll(); }; });
-$('segDz').querySelectorAll('button').forEach(b => { b.onclick = async () => {
-  $('segDz').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  try { await api('/api/setting', { dzOn: b.dataset.v }); } catch (e) {} poll(); }; });
+['dzPn', 'dzHaz', 'dzCam'].forEach(k => { $(k).onchange = async () => { try { await api('/api/setting', { [k]: $(k).checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); }; });
+$('dzOn').onchange = async () => { try { await api('/api/setting', { dzOn: $('dzOn').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
 function renderDz(s) {
-  const on = s.dzOn !== false;
-  $('segDz').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === on));
-  ['dzPn', 'dzHaz', 'dzCam'].forEach(k => { if (document.activeElement !== $(k)) $(k).checked = !!s[k]; });
+  ['dzOn', 'dzPn', 'dzHaz', 'dzCam'].forEach(k => { if (document.activeElement !== $(k)) $(k).checked = k === 'dzOn' ? s.dzOn !== false : !!s[k]; });
   (s.dzLen || [4000, 2000, 500, 250]).forEach((v, i) => { const sel = $('dzLen' + i); if (document.activeElement !== sel) sel.value = String(v); });
   const st = s.radarsState || 'none';
   const chk = s.radarsCheckedAt ? new Date(s.radarsCheckedAt).toLocaleDateString(EN ? 'en-GB' : 'fr-FR') : '';
@@ -1914,19 +2077,19 @@ function renderDz(s) {
       + (st === 'old' ? tr(' · plus de 6 mois, à mettre à jour', ' · older than 6 months, update it') : '');
   $('radStat').style.color = st === 'ok' ? '' : 'var(--err)';
   // avertissement sur l'accueil : données absentes ou vieilles (zones activées)
-  $('radWarn').hidden = !on || st === 'ok';
+  $('radWarn').hidden = s.dzOn === false || st === 'ok';
   $('radWarn').textContent = st === 'none' ? tr('Zones de danger : données radars jamais importées (Admin → Zones de danger).', 'Danger zones: speed camera data never imported (Admin → Danger zones).')
     : tr('Zones de danger : données radars vérifiées il y a plus de 6 mois. À mettre à jour (Admin → Zones de danger).', 'Danger zones: speed camera data checked more than 6 months ago. Update it (Admin → Danger zones).');
 }
 $('bRadUp').onclick = async () => {
-  $('bRadUp').disabled = true; $('radMsg').textContent = tr('Récupération en cours…', 'Downloading…');
-  try { const r = await api('/api/radars/update', { go: '1' }); $('radMsg').textContent = r.msg; } catch (e) { $('radMsg').textContent = tr('Échec : ', 'Failed: ') + e.message; }
+  $('bRadUp').disabled = true; notify(tr('Récupération en cours…', 'Downloading…'), 'info');
+  try { const r = await api('/api/radars/update', { go: '1' }); notify(r.msg, msgTone(r.msg)); } catch (e) { notify(tr('Échec : ', 'Failed: ') + e.message, 'err'); }
   $('bRadUp').disabled = false; poll();
 };
 $('bRadImp').onclick = () => $('radFile').click();
 $('radFile').onchange = async () => {
   const f = $('radFile').files[0]; if (!f) return;
-  $('radMsg').textContent = tr('Envoi du fichier…', 'Sending the file…');
+  notify(tr('Envoi du fichier…', 'Sending the file…'), 'info');
   try {
     let j;
     if (DEMO) j = { msg: tr('Démo : fichier non envoyé', 'Demo: file not sent') };
@@ -1934,8 +2097,8 @@ $('radFile').onchange = async () => {
       const r = await fetch('/api/radars/import', { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'text/csv' }), body: f });
       j = await r.json(); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     }
-    $('radMsg').textContent = j.msg;
-  } catch (e) { $('radMsg').textContent = tr('Échec : ', 'Failed: ') + e.message; }
+    notify(j.msg, msgTone(j.msg));
+  } catch (e) { notify(tr('Échec : ', 'Failed: ') + e.message, 'err'); }
   $('radFile').value = ''; poll();
 };
 
@@ -1953,7 +2116,6 @@ async function loadRelay() {
   const relPair = DEMO ? tr('Associé le 08/12/2026 11:50', 'Paired on 08/12/2026 11:50') : '';
   try {
     const r = await api('/api/relay');
-    $('rErr').textContent = '';
     const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
     $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
     const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
@@ -1973,15 +2135,15 @@ async function loadRelay() {
       + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
       + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
     $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
-  } catch (e) { if (e.message !== 'code') $('rErr').textContent = tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'); }
+  } catch (e) { if (e.message !== 'code') notify(tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'), 'warn'); }
   relTimer = setTimeout(loadRelay, 5000);
 }
 $('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
 $('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
   $('segKeep').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) {} poll(); }; });
-$('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) {} poll(); };
+  try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) { failNote(e); } poll(); }; });
+$('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
 
 
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});

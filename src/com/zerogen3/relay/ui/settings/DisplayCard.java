@@ -13,7 +13,7 @@ import com.zerogen3.relay.ui.Ui;
 final class DisplayCard extends Card {
   DisplayCard(final Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("AFFICHAGE", "DISPLAY")));
+    addTitle();
     choice(
         t("Langue", "Language"),
         new String[] {"Auto", "Français", "English"},
@@ -46,20 +46,19 @@ final class DisplayCard extends Card {
             I18n.size(a),
             setter("size")));
     dim();
-    addNote();
   }
 
-  private void addNote() {
+
+  private void addTitle() {
     root.addView(
-        text(
+        Ui.withTip(
+            activity,
+            Ui.label(activity, t("AFFICHAGE", "DISPLAY")),
             t(
                 "« Auto » suit la langue et le thème du téléphone. La langue et l'unité choisies"
                     + " ici s'appliquent aussi au texte affiché sur le tableau de bord de la moto.",
                 "“Auto” follows the phone's language and theme. The language and unit chosen here"
-                    + " also apply to the text shown on the bike's dashboard."),
-            12,
-            false,
-            Ui.MUT));
+                    + " also apply to the text shown on the bike's dashboard.")));
   }
 
   private void choice(String title, String[] labels, String[] values, String current, String key) {
@@ -69,19 +68,12 @@ final class DisplayCard extends Card {
 
   private void dim() {
     root.addView(
-        text(
+        Ui.toggle(
+            activity,
             t(
                 "Luminosité minimale (économise la batterie, limite la chaleur)",
                 "Minimum brightness (saves battery, less heat)"),
-            14,
-            true,
-            Ui.TXT));
-    root.addView(
-        Ui.segmented(
-            activity,
-            new String[] {t("Oui", "Yes"), t("Non", "No")},
-            new String[] {"1", "0"},
-            Checks.dimWanted(activity) ? "1" : "0",
+            Checks.dimWanted(activity),
             new Ui.Pick() {
               @Override
               public void on(String v) {

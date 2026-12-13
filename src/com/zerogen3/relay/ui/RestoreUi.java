@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.text.InputType;
 import android.widget.EditText;
-import android.widget.Toast;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Backup;
 import com.zerogen3.relay.service.BackupStore;
@@ -39,7 +38,7 @@ public final class RestoreUi {
     try {
       a.startActivityForResult(i, REQ_FILE);
     } catch (Exception e) {
-      toast(a, t("Sélecteur de fichiers indisponible", "File picker unavailable"));
+      note(a, t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
     }
   }
 
@@ -54,7 +53,7 @@ public final class RestoreUi {
     try {
       a.startActivityForResult(i, REQ_DIR);
     } catch (Exception e) {
-      toast(a, t("Sélecteur de dossiers indisponible", "Folder picker unavailable"));
+      note(a, t("Sélecteur de dossiers indisponible", "Folder picker unavailable"), Banner.ERR);
     }
   }
 
@@ -70,7 +69,7 @@ public final class RestoreUi {
     if (req == REQ_DIR) {
       try {
         BackupStore.setDir(a, u);
-        toast(a, t("Dossier de sauvegarde choisi", "Backup folder selected"));
+        note(a, t("Dossier de sauvegarde choisi", "Backup folder selected"), Banner.OK);
         new Thread(
                 new Runnable() {
                   public void run() {
@@ -79,7 +78,7 @@ public final class RestoreUi {
                 })
             .start();
       } catch (Exception e) {
-        toast(a, t("Dossier refusé : ", "Folder refused: ") + e.getMessage());
+        note(a, t("Dossier refusé : ", "Folder refused: ") + e.getMessage(), Banner.ERR);
       }
       return true;
     }
@@ -113,7 +112,7 @@ public final class RestoreUi {
 
   private static void run(final Activity a, final Uri u, final String pw, final Done done) {
     final Handler h = new Handler();
-    toast(a, t("Restauration…", "Restoring…"));
+    note(a, t("Restauration…", "Restoring…"), Banner.INFO);
     new Thread(
             new Runnable() {
               public void run() {
@@ -138,7 +137,7 @@ public final class RestoreUi {
                 h.post(
                     new Runnable() {
                       public void run() {
-                        Toast.makeText(a, fm, Toast.LENGTH_LONG).show();
+                        Banner.show(a, fm, fs != null ? Banner.OK : Banner.ERR);
                         if (fs != null && done != null) {
                           done.restored(fs);
                         }
@@ -149,7 +148,7 @@ public final class RestoreUi {
         .start();
   }
 
-  private static void toast(Activity a, String m) {
-    Toast.makeText(a, m, Toast.LENGTH_SHORT).show();
+  private static void note(Activity a, String m, int tone) {
+    Banner.show(a, m, tone);
   }
 }

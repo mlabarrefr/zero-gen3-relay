@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.34
+# Zero Gen3 Relay (Android) – v0.9.35
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,16 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.35** (recherche d'adresse, bandeau de retour, cohérence page et écrans Android) :
+  - Recherche d'adresse : à moins de 100 km de la position, de la plus proche à la plus lointaine, distance affichée (« à 6 km »), 5 adresses au plus, sans restriction de pays. Ligne sous le champ : nombre d'adresses, rayon, source (« 3 adresses à moins de 100 km · Google »).
+  - Rien à moins de 100 km : bandeau « Rien à moins de 100 km. Ajoutez le code postal (et le pays si besoin), puis relancez la recherche. » ; la recherche suivante (même bouton) est sans limite. Retour à 100 km dès qu'une adresse est choisie ou que le champ est vidé. Position inconnue : recherche sans limite directement.
+  - Relais : Geocoder d'Android (Google) puis Nominatim, 8 s au plus chacun (/api/geocode : `wide`, réponse `{source, nearKm, items[{label, lat, lon, km}]}`, adresse de 200 caractères au plus). Relais hors de portée : Nominatim depuis l'iPhone, autour de sa position (`viewbox` + `bounded=1`). Pas de recherche pendant la saisie (règles Nominatim).
+  - Bandeau de retour en haut de l'écran, sous l'encoche, un seul à la fois, 4 tons : info et réussite partent après 4 s ; avertissement et erreur restent jusqu'à ✕ ou l'action suivante. Utilisé pour tous les messages de retour (recherche, pluie sur le trajet, arrêt du guidage, zones, radars, sauvegarde, tarif, capture, code d'accès, réglage refusé) et pour les événements (envoi abandonné après 15 min). Les états permanents (liaison moto, limite, GPS, suivi de l'envoi) restent dans la page.
+  - Réglage refusé par le relais (ou relais injoignable) : bandeau d'erreur « Non enregistré : … » au lieu d'un échec silencieux.
+  - Les deux `confirm()` (effacer le journal, effacer la capture), non affichés par la vue web de l'appli relais, deviennent un second appui dans les 5 s, comme « Arrêter le guidage ».
+  - Page : 13 textes longs passent dans des bulles « i » ; « Zones de danger » devient un interrupteur ; tutoiement remplacé par le vouvoiement.
+  - Écrans Android : même bandeau à la place des messages éphémères (toasts) des réglages et de la restauration ; « Luminosité minimale » et « Ancienne page HTTP » deviennent des interrupteurs ; bulles « i » sur les cartes Moto, Affichage, Accès, Téléphone associé, Zones de danger, Arrêt automatique et Sauvegarde. L'assistant d'installation et la liste de préparation gardent leurs explications visibles. Le message affiché avant d'ouvrir les réglages Android (options de développement) reste un toast, seul message visible par-dessus une autre appli.
+  - Téléphone associé : texte corrigé (saisir le code sur le nouveau téléphone suffit, depuis la 0.9.32).
 - **v0.9.34** (page iPhone allégée) :
   - Toutes les cases de réglage deviennent des interrupteurs (vert = activé), placés en bout de ligne ; les cases de sélection (zones à télécharger) restent des cases.
   - Admin → Moto réorganisé : Liaison moto (prise et protocole sur une ligne), « Sur le tableau de bord » (limite de vitesse et son état, vitesse GPS), Limites hors ligne (nom, taille, date ; tronçons et mention OpenStreetMap dans la bulle), Journal détaillé des limites à part, Météo.
@@ -192,7 +202,7 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Pastille avec lien : un appui ouvre la bonne partie de l'appli (guidage et envoi en attente → écran GPS, radars → Admin → Zones de danger, moto muette → écran Relais).
   - Pastille sans lien : chevron ; un appui ouvre une bulle de détail par-dessus l'accueil, sous les pastilles ; fermée par un nouvel appui ou en touchant ailleurs.
 - **v0.9.3** (destination préparée sans le relais) :
-  - Recherche d'adresse : par le relais (géocodeur Google) s'il répond, sinon directement depuis l'iPhone par OpenStreetMap (Nominatim). Destinations récentes utilisables hors ligne.
+  - Recherche d'adresse : par le relais (géocodeur Google, puis Nominatim) s'il répond, sinon directement depuis l'iPhone par OpenStreetMap (Nominatim) ; à moins de 100 km, puis sans limite à la relance (v0.9.35). Destinations récentes utilisables hors ligne.
   - Envoi en attente : relais hors de portée, la destination et les options (péages, autoroutes) restent sur l'iPhone ; bandeau « Envoi en attente vers … · encore N min » ; une seule à la fois (la plus récente) ; Annuler.
   - Reprise automatique dès que le relais répond : options, puis destination, puis suivi habituel. Abandon après 15 min (« Envoi abandonné »).
   - Limite iOS : la page doit être ouverte pour la reprise (pas d'exécution en arrière-plan).

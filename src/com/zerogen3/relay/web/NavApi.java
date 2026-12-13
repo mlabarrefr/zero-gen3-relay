@@ -1,21 +1,18 @@
 package com.zerogen3.relay.web;
 
-import android.location.Address;
-import android.location.Geocoder;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.SpeedLimit;
+import com.zerogen3.relay.service.AddressSearch;
 import com.zerogen3.relay.service.MapsBridge;
 import com.zerogen3.relay.ui.I18n;
-import java.util.List;
-import java.util.Locale;
 
 /** Guidage : recherche d'adresse, envoi à Maps, arrêt, test d'affichage, destinations récentes. */
 final class NavApi {
   static final int MIN_QUERY = 3;
-  static final int MAX_RESULTS = 5;
+  static final int MAX_QUERY = 200;
   static final int TEST_DIST_M = 250;
   static final int TEST_DEST_M = 3000;
   static final int TEST_LIMIT = 50;
@@ -33,7 +30,7 @@ final class NavApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return geocode(q.params.get("q"));
+            return geocode(q.params.get("q"), "1".equals(q.params.get("wide")));
           }
         });
     r.post(
@@ -105,45 +102,20 @@ final class NavApi {
         });
   }
 
-  private WebServer.Resp geocode(String q) {
+  private WebServer.Resp geocode(String q, boolean wide) {
     if (q == null || q.trim().length() < MIN_QUERY) {
       return WebServer.Resp.json(400, "{\"error\":\"Adresse trop courte\"}");
     }
-    if (!Geocoder.isPresent()) {
-      return WebServer.Resp.json(
-          500, "{\"error\":\"Service de géocodage absent sur ce téléphone\"}");
+    if (q.length() > MAX_QUERY) {
+      return WebServer.Resp.json(400, "{\"error\":\"Adresse trop longue\"}");
     }
+    double[] pos = svc.location().current(svc.state(), System.currentTimeMillis(), false);
     try {
-      List<Address> res =
-          new Geocoder(svc, Locale.FRANCE).getFromLocationName(q.trim(), MAX_RESULTS);
-      StringBuilder sb = new StringBuilder("[");
-      for (int i = 0; res != null && i < res.size(); i++) {
-        if (i > 0) {
-          sb.append(',');
-        }
-        address(sb, res.get(i));
-      }
-      return WebServer.Resp.json(200, sb.append(']').toString());
+      return WebServer.Resp.json(200, AddressSearch.search(svc, q.trim(), pos, wide));
     } catch (Exception e) {
-      return Json.error(502, "Géocodage impossible (réseau ?) : " + e.getMessage());
+      return Json.error(
+          502, I18n.t("Recherche impossible", "Search failed") + " : " + e.getMessage());
     }
-  }
-
-  private static void address(StringBuilder sb, Address a) {
-    StringBuilder label = new StringBuilder();
-    for (int k = 0; k <= a.getMaxAddressLineIndex(); k++) {
-      if (k > 0) {
-        label.append(", ");
-      }
-      label.append(a.getAddressLine(k));
-    }
-    sb.append("{\"label\":")
-        .append(BikeState.q(label.toString()))
-        .append(",\"lat\":")
-        .append(String.format(Locale.US, "%.6f", a.getLatitude()))
-        .append(",\"lon\":")
-        .append(String.format(Locale.US, "%.6f", a.getLongitude()))
-        .append('}');
   }
 
   private WebServer.Resp navigate(Request q) {

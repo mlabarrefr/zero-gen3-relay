@@ -75,7 +75,7 @@ public class GuidanceTest {
     loc.offer(north(10), -0.5, true, 5, -1, "gps", now + 3);
     t("sans destination de l'iPhone : critère Maps seul", g3.arrivalCheck(maps(200)) == null && "Maps 30 m".equals(g3.arrivalCheck(maps(30))));
     // message d'arrivée
-    ((BikeState) get(g, "st")).navDestLabel = "1 Place de test, 33000 Bordeaux, France";
+    ((BikeState) get(g, "st")).navDestLabel = "1 Place de test, 00000 Ville-exemple";
     Method arrive = Guidance.class.getDeclaredMethod("arrive", long.class, String.class, long.class);
     arrive.setAccessible(true);
     LOG.clear();

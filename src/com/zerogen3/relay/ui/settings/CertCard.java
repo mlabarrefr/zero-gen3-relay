@@ -29,17 +29,10 @@ final class CertCard extends Card {
     certTxt.setTypeface(Typeface.MONOSPACE);
     root.addView(certTxt);
     root.addView(
-        text(
-            t("Ancienne page HTTP (secours, moins sûre)", "Old HTTP page (fallback, less secure)"),
-            14,
-            true,
-            Ui.TXT));
-    root.addView(
-        Ui.segmented(
+        Ui.toggle(
             a,
-            new String[] {t("Désactivée", "Off"), t("Autorisée", "Allowed")},
-            new String[] {"0", "1"},
-            Checks.prefs(a).getBoolean("legacyHttp", false) ? "1" : "0",
+            t("Ancienne page HTTP (secours, moins sûre)", "Old HTTP page (fallback, less secure)"),
+            Checks.prefs(a).getBoolean("legacyHttp", false),
             new Ui.Pick() {
               @Override
               public void on(String v) {

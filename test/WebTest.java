@@ -21,7 +21,7 @@ public class WebTest {
     TLS = new Tls(new java.io.File("/tmp/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
     final BikeState st = new BikeState(); final int[] JN = {1}, JCALLS = {0};
     { st.bkDir = true; st.bkAt = System.currentTimeMillis() - 3600000L; }
-    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de la Bourse, Bordeaux"; st.navDestM=18200; st.navEtaMin=27;
+    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.powerMode="Plein régime (alimenté)"; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de l'Exemple, Ville-exemple"; st.navDestM=18200; st.navEtaMin=27;
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04")));
     Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00")));
     byte[] s=new byte[72]; byte[] mk="Zero Motorcycles".getBytes(); System.arraycopy(mk,0,s,18,mk.length); s[35]='S'; s[53]=1; s[54]=1; s[55]=77; s[66]=13; s[68]=75;
@@ -93,7 +93,10 @@ public class WebTest {
             catch (Exception e) { return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Fichier refusé : " + e.getMessage() + "\"}"); }
         }
         if (path.equals("/api/radars/update")) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Échec de la récupération : test hors ligne\"}");
-        if (path.equals("/api/geocode")) return WebServer.Resp.json(200, "[{\"label\":\"1 Place de test, 33000 Bordeaux, France\",\"lat\":44.84,\"lon\":-0.57},{\"label\":\"1 Place de test, 75001 Paris, France\",\"lat\":48.86,\"lon\":2.34}]");
+        if (path.equals("/api/geocode")) { boolean wide = "1".equals(p.get("wide")); String q = String.valueOf(p.get("q"));
+            if (q.contains("loin") && !wide) return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":100,\"items\":[]}");
+            if (q.contains("loin")) return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":0,\"items\":[{\"label\":\"12 Rue exemple, 00001 Ville lointaine\",\"lat\":48.86,\"lon\":2.34,\"km\":498}]}");
+            return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":100,\"items\":[{\"label\":\"Rue de la Gare, 00000 Ville A\",\"lat\":44.84,\"lon\":-0.57,\"km\":2},{\"label\":\"Rue de la Gare, 00000 Ville B\",\"lat\":44.80,\"lon\":-0.55,\"km\":6},{\"label\":\"Rue de la Gare, 00000 Ville C\",\"lat\":44.63,\"lon\":-1.05,\"km\":51}]}"); }
         if (path.equals("/api/x/disc")) { synchronized(st){ st.connected=false; } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/nav/stop")) { synchronized(st){ st.navActive=false; } return WebServer.Resp.json(200,"{\"ok\":true,\"result\":\"display_only\",\"action\":\"no_button\"}"); }
         if (path.equals("/api/navigate")) { System.out.println("NAVIGATE " + p); synchronized(st){ st.navActive=true; st.navSource="Google Maps"; st.navManeuver=6; st.navDistM=250; st.navNext="Rue exemple"; st.navDestLabel=p.get("label"); } return WebServer.Resp.json(200,"{\"ok\":true}"); }

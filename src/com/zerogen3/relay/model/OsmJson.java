@@ -33,6 +33,11 @@ public final class OsmJson {
     new OsmJson(in).top(sink);
   }
 
+  /** Lit une valeur JSON entière (Map, List, String, Double, Boolean ou null), petite réponse. */
+  public static Object parse(Reader in) throws IOException {
+    return new OsmJson(in).value();
+  }
+
   private void top(Sink sink) throws IOException {
     expect('{');
     if (skipWs() == '}') {

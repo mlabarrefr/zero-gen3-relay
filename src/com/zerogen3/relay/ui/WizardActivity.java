@@ -215,16 +215,16 @@ public class WizardActivity extends Activity {
     title(
         t("Restaurer une sauvegarde ?", "Restore a backup?"),
         t(
-            "Si tu as une sauvegarde de Zero Gen3 Relay (carte SD, Téléchargements, Drive…),"
-                + " restaure-la : réglages, journaux, destinations, radars et certificat reviennent"
-                + " tels quels.",
+            "Si vous avez une sauvegarde de Zero Gen3 Relay (carte SD, Téléchargements,"
+                + " Drive…), restaurez-la : réglages, journaux, destinations, radars et certificat"
+                + " reviennent tels quels.",
             "If you have a Zero Gen3 Relay backup (SD card, Downloads, Drive…), restore it:"
                 + " settings, logs, destinations, speed cameras and certificate come back as they"
                 + " were."));
     choice(
         t("Restaurer une sauvegarde", "Restore a backup"),
         t(
-            "Choisis le fichier, puis saisis le mot de passe affiché sur l'iPhone (Admin →"
+            "Choisissez le fichier, puis saisissez le mot de passe affiché sur l'iPhone (Admin →"
                 + " Sauvegarde).",
             "Choose the file, then enter the password shown on the iPhone (Admin → Backup)."),
         new Runnable() {

@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Chaque appel de la page iPhone (api('/api/…') sans données = GET, avec données = POST ; fetch avec
- * method: 'POST') doit correspondre à une route du relais avec la bonne méthode.
+ * method: 'POST' ; données null = GET) doit correspondre à une route du relais avec la bonne méthode.
  */
 public class ApiMethodsTest {
   public static void main(String[] a) throws Exception {
@@ -18,7 +18,7 @@ public class ApiMethodsTest {
     int ko = 0;
     Matcher m = Pattern.compile("api\\('(/api/[^']+)'(\\s*,\\s*[^)]+)?\\)").matcher(page);
     while (m.find()) {
-      String method = m.group(2) != null ? "POST" : "GET";
+      String method = m.group(2) != null && !m.group(2).trim().startsWith(", null") ? "POST" : "GET";
       if (check(r, method, m.group(1))) { ok++; } else { ko++; }
     }
     Matcher f = Pattern.compile("fetch\\('(/api/[^']+)'\\s*(,\\s*\\{([^}]*)\\})?").matcher(page);

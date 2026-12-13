@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 
 /** Journal (replié) : 15 dernières lignes, partage, copie. */
@@ -106,7 +107,7 @@ final class LogCard extends Card {
     }
     ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
     cm.setPrimaryClip(ClipData.newPlainText("Zero Gen3 Relay", s.logText()));
-    toast(t("Journal copié", "Log copied"));
+    banner(t("Journal copié", "Log copied"), Banner.OK);
   }
 
   @Override

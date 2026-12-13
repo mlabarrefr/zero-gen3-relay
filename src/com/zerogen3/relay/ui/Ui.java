@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -121,12 +122,31 @@ public final class Ui {
     b.setMinHeight(dp(c, 48));
     b.setPadding(dp(c, 12), 0, dp(c, 12), 0);
     b.setBackground(primary ? round(c, ACC, 14, 0) : round(c, Color.TRANSPARENT, 14, LINE));
-    b.setOnClickListener(l);
+    b.setOnClickListener(acting(l));
     b.setClickable(true);
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
     lp.setMargins(0, dp(c, 8), 0, 0);
     b.setLayoutParams(lp);
     return b;
+  }
+
+  /** Couleurs du bandeau de retour : fond, texte, discret, puis info, réussite, alerte, erreur. */
+  static int[] bannerColors() {
+    return new int[] {CARD, TXT, MUT, MUT, OK, WARN, ERR};
+  }
+
+  /** Action suivante : le bandeau de retour affiché est retiré avant l'action (0.9.35). */
+  static View.OnClickListener acting(final View.OnClickListener l) {
+    if (l == null) {
+      return null;
+    }
+    return new View.OnClickListener() {
+      @Override
+      public void onClick(View v) {
+        Banner.clear(v.getContext());
+        l.onClick(v);
+      }
+    };
   }
 
   public static TextView pill(Context c, String s, View.OnClickListener l) {
@@ -158,6 +178,7 @@ public final class Ui {
       b.setOnClickListener(
           new View.OnClickListener() {
             public void onClick(View x) {
+              Banner.clear(x.getContext());
               pick.on(v);
             }
           });
@@ -171,6 +192,78 @@ public final class Ui {
     rp.setMargins(0, dp(c, 4), 0, dp(c, 8));
     row.setLayoutParams(rp);
     return row;
+  }
+
+  /**
+   * Interrupteur (0.9.35, même aspect que la page) : libellé à gauche, interrupteur à droite ; un
+   * appui sur la rangée bascule et appelle pick avec "1" ou "0".
+   */
+  public static LinearLayout toggle(final Context c, String label, boolean on, final Pick pick) {
+    final LinearLayout row = hbox(c);
+    row.addView(text(c, label, 14, true, TXT), new LinearLayout.LayoutParams(0, -2, 1));
+    final FrameLayout sw = new FrameLayout(c);
+    final View knob = new View(c);
+    knob.setBackground(round(c, Color.WHITE, 999, 0));
+    sw.addView(knob, new FrameLayout.LayoutParams(dp(c, 20), dp(c, 20)));
+    LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(c, 44), dp(c, 26));
+    sp.setMargins(dp(c, 12), 0, 0, 0);
+    row.addView(sw, sp);
+    row.setMinimumHeight(dp(c, 48));
+    row.setClickable(true);
+    row.setTag(on);
+    paintSwitch(c, sw, knob, on);
+    row.setOnClickListener(
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View v) {
+            Banner.clear(c);
+            boolean now = !Boolean.TRUE.equals(row.getTag());
+            row.setTag(now);
+            paintSwitch(c, sw, knob, now);
+            pick.on(now ? "1" : "0");
+          }
+        });
+    return row;
+  }
+
+  private static void paintSwitch(Context c, FrameLayout sw, View knob, boolean on) {
+    sw.setBackground(round(c, on ? OK : LINE, 13, 0));
+    FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(dp(c, 20), dp(c, 20));
+    kp.gravity = Gravity.CENTER_VERTICAL | (on ? Gravity.END : Gravity.START);
+    kp.setMargins(dp(c, 3), 0, dp(c, 3), 0);
+    knob.setLayoutParams(kp);
+  }
+
+  /**
+   * Titre avec bouton rond « i » (0.9.35, même règle que la page) : le texte long est dans une
+   * bulle qui s'ouvre et se ferme d'un appui.
+   */
+  public static LinearLayout withTip(Context c, View head, String tip) {
+    LinearLayout row = hbox(c);
+    row.addView(head, new LinearLayout.LayoutParams(0, -2, 1));
+    final TextView bubble = text(c, tip, 13, false, MUT);
+    bubble.setPadding(dp(c, 10), dp(c, 8), dp(c, 10), dp(c, 8));
+    bubble.setBackground(round(c, LINE, 10, 0));
+    bubble.setVisibility(View.GONE);
+    TextView ib = text(c, "i", 12, true, MUT);
+    ib.setGravity(Gravity.CENTER);
+    ib.setPadding(0, 0, 0, 0);
+    ib.setBackground(round(c, Color.TRANSPARENT, 999, LINE));
+    ib.setContentDescription("Info");
+    ib.setOnClickListener(
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View v) {
+            bubble.setVisibility(bubble.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+          }
+        });
+    LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22));
+    ip.setMargins(dp(c, 8), 0, 0, 0);
+    row.addView(ib, ip);
+    final LinearLayout box = vbox(c);
+    box.addView(row);
+    box.addView(bubble);
+    return box;
   }
 
   public interface Pick {

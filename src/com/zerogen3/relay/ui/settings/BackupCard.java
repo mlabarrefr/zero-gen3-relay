@@ -23,22 +23,20 @@ final class BackupCard extends Card {
 
   BackupCard(final Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("SAUVEGARDE", "BACKUP")));
-    bkTxt = text("", 13, false, Ui.MUT);
-    root.addView(bkTxt);
-    root.addView(buttons());
     root.addView(
-        text(
+        Ui.withTip(
+            a,
+            Ui.label(a, t("SAUVEGARDE", "BACKUP")),
             t(
-                "Choisis un dossier sur la carte SD : il est gardé si l'appli est désinstallée."
+                "Choisissez un dossier sur la carte SD : il est gardé si l'appli est désinstallée."
                     + " Sauvegarde chiffrée après chaque charge ou trajet et une fois par jour (5"
                     + " gardées). Mot de passe : sur l'iPhone, Admin → Sauvegarde.",
                 "Choose a folder on the SD card: it is kept if the app is uninstalled. Encrypted"
                     + " backup after each charge or trip and once a day (5 kept). Password: on the"
-                    + " iPhone, Admin → Backup."),
-            12,
-            false,
-            Ui.MUT));
+                    + " iPhone, Admin → Backup.")));
+    bkTxt = text("", 13, false, Ui.MUT);
+    root.addView(bkTxt);
+    root.addView(buttons());
   }
 
   private LinearLayout buttons() {

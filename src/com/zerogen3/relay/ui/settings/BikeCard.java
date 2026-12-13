@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 
 /** Moto : libérer, reprendre la connexion, oublier. */
@@ -18,7 +19,7 @@ final class BikeCard extends Card {
 
   BikeCard(Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("MOTO", "BIKE")));
+    addTitle();
     release =
         Ui.button(
             a,
@@ -28,10 +29,10 @@ final class BikeCard extends Card {
               @Override
               public void onClick(View v) {
                 local("/api/release");
-                toast(
+                banner(
                     t(
                         "Moto libérée : l'appli Zero officielle peut s'y connecter",
-                        "Bike released: the official Zero app can connect"));
+                        "Bike released: the official Zero app can connect"), Banner.OK);
               }
             });
     root.addView(release);
@@ -50,17 +51,20 @@ final class BikeCard extends Card {
     addForget();
   }
 
-  private void addForget() {
+
+  private void addTitle() {
     root.addView(
-        text(
+        Ui.withTip(
+            activity,
+            Ui.label(activity, t("MOTO", "BIKE")),
             t(
                 "« Libérer » laisse la place à l'appli Zero officielle ou à Bluefy : la moto"
                     + " n'accepte qu'une connexion à la fois.",
                 "“Release” makes room for the official Zero app or Bluefy: the bike accepts only"
-                    + " one connection at a time."),
-            12,
-            false,
-            Ui.MUT));
+                    + " one connection at a time.")));
+  }
+
+  private void addForget() {
     root.addView(
         Ui.button(
             activity,

@@ -4,8 +4,8 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 
 /** Carte de l'écran Réglages : construite une fois, mise à jour toutes les 2 s. */
@@ -39,8 +39,9 @@ abstract class Card {
     return Ui.dp(activity, v);
   }
 
-  final void toast(String m) {
-    Toast.makeText(activity, m, Toast.LENGTH_SHORT).show();
+  /** Bandeau de retour en haut de l'écran (Banner.INFO, OK, WARN ou ERR). */
+  final void banner(String m, int tone) {
+    Banner.show(activity, m, tone);
   }
 
   /** Largeur partagée, marge à droite (bouton de gauche d'une rangée). */

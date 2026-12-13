@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 
 /** Téléphone associé (un seul) et dissociation. */
@@ -19,7 +20,15 @@ final class PairCard extends Card {
   PairCard(Activity a, LinearLayout col, boolean local) {
     super(a, col);
     hideIf(local);
-    root.addView(Ui.label(a, t("TÉLÉPHONE ASSOCIÉ", "PAIRED PHONE")));
+    root.addView(
+        Ui.withTip(
+            a,
+            Ui.label(a, t("TÉLÉPHONE ASSOCIÉ", "PAIRED PHONE")),
+            t(
+                "Un seul téléphone a accès au relais. Pour en changer : saisir le code sur le"
+                    + " nouveau, qui prend la place de l'ancien.",
+                "Only one phone can access the relay. To change it: enter the code on the new"
+                    + " one, which replaces the old one.")));
     pairTxt = text("", 14, false, Ui.TXT);
     root.addView(pairTxt);
     unpair =
@@ -34,16 +43,6 @@ final class PairCard extends Card {
               }
             });
     root.addView(unpair);
-    root.addView(
-        text(
-            t(
-                "Un seul téléphone a accès au relais. Pour en changer : le dissocier ici, puis"
-                    + " saisir le code sur le nouveau.",
-                "Only one phone can access the relay. To change it: unpair it here, then enter the"
-                    + " code on the new one."),
-            12,
-            false,
-            Ui.MUT));
   }
 
   private void confirm() {
@@ -64,7 +63,7 @@ final class PairCard extends Card {
                 RelayService s = service();
                 if (s != null) {
                   s.unpair();
-                  toast(t("Téléphone dissocié", "Phone unpaired"));
+                  banner(t("Téléphone dissocié", "Phone unpaired"), Banner.OK);
                 }
               }
             })

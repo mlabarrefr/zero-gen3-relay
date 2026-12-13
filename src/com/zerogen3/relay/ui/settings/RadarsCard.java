@@ -6,14 +6,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.service.Http;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
@@ -29,29 +27,20 @@ final class RadarsCard extends Card {
 
   RadarsCard(final Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("ZONES DE DANGER", "DANGER ZONES")));
     root.addView(
-        text(
+        Ui.withTip(
+            a,
+            Ui.label(a, t("ZONES DE DANGER", "DANGER ZONES")),
             t(
-                "Source : récupération des données Radars France (data.gouv.fr, Ministère de"
-                    + " l'Intérieur)",
-                "Source: France speed camera data (data.gouv.fr, French Ministry of the Interior)"),
-            14,
-            true,
-            Ui.TXT));
+                "Source : données Radars France (data.gouv.fr, Ministère de l'Intérieur). Vous"
+                    + " restez responsable de la mise à jour : la ligne passe en rouge au-delà de 6"
+                    + " mois. Les réglages des zones se font sur la page (Admin).",
+                "Source: France speed camera data (data.gouv.fr, French Ministry of the"
+                    + " Interior). Keeping the data up to date is your responsibility: the line"
+                    + " turns red after 6 months. Zone settings are on the page (Admin).")));
     radarsTxt = text("", 13, false, Ui.MUT);
     root.addView(radarsTxt);
     root.addView(buttons());
-    root.addView(
-        text(
-            t(
-                "Tu restes responsable de la mise à jour : la ligne passe en rouge au-delà de 6"
-                    + " mois. Les réglages des zones se font sur la page (Admin).",
-                "Keeping the data up to date is your responsibility: the line turns red after 6"
-                    + " months. Zone settings are on the page (Admin)."),
-            12,
-            false,
-            Ui.MUT));
   }
 
   private LinearLayout buttons() {
@@ -91,7 +80,7 @@ final class RadarsCard extends Card {
     try {
       activity.startActivityForResult(i, REQ_RADARS);
     } catch (Exception e) {
-      toast(t("Sélecteur de fichiers indisponible", "File picker unavailable"));
+      banner(t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
     }
   }
 
@@ -118,13 +107,13 @@ final class RadarsCard extends Card {
     radarsTxt.setTextColor("ok".equals(rs) ? Ui.MUT : Ui.ERR);
   }
 
-  /** Récupération sur data.gouv.fr, résultat affiché en toast. */
+  /** Récupération sur data.gouv.fr, résultat en bandeau. */
   static void download(final Activity a) {
     final RelayService s = RelayService.instance;
     if (s == null) {
       return;
     }
-    Toast.makeText(a, t("Récupération en cours…", "Downloading…"), Toast.LENGTH_SHORT).show();
+    Banner.show(a, t("Récupération en cours…", "Downloading…"), Banner.INFO);
     new Thread(
             new Runnable() {
               @Override
@@ -135,7 +124,7 @@ final class RadarsCard extends Card {
         .start();
   }
 
-  /** Fichier choisi dans le sélecteur : import (4 Mo au plus), résultat en toast. */
+  /** Fichier choisi dans le sélecteur : import (4 Mo au plus), résultat en bandeau. */
   static void importFile(final Activity a, final Uri uri) {
     final RelayService s = RelayService.instance;
     if (s == null) {
@@ -164,14 +153,7 @@ final class RadarsCard extends Card {
         : e.getMessage();
   }
 
-  private static void show(final Activity a, final String m) {
-    new Handler(Looper.getMainLooper())
-        .post(
-            new Runnable() {
-              @Override
-              public void run() {
-                Toast.makeText(a, m, Toast.LENGTH_LONG).show();
-              }
-            });
+  private static void show(Activity a, String m) {
+    Banner.show(a, m, Banner.toneOf(m));
   }
 }

@@ -13,6 +13,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 
 /** Accès depuis le téléphone client : adresse, code d'association, Wi-Fi. */
@@ -44,18 +45,20 @@ final class AccessCard extends Card {
     pinTxt.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
     pinTxt.setLetterSpacing(0.3f);
     root.addView(pinTxt);
-    addAddressHelp();
     wifiBox = wifiBox();
     root.addView(wifiBox);
   }
 
   private void addTitle() {
     root.addView(
-        Ui.label(
+        Ui.withTip(
             activity,
-            iphone
-                ? t("SUR L'IPHONE", "ON THE IPHONE")
-                : t("SUR L'ANDROID CLIENT", "ON THE CLIENT ANDROID")));
+            Ui.label(
+                activity,
+                iphone
+                    ? t("SUR L'IPHONE", "ON THE IPHONE")
+                    : t("SUR L'ANDROID CLIENT", "ON THE CLIENT ANDROID")),
+            addressHelp()));
     root.addView(
         text(
             iphone
@@ -87,38 +90,19 @@ final class AccessCard extends Card {
   private void copy(String txt) {
     ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
     cm.setPrimaryClip(ClipData.newPlainText(t("Adresse du relais", "Relay address"), txt));
-    toast(t("Adresse copiée", "Address copied"));
+    banner(t("Adresse copiée", "Address copied"), Banner.OK);
   }
 
-  private void addAddressHelp() {
+  /** Aide de la bulle « i » : adresse qui change, et sur l'iPhone comment la fixer. */
+  private String addressHelp() {
     if (!iphone) {
-      root.addView(
-          text(
-              t(
-                  "L'adresse peut changer d'une connexion à l'autre : la vérifier ici si la page ne"
-                      + " répond plus.",
-                  "The address may change between connections: check it here if the page stops"
-                      + " responding."),
-              12,
-              false,
-              Ui.MUT));
-      return;
+      return t(
+          "L'adresse peut changer d'une connexion à l'autre : la vérifier ici si la page ne"
+              + " répond plus.",
+          "The address may change between connections: check it here if the page stops"
+              + " responding.");
     }
-    final String fh = t("Toujours la même adresse", "Always the same address");
-    final TextView fixHead = text(fh + " ▸", 14, true, Ui.MUT);
-    final TextView fixBody = text(staticIpHelp(), 13, false, Ui.MUT);
-    fixBody.setVisibility(View.GONE);
-    fixHead.setOnClickListener(
-        new View.OnClickListener() {
-          @Override
-          public void onClick(View v) {
-            boolean open = fixBody.getVisibility() != View.VISIBLE;
-            fixBody.setVisibility(open ? View.VISIBLE : View.GONE);
-            fixHead.setText(fh + (open ? " ▾" : " ▸"));
-          }
-        });
-    root.addView(fixHead);
-    root.addView(fixBody);
+    return staticIpHelp();
   }
 
   private static String staticIpHelp() {

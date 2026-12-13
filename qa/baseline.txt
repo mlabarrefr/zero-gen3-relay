@@ -140,12 +140,12 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocMethodCheck	8
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclarationsCheck	3
 eslint|page.html|complexity	11
-eslint|page.html|curly	106
+eslint|page.html|curly	103
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	210
-eslint|page.html|no-empty	23
+eslint|page.html|max-statements-per-line	195
+eslint|page.html|no-empty	6
 eslint|page.html|no-unsanitized/method	1
-eslint|page.html|no-unsanitized/property	27
+eslint|page.html|no-unsanitized/property	26
 eslint|page.html|security/detect-object-injection	22
 eslint|sw.src.js|curly	3
 eslint|sw.src.js|max-statements-per-line	3
@@ -326,7 +326,6 @@ spotbugs|src/com/zerogen3/relay/ui/WakeActivity.java|DE_MIGHT_IGNORE	1
 spotbugs|src/com/zerogen3/relay/ui/WakeActivity.java|REC_CATCH_EXCEPTION	1
 spotbugs|src/com/zerogen3/relay/ui/WizardActivity.java|PA_PUBLIC_PRIMITIVE_ATTRIBUTE	2
 spotbugs|src/com/zerogen3/relay/ui/WizardActivity.java|SIC_INNER_SHOULD_BE_STATIC_ANON	3
-spotbugs|src/com/zerogen3/relay/ui/settings/AccessCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	1
 spotbugs|src/com/zerogen3/relay/ui/settings/AutoStopCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	1
 spotbugs|src/com/zerogen3/relay/ui/settings/BikeCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	2
 spotbugs|src/com/zerogen3/relay/ui/settings/CertCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	2
