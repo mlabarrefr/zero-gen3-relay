@@ -141,7 +141,7 @@ public final class HttpsServers {
     }
   }
 
-  /** Nouvelle autorité : à réinstaller sur l'iPhone. */
+  /** Nouvelle autorité : à réinstaller sur le téléphone client. */
   public void regenerateCa() {
     net.execute(
         new Runnable() {
@@ -151,7 +151,7 @@ public final class HttpsServers {
               synchronized (HttpsServers.this) {
                 tls.regenerateCa(new ArrayList<String>(ipSet()), System.currentTimeMillis());
               }
-              log.log("HTTPS : nouvelle autorité créée, à réinstaller sur l'iPhone");
+              log.log("HTTPS : nouvelle autorité créée, à réinstaller sur le téléphone client");
               restart();
             } catch (Throwable e) {
               log.log("HTTPS : régénération impossible : " + e);

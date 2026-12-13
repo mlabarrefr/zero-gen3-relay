@@ -30,7 +30,12 @@ public final class OsmJson {
    * signale une erreur (« remark » : délai dépassé, mémoire…), même après des éléments.
    */
   public static void read(Reader in, Sink sink) throws IOException {
-    new OsmJson(in).top(sink);
+    new OsmJson(in).top("elements", sink);
+  }
+
+  /** Même lecture pour un autre tableau (« features » de l'index Geofabrik, 0.9.37). */
+  public static void read(Reader in, String key, Sink sink) throws IOException {
+    new OsmJson(in).top(key, sink);
   }
 
   /** Lit une valeur JSON entière (Map, List, String, Double, Boolean ou null), petite réponse. */
@@ -38,7 +43,7 @@ public final class OsmJson {
     return new OsmJson(in).value();
   }
 
-  private void top(Sink sink) throws IOException {
+  private void top(String arrayKey, Sink sink) throws IOException {
     expect('{');
     if (skipWs() == '}') {
       next();
@@ -47,7 +52,7 @@ public final class OsmJson {
     while (true) {
       String key = string();
       expect(':');
-      if ("elements".equals(key)) {
+      if (arrayKey.equals(key)) {
         elements(sink);
       } else {
         Object v = value();

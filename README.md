@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.36
+# Zero Gen3 Relay (Android) – v0.9.37
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,14 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.37** (limites hors ligne depuis Geofabrik) :
+  - Admin → Moto → Limites hors ligne → « Ajouter une zone » : choix de la source avec mises en garde. Geofabrik (« Fiable » : région entière, plusieurs centaines de Mo, traitement long sur le relais, relais alimenté, données mises à jour chaque jour) ou Overpass (« Peu fiable » : un département, quelques Mo, serveurs souvent en panne ; écran de choix inchangé).
+  - Geofabrik, deux façons : le relais télécharge la région (index Geofabrik gardé 30 jours, plus petite région contenant la position, taille affichée avant ; mise en garde « forfait mobile » selon le téléphone client choisi à l'installation) ; ou envoi d'un fichier .osm.pbf choisi sur le téléphone client (lien « Ouvrir Geofabrik », transfert local par le partage de connexion, barre de progression, annulable).
+  - Relais : réception au fil de l'eau sur le disque (route `/api/zones/gf/upload`, jamais en mémoire, 4 Go au plus, place libre vérifiée, code d'accès vérifié avant lecture) ; adresses de téléchargement limitées à download.geofabrik.de ; lecture du fichier en deux passages (voies routières avec limite chiffrée, puis seulement leurs points), environ 70 Mo de mémoire ; gros fichier supprimé ensuite ; un seul travail à la fois ; refus relais sur batterie.
+  - Mesure sur l'extrait Aquitaine (298 Mo) : 70 584 tronçons, identique à osmium ; 5 à 6 s ici, durée sur le XCover à mesurer ; fichier de zone 4,4 Mo. Nom de la région lu dans le fichier (adresse de mise à jour Geofabrik), date de la zone = date des données.
+  - Liste des zones : source (Geofabrik / Overpass), « données du » pour Geofabrik ; ↻ d'une zone Geofabrik rouvre l'écran Geofabrik. Fin de traitement : bandeau réussite ou échec, même hors de l'écran.
+  - Textes : « iPhone » écrit en dur remplacé par « ce téléphone » sur la page et « téléphone client » sur les écrans Android et dans le journal, hors parcours iPhone de l'assistant.
+  - Journal : « (éviter : péages, autoroutes) » corrigé.
 - **v0.9.36** (correctif limites hors ligne) :
   - Lecture des réponses Overpass corrigée : le JSON indenté renvoyé par les serveurs (retours à la ligne avant « , », « } », « ] ») était refusé (« JSON : « , » ou « } » attendu »). Depuis la 0.9.33, ni la proposition de zones ni le téléchargement d'une zone ne pouvaient aboutir avec une vraie réponse ; les tests utilisaient du JSON compact. Tests ajoutés avec des réponses indentées (zones, tronçons, Nominatim).
   - « Zone autour de moi » en échec : bandeau court « Overpass indisponible : réessayez plus tard (détail dans le journal du relais) » ; détail serveur par serveur dans le journal (« Zones autour de moi : échec Overpass (…) »), sans coordonnées.

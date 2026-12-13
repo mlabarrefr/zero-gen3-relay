@@ -11,6 +11,24 @@ import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static final Router RULES = new Router(null);
   static final Map<String,String> ZS = new java.util.LinkedHashMap<String,String>(), ZJ = new java.util.LinkedHashMap<String,String>();
+  // Geofabrik simulé (0.9.37) : phase, nom, passage, reçu, total, dernier message, réussite, -, annulation
+  static final String[] GF = {"", "", "0", "0", "-1", "", "false", "", ""};
+  static final boolean GF_POWER = System.getProperty("gfBattery") == null;
+  static String gfJson() { synchronized (GF) { return "{\"phase\":\"" + GF[0] + "\",\"name\":\"" + GF[1] + "\",\"pass\":" + GF[2] + ",\"done\":" + GF[3] + ",\"total\":" + GF[4] + ",\"last\":\"" + GF[5] + "\",\"ok\":" + GF[6] + ",\"powered\":" + GF_POWER + "}"; } }
+  static void gfSet(String ph, String pass, long done, long total) { synchronized (GF) { GF[0] = ph; GF[2] = pass; GF[3] = String.valueOf(done); GF[4] = String.valueOf(total); } }
+  static void gfRun(final String name, final boolean download, final long size) {
+    synchronized (GF) { GF[1] = name; GF[8] = ""; }
+    new Thread(() -> {
+      long total = download ? 312475648L : size;
+      try {
+        if (download) for (int i = 1; i <= 4; i++) { if (!GF[8].isEmpty()) throw new Exception("annulé"); gfSet("téléchargement", "0", total * i / 4, total); Thread.sleep(700); }
+        for (int ps = 1; ps <= 2; ps++) for (int i = 1; i <= 3; i++) { if (!GF[8].isEmpty()) throw new Exception("annulé"); gfSet("lecture", String.valueOf(ps), total * i / 3, total); Thread.sleep(500); }
+        synchronized (ZJ) { ZS.put("GF-REGION-EXEMPLE", name); }
+        synchronized (GF) { GF[0] = ""; GF[5] = name + " : zone prête"; GF[6] = "true"; }
+        System.out.println("GF DONE " + name);
+      } catch (Exception e) { synchronized (GF) { GF[0] = ""; GF[5] = name + " : échec : " + e.getMessage(); GF[6] = "false"; } System.out.println("GF FAIL " + e.getMessage()); }
+    }).start();
+  }
   static final long[] ZT = new long[1];
   static final String[] NEAR = new String[1];
   static { RULES.init(null); }
@@ -35,6 +53,16 @@ public class WebTest {
       public void put(String k,String v){ if(v==null) pr.remove(k); else pr.setProperty(k,v); try (java.io.FileOutputStream o = new java.io.FileOutputStream(pf)) { pr.store(o, null); } catch (Exception e) {} } });
     final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
     WebServer.Handler H = new WebServer.Handler() {
+      public WebServer.Resp upload(String path, java.io.InputStream in, long len, Map<String,String> h) {
+        if (!path.equals(Router.UPLOAD)) return null;
+        if (!GF_POWER) return WebServer.Resp.json(409, "{\"error\":\"relais sur batterie : mettez le contact, puis relancez\"}");
+        long got = 0; byte[] b = new byte[65536];
+        try { synchronized (GF) { GF[1] = "Région exemple"; } while (got < len) { int n = in.read(b, 0, (int) Math.min(b.length, len - got)); if (n <= 0) break; got += n; gfSet("réception", "0", got, len); } } catch (Exception e) { }
+        System.out.println("GF UPLOAD " + got + "/" + len + " " + h.get("x-file-name"));
+        if (got != len) { gfSet("", "0", 0, -1); return WebServer.Resp.json(409, "{\"error\":\"fichier incomplet\"}"); }
+        gfRun("Région exemple", false, len);
+        return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Fichier reçu : lecture en cours\"}");
+      }
       public void served(String path, long tlsMs, long totalMs) { if (path.equals("/")) System.err.println("SERVED / tls=" + tlsMs + " total=" + totalMs); }
       public WebServer.Resp authorize(String m, String path, Map<String,String> h, InetAddress f, boolean secure) {   // même logique que RelayService.authorize
         if (!Access.hostOk(h.get("host"), ips)) return WebServer.Resp.json(403, "{\"error\":\"hote\"}");
@@ -67,7 +95,11 @@ public class WebTest {
         if (path.equals("/api/zones")) { synchronized (ZJ) { if (!ZJ.isEmpty() && System.currentTimeMillis() - ZT[0] > 2500) { for (String c : ZJ.keySet()) ZS.put(c, ZJ.get(c)); ZJ.clear(); }
             StringBuilder b = new StringBuilder("{\"zones\":["); String sp = ""; for (Map.Entry<String,String> e : ZS.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"at\":" + System.currentTimeMillis() + ",\"ways\":21000,\"kb\":820}"); sp = ","; }
             b.append("],\"jobs\":["); sp = ""; for (Map.Entry<String,String> e : ZJ.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"state\":\"téléchargement\",\"msg\":\"\",\"tries\":0}"); sp = ","; }
-            return WebServer.Resp.json(200, b.append("]}").toString()); } }
+            return WebServer.Resp.json(200, b.append("],\"gf\":" + gfJson() + "}").toString()); } }
+        if (path.equals("/api/zones/gf/find")) { System.out.println("GF FIND " + p); return WebServer.Resp.json(200, "{\"id\":\"region-exemple\",\"name\":\"Région-exemple\",\"url\":\"https://download.geofabrik.de/europe/region-exemple-latest.osm.pbf\",\"bytes\":312475648}"); }
+        if (path.equals("/api/zones/gf/download")) { System.out.println("GF DOWNLOAD " + p); if (!GF_POWER) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"relais sur batterie : mettez le contact, puis relancez\"}");
+            gfRun(p.get("name"), true, 0); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement lancé\"}"); }
+        if (path.equals("/api/zones/gf/cancel")) { synchronized (GF) { GF[8] = "1"; } return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"annulation demandée\"}"); }
         if (path.equals("/api/zones/near")) { NEAR[0] = p.get("lat") + "," + p.get("lon"); return WebServer.Resp.json(200, "{\"here\":\"FR-33\",\"region\":\"Nouvelle-Aquitaine\",\"items\":[{\"code\":\"FR-24\",\"name\":\"Dordogne\",\"have\":false},{\"code\":\"FR-33\",\"name\":\"Gironde\",\"have\":" + ZS.containsKey("FR-33") + "},{\"code\":\"FR-40\",\"name\":\"Landes\",\"have\":false}]}"); }
         if (path.equals("/api/zones/add")) { synchronized (ZJ) { ZJ.put(p.get("code"), p.get("name")); ZT[0] = System.currentTimeMillis(); } System.out.println("ZONE ADD " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement demandé\"}"); }
         if (path.equals("/api/zones/delete")) { ZS.remove(p.get("code")); System.out.println("ZONE DEL " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"supprimée\"}"); }

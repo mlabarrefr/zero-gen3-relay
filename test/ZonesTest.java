@@ -61,7 +61,7 @@ public class ZonesTest {
     t("source : zone d'abord (50, « zone hors ligne »)", hit.kmh == 50 && hit.server.equals(LimitZones.SOURCE));
     t("hors zone : 0 (Overpass en secours)", lz.lookup(46.0, 1.0) == 0);
     String js = lz.json();
-    t("liste pour la page : " + js, js.startsWith("{\"zones\":[{\"code\":\"FR-33\",\"name\":\"Gironde\",\"at\":5,\"ways\":2,\"kb\":") && js.endsWith("\"jobs\":[]}"));
+    t("liste pour la page : " + js, js.startsWith("{\"zones\":[{\"code\":\"FR-33\",\"name\":\"Gironde\",\"at\":5,\"ways\":2,\"kb\":") && js.contains("\"jobs\":[],\"gf\":{\"phase\":\"\""));
     t("proposition : zone déjà chargée signalée", ZoneAreas.proposal(ar.get(1), null, new ArrayList<ZoneAreas.Area>(), new HashSet<String>(Arrays.asList("FR-33"))).contains("\"have\":true"));
     // ----- échec de téléchargement (serveurs injoignables ici) -----
     LOG.clear();
@@ -82,6 +82,13 @@ public class ZonesTest {
     t("sauvegarde : zones acceptées", BackupStore.zoneFile("limits/FR-33.zgl") && BackupStore.zoneFile("limits/FR-2A.zgl"));
     t("sauvegarde : chemins refusés", !BackupStore.zoneFile("limits/../x.zgl") && !BackupStore.zoneFile("limits/FR-33.zgl/x") && !BackupStore.zoneFile("tls/FR-33.zgl"));
     t("restauration : dossier limits", BackupStore.target(new File("/b"), "limits/FR-33.zgl").getPath().equals("/b/limits/FR-33.zgl") && BackupStore.target(new File("/b"), "limits/../../x") == null);
+    // ----- Geofabrik (0.9.37) -----
+    t("code Geofabrik", GeofabrikZones.code("aquitaine").equals("GF-AQUITAINE") && GeofabrikZones.code("us/new-york").equals("GF-US-NEW-YORK"));
+    t("code Geofabrik valable", GeofabrikZones.validCode("GF-AQUITAINE") && !GeofabrikZones.validCode("GF-../x") && !GeofabrikZones.validCode("FR-33"));
+    t("suppression : codes acceptés", LimitZones.validZone("FR-33") && LimitZones.validZone("GF-AQUITAINE") && !LimitZones.validZone("GF-"));
+    t("nom de fichier → région", GeofabrikZones.stem("aquitaine-latest.osm.pbf").equals("aquitaine") && GeofabrikZones.stem("/a/b/ile-de-france-251212.osm.pbf").equals("ile-de-france"));
+    t("nom lisible", GeofabrikZones.title("ile-de-france").equals("Ile de france") && GeofabrikZones.title("").equals("Extrait OSM"));
+    t("sauvegarde : zones Geofabrik acceptées", BackupStore.zoneFile("limits/GF-AQUITAINE.zgl") && !BackupStore.zoneFile("limits/GF-../a.zgl"));
     System.out.println("ZonesTest : " + ok + " OK, " + ko + " échec(s)");
     System.exit(ko > 0 ? 1 : 0);
   }

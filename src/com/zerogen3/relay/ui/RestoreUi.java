@@ -94,9 +94,10 @@ public final class RestoreUi {
         .setTitle(t("Restaurer la sauvegarde", "Restore the backup"))
         .setMessage(
             t(
-                "Le mot de passe est affiché sur l'iPhone dans Admin → Sauvegarde. La configuration"
+                "Le mot de passe est affiché sur le téléphone client dans Admin → Sauvegarde. La"
+                    + " configuration"
                     + " actuelle de ce téléphone sera remplacée.",
-                "The password is shown on the iPhone in Admin → Backup. This phone's current"
+                "The password is shown on the client phone in Admin → Backup. This phone's current"
                     + " configuration will be replaced."))
         .setView(pw)
         .setNegativeButton(t("Annuler", "Cancel"), null)

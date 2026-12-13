@@ -30,10 +30,10 @@ final class BackupCard extends Card {
             t(
                 "Choisissez un dossier sur la carte SD : il est gardé si l'appli est désinstallée."
                     + " Sauvegarde chiffrée après chaque charge ou trajet et une fois par jour (5"
-                    + " gardées). Mot de passe : sur l'iPhone, Admin → Sauvegarde.",
+                    + " gardées). Mot de passe : sur le téléphone client, Admin → Sauvegarde.",
                 "Choose a folder on the SD card: it is kept if the app is uninstalled. Encrypted"
                     + " backup after each charge or trip and once a day (5 kept). Password: on the"
-                    + " iPhone, Admin → Backup.")));
+                    + " client phone, Admin → Backup.")));
     bkTxt = text("", 13, false, Ui.MUT);
     root.addView(bkTxt);
     root.addView(buttons());

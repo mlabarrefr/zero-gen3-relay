@@ -52,12 +52,12 @@ public class LockActivity extends Activity {
         Ui.text(
             this,
             I18n.t(
-                "L'iPhone associé n'est pas connecté. Saisir le code d'accès affiché sur l'iPhone :"
+                "Le téléphone associé n'est pas connecté. Saisir le code d'accès qu'il affiche :"
                     + " Admin → Diagnostic → Code d'accès au relais. L'écran s'ouvre aussi tout"
-                    + " seul dès que l'iPhone se reconnecte.",
-                "The paired iPhone is not connected. Enter the access code shown on the iPhone:"
+                    + " seul dès qu'il se reconnecte.",
+                "The paired phone is not connected. Enter the access code it shows:"
                     + " Admin → Diagnostics → Relay access code. This screen also opens by itself"
-                    + " as soon as the iPhone reconnects."),
+                    + " as soon as it reconnects."),
             14,
             false,
             Ui.MUT));
@@ -89,9 +89,11 @@ public class LockActivity extends Activity {
         Ui.text(
             this,
             I18n.t(
-                "iPhone perdu : Réglages Android → Applications → Zero Gen3 Relay → Stockage →"
+                "Téléphone associé perdu : Réglages Android → Applications → Zero Gen3 Relay →"
+                    + " Stockage →"
                     + " Effacer les données, puis refaire la configuration.",
-                "iPhone lost: Android Settings → Apps → Zero Gen3 Relay → Storage → Clear data,"
+                "Paired phone lost: Android Settings → Apps → Zero Gen3 Relay → Storage → Clear"
+                    + " data,"
                     + " then set the relay up again."),
             12,
             false,

@@ -149,9 +149,10 @@ public class SimActivity extends Activity {
             this,
             I18n.t(
                 "Ce que le relais envoie (ou enverrait) à la moto pendant un guidage. Lancer un"
-                    + " guidage depuis l'iPhone pour le voir ici, même sans moto connectée.",
+                    + " guidage depuis le téléphone client pour le voir ici, même sans moto"
+                    + " connectée.",
                 "What the relay sends (or would send) to the bike during guidance. Start guidance"
-                    + " from the iPhone to see it here, even without the bike connected."),
+                    + " from the client phone to see it here, even without the bike connected."),
             13,
             false,
             Ui.MUT));

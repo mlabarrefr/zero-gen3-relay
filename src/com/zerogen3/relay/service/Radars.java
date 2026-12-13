@@ -123,8 +123,10 @@ public final class Radars {
           I18n.t("Échec de la récupération : ", "Download failed: ")
               + e.getMessage()
               + I18n.t(
-                  " (internet par le partage de l'iPhone nécessaire ; sinon importer le fichier)",
-                  " (internet through the iPhone hotspot needed; otherwise import the file)");
+                  " (internet par le partage de connexion du téléphone client nécessaire ; sinon"
+                      + " importer le"
+                      + " fichier)",
+                  " (internet through the client phone hotspot needed; otherwise import the file)");
       log.log("Zones de danger : " + message);
     }
     return message;

@@ -5,6 +5,7 @@ import com.zerogen3.relay.model.LimitZone;
 import com.zerogen3.relay.model.Logger;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -54,12 +55,36 @@ public final class LimitZones {
   private final Map<String, LimitZone> zones = new TreeMap<String, LimitZone>();
   private final Map<String, Job> jobs = new LinkedHashMap<String, Job>();
   private final ScheduledExecutorService work = Executors.newSingleThreadScheduledExecutor();
+  private final GeofabrikZones gf;
 
   /** Zones rangées dans dir. */
   public LimitZones(File dir, Logger log, Powered powered) {
     this.files = new ZoneFiles(dir, log);
     this.log = log;
     this.powered = powered;
+    this.gf =
+        new GeofabrikZones(
+            dir,
+            log,
+            powered,
+            new GeofabrikZones.Install() {
+              @Override
+              public long install(LimitZone z) throws IOException {
+                long size = files.save(z);
+                keep(z);
+                return size;
+              }
+            });
+  }
+
+  /** Zones Geofabrik (0.9.37). */
+  public GeofabrikZones geofabrik() {
+    return gf;
+  }
+
+  /** Code de zone valable (Overpass « FR-33 » ou Geofabrik « GF-AQUITAINE »). */
+  static boolean validZone(String code) {
+    return ZoneAreas.validCode(code) || GeofabrikZones.validCode(code);
   }
 
   /** Charge les zones enregistrées (en arrière-plan). */
@@ -262,7 +287,7 @@ public final class LimitZones {
 
   /** Supprime une zone (fichier et données) ; message pour la page. */
   public String drop(String code) {
-    if (!ZoneAreas.validCode(code)) {
+    if (!validZone(code)) {
       return "code de zone non valable";
     }
     String name;
@@ -301,7 +326,7 @@ public final class LimitZones {
       b.append(",\"tries\":").append(j.tries).append('}');
       sep = ",";
     }
-    return b.append("]}").toString();
+    return b.append("],\"gf\":").append(gf.json()).append('}').toString();
   }
 
   private synchronized Map<String, Job> jobsCopy() {

@@ -224,9 +224,10 @@ public class WizardActivity extends Activity {
     choice(
         t("Restaurer une sauvegarde", "Restore a backup"),
         t(
-            "Choisissez le fichier, puis saisissez le mot de passe affiché sur l'iPhone (Admin →"
+            "Choisissez le fichier, puis saisissez le mot de passe affiché sur le téléphone client"
+                + " (Admin →"
                 + " Sauvegarde).",
-            "Choose the file, then enter the password shown on the iPhone (Admin → Backup)."),
+            "Choose the file, then enter the password shown on the client phone (Admin → Backup)."),
         new Runnable() {
           public void run() {
             RestoreUi.pickFile(WizardActivity.this);

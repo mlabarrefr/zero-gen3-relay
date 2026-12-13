@@ -69,6 +69,11 @@ public final class LimitZone {
     return new LimitZone(code, name, b.kmh(), b.start(), b.coords(), at);
   }
 
+  /** Construit la zone à partir de tronçons déjà lus (extrait .pbf, 0.9.37). */
+  static LimitZone of(Builder b, String code, String name, long at) {
+    return new LimitZone(code, name, b.kmh(), b.start(), b.coords(), at);
+  }
+
   /** Écrit le fichier compact (compressé). */
   public void write(OutputStream out) throws IOException {
     try (DataOutputStream d = new DataOutputStream(new GZIPOutputStream(out))) {
@@ -261,6 +266,19 @@ public final class LimitZone {
       }
       if (pts.size() == before) {
         return;
+      }
+      speeds.add(v);
+      starts.add(pts.size() / 2);
+    }
+
+    /** Tronçon lu dans un extrait .pbf : limite et points (lat, lon en millionièmes). */
+    void addWay(int v, IntList latLon) {
+      if (v <= 0 || v > 255 || latLon.size() == 0) {
+        return;
+      }
+      int[] p = latLon.toArray();
+      for (int x : p) {
+        pts.add(x);
       }
       speeds.add(v);
       starts.add(pts.size() / 2);

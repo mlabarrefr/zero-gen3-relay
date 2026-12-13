@@ -293,7 +293,7 @@ public final class BackupStore {
 
   /** « limits/FR-33.zgl » : zone hors ligne. */
   static boolean zoneFile(String name) {
-    return name.matches("^limits/[A-Z]{2}-[A-Z0-9]{1,3}\\.zgl$");
+    return name.matches("^limits/([A-Z]{2}-[A-Z0-9]{1,3}|GF-[A-Z0-9-]{1,40})\\.zgl$");
   }
 
   private static boolean hasTls(Backup.Snapshot s) {

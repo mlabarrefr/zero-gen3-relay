@@ -18,9 +18,11 @@ final class AutoStopCard extends Card {
             Ui.label(a, t("ARRÊT AUTOMATIQUE DU GUIDAGE", "AUTOMATIC GUIDANCE STOP")),
             t(
                 "Si le relais n'est plus alimenté (contact coupé) et n'est plus connecté au partage"
-                    + " de l'iPhone, le guidage Google Maps est arrêté après le délai choisi.",
+                    + " du téléphone client, le guidage Google Maps est arrêté après le délai"
+                    + " choisi.",
                 "If the relay is no longer powered (ignition off) and no longer connected to the"
-                    + " iPhone hotspot, Google Maps guidance is stopped after the chosen delay.")));
+                    + " client phone hotspot, Google Maps guidance is stopped after the chosen"
+                    + " delay.")));
     root.addView(
         Ui.segmented(
             a,

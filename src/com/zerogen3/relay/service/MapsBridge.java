@@ -139,8 +139,10 @@ public final class MapsBridge {
     if (avoid.isEmpty()) {
       return "";
     }
+    String both = avoidTolls() && avoidHighways() ? ", " : "";
     return " (éviter : "
-        + (avoidTolls() ? "péages " : "")
+        + (avoidTolls() ? "péages" : "")
+        + both
         + (avoidHighways() ? "autoroutes" : "")
         + ")";
   }

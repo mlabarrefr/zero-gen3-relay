@@ -47,6 +47,12 @@ public final class WebServer {
         InetAddress from,
         boolean secure);
 
+    /**
+     * Envoi d'un gros fichier (0.9.37) : corps lu au fil de l'eau par la route, jamais gardé en
+     * mémoire. Appelé après authorize() ; null si le chemin n'est pas une route d'envoi.
+     */
+    Resp upload(String path, InputStream in, long len, Map<String, String> headers);
+
     /** Après l'envoi : durée de la poignée de main TLS et durée totale (ms), pour mesure. */
     void served(String path, long tlsMs, long totalMs);
   }
@@ -56,6 +62,8 @@ public final class WebServer {
    * système.
    */
   static final int MAX_ACTIVE = 8, BACKLOG = 8;
+  static final int READ_TIMEOUT_MS = 10000;
+  static final int UPLOAD_TIMEOUT_MS = 60000;
 
   private final java.util.concurrent.Semaphore slots =
       new java.util.concurrent.Semaphore(MAX_ACTIVE);
@@ -145,11 +153,34 @@ public final class WebServer {
     }
   }
 
+  /** Route d'envoi au fil de l'eau : vrai si la requête a été traitée. */
+  private boolean streamed(Socket s, InputStream in, String path, Map<String, String> headers)
+      throws IOException {
+    long len = -1;
+    String cl = headers.get("content-length");
+    if (cl != null && cl.trim().matches("\\d{1,18}")) {
+      len = Long.parseLong(cl.trim());
+    }
+    s.setSoTimeout(UPLOAD_TIMEOUT_MS);
+    Resp r;
+    try {
+      r = handler.upload(path, in, len, headers);
+    } catch (Exception e) {
+      r = Resp.json(500, "{\"error\":\"erreur interne\"}");
+    }
+    if (r == null) {
+      s.setSoTimeout(READ_TIMEOUT_MS);
+      return false;
+    }
+    write(s, r);
+    return true;
+  }
+
   private void serve(Socket s) {
     long t0 = System.nanoTime(), tls = 0;
     String served = null;
     try {
-      s.setSoTimeout(10000);
+      s.setSoTimeout(READ_TIMEOUT_MS);
       if (s instanceof javax.net.ssl.SSLSocket) {
         ((javax.net.ssl.SSLSocket) s).startHandshake();
         tls = (System.nanoTime() - t0) / 1000000;
@@ -196,6 +227,9 @@ public final class WebServer {
         write(s, deny);
         return;
       } // refus avant toute lecture du corps
+      if ("POST".equals(method) && streamed(s, in, path, headers)) {
+        return;
+      }
       int len = 0;
       try {
         len =

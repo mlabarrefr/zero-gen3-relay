@@ -17,9 +17,7 @@ import java.util.TreeMap;
  */
 final class ZoneAreas {
   static final int SMALL_READ_MS = 30000;
-  static final String ROADS =
-      "^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street"
-          + "|service|road)(_link)?$";
+  static final String ROADS = com.zerogen3.relay.model.PbfLimits.ROADS;
 
   private ZoneAreas() {}
 

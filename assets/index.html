@@ -56,6 +56,19 @@
   .ban .bi { flex:0 0 auto; font-weight:700; width:20px; text-align:center; } .ban.ok .bi { color:var(--ok); } .ban.warn .bi { color:var(--warn); } .ban.err .bi { color:var(--err); }
   .ban #banTxt { flex:1 1 auto; white-space:pre-line; padding-top:1px; }
   .ban #banX { flex:0 0 auto; min-height:32px; width:32px; padding:0; background:transparent; color:var(--mut); font-size:16px; }
+  /* zones Geofabrik (0.9.37) */
+  .opt { border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+  button.opt { width:100%; background:transparent; color:var(--txt); text-align:left; min-height:auto; font-weight:400; font-size:14px; }
+  button.opt[aria-pressed="true"] { border:2px solid var(--acc); }
+  .opt .oh { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px; font-weight:600; }
+  .tag { font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .tag.g { background:var(--okBg); color:var(--ok); } .tag.o { background:var(--warnBg); color:var(--warn); }
+  .opt ul { font-size:13px; color:var(--mut); margin:0; padding-left:18px; }
+  .warnb { background:var(--warnBg); color:var(--txt); border-radius:10px; padding:8px 10px; font-size:13px; }
+  .bar { height:8px; border-radius:4px; background:var(--track); overflow:hidden; } .bar > i { display:block; height:100%; width:0; background:var(--ok); }
+  .row > a.btn { flex:1 1 140px; } .row.eq > a.btn, .row.eq > button { flex:1 1 0; min-width:0; }
+  a.btn { display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; border-radius:14px; border:1px solid var(--line); color:var(--txt); padding:0 12px; }
+  .zsrc { font-size:11px; font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 5px; margin-left:6px; }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
   .cand.km { display:flex; justify-content:space-between; align-items:center; gap:10px; } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
   .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:14px; padding:10px 14px; min-height:44px; }
@@ -324,7 +337,7 @@
       <div class="seg" id="segSize" style="flex-wrap:wrap"><button data-v="85">85&nbsp;%</button><button data-v="100">100&nbsp;%</button><button data-v="115">115&nbsp;%</button><button data-v="130">130&nbsp;%</button><button data-v="150">150&nbsp;%</button><button data-v="175">175&nbsp;%</button></div>
       <div id="scaleDiag" class="sub" style="font-size:11px"></div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
-      <div class="sub" data-en="Simulated data on this iPhone only; nothing is sent to the relay.">Données simulées sur cet iPhone seulement ; rien n'est envoyé au relais.</div>
+      <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div>
     </div>
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
   </div>
@@ -340,7 +353,7 @@
   </div>
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
     <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
-    <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this iPhone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand cet iPhone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
+    <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
   <div class="card" id="dashCard" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <label class="sw"><span data-en="Speed limit">Limite de vitesse</span><input id="limDash" type="checkbox"></label>
     <div style="font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
@@ -349,9 +362,30 @@
     <div id="tipGps" class="tipb" hidden data-en="Shown next to the limit: “Limit. 50 · GPS 47”. Relay phone GPS, accurate to 25 m; updated every 2 s at most.">Affichée à côté de la limite : « Limit. 50 · GPS 47 ». GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
   <div class="card" id="zonesCard" style="display:flex; flex-direction:column; gap:6px">
     <div class="rowk"><div class="k" data-en="Offline speed limits">Limites hors ligne</div><button class="ib nv" type="button" data-tip="tipZones" aria-label="Info">i</button></div>
-    <div id="tipZones" class="tipb" hidden><span data-en="Zones downloaded once by the relay: the limit is then found without internet, Overpass as a fallback.">Zones téléchargées une fois par le relais : la limite est ensuite trouvée sans internet, Overpass en secours.</span><span id="zoneWays"></span><br><span data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</span></div>
+    <div id="tipZones" class="tipb" hidden><span data-en="Zones kept on the relay: the limit is then found without internet, live Overpass as a fallback. Sources: Geofabrik (whole region, reliable) or Overpass (county, unreliable).">Zones gardées sur le relais : la limite est ensuite trouvée sans internet, Overpass en direct en secours. Sources : Geofabrik (région entière, fiable) ou Overpass (département, peu fiable).</span><span id="zoneWays"></span><br><span data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</span></div>
     <div id="zoneList"></div>
-    <button id="bZoneNear" class="sec" style="margin-top:4px" data-en="Zone around me">Zone autour de moi</button>
+    <button id="bZoneAdd" class="sec" style="margin-top:4px" data-en="Add a zone">Ajouter une zone</button>
+    <div id="zoneSrc" hidden style="display:flex; flex-direction:column; gap:8px">
+      <div class="sub" data-en="Add a zone: choose the source">Ajouter une zone : choisissez la source</div>
+      <button type="button" class="opt nv" id="srcGf" aria-pressed="true"><span class="oh"><span>Geofabrik</span><span class="tag g" data-en="Reliable">Fiable</span></span><ul><li data-en="Whole region (several hundred MB)">Région entière (plusieurs centaines de Mo)</li><li data-en="Long processing on the relay, relay powered">Traitement long sur le relais, relais alimenté</li><li data-en="Data updated every day">Données mises à jour chaque jour</li></ul></button>
+      <button type="button" class="opt nv" id="srcOp" aria-pressed="false"><span class="oh"><span>Overpass</span><span class="tag o" data-en="Unreliable">Peu fiable</span></span><ul><li data-en="One county, a few MB, fast">Un département, quelques Mo, rapide</li><li data-en="Servers often down">Serveurs souvent en panne</li></ul></button>
+      <div class="row"><button id="bSrcGo" class="nv" data-en="Continue">Continuer</button><button id="bSrcNo" class="sec nv" data-en="Cancel">Annuler</button></div>
+    </div>
+    <div id="gfBox" hidden style="display:flex; flex-direction:column; gap:8px">
+      <div style="font-size:15px; font-weight:600">Geofabrik</div>
+      <div class="opt"><div class="oh"><span data-en="The relay downloads">Le relais télécharge</span></div>
+        <div id="gfFound" style="font-size:14px"></div>
+        <div id="gfWarn" class="warnb"></div>
+        <button id="bGfDl" class="sec nv" disabled></button></div>
+      <div class="opt"><div class="oh"><span data-en="Send a file">Envoyer un fichier</span><span class="tag g" data-en="No data plan">Sans forfait</span></div>
+        <div id="gfHow" class="sub"></div>
+        <div class="row eq"><a id="gfOpen" class="btn nv" href="https://download.geofabrik.de/" target="_blank" rel="noopener" data-en="Open Geofabrik">Ouvrir Geofabrik</a><button id="bGfUp" class="sec nv" data-en="Send the file">Envoyer le fichier</button></div>
+        <input id="gfFile" type="file" hidden></div>
+      <button id="bGfNo" class="sec nv" data-en="Cancel">Annuler</button>
+    </div>
+    <div id="gfJob" class="opt" hidden><div class="oh"><span id="gfJobName"></span><span class="sub">Geofabrik</span></div>
+      <div id="gfJobTxt" style="font-size:14px"></div><div class="bar"><i id="gfBar"></i></div>
+      <div id="gfJobSub" class="sub"></div><button id="bGfStop" class="sec nv" data-en="Cancel">Annuler</button></div>
     <div id="zonePick" hidden style="display:flex; flex-direction:column; gap:6px"></div>
 </div>
   <div class="card" id="limVerbCard" style="padding:10px 16px">
@@ -365,7 +399,7 @@
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Weather">Météo</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
-    <div id="tipRain" class="tipb" hidden data-en="In the top banner, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by the iPhone.">En bandeau en haut, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par l'iPhone.</div></div>
+    <div id="tipRain" class="tipb" hidden data-en="In the top banner, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by this phone.">En bandeau en haut, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par ce téléphone.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
     <label class="sw" for="dzOn"><span data-en="Danger zones on the dashboard">Zones de danger sur le tableau de bord</span><input id="dzOn" type="checkbox"></label>
     <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div><button class="ib nv" type="button" data-tip="tipRad" aria-label="Info">i</button></div>
@@ -441,7 +475,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.36';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.9.37';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -1419,9 +1453,15 @@ function zoneShow(z) {
   const loc = EN ? 'en-GB' : 'fr-FR';
   $('zoneWays').textContent = (z.zones || []).map((x) => ` ${x.name} (${x.code}) : ${x.ways.toLocaleString(loc)} ${tr('tronçons', 'segments')}.`).join('');
   (z.zones || []).forEach((x) => {
-    const t = `${x.name} · ${(x.kb / 1024).toLocaleString(loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${tr('Mo', 'MB')} · ${zoneDate(x.at)}`;
-    box.append(zoneRow(t, [zoneBtn('↻', tr('Mettre à jour', 'Update'), () => zoneAct('/api/zones/add', { code: x.code, name: x.name })),
-      zoneBtn('✕', tr('Supprimer', 'Delete'), () => zoneAct('/api/zones/delete', { code: x.code }))]));
+    const gf = x.code.startsWith('GF-');
+    const t = `${x.name} · ${(x.kb / 1024).toLocaleString(loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ${tr('Mo', 'MB')} · ${gf ? tr('données du ', 'data of ') : ''}${zoneDate(x.at)}`;
+    const again = gf ? gfOpen : () => zoneAct('/api/zones/add', { code: x.code, name: x.name });
+    const row = zoneRow(t, [zoneBtn('↻', tr('Mettre à jour', 'Update'), again), zoneBtn('✕', tr('Supprimer', 'Delete'), () => zoneAct('/api/zones/delete', { code: x.code }))]);
+    const tag = document.createElement('span');
+    tag.className = 'zsrc';
+    tag.textContent = gf ? 'Geofabrik' : 'Overpass';
+    row.firstChild.append(tag);
+    box.append(row);
   });
   (z.jobs || []).forEach((j) => {
     const failed = j.state === 'échec';
@@ -1434,13 +1474,13 @@ function zoneShow(z) {
   } else {
     box.className = '';
   }
-  const busy = (z.jobs || []).some((j) => j.state !== 'échec');
+  const busy = (z.jobs || []).some((j) => j.state !== 'échec') || gfShow(z.gf);
   clearTimeout(zonesTimer);
-  zonesTimer = busy ? setTimeout(loadZones, 3000) : null;
+  zonesTimer = busy ? setTimeout(loadZones, 2000) : null;
 }
 async function loadZones() {
   if (DEMO) {
-    zoneShow({ zones: [{ code: 'FR-33', name: 'Gironde', ways: 21000, kb: 820, at: Date.now() }], jobs: [] });
+    zoneShow({ zones: [{ code: 'GF-REGION-EXEMPLE', name: 'Région-exemple', ways: 70584, kb: 4500, at: Date.now() - 86400000 }], jobs: [], gf: { phase: '', powered: true } });
     return;
   }
   try {
@@ -1476,11 +1516,12 @@ function zonePickShow(p) {
     for (const c of picked) {
       await zoneAct('/api/zones/add', { code: c.dataset.code, name: c.dataset.name });
     }
+    zoneAddClose();
   };
   box.append(go);
   box.hidden = false;
 }
-$('bZoneNear').onclick = async () => {
+async function zoneNear() {
   notify(tr('Recherche des zones…', 'Looking for zones…'), 'info');
   if (DEMO) {
     zonePickShow({ here: 'FR-33', region: 'Nouvelle-Aquitaine', items: [{ code: 'FR-33', name: 'Gironde', have: true }, { code: 'FR-40', name: 'Landes', have: false }] });
@@ -1494,8 +1535,196 @@ $('bZoneNear').onclick = async () => {
     notifyClear();
   } catch (e) {
     notify(String(e.message || e), 'err');
+    zoneAddClose();
+  }
+}
+// ---------- Zones Geofabrik (0.9.37) : région entière, téléchargée par le relais ou envoyée ----------
+let gfSrc = 'gf';
+let gfRegion = null;
+let gfState = { phase: '', powered: true };
+let gfXhr = null;
+const gfMb = (b) => Math.max(1, Math.round(b / 1048576)).toLocaleString(EN ? 'en-GB' : 'fr-FR') + tr(' Mo', ' MB');
+// téléphone client choisi à l'installation (iPhone par défaut)
+const cliOf = () => (S && S.client === 'android' ? tr('du téléphone client', 'of the client phone') : tr('de l’iPhone', 'of the iPhone'));
+function srcPick(v) {
+  gfSrc = v;
+  $('srcGf').setAttribute('aria-pressed', String(v === 'gf'));
+  $('srcOp').setAttribute('aria-pressed', String(v === 'op'));
+}
+function zoneAddClose() {
+  ['zoneSrc', 'gfBox', 'zonePick'].forEach((id) => {
+    $(id).hidden = true;
+  });
+  $('bZoneAdd').hidden = !!gfState.phase;
+}
+$('srcGf').onclick = () => srcPick('gf');
+$('srcOp').onclick = () => srcPick('op');
+$('bZoneAdd').onclick = () => {
+  zoneAddClose();
+  $('bZoneAdd').hidden = true;
+  $('zoneSrc').hidden = false;
+  srcPick(gfSrc);
+};
+$('bSrcNo').onclick = zoneAddClose;
+$('bGfNo').onclick = zoneAddClose;
+$('bSrcGo').onclick = () => {
+  $('zoneSrc').hidden = true;
+  if (gfSrc === 'op') {
+    zoneNear();
+  } else {
+    gfOpen();
   }
 };
+const GF_BATT = () => tr('Relais sur batterie : mettez le contact, puis relancez.', 'Relay on battery: switch the ignition on, then retry.');
+async function gfOpen() {
+  zoneAddClose();
+  $('bZoneAdd').hidden = true;
+  $('gfBox').hidden = false;
+  gfRegion = null;
+  $('gfWarn').textContent = gfState.powered === false ? '! ' + GF_BATT()
+    : tr(`! Téléchargement par le forfait mobile ${cliOf()} (hors forfait ou à l’étranger : frais possibles). Relais alimenté.`,
+      `! Download over the mobile plan ${cliOf()} (outside the plan or abroad: charges possible). Relay powered.`);
+  $('gfHow').textContent = tr('1. Téléchargez le fichier .osm.pbf de votre région sur Geofabrik, de préférence en Wi-Fi. 2. Envoyez-le au relais : transfert local, sans forfait.',
+    '1. Download your region’s .osm.pbf file from Geofabrik, preferably over Wi-Fi. 2. Send it to the relay: local transfer, no data plan.');
+  $('gfFound').textContent = tr('Recherche de la région…', 'Looking for the region…');
+  $('bGfDl').disabled = true;
+  $('bGfDl').textContent = tr('Télécharger', 'Download');
+  try {
+    gfRegion = await gfFind();
+    const b = document.createElement('b');
+    b.textContent = gfRegion.name;
+    $('gfFound').replaceChildren(tr('Région trouvée : ', 'Region found: '), b, gfRegion.bytes > 0 ? ' · ' + gfMb(gfRegion.bytes) : '');
+    $('bGfDl').textContent = tr('Télécharger', 'Download') + (gfRegion.bytes > 0 ? ' ' + gfMb(gfRegion.bytes) : '');
+    $('bGfDl').disabled = gfState.powered === false;
+  } catch (e) {
+    $('gfFound').textContent = tr('Région non trouvée', 'Region not found');
+    notify(e.message, 'err');
+  }
+}
+async function gfFind() {
+  if (DEMO) {
+    return { id: 'region-exemple', name: 'Région-exemple', url: 'https://download.geofabrik.de/europe/region-exemple-latest.osm.pbf', bytes: 312475648 };
+  }
+  const p = await phonePos();
+  return api('/api/zones/gf/find', p ? { lat: p[0].toFixed(5), lon: p[1].toFixed(5) } : { lat: '', lon: '' }, 180000);
+}
+$('bGfDl').onclick = async () => {
+  if (!gfRegion) {
+    return;
+  }
+  try {
+    const r = DEMO ? { msg: tr('Démo : rien téléchargé.', 'Demo: nothing downloaded.') } : await api('/api/zones/gf/download', { url: gfRegion.url, id: gfRegion.id, name: gfRegion.name });
+    notify(r.msg, msgTone(r.msg) === 'err' ? 'err' : 'info');
+  } catch (e) {
+    failNote(e);
+  }
+  zoneAddClose();
+  loadZones();
+};
+$('bGfUp').onclick = () => {
+  if (gfState.powered === false) {
+    notify(GF_BATT(), 'warn');
+    return;
+  }
+  $('gfFile').value = '';
+  $('gfFile').click();
+};
+$('gfFile').onchange = () => {
+  const f = $('gfFile').files[0];
+  if (!f) {
+    return;
+  }
+  if (!/\.pbf$/i.test(f.name)) {
+    notify(tr('Fichier .osm.pbf attendu.', 'An .osm.pbf file is expected.'), 'warn');
+    return;
+  }
+  zoneAddClose();
+  $('bZoneAdd').hidden = true;
+  gfSend(f);
+};
+// envoi au relais par le partage de connexion (trafic local), avec progression
+function gfSend(f) {
+  const x = new XMLHttpRequest();
+  gfXhr = x;
+  gfJobShow(f.name, tr('Envoi au relais : ', 'Sending to the relay: ') + gfMb(0) + ' / ' + gfMb(f.size), 0);
+  x.upload.onprogress = (ev) => gfJobShow(f.name, tr('Envoi au relais : ', 'Sending to the relay: ') + gfMb(ev.loaded) + ' / ' + gfMb(f.size), ev.loaded / f.size);
+  x.onload = () => gfSent(x);
+  x.onerror = () => gfSent(null);
+  x.onabort = () => gfSent(null, true);
+  x.open('POST', '/api/zones/gf/upload');
+  const h = authHeaders();
+  Object.entries(h).forEach(([k, v]) => x.setRequestHeader(k, v));
+  x.setRequestHeader('Content-Type', 'application/octet-stream');
+  x.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+  x.send(f);
+}
+function gfSent(x, aborted) {
+  gfXhr = null;
+  if (x && x.status === 200) {
+    notify(tr('Fichier reçu : traitement sur le relais.', 'File received: processing on the relay.'), 'info');
+  } else {
+    let why = aborted ? tr('annulé', 'cancelled') : tr('envoi interrompu', 'sending interrupted');
+    try {
+      why = JSON.parse(x.responseText).error || why;
+    } catch (e) {
+      // pas de réponse lisible : message générique
+    }
+    notify(tr('Envoi du fichier : ', 'File sending: ') + why, aborted ? 'info' : 'err');
+    $('gfJob').hidden = true;
+  }
+  loadZones();
+}
+function gfJobShow(name, text, part, sub) {
+  $('gfJob').hidden = false;
+  $('gfJobName').textContent = name;
+  $('gfJobTxt').textContent = text;
+  $('gfBar').style.width = Math.round(Math.min(1, Math.max(0, part)) * 100) + '%';
+  $('gfJobSub').textContent = sub || tr('Ensuite : traitement sur le relais (2 passages). L’ancienne zone reste utilisée tant que la nouvelle n’est pas prête.',
+    'Then: processing on the relay (2 passes). The old zone stays in use until the new one is ready.');
+}
+$('bGfStop').onclick = async () => {
+  if (gfXhr) {
+    gfXhr.abort();
+    return;
+  }
+  try {
+    notify((await api('/api/zones/gf/cancel', {})).msg, 'info');
+  } catch (e) {
+    failNote(e);
+  }
+};
+// état du relais : avancement, puis bandeau à la fin (réussite ou échec) ; vrai si en cours
+function gfShow(g) {
+  const was = !!gfState.phase;
+  gfState = g || { phase: '', powered: true };
+  if (gfXhr) {
+    return true;
+  }
+  if (!gfState.phase) {
+    $('gfJob').hidden = true;
+    $('bZoneAdd').hidden = !$('zoneSrc').hidden || !$('gfBox').hidden || !$('zonePick').hidden;
+    if (was && gfState.last) {
+      notify(gfState.last, gfState.ok ? 'ok' : 'err');
+    }
+    return false;
+  }
+  $('bZoneAdd').hidden = true;
+  gfJobShow(gfState.name, gfText(gfState), gfPart(gfState), gfState.phase === 'lecture' ? tr('Vous pouvez quitter cet écran : le bandeau préviendra à la fin.', 'You can leave this screen: the banner will tell you when it is done.') : '');
+  return true;
+}
+function gfText(g) {
+  const of = g.total > 0 ? ' / ' + gfMb(g.total) : '';
+  const t = new Map([
+    ['téléchargement', tr('Téléchargement par le relais : ', 'Download by the relay: ') + gfMb(g.done) + of],
+    ['réception', tr('Réception par le relais : ', 'Received by the relay: ') + gfMb(g.done) + of],
+    ['lecture', tr('Traitement sur le relais : passage ', 'Processing on the relay: pass ') + g.pass + ' / 2'],
+  ]);
+  return t.get(g.phase) || g.phase + '…';
+}
+function gfPart(g) {
+  const f = g.total > 0 ? g.done / g.total : 0;
+  return g.phase === 'lecture' ? (Math.max(1, g.pass) - 1 + f) / 2 : f;
+}
 // cases « Éviter… » : nouveau tracé 1 s après le dernier changement
 function routeSoon() {
   clearTimeout(routeTimer);
@@ -1876,7 +2105,7 @@ async function loadJrn() {
     try { JRN = JSON.parse(store.get('lastJrn', 'null')); } catch (x) { JRN = null; }
     const at = +store.get('jrnAt', '0');
     $('jrnCopy').hidden = false;
-    $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + new Date(at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : tr('Relais hors de portée : aucune copie des journaux sur cet iPhone.', 'Relay out of reach: no copy of the logs on this iPhone.');
+    $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + new Date(at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : tr('Relais hors de portée : aucune copie des journaux sur ce téléphone.', 'Relay out of reach: no copy of the logs on this phone.');
   }
   showJrn();
 }
@@ -2121,7 +2350,7 @@ async function loadRelay() {
     const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
     const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
       : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
-    $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page iPhone', 'iPhone page version'), 'v' + PAGE_VER)
+    $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
       + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
     const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
     $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)

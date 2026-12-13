@@ -60,9 +60,11 @@ final class CertCard extends Card {
         .setTitle(t("Régénérer l'autorité ?", "Regenerate the authority?"))
         .setMessage(
             t(
-                "Le certificat installé sur l'iPhone ne sera plus reconnu : il faudra installer le"
+                "Le certificat installé sur le téléphone client ne sera plus reconnu : il faudra"
+                    + " installer le"
                     + " nouveau (http://…:8080) et supprimer l'ancien profil.",
-                "The certificate installed on the iPhone will no longer be recognised: install the"
+                "The certificate installed on the client phone will no longer be recognised:"
+                    + " install the"
                     + " new one (http://…:8080) and remove the old profile."))
         .setNegativeButton(t("Annuler", "Cancel"), null)
         .setPositiveButton(

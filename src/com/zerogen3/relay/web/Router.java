@@ -57,7 +57,7 @@ public final class Router implements WebServer.Handler {
   public void served(String path, long tlsMs, long totalMs) {
     if (path.equals("/") || path.equals("/index.html")) {
       svc.log(
-          "Page envoyée à l'iPhone : connexion sécurisée "
+          "Page envoyée au téléphone client : connexion sécurisée "
               + tlsMs
               + " ms, total "
               + totalMs
@@ -112,7 +112,7 @@ public final class Router implements WebServer.Handler {
     clientLogged = true;
     boolean phone = hot && Access.HOTSPOT_PHONE.equals(ip);
     svc.log(
-        "Appli du relais : iPhone à l'adresse "
+        "Appli du relais : téléphone client à l'adresse "
             + ip
             + (phone ? " (partage de connexion : accès sans code)" : " (accès par jeton)"));
   }
@@ -170,6 +170,19 @@ public final class Router implements WebServer.Handler {
     return api(r);
   }
 
+  /** Chemin de l'envoi d'un extrait OSM (0.9.37). */
+  public static final String UPLOAD = "/api/zones/gf/upload";
+
+  @Override
+  public WebServer.Resp upload(
+      String path, java.io.InputStream in, long len, Map<String, String> headers) {
+    if (!UPLOAD.equals(path)) {
+      return null;
+    }
+    String no = svc.zones().geofabrik().receive(in, len, headers.get("x-file-name"));
+    return no == null ? Json.msg("Fichier reçu : lecture en cours") : Json.error(409, no);
+  }
+
   /** Route trouvée pour la méthode et le chemin. */
   public static final int FOUND = 0;
   /** Chemin connu ou inconnu, méthode refusée (405). */
@@ -182,6 +195,9 @@ public final class Router implements WebServer.Handler {
    * test, pour qu'il applique exactement les mêmes règles.
    */
   public int match(String method, String path) {
+    if (UPLOAD.equals(path)) {
+      return "POST".equals(method) ? FOUND : NOT_ALLOWED;
+    }
     if (any.containsKey(path)) {
       return FOUND;
     }
