@@ -81,6 +81,7 @@ public final class OsmJson {
 
   /** Après une valeur : « , » (on continue) ou le caractère de fin (on s'arrête). */
   private boolean sep(char end) throws IOException {
+    skipWs(); // Overpass répond en JSON indenté (0.9.36)
     int c = next();
     if (c == end) {
       return true;

@@ -2,6 +2,7 @@ package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.ui.I18n;
 
 /** Zones hors ligne de limites de vitesse (0.9.33) : liste, propositions, ajout, suppression. */
 final class ZonesApi {
@@ -55,7 +56,13 @@ final class ZonesApi {
     try {
       return WebServer.Resp.json(200, svc.zones().near(p[0], p[1]));
     } catch (Exception e) {
-      return Json.error(502, "Overpass : " + e.getMessage());
+      // détail serveur par serveur au journal, message court sur la page (0.9.36)
+      svc.log("Zones autour de moi : échec Overpass (" + e.getMessage() + ")");
+      return Json.error(
+          502,
+          I18n.t(
+              "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)",
+              "Overpass unavailable: try again later (details in the relay log)"));
     }
   }
 

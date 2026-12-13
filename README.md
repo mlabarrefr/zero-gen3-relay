@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.35
+# Zero Gen3 Relay (Android) – v0.9.36
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,9 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.36** (correctif limites hors ligne) :
+  - Lecture des réponses Overpass corrigée : le JSON indenté renvoyé par les serveurs (retours à la ligne avant « , », « } », « ] ») était refusé (« JSON : « , » ou « } » attendu »). Depuis la 0.9.33, ni la proposition de zones ni le téléchargement d'une zone ne pouvaient aboutir avec une vraie réponse ; les tests utilisaient du JSON compact. Tests ajoutés avec des réponses indentées (zones, tronçons, Nominatim).
+  - « Zone autour de moi » en échec : bandeau court « Overpass indisponible : réessayez plus tard (détail dans le journal du relais) » ; détail serveur par serveur dans le journal (« Zones autour de moi : échec Overpass (…) »), sans coordonnées.
 - **v0.9.35** (recherche d'adresse, bandeau de retour, cohérence page et écrans Android) :
   - Recherche d'adresse : à moins de 100 km de la position, de la plus proche à la plus lointaine, distance affichée (« à 6 km »), 5 adresses au plus, sans restriction de pays. Ligne sous le champ : nombre d'adresses, rayon, source (« 3 adresses à moins de 100 km · Google »).
   - Rien à moins de 100 km : bandeau « Rien à moins de 100 km. Ajoutez le code postal (et le pays si besoin), puis relancez la recherche. » ; la recherche suivante (même bouton) est sans limite. Retour à 100 km dès qu'une adresse est choisie ou que le champ est vidé. Position inconnue : recherche sans limite directement.

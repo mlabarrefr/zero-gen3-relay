@@ -20,6 +20,8 @@ public class LimitZoneTest {
         + "{\"type\":\"way\",\"id\":4,\"tags\":{\"maxspeed\":\"30\"}}"
         + "]}";
     LimitZone z = LimitZone.fromOverpass(new StringReader(js), "FR-33", "Gironde", 1000L);
+    LimitZone zp = LimitZone.fromOverpass(new StringReader(com.zerogen3.relay.testutil.JsonPretty.of(js)), "FR-33", "Gironde", 1000L);
+    t("réponse indentée (format réel d'Overpass) : " + zp.ways() + " tronçons", zp.ways() == 2 && zp.lookup(45.005, -0.5) == 50);
     t("2 tronçons gardés (limite chiffrée et géométrie) : " + z.ways(), z.ways() == 2);
     t("sur la route à 50", z.lookup(45.005, -0.5) == 50);
     t("à 20 m de la route à 50", z.lookup(45.005, -0.5 + 20 / 78700.0) == 50);

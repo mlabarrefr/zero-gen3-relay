@@ -41,6 +41,7 @@ public class PlacesTest {
     String js = "[{\"place_id\":1,\"lat\":\"44.84\",\"lon\":\"-0.57\",\"display_name\":\"Rue \\\"test\\\", 00000 Ville A\"},"
         + "{\"place_id\":2,\"lat\":\"bad\",\"lon\":\"1\",\"display_name\":\"X\"},{\"place_id\":3,\"lat\":\"1\",\"lon\":\"2\"}]";
     List<Place> nom = Places.fromNominatim(new StringReader(js));
+    t("Nominatim : réponse indentée", Places.fromNominatim(new StringReader(com.zerogen3.relay.testutil.JsonPretty.of(js))).size() == 1);
     t("Nominatim : entrées incomplètes ignorées : " + nom.size(), nom.size() == 1 && nom.get(0).label().equals("Rue \"test\", 00000 Ville A"));
     t("Nominatim vide", Places.fromNominatim(new StringReader("[]")).isEmpty());
     boolean err = false;

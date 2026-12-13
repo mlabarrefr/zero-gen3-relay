@@ -31,6 +31,7 @@ public class ZonesTest {
         + "{\"type\":\"area\",\"id\":3,\"tags\":{\"admin_level\":\"6\",\"name\":\"Gironde\",\"ISO3166-2\":\"FR-33\"}},"
         + "{\"type\":\"area\",\"id\":4,\"tags\":{\"admin_level\":\"8\",\"name\":\"Ville\"}}]}";
     List<ZoneAreas.Area> ar = ZoneAreas.areas(isIn);
+    t("zones : réponse indentée (format réel d'Overpass)", ZoneAreas.areas(com.zerogen3.relay.testutil.JsonPretty.of(isIn)).size() == ar.size() && !ar.isEmpty());
     t("zones codées seulement (2) : " + ar.size(), ar.size() == 2 && ar.get(1).code.equals("FR-33") && ar.get(1).level == 6);
     List<ZoneAreas.Area> subs = ZoneAreas.areas("{\"elements\":[{\"type\":\"relation\",\"tags\":{\"admin_level\":\"6\",\"name\":\"Landes\",\"ISO3166-2\":\"FR-40\"}},{\"type\":\"relation\",\"tags\":{\"admin_level\":\"6\",\"name\":\"Gironde\",\"ISO3166-2\":\"FR-33\"}}]}");
     String p = ZoneAreas.proposal(ar.get(1), ar.get(0), subs, new HashSet<String>(Arrays.asList("FR-40")));
