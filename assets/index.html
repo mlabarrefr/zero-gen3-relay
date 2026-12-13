@@ -48,7 +48,7 @@
   #log { font:12px ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; color:var(--mut); }
   .err { color:var(--err); }
   /* Bandeau de retour (0.9.35) : un seul à la fois, en haut, sous l'encoche */
-  .ban { position:fixed; z-index:50; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 8px); display:flex; align-items:flex-start; gap:10px;
+  .ban { position:fixed; z-index:50; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 24px); display:flex; align-items:flex-start; gap:10px;
          padding:12px 8px 12px 14px; border-radius:14px; font-size:14px; line-height:1.35; background:var(--pill); color:var(--txt);
          border:1px solid var(--line); box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:560px; margin:0 auto; }
   .ban.ok { background:var(--okBg); border-color:var(--ok); } .ban.warn { background:var(--warnBg); border-color:var(--warn); }
@@ -477,7 +477,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.10.0';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.10.1';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -575,6 +575,19 @@ function showSegs() {
 }
 
 // ---------- Unités et formats ----------
+// Formats de date communs (0.10.1) : français, anglais UK, ou anglais US si le téléphone est en en-US
+const Dates = {
+  loc: () => (EN ? (/^en-US/i.test(navigator.language || '') ? 'en-US' : 'en-GB') : 'fr-FR'),
+  day: (t) => new Date(t).toLocaleDateString(Dates.loc(), { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  time: (t) => new Date(t).toLocaleTimeString(Dates.loc(), { hour: Dates.loc() === 'en-US' ? 'numeric' : '2-digit', minute: '2-digit' }),
+  dayTime: (t) => Dates.day(t) + (EN ? ' at ' : ' à ') + Dates.time(t),
+  month: (t) => new Date(t).toLocaleDateString(Dates.loc(), { month: 'long', year: 'numeric' }),
+  // date « jj/mm/aaaa » reçue du relais (fichier radars) remise au format courant
+  fromFr: (v) => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || '');
+    return m ? Dates.day(new Date(Number(m.at(3)), Number(m.at(2)) - 1, Number(m.at(1))).getTime()) : v;
+  },
+};
 const nf = (v, d) => v.toLocaleString(EN ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 const speed = kmh => MPH ? Math.round(kmh / 1.609344) + ' mph' : Math.round(kmh) + ' km/h';
 function dist(m) {                                   // distances : m/km ou ft/mi
@@ -921,7 +934,7 @@ function setOffline(on) {
   $('offBan').hidden = !on;
   if (on) {
     const d = k ? new Date(k.t) : null;
-    const when = d ? d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR') + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const when = d ? Dates.dayTime(d) : '';
     $('offBan').innerHTML = `<b>${tr('Relais hors de portée', 'Relay out of reach')}</b><br><span class="sub">${k ? tr('Dernier état connu du ', 'Last known state from ') + when + tr(' · actions indisponibles', ' · actions unavailable')
       : tr('Aucun état enregistré sur ce téléphone pour l’instant.', 'No state saved on this phone yet.')}</span>`;
     $('navBan').hidden = true;
@@ -979,8 +992,7 @@ function staleShow(s) {
   el.hidden = !s._kt;
   if (s._kt) {
     const d = new Date(s._kt);
-    el.textContent = tr('Dernières valeurs connues : ', 'Last known values: ') + d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' })
-      + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
+    el.textContent = tr('Dernières valeurs connues : ', 'Last known values: ') + Dates.dayTime(d);
   }
 }
 function wsOpen() {
@@ -1455,7 +1467,7 @@ function notify(text, tone) {
   $('banTxt').textContent = text;
   b.hidden = false;
   if (t === 'info' || t === 'ok') {
-    banTimer = setTimeout(notifyClear, 4000);
+    banTimer = setTimeout(notifyClear, 6000);
   }
 }
 function notifyClear() {
@@ -1508,7 +1520,7 @@ document.addEventListener(
 // ---------- Limites de vitesse hors ligne (0.9.33) : zones téléchargées par le relais ----------
 let zonesTimer = null;
 function zoneDate(t) {
-  return new Date(t).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' });
+  return Dates.day(t);
 }
 function zoneRow(text, buttons) {
   const row = document.createElement('div');
@@ -1922,7 +1934,7 @@ $('addr').addEventListener('input', () => {
 function histDate(t) {
   const d = new Date(t), today = new Date();
   if (d.toDateString() === today.toDateString()) return tr('aujourd’hui', 'today') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' });
+  return Dates.day(d);
 }
 // Destinations récentes : copie gardée par l'iPhone affichée tout de suite (relais hors de portée compris),
 // puis remplacée par la liste du relais s'il répond en 3 s (0.9.29)
@@ -2143,7 +2155,7 @@ $('bLogExp').onclick = async () => {
   if (INAPP) return;
   try {
     const lines = await api('/api/log');
-    const txt = `Zero Gen3 Relay${S && S.version ? ' v' + S.version : ''} – ${tr('journal exporté le', 'log exported on')} ${new Date().toLocaleString(EN ? 'en-GB' : 'fr-FR')}\n\n` + lines.join('\n');
+    const txt = `Zero Gen3 Relay${S && S.version ? ' v' + S.version : ''} – ${tr('journal exporté le', 'log exported on')} ${Dates.dayTime(Date.now())}\n\n` + lines.join('\n');
     const name = 'journal-relais-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
     try { const f = new File([txt], name, { type: 'text/plain' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Journal du relais', 'Relay log') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -2158,7 +2170,7 @@ async function shareCsv(txt, name, title) {
     if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = name; a.click();
 }
-const dtf = t => { const d = new Date(t); return d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+const dtf = t => Dates.dayTime(t);
 const hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
 const kmTxt = km => MPH ? nf(km / 1.609344, 1) + ' mi' : nf(km, 1) + ' km';
 // Journaux : copie gardée sur l'iPhone, consultable hors ligne ; recopiée dès que leur version change sur le relais (y compris à la reconnexion)
@@ -2175,7 +2187,7 @@ async function loadJrn() {
     try { JRN = JSON.parse(store.get('lastJrn', 'null')); } catch (x) { JRN = null; }
     const at = +store.get('jrnAt', '0');
     $('jrnCopy').hidden = false;
-    $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + new Date(at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : tr('Relais hors de portée : aucune copie des journaux sur ce téléphone.', 'Relay out of reach: no copy of the logs on this phone.');
+    $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + Dates.dayTime(at) : tr('Relais hors de portée : aucune copie des journaux sur ce téléphone.', 'Relay out of reach: no copy of the logs on this phone.');
   }
   showJrn();
 }
@@ -2200,7 +2212,7 @@ function showJrn() {
   } else {
     const c = J.charges || [];
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
-    const months = {}; c.forEach(x => { const k = new Date(x.at).toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' }); const o = months[k] || (months[k] = { kwh: 0, cost: 0, n: 0, t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.cost += x.cost || 0; o.n++; });
+    const months = {}; c.forEach(x => { const k = Dates.month(x.at); const o = months[k] || (months[k] = { kwh: 0, cost: 0, n: 0, t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.cost += x.cost || 0; o.n++; });
     const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
     S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length)
       + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
@@ -2261,7 +2273,7 @@ function bkState(b) {
   if (!b.dir) return tr('Aucun dossier de sauvegarde choisi sur le relais (appli Android → Sauvegarde).', 'No backup folder chosen on the relay (Android app → Backup).');
   if (b.err) return tr('Dernière sauvegarde en échec : ', 'Last backup failed: ') + b.err;
   if (!b.at) return tr('Dossier choisi, première sauvegarde en cours.', 'Folder chosen, first backup in progress.');
-  return tr('Dernière sauvegarde sur la carte SD : ', 'Last backup on the SD card: ') + new Date(b.at).toLocaleString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return tr('Dernière sauvegarde sur la carte SD : ', 'Last backup on the SD card: ') + Dates.dayTime(b.at);
 }
 async function loadBk() {
   try { const b = DEMO ? demoBk : await api('/api/backup'); $('bkPw').textContent = b.pw || '–'; $('bkSt').textContent = bkState(b); }
@@ -2370,9 +2382,9 @@ function renderDz(s) {
   ['dzOn', 'dzPn', 'dzHaz', 'dzCam'].forEach(k => { if (document.activeElement !== $(k)) $(k).checked = k === 'dzOn' ? s.dzOn !== false : !!s[k]; });
   (s.dzLen || [4000, 2000, 500, 250]).forEach((v, i) => { const sel = $('dzLen' + i); if (document.activeElement !== sel) sel.value = String(v); });
   const st = s.radarsState || 'none';
-  const chk = s.radarsCheckedAt ? new Date(s.radarsCheckedAt).toLocaleDateString(EN ? 'en-GB' : 'fr-FR') : '';
+  const chk = s.radarsCheckedAt ? Dates.day(s.radarsCheckedAt) : '';
   $('radStat').textContent = st === 'none' ? tr('Jamais importées : zones radar inactives', 'Never imported: speed camera zones inactive')
-    : tr(`Dernière vérification : ${chk} · fichier du ${s.radarsFileDate} · ${s.radarsCount} radars`, `Last check: ${chk} · file dated ${s.radarsFileDate} · ${s.radarsCount} cameras`)
+    : tr(`Dernière vérification : ${chk} · fichier du ${Dates.fromFr(s.radarsFileDate)} · ${s.radarsCount} radars`, `Last check: ${chk} · file dated ${Dates.fromFr(s.radarsFileDate)} · ${s.radarsCount} cameras`)
       + (st === 'old' ? tr(' · plus de 6 mois, à mettre à jour', ' · older than 6 months, update it') : '');
   $('radStat').style.color = st === 'ok' ? '' : 'var(--err)';
   // avertissement sur l'accueil : données absentes ou vieilles (zones activées)

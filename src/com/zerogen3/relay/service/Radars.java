@@ -2,6 +2,7 @@ package com.zerogen3.relay.service;
 
 import android.content.SharedPreferences;
 import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.ui.I18n;
 import java.io.File;
@@ -87,7 +88,7 @@ public final class Radars {
           "Zones de danger : "
               + p.pts.size()
               + " radars chargés (fichier du "
-              + prefs.getString(K_DATE, "?")
+              + Dates.fromFr(prefs.getString(K_DATE, "?"))
               + ")"
               + ("old".equals(state())
                   ? " — vérification de plus de 6 mois, à mettre à jour"
@@ -106,12 +107,13 @@ public final class Radars {
       JSONObject dataset = new JSONObject(new String(Http.get(API), "UTF-8"));
       String[] latest = latestCsv(dataset.optJSONArray("resources"));
       String fileDate = frenchDate(latest[1]);
+      String shown = Dates.fromFr(fileDate);
       if (fileDate.equals(prefs.getString(K_DATE, "")) && points != null) {
         prefs.edit().putLong(K_CHECKED, System.currentTimeMillis()).apply();
         message =
             I18n.t(
-                "Déjà à jour (fichier du " + fileDate + ", " + points.size() + " radars)",
-                "Already up to date (file dated " + fileDate + ", " + points.size() + " cameras)");
+                "Déjà à jour (fichier du " + shown + ", " + points.size() + " radars)",
+                "Already up to date (file dated " + shown + ", " + points.size() + " cameras)");
         log.log("Zones de danger : vérification faite, " + message);
         return message;
       }
@@ -198,10 +200,11 @@ public final class Radars {
         .putString(K_DATE, fileDate)
         .putString("radarsSrc", src)
         .apply();
+    String shown = Dates.fromFr(fileDate);
     String m =
         I18n.t(
-                p.pts.size() + " radars importés (fichier du " + fileDate + ")",
-                p.pts.size() + " speed cameras imported (file dated " + fileDate + ")")
+                p.pts.size() + " radars importés (fichier du " + shown + ")",
+                p.pts.size() + " speed cameras imported (file dated " + shown + ")")
             + (p.noVma > 0
                 ? I18n.t(
                     " ; " + p.noVma + " sans vitesse : longueur selon la route",

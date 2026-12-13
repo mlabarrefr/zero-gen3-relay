@@ -7,11 +7,10 @@ import android.os.Build;
 import android.os.SystemClock;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.ui.I18n;
-import java.text.SimpleDateFormat;
 import java.util.List;
-import java.util.Locale;
 
 /** Écran « Relais » de la page : téléphone, énergie, Bluetooth, installation, Google Maps. */
 final class RelayInfo {
@@ -96,8 +95,7 @@ final class RelayInfo {
     boolean on = svc.https().tls().leaf() != null;
     String until =
         on
-            ? new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
-                .format(svc.https().tls().leaf().getNotAfter())
+            ? Dates.day(svc.https().tls().leaf().getNotAfter().getTime())
             : "";
     BikeState.kv(
         out,

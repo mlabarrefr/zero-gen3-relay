@@ -15,6 +15,7 @@ import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.Access;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.model.LogBuffer;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.service.AutoStop;
@@ -39,8 +40,6 @@ import com.zerogen3.relay.web.Pages;
 import com.zerogen3.relay.web.Router;
 import java.io.File;
 import java.security.SecureRandom;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,7 +53,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.10.0";
+  public static final String VERSION = "0.10.1";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -389,7 +388,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
         new StringBuilder("Zero Gen3 Relay v")
             .append(VERSION)
             .append(" – journal du ")
-            .append(new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE).format(new Date()))
+            .append(Dates.dayTime(System.currentTimeMillis()))
             .append("\nAndroid ")
             .append(Build.VERSION.RELEASE)
             .append(" (API ")
@@ -448,13 +447,12 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     int bar = seen.indexOf('|');
     long at = parseLong(prefs.getString("devPairedAt", "0"));
     long last = bar > 0 ? parseLong(seen.substring(0, bar)) : 0;
-    SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE);
     String lastText =
         last > 0
-            ? I18n.t(" · dernière requête ", " · last request ") + f.format(new Date(last))
+            ? I18n.t(" · dernière requête ", " · last request ") + Dates.dayTime(last)
             : "";
     String ipText = bar > 0 ? I18n.t(" · adresse ", " · address ") + seen.substring(bar + 1) : "";
-    return I18n.t("Associé le ", "Paired on ") + f.format(new Date(at)) + lastText + ipText;
+    return I18n.t("Associé le ", "Paired on ") + Dates.dayTime(at) + lastText + ipText;
   }
 
   private static long parseLong(String s) {

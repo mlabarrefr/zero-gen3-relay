@@ -11,11 +11,10 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.ui.Ui;
 import com.zerogen3.relay.web.Tls;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
 
 /** Certificat HTTPS : empreinte, dates, adresses ; ancienne page HTTP ; nouvelle autorité. */
 final class CertCard extends Card {
@@ -88,21 +87,20 @@ final class CertCard extends Card {
       certTxt.setText(t("Certificat en préparation…", "Certificate being prepared…"));
       return;
     }
-    SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE);
     certTxt.setText(
         t("Empreinte de l'autorité (SHA-256) :\n", "Authority fingerprint (SHA-256):\n")
             + tls.caFingerprint()
             + t("\nAutorité valable jusqu'au ", "\nAuthority valid until ")
-            + df.format(tls.ca().getNotAfter())
-            + leaf(tls, df));
+            + Dates.day(tls.ca().getNotAfter().getTime())
+            + leaf(tls));
   }
 
-  private static String leaf(Tls tls, SimpleDateFormat df) {
+  private static String leaf(Tls tls) {
     if (tls.leaf() == null) {
       return "";
     }
     return t("\nCertificat serveur jusqu'au ", "\nServer certificate until ")
-        + df.format(tls.leaf().getNotAfter())
+        + Dates.day(tls.leaf().getNotAfter().getTime())
         + t(
             " (renouvelé automatiquement)\nAdresses couvertes : ",
             " (renewed automatically)\nAddresses covered: ")

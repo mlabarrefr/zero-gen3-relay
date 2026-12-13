@@ -3,6 +3,7 @@ package com.zerogen3.relay.ui;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Checks;
 import java.util.HashMap;
 import java.util.Locale;
@@ -57,6 +58,7 @@ public final class I18n {
   public static void load(Context c) {
     String l = lang(c);
     en = AUTO.equals(l) ? !"fr".equals(Locale.getDefault().getLanguage()) : EN.equals(l);
+    Dates.use(Dates.styleOf(en, Locale.getDefault()));
     mph = MPH.equals(unit(c));
   }
 

@@ -10,13 +10,11 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Http;
 import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
 /** Zones de danger : état des données Radars France, récupération et import d'un fichier. */
 final class RadarsCard extends Card {
@@ -95,9 +93,9 @@ final class RadarsCard extends Card {
                 "Jamais importées : zones radar inactives",
                 "Never imported: speed camera zones inactive")
             : t("Dernière vérification : ", "Last check: ")
-                + new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(new Date(rat))
+                + Dates.day(rat)
                 + t(" · fichier du ", " · file dated ")
-                + p.getString("radarsFileDate", "?")
+                + Dates.fromFr(p.getString("radarsFileDate", "?"))
                 + " · "
                 + p.getInt("radarsCount", 0)
                 + " radars"

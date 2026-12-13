@@ -108,7 +108,7 @@ Stockage de chaque essai :
 
 ### 12. Refonte de la page iPhone, puis réduction des alertes qualité
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne après les tests sur le XCover 5.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 711).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 710).
 
 ## 2. Idées sans décision
 

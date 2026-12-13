@@ -8,12 +8,11 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.BackupStore;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.ui.RestoreUi;
 import com.zerogen3.relay.ui.Ui;
-import java.text.DateFormat;
-import java.util.Date;
 
 /** Sauvegarde sur la carte SD : dossier, dernière sauvegarde, restauration. */
 final class BackupCard extends Card {
@@ -94,6 +93,6 @@ final class BackupCard extends Card {
           "Folder chosen, first backup in progress");
     }
     return t("Dernière sauvegarde : ", "Last backup: ")
-        + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(bkAt));
+        + Dates.dayTime(bkAt);
   }
 }
