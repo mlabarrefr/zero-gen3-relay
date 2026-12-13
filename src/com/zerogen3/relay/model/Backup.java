@@ -374,6 +374,11 @@ public final class Backup {
     }
   }
 
+  /** Base64 standard d'octets (poignée de main WebSocket, 0.10.0). */
+  public static String base64(byte[] d) {
+    return B64.encode(d);
+  }
+
   /** Base64 standard (java.util.Base64 n'existe qu'à partir d'Android 8). */
   static final class B64 {
     private static final char[] A =

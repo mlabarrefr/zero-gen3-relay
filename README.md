@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.38
+# Zero Gen3 Relay (Android) – v0.10.0
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.0** (WebSocket, liaison sans clignotement, dernières valeurs connues) :
+  - WebSocket de l'état (`/api/ws`, ports 8443 et 8080) : une seule connexion ouverte, état poussé par le relais dès qu'il change (vérifié chaque seconde, renvoyé au moins toutes les 10 s) ; plus de demande toutes les 2 s. Commandes inchangées (HTTP). Accès : mêmes règles que l'API ; jeton dans le premier message (Safari n'envoie pas d'en-tête sur un WebSocket), fermeture 4401 s'il est faux, 5 s pour l'envoyer. Repli automatique sur les demandes toutes les 2 s si le WebSocket échoue 3 fois.
+  - Liaison sans clignotement : une coupure de moins de 15 s ne change rien à l'écran (ni « Hors ligne », ni pastille, ni « Perdu », ni « Moto : ? ») ; au-delà, « Hors ligne » et la pastille « Relais hors de portée ». Au retour dans l'app ou à l'ouverture de la page, le dernier état connu s'affiche tout de suite, puis la page se reconnecte en silence.
+  - Dernières valeurs connues : quand le relais ne connaît pas encore la moto (après un redémarrage), batterie, objectif, compteur, dernier trajet et portée gardent leurs dernières valeurs, avec « Dernières valeurs connues : jj/mm à hh:mm ». Le dernier état gardé sur le téléphone n'est plus écrasé par des valeurs inconnues.
+  - Essais de connexion à la moto (erreur 133…) : rien ne change sur l'accueil (état « Non connectée » stable) ; seul le texte de liaison d'Admin → Moto suit les essais.
 - **v0.9.38** (écran Geofabrik simplifié) :
   - Un seul écran : champ « Lien du fichier .osm.pbf » (avec « Ouvrir Geofabrik ↗ » pour copier l'adresse) puis « Télécharger » ; ou « Choisir un fichier ». Encadré « Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L'envoi au relais est local. » Une seule barre de progression, puis le traitement sur le relais.
   - Lien vérifié sur la page et par le relais : https://download.geofabrik.de/…osm.pbf seulement (fichiers datés acceptés) ; nom de la zone lu dans le fichier.

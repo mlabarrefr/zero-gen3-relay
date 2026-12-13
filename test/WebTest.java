@@ -127,6 +127,7 @@ public class WebTest {
             if (q.contains("loin") && !wide) return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":100,\"items\":[]}");
             if (q.contains("loin")) return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":0,\"items\":[{\"label\":\"12 Rue exemple, 00001 Ville lointaine\",\"lat\":48.86,\"lon\":2.34,\"km\":498}]}");
             return WebServer.Resp.json(200, "{\"source\":\"Google\",\"nearKm\":100,\"items\":[{\"label\":\"Rue de la Gare, 00000 Ville A\",\"lat\":44.84,\"lon\":-0.57,\"km\":2},{\"label\":\"Rue de la Gare, 00000 Ville B\",\"lat\":44.80,\"lon\":-0.55,\"km\":6},{\"label\":\"Rue de la Gare, 00000 Ville C\",\"lat\":44.63,\"lon\":-1.05,\"km\":51}]}"); }
+        if (path.equals("/api/x/soc")) { synchronized(st){ st.soc = Integer.parseInt(p.get("soc")); st.chargeTarget = Integer.parseInt(p.get("tgt")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/x/disc")) { synchronized(st){ st.connected=false; } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/nav/stop")) { synchronized(st){ st.navActive=false; } return WebServer.Resp.json(200,"{\"ok\":true,\"result\":\"display_only\",\"action\":\"no_button\"}"); }
         if (path.equals("/api/navigate")) { System.out.println("NAVIGATE " + p); synchronized(st){ st.navActive=true; st.navSource="Google Maps"; st.navManeuver=6; st.navDistM=250; st.navNext="Rue exemple"; st.navDestLabel=p.get("label"); } return WebServer.Resp.json(200,"{\"ok\":true}"); }

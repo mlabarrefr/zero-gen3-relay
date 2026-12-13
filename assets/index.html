@@ -186,6 +186,7 @@
       <span class="disp" style="font-size:64px; line-height:1"><span id="soc">–</span><span style="font-size:28px">%</span></span>
       <span class="sub" style="font-size:14px"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
       <span id="range" class="sub" style="font-size:14px; font-weight:600" hidden></span>
+      <span id="stale" class="sub" style="font-size:11px" hidden></span>
     </div></div>
     <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
     <button id="link" class="corner nv" style="left:0; text-align:left" aria-label="Relais">
@@ -476,7 +477,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.9.38';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.10.0';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -772,6 +773,7 @@ function render(s) {
     $('tgtMark').setAttribute('transform', `rotate(${(Math.min(s.target, 100) * 3.6).toFixed(1)} 100 100)`); $('tgtMark').setAttribute('opacity', '1');
   }
   if (s.odoKm >= 0) $('odo').textContent = odo(s.odoKm);
+  staleShow(s);
   // compteur : dernier trajet dessous (si connu)
   const hasT = s.ltKm >= 0; $('ltSub').hidden = !hasT;
   if (hasT) $('ltSub').innerHTML = tr('dernier trajet', 'last trip') + '<br>' + (MPH ? nf(s.ltKm / 1.609344, 1) + ' mi' : nf(s.ltKm, 1) + ' km') + ' · −' + s.ltPct + ' %';
@@ -898,7 +900,7 @@ function showGps() {
 // ---------- Boucle ----------
 let timer = null, lastOk = 0, fails = 0;
 function showLink() {             // liaison téléphone client ↔ relais : réponse à /api/state toutes les 2 s
-  const ok = lastOk && fails === 0, age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1;
+  const ok = lastOk && Date.now() - lastOk < OFFLINE_MS, age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1;
   $('linkIc').className = 'round ' + (ok ? 'ok' : 'ko');
   $('linkIc').innerHTML = ic(ok ? 'wifi' : 'wifi-off', 22);
   $('linkTxt').textContent = DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : (age < 0 ? tr('Injoignable', 'Unreachable') : tr(`Perdu (${age} s)`, `Lost (${age} s)`));
@@ -933,17 +935,107 @@ async function poll() {
   polling = true;
   try { await pollOnce(); } finally { polling = false; }
 }
-async function pollOnce() {
-  try {
-    const s = await api('/api/state', null, 3000); lastOk = Date.now(); fails = 0;
-    if (offline) setOffline(false);
-    render(s);
-    if (pending()) sendPending();
-    if (!DEMO && !LOCAL) store.set('lastState', JSON.stringify({ t: lastOk, s }));   // dernier état connu (mode hors ligne)
+// ---------- Liaison avec le relais (0.10.0) : WebSocket de l'état, requêtes toutes les 2 s en secours ----------
+// une coupure de moins de 15 s ne change rien à l'écran (ni « Hors ligne », ni bandeau, ni pastille)
+const OFFLINE_MS = 15000;
+let ws = null, wsFails = 0, wsDenied = false, awakeAt = Date.now();
+function onState(s) {
+  lastOk = Date.now();
+  fails = 0;
+  if (offline) {
+    setOffline(false);
   }
-  catch (e) {
-    if (e.message !== 'code') { fails++; $('state').textContent = tr('Moto : ?', 'Bike: ?'); $('bState').classList.remove('on'); if (fails >= 2 || !lastOk) setOffline(true); }
-    else return;
+  const k = lastKnown();
+  render(withKnown(s, k));
+  if (pending()) {
+    sendPending();
+  }
+  if (!DEMO && !LOCAL) {
+    store.set('lastState', JSON.stringify(keepKnown(s, k, lastOk)));
+  }
+}
+// valeurs que le relais ne connaît pas encore (moto non connectée depuis son démarrage) : dernières connues
+const KNOWN = new Set(['soc', 'target', 'odoKm', 'ltKm', 'ltPct', 'rangeKm']);
+function withKnown(s, k) {
+  if (s.soc >= 0 || !k || !k.s || !(k.s.soc >= 0)) {
+    return s;
+  }
+  const old = Object.entries(k.s).filter(([key, v]) => KNOWN.has(key) && v >= 0);
+  const now = new Map(Object.entries(s));
+  const keep = old.filter(([key]) => !(now.get(key) >= 0));
+  return Object.assign({}, s, Object.fromEntries(keep), { _kt: k.kt || k.t });
+}
+// dernier état gardé sur le téléphone : jamais écrasé par des valeurs inconnues ; kt = date des valeurs
+function keepKnown(s, k, now) {
+  if (s.soc >= 0 || !k || !k.s) {
+    return { t: now, kt: now, s };
+  }
+  const m = withKnown(s, k);
+  delete m._kt;
+  return { t: now, kt: k.kt || k.t, s: m };
+}
+function staleShow(s) {
+  const el = $('stale');
+  el.hidden = !s._kt;
+  if (s._kt) {
+    const d = new Date(s._kt);
+    el.textContent = tr('Dernières valeurs connues : ', 'Last known values: ') + d.toLocaleDateString(EN ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit' })
+      + (EN ? ' at ' : ' à ') + d.toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+}
+function wsOpen() {
+  if (DEMO || ws || wsDenied || wsFails >= 3 || !('WebSocket' in window)) {
+    return;
+  }
+  let opened = false;
+  const w = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws');
+  ws = w;
+  w.onopen = () => {
+    opened = true;
+    wsFails = 0;
+    w.send(JSON.stringify(APP_TOK ? { a: APP_TOK } : { t: token }));
+  };
+  w.onmessage = (ev) => {
+    try {
+      onState(JSON.parse(ev.data));
+    } catch (e) {
+      // trame illisible : ignorée, la suivante arrive dans la seconde
+    }
+  };
+  w.onclose = (ev) => {
+    if (ws === w) {
+      ws = null;
+    }
+    if (!opened) {
+      wsFails++;
+    }
+    if (ev.code === 4401) {
+      wsDenied = true;   // accès refusé : requêtes HTTP (qui feront demander le code), puis nouvel essai
+    }
+  };
+}
+async function pollOnce() {
+  wsOpen();
+  const live = ws && ws.readyState === 1;
+  if (live && Date.now() - lastOk < 12000) {   // le relais pousse au moins toutes les 10 s
+    showLink();
+    timer = setTimeout(poll, 2000);
+    return;
+  }
+  if (live) {
+    ws.close();   // ouvert mais muet : on repart de zéro
+  }
+  try {
+    onState(await api('/api/state', null, 3000));
+    wsDenied = false;   // accès accepté (code saisi) : le WebSocket peut être rouvert
+  } catch (e) {
+    if (e.message === 'code') {
+      return;
+    }
+    fails++;
+    if (Date.now() - Math.max(lastOk, awakeAt) >= OFFLINE_MS) {
+      setOffline(true);
+    }
   }
   showLink();
   timer = setTimeout(poll, 2000);
@@ -2011,7 +2103,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 applyTheme(); applyLang(); applySize(); resetViewport();
 addEventListener('pageshow', resetViewport);
 addEventListener('orientationchange', () => setTimeout(resetViewport, 300));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { resetViewport(); if (!DEMO) poll(); } });   // retour dans l'app : état relu tout de suite
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { resetViewport(); awakeAt = Date.now(); if (!DEMO) poll(); } });   // retour dans l'app : état relu tout de suite
 document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22).replace('vertical-align:-4px; margin-right:6px', 'display:block; margin-bottom:6px')));
 document.querySelectorAll('[data-icn]').forEach(e => { e.outerHTML = ic(e.dataset.icn, 20); });
 $('navIc').innerHTML = ic('navigation', 22); showLink();
@@ -2359,6 +2451,11 @@ document.querySelectorAll('.zgSplash').forEach(e => e.remove());   // écran de 
 // sans jeton, on essaie quand même : l'iPhone du partage de connexion est admis sans code (0.9.32) ;
 // le relais répond 401 sinon, et la page demande alors le code
 $('home').hidden = false;
+// dernier état connu affiché tout de suite, puis reconnexion silencieuse (0.10.0)
+const k0 = DEMO || LOCAL ? null : lastKnown();
+if (k0 && k0.s) {
+  try { render(Object.assign({}, k0.s, { navActive: false, _kt: k0.kt || k0.t })); } catch (e) { /* état ancien illisible : ignoré */ }
+}
 poll();
 })();
 </script>

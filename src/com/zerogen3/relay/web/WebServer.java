@@ -223,6 +223,10 @@ public final class WebServer {
       } catch (Exception e) {
         deny = Resp.json(500, "{\"error\":\"erreur interne\"}");
       }
+      if (WsSession.wanted(method, path, headers)) {
+        new WsSession(s, in, handler, headers, ssl != null).run(deny); // reste ouvert (0.10.0)
+        return;
+      }
       if (deny != null) {
         write(s, deny);
         return;
@@ -291,7 +295,7 @@ public final class WebServer {
     }
   }
 
-  private static void write(Socket s, Resp r) throws IOException {
+  static void write(Socket s, Resp r) throws IOException {
     OutputStream out = s.getOutputStream();
     String head =
         "HTTP/1.1 "
