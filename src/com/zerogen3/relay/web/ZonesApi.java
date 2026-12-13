@@ -48,25 +48,14 @@ final class ZonesApi {
         });
   }
 
-  /** Geofabrik (0.9.37) : région, téléchargement par le relais, annulation. */
+  /** Geofabrik (0.9.38) : téléchargement d'un lien par le relais, annulation. */
   private void gf(Router r) {
-    r.post(
-        "/api/zones/gf/find",
-        new Route() {
-          @Override
-          public WebServer.Resp handle(Request q) {
-            return gfFind(q);
-          }
-        });
     r.post(
         "/api/zones/gf/download",
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(
-                svc.zones()
-                    .geofabrik()
-                    .download(q.param("url", ""), q.param("id", ""), q.param("name", "")));
+            return Json.msg(svc.zones().geofabrik().download(q.param("url", "").trim()));
           }
         });
     r.post(
@@ -77,19 +66,6 @@ final class ZonesApi {
             return Json.msg(svc.zones().geofabrik().cancel());
           }
         });
-  }
-
-  private WebServer.Resp gfFind(Request q) {
-    double[] p = position(q);
-    if (p.length < 2) {
-      return Json.error(400, "position inconnue : réessayer dehors ou avec la localisation");
-    }
-    try {
-      return WebServer.Resp.json(200, svc.zones().geofabrik().find(p[0], p[1]));
-    } catch (Exception e) {
-      svc.log("Geofabrik : région non trouvée (" + e.getMessage() + ")");
-      return Json.error(502, I18n.t("Geofabrik : ", "Geofabrik: ") + e.getMessage());
-    }
   }
 
   /** Position de l'iPhone si envoyée, sinon celle du relais (jamais journalisée). */

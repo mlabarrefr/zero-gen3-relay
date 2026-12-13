@@ -33,11 +33,6 @@ public final class OsmJson {
     new OsmJson(in).top("elements", sink);
   }
 
-  /** Même lecture pour un autre tableau (« features » de l'index Geofabrik, 0.9.37). */
-  public static void read(Reader in, String key, Sink sink) throws IOException {
-    new OsmJson(in).top(key, sink);
-  }
-
   /** Lit une valeur JSON entière (Map, List, String, Double, Boolean ou null), petite réponse. */
   public static Object parse(Reader in) throws IOException {
     return new OsmJson(in).value();

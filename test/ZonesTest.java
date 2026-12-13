@@ -83,11 +83,14 @@ public class ZonesTest {
     t("sauvegarde : chemins refusés", !BackupStore.zoneFile("limits/../x.zgl") && !BackupStore.zoneFile("limits/FR-33.zgl/x") && !BackupStore.zoneFile("tls/FR-33.zgl"));
     t("restauration : dossier limits", BackupStore.target(new File("/b"), "limits/FR-33.zgl").getPath().equals("/b/limits/FR-33.zgl") && BackupStore.target(new File("/b"), "limits/../../x") == null);
     // ----- Geofabrik (0.9.37) -----
-    t("code Geofabrik", GeofabrikZones.code("aquitaine").equals("GF-AQUITAINE") && GeofabrikZones.code("us/new-york").equals("GF-US-NEW-YORK"));
-    t("code Geofabrik valable", GeofabrikZones.validCode("GF-AQUITAINE") && !GeofabrikZones.validCode("GF-../x") && !GeofabrikZones.validCode("FR-33"));
+    t("code Geofabrik", GfNames.code("aquitaine").equals("GF-AQUITAINE") && GfNames.code("us/new-york").equals("GF-US-NEW-YORK"));
+    t("code Geofabrik valable", GfNames.validCode("GF-AQUITAINE") && !GfNames.validCode("GF-../x") && !GfNames.validCode("FR-33"));
     t("suppression : codes acceptés", LimitZones.validZone("FR-33") && LimitZones.validZone("GF-AQUITAINE") && !LimitZones.validZone("GF-"));
-    t("nom de fichier → région", GeofabrikZones.stem("aquitaine-latest.osm.pbf").equals("aquitaine") && GeofabrikZones.stem("/a/b/ile-de-france-251212.osm.pbf").equals("ile-de-france"));
-    t("nom lisible", GeofabrikZones.title("ile-de-france").equals("Ile de france") && GeofabrikZones.title("").equals("Extrait OSM"));
+    t("nom de fichier → région", GfNames.stem("aquitaine-latest.osm.pbf").equals("aquitaine") && GfNames.stem("/a/b/ile-de-france-251212.osm.pbf").equals("ile-de-france"));
+    t("lien Geofabrik accepté", GfNames.validUrl("https://download.geofabrik.de/europe/france/aquitaine-latest.osm.pbf") && GfNames.validUrl("https://download.geofabrik.de/europe/france/aquitaine-251212.osm.pbf"));
+    t("autres liens refusés", !GfNames.validUrl("https://example.org/a-latest.osm.pbf") && !GfNames.validUrl("http://download.geofabrik.de/a-latest.osm.pbf") && !GfNames.validUrl("https://download.geofabrik.de/../a.osm.pbf") && !GfNames.validUrl("https://download.geofabrik.de/europe/a.shp.zip") && !GfNames.validUrl("https://download.geofabrik.de.evil.com/a.osm.pbf"));
+    t("nom tiré du lien", GfNames.stem("https://download.geofabrik.de/europe/france/aquitaine-latest.osm.pbf").equals("aquitaine"));
+    t("nom lisible", GfNames.title("ile-de-france").equals("Ile de france") && GfNames.title("").equals("Extrait OSM"));
     t("sauvegarde : zones Geofabrik acceptées", BackupStore.zoneFile("limits/GF-AQUITAINE.zgl") && !BackupStore.zoneFile("limits/GF-../a.zgl"));
     System.out.println("ZonesTest : " + ok + " OK, " + ko + " échec(s)");
     System.exit(ko > 0 ? 1 : 0);

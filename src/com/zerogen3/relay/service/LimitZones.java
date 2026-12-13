@@ -84,7 +84,7 @@ public final class LimitZones {
 
   /** Code de zone valable (Overpass « FR-33 » ou Geofabrik « GF-AQUITAINE »). */
   static boolean validZone(String code) {
-    return ZoneAreas.validCode(code) || GeofabrikZones.validCode(code);
+    return ZoneAreas.validCode(code) || GfNames.validCode(code);
   }
 
   /** Charge les zones enregistrées (en arrière-plan). */

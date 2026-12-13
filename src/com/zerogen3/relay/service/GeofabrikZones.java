@@ -1,7 +1,5 @@
 package com.zerogen3.relay.service;
 
-import com.zerogen3.relay.model.BikeState;
-import com.zerogen3.relay.model.GeoIndex;
 import com.zerogen3.relay.model.LimitZone;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.PbfLimits;
@@ -9,15 +7,10 @@ import com.zerogen3.relay.model.PbfReader;
 import com.zerogen3.relay.ui.I18n;
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 /**
  * Zones hors ligne depuis un extrait Geofabrik (0.9.37) : région trouvée dans l'index, fichier
@@ -27,11 +20,6 @@ import java.util.Locale;
 public final class GeofabrikZones {
   static final long MAX_FILE = 4L << 30;
   static final long MIN_FREE = 200L << 20;
-  static final long INDEX_MAX = 256L << 20;
-  static final long INDEX_DAYS_MS = 30L * 24 * 3600 * 1000;
-  static final int CODE_MAX = 40;
-  static final String PREFIX = "GF-";
-  static final String INDEX = "index";
   static final String DOWNLOAD = "téléchargement";
   static final String RECEIVE = "réception";
   static final String PASS = "lecture";
@@ -55,26 +43,8 @@ public final class GeofabrikZones {
     this.target = target;
   }
 
-  /** Code de zone d'une région Geofabrik (« aquitaine » → « GF-AQUITAINE »). */
-  static String code(String id) {
-    String c = id.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "-").replaceAll("^-|-$", "");
-    c = c.length() > CODE_MAX ? c.substring(0, CODE_MAX) : c;
-    return PREFIX + (c.isEmpty() ? "EXTRAIT" : c);
-  }
 
-  /** Code de zone Geofabrik valable (fichiers, sauvegarde). */
-  static boolean validCode(String c) {
-    return c != null && c.matches("^GF-[A-Z0-9-]{1," + CODE_MAX + "}$");
-  }
 
-  /** Nom lisible d'un identifiant (« ile-de-france » → « Ile de france »). */
-  static String title(String id) {
-    String s = id.replace('-', ' ').replace('_', ' ').trim();
-    if (s.isEmpty()) {
-      return "Extrait OSM";
-    }
-    return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
-  }
 
   /** Le travail en cours ou rien. */
   boolean busy() {
@@ -95,96 +65,51 @@ public final class GeofabrikZones {
     return job.json(powered.on());
   }
 
-  /** Refus avant de commencer (relais sur batterie, déjà occupé), null si possible. */
+  /** Refus avant de commencer (déjà occupé), null si possible. */
   public String refusal() {
-    if (job.busy()) {
-      return I18n.t("un traitement Geofabrik est déjà en cours", "a Geofabrik job is running");
-    }
-    if (!powered.on()) {
-      return I18n.t(
-          "relais sur batterie : mettez le contact, puis relancez",
-          "relay on battery: switch the ignition on, then retry");
-    }
-    return null;
+    return job.busy()
+        ? I18n.t("un traitement Geofabrik est déjà en cours", "a Geofabrik job is running")
+        : null;
   }
 
-  // ---------- région ----------
-
-  /** Région Geofabrik contenant la position (JSON pour la page) ; index gardé 30 jours. */
-  public String find(double lat, double lon) throws Exception {
-    File idx = new File(dir, "geofabrik-index.json");
-    if (!idx.isFile() || System.currentTimeMillis() - idx.lastModified() > INDEX_DAYS_MS) {
-      fetchIndex(idx);
-    }
-    GeoIndex.Region r;
-    try (Reader in = new InputStreamReader(new FileInputStream(idx), StandardCharsets.UTF_8)) {
-      r = GeoIndex.find(in, lat, lon);
-    }
-    if (r == null) {
-      throw new IOException(I18n.t("aucune région Geofabrik ici", "no Geofabrik region here"));
-    }
-    long size = Http.size(r.url);
-    return "{\"id\":"
-        + BikeState.q(r.id)
-        + ",\"name\":"
-        + BikeState.q(r.name)
-        + ",\"url\":"
-        + BikeState.q(r.url)
-        + ",\"bytes\":"
-        + size
-        + "}";
-  }
-
-  private void fetchIndex(File idx) throws Exception {
-    mkdir();
-    File part = new File(dir, "geofabrik-index.json.tmp");
-    long t0 = System.currentTimeMillis();
-    try {
-      Http.download(GeoIndex.URL, part, INDEX_MAX, Http.quiet());
-      if (!part.renameTo(idx)) {
-        throw new IOException("index non enregistré");
-      }
-      log.log("Geofabrik : index téléchargé (" + ZoneFiles.mb(idx.length()) + ", "
-          + (System.currentTimeMillis() - t0) / 1000 + " s)");
-    } finally {
-      clean(part);
-    }
-  }
 
   // ---------- téléchargement par le relais ----------
 
-  /** Lance le téléchargement puis la lecture (en arrière-plan) ; message pour la page. */
-  public String download(final String url, final String id, final String regionName) {
-    if (!GeoIndex.validUrl(url) || id == null || id.isEmpty()) {
-      return I18n.t("adresse Geofabrik non valable", "invalid Geofabrik address");
+  /** Lance le téléchargement du lien puis la lecture (en arrière-plan) ; message pour la page. */
+  public String download(final String url) {
+    if (!GfNames.validUrl(url)) {
+      return I18n.t(
+          "Échec : lien Geofabrik attendu (https://download.geofabrik.de/…osm.pbf)",
+          "Failed: Geofabrik link expected (https://download.geofabrik.de/…osm.pbf)");
     }
+    final String stem = GfNames.stem(url);
     String no = refusal();
-    if (no != null || !job.begin(DOWNLOAD, regionName)) {
+    if (no != null || !job.begin(DOWNLOAD, stem + ".osm.pbf")) {
       return no != null ? no : I18n.t("déjà en cours", "already running");
     }
     new Thread(
             new Runnable() {
               @Override
               public void run() {
-                fetchAndRead(url, code(id), regionName);
+                fetchAndRead(url, stem);
               }
             },
             "geofabrik")
         .start();
-    return regionName + I18n.t(" : téléchargement lancé", ": download started");
+    return GfNames.title(stem) + I18n.t(" : téléchargement lancé", ": download started");
   }
 
-  private void fetchAndRead(String url, String code, String regionName) {
+  private void fetchAndRead(String url, String stem) {
     File f = new File(dir, "extrait.osm.pbf.tmp");
     long t0 = System.currentTimeMillis();
     try {
       mkdir();
       Http.download(url, f, MAX_FILE, job.transfer(DOWNLOAD));
-      log.log("Geofabrik : " + regionName + " téléchargé (" + ZoneFiles.mb(f.length()) + ", "
+      log.log("Geofabrik : " + stem + " téléchargé (" + ZoneFiles.mb(f.length()) + ", "
           + (System.currentTimeMillis() - t0) / 1000 + " s)");
-      read(f, code, regionName);
+      readFile(f, stem);
     } catch (Exception e) {
-      failed(regionName, e);
+      failed(GfNames.title(stem), e);
     } finally {
       clean(f);
     }
@@ -198,8 +123,8 @@ public final class GeofabrikZones {
    */
   public String receive(InputStream in, long len, String fileName) {
     String no = check(len);
-    String stem = stem(fileName);
-    if (no != null || !job.begin(RECEIVE, title(stem))) {
+    String stem = GfNames.stem(fileName);
+    if (no != null || !job.begin(RECEIVE, GfNames.title(stem))) {
       return no != null ? no : I18n.t("déjà en cours", "already running");
     }
     File f = new File(dir, "envoi.osm.pbf.tmp");
@@ -208,7 +133,7 @@ public final class GeofabrikZones {
       store(in, len, f);
     } catch (IOException e) {
       clean(f);
-      failed(title(stem), e);
+      failed(GfNames.title(stem), e);
       return I18n.t("fichier incomplet : ", "incomplete file: ") + e.getMessage();
     }
     readLater(f, stem);
@@ -237,26 +162,16 @@ public final class GeofabrikZones {
     }
   }
 
-  /** Nom de région tiré du nom de fichier (« aquitaine-latest.osm.pbf » → « aquitaine »). */
-  static String stem(String fileName) {
-    String n = fileName == null ? "" : fileName.replaceAll(".*[/\\\\]", "");
-    n = n.replaceAll("(?i)(-latest)?(-\\d{6})?\\.osm\\.pbf$", "");
-    return n.replaceAll("[^A-Za-z0-9_-]", "");
-  }
 
   private void readLater(final File f, final String fallback) {
     new Thread(
             new Runnable() {
               @Override
               public void run() {
-                String regionName = title(fallback);
                 try {
-                  PbfReader.Header h = PbfReader.header(f);
-                  String id = h.region().isEmpty() ? fallback : h.region();
-                  regionName = title(id);
-                  read(f, code(id), regionName);
+                  readFile(f, fallback);
                 } catch (Exception e) {
-                  failed(regionName, e);
+                  failed(GfNames.title(fallback), e);
                 } finally {
                   clean(f);
                 }
@@ -264,6 +179,13 @@ public final class GeofabrikZones {
             },
             "geofabrik")
         .start();
+  }
+
+  /** Lit le fichier ; région d'après son en-tête, sinon d'après son nom. */
+  private void readFile(File f, String fallback) throws Exception {
+    PbfReader.Header h = PbfReader.header(f);
+    String id = h.region().isEmpty() ? fallback : h.region();
+    read(f, GfNames.code(id), GfNames.title(id));
   }
 
   // ---------- lecture ----------

@@ -55,7 +55,6 @@ public class WebTest {
     WebServer.Handler H = new WebServer.Handler() {
       public WebServer.Resp upload(String path, java.io.InputStream in, long len, Map<String,String> h) {
         if (!path.equals(Router.UPLOAD)) return null;
-        if (!GF_POWER) return WebServer.Resp.json(409, "{\"error\":\"relais sur batterie : mettez le contact, puis relancez\"}");
         long got = 0; byte[] b = new byte[65536];
         try { synchronized (GF) { GF[1] = "Région exemple"; } while (got < len) { int n = in.read(b, 0, (int) Math.min(b.length, len - got)); if (n <= 0) break; got += n; gfSet("réception", "0", got, len); } } catch (Exception e) { }
         System.out.println("GF UPLOAD " + got + "/" + len + " " + h.get("x-file-name"));
@@ -96,9 +95,8 @@ public class WebTest {
             StringBuilder b = new StringBuilder("{\"zones\":["); String sp = ""; for (Map.Entry<String,String> e : ZS.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"at\":" + System.currentTimeMillis() + ",\"ways\":21000,\"kb\":820}"); sp = ","; }
             b.append("],\"jobs\":["); sp = ""; for (Map.Entry<String,String> e : ZJ.entrySet()) { b.append(sp).append("{\"code\":\"" + e.getKey() + "\",\"name\":\"" + e.getValue() + "\",\"state\":\"téléchargement\",\"msg\":\"\",\"tries\":0}"); sp = ","; }
             return WebServer.Resp.json(200, b.append("],\"gf\":" + gfJson() + "}").toString()); } }
-        if (path.equals("/api/zones/gf/find")) { System.out.println("GF FIND " + p); return WebServer.Resp.json(200, "{\"id\":\"region-exemple\",\"name\":\"Région-exemple\",\"url\":\"https://download.geofabrik.de/europe/region-exemple-latest.osm.pbf\",\"bytes\":312475648}"); }
-        if (path.equals("/api/zones/gf/download")) { System.out.println("GF DOWNLOAD " + p); if (!GF_POWER) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"relais sur batterie : mettez le contact, puis relancez\"}");
-            gfRun(p.get("name"), true, 0); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement lancé\"}"); }
+        if (path.equals("/api/zones/gf/download")) { System.out.println("GF DOWNLOAD " + p);             String u = String.valueOf(p.get("url")); if (!u.matches("^https://download\\.geofabrik\\.de/[A-Za-z0-9/_-]+\\.osm\\.pbf$")) return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"Échec : lien Geofabrik attendu\"}");
+            String nm = u.replaceAll(".*/", "").replaceAll("(-latest)?\\.osm\\.pbf$", ""); gfRun(nm, true, 0); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + nm + " : téléchargement lancé\"}"); }
         if (path.equals("/api/zones/gf/cancel")) { synchronized (GF) { GF[8] = "1"; } return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"annulation demandée\"}"); }
         if (path.equals("/api/zones/near")) { NEAR[0] = p.get("lat") + "," + p.get("lon"); return WebServer.Resp.json(200, "{\"here\":\"FR-33\",\"region\":\"Nouvelle-Aquitaine\",\"items\":[{\"code\":\"FR-24\",\"name\":\"Dordogne\",\"have\":false},{\"code\":\"FR-33\",\"name\":\"Gironde\",\"have\":" + ZS.containsKey("FR-33") + "},{\"code\":\"FR-40\",\"name\":\"Landes\",\"have\":false}]}"); }
         if (path.equals("/api/zones/add")) { synchronized (ZJ) { ZJ.put(p.get("code"), p.get("name")); ZT[0] = System.currentTimeMillis(); } System.out.println("ZONE ADD " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement demandé\"}"); }

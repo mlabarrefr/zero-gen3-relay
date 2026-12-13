@@ -367,20 +367,21 @@ __SPLASH__
     <button id="bZoneAdd" class="sec" style="margin-top:4px" data-en="Add a zone">Ajouter une zone</button>
     <div id="zoneSrc" hidden style="display:flex; flex-direction:column; gap:8px">
       <div class="sub" data-en="Add a zone: choose the source">Ajouter une zone : choisissez la source</div>
-      <button type="button" class="opt nv" id="srcGf" aria-pressed="true"><span class="oh"><span>Geofabrik</span><span class="tag g" data-en="Reliable">Fiable</span></span><ul><li data-en="Whole region (several hundred MB)">Région entière (plusieurs centaines de Mo)</li><li data-en="Long processing on the relay, relay powered">Traitement long sur le relais, relais alimenté</li><li data-en="Data updated every day">Données mises à jour chaque jour</li></ul></button>
+      <button type="button" class="opt nv" id="srcGf" aria-pressed="true"><span class="oh"><span>Geofabrik</span><span class="tag g" data-en="Reliable">Fiable</span></span><ul><li data-en="Whole region (several hundred MB)">Région entière (plusieurs centaines de Mo)</li><li data-en="Long processing on the relay (preferably powered)">Traitement long sur le relais (de préférence alimenté)</li><li data-en="Data updated every day">Données mises à jour chaque jour</li></ul></button>
       <button type="button" class="opt nv" id="srcOp" aria-pressed="false"><span class="oh"><span>Overpass</span><span class="tag o" data-en="Unreliable">Peu fiable</span></span><ul><li data-en="One county, a few MB, fast">Un département, quelques Mo, rapide</li><li data-en="Servers often down">Serveurs souvent en panne</li></ul></button>
       <div class="row"><button id="bSrcGo" class="nv" data-en="Continue">Continuer</button><button id="bSrcNo" class="sec nv" data-en="Cancel">Annuler</button></div>
     </div>
     <div id="gfBox" hidden style="display:flex; flex-direction:column; gap:8px">
       <div style="font-size:15px; font-weight:600">Geofabrik</div>
-      <div class="opt"><div class="oh"><span data-en="The relay downloads">Le relais télécharge</span></div>
-        <div id="gfFound" style="font-size:14px"></div>
-        <div id="gfWarn" class="warnb"></div>
-        <button id="bGfDl" class="sec nv" disabled></button></div>
-      <div class="opt"><div class="oh"><span data-en="Send a file">Envoyer un fichier</span><span class="tag g" data-en="No data plan">Sans forfait</span></div>
-        <div id="gfHow" class="sub"></div>
-        <div class="row eq"><a id="gfOpen" class="btn nv" href="https://download.geofabrik.de/" target="_blank" rel="noopener" data-en="Open Geofabrik">Ouvrir Geofabrik</a><button id="bGfUp" class="sec nv" data-en="Send the file">Envoyer le fichier</button></div>
-        <input id="gfFile" type="file" hidden></div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px"><label class="sub" for="gfUrl" data-en="Link to the .osm.pbf file">Lien du fichier .osm.pbf</label><a id="gfOpen" class="nv" href="https://download.geofabrik.de/" target="_blank" rel="noopener" style="font-size:13px; color:var(--txt)" data-en="Open Geofabrik ↗">Ouvrir Geofabrik ↗</a></div>
+      <input id="gfUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://download.geofabrik.de/…-latest.osm.pbf" style="font-size:14px">
+      <div id="gfWarn" class="sub"></div>
+      <button id="bGfDl" class="sec nv" data-en="Download">Télécharger</button>
+      <div class="sub" style="text-align:center" data-en="or">ou</div>
+      <button id="bGfUp" class="sec nv" data-en="Choose a file">Choisir un fichier</button>
+      <input id="gfFile" type="file" hidden>
+      <div class="warnb" style="background:var(--okBg)" data-en="No data plan: on Wi-Fi, open Geofabrik, download the file onto this phone, then “Choose a file”. Sending it to the relay is local.">Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L’envoi au relais est local.</div>
+      <div id="gfBatt" class="sub" hidden data-en="Relay on battery: processing will use battery.">Relais sur batterie : le traitement consommera de la batterie.</div>
       <button id="bGfNo" class="sec nv" data-en="Cancel">Annuler</button>
     </div>
     <div id="gfJob" class="opt" hidden><div class="oh"><span id="gfJobName"></span><span class="sub">Geofabrik</span></div>
@@ -1540,7 +1541,6 @@ async function zoneNear() {
 }
 // ---------- Zones Geofabrik (0.9.37) : région entière, téléchargée par le relais ou envoyée ----------
 let gfSrc = 'gf';
-let gfRegion = null;
 let gfState = { phase: '', powered: true };
 let gfXhr = null;
 const gfMb = (b) => Math.max(1, Math.round(b / 1048576)).toLocaleString(EN ? 'en-GB' : 'fr-FR') + tr(' Mo', ' MB');
@@ -1575,57 +1575,35 @@ $('bSrcGo').onclick = () => {
     gfOpen();
   }
 };
-const GF_BATT = () => tr('Relais sur batterie : mettez le contact, puis relancez.', 'Relay on battery: switch the ignition on, then retry.');
-async function gfOpen() {
+// lien accepté par le relais (même règle) : fichier .osm.pbf sur download.geofabrik.de
+const GF_URL = /^https:\/\/download\.geofabrik\.de\/[A-Za-z0-9/_-]+\.osm\.pbf$/;
+const gfFileName = (u) => u.replace(/.*\//, '');
+function gfOpen() {
   zoneAddClose();
   $('bZoneAdd').hidden = true;
   $('gfBox').hidden = false;
-  gfRegion = null;
-  $('gfWarn').textContent = gfState.powered === false ? '! ' + GF_BATT()
-    : tr(`! Téléchargement par le forfait mobile ${cliOf()} (hors forfait ou à l’étranger : frais possibles). Relais alimenté.`,
-      `! Download over the mobile plan ${cliOf()} (outside the plan or abroad: charges possible). Relay powered.`);
-  $('gfHow').textContent = tr('1. Téléchargez le fichier .osm.pbf de votre région sur Geofabrik, de préférence en Wi-Fi. 2. Envoyez-le au relais : transfert local, sans forfait.',
-    '1. Download your region’s .osm.pbf file from Geofabrik, preferably over Wi-Fi. 2. Send it to the relay: local transfer, no data plan.');
-  $('gfFound').textContent = tr('Recherche de la région…', 'Looking for the region…');
-  $('bGfDl').disabled = true;
-  $('bGfDl').textContent = tr('Télécharger', 'Download');
-  try {
-    gfRegion = await gfFind();
-    const b = document.createElement('b');
-    b.textContent = gfRegion.name;
-    $('gfFound').replaceChildren(tr('Région trouvée : ', 'Region found: '), b, gfRegion.bytes > 0 ? ' · ' + gfMb(gfRegion.bytes) : '');
-    $('bGfDl').textContent = tr('Télécharger', 'Download') + (gfRegion.bytes > 0 ? ' ' + gfMb(gfRegion.bytes) : '');
-    $('bGfDl').disabled = gfState.powered === false;
-  } catch (e) {
-    $('gfFound').textContent = tr('Région non trouvée', 'Region not found');
-    notify(e.message, 'err');
-  }
-}
-async function gfFind() {
-  if (DEMO) {
-    return { id: 'region-exemple', name: 'Région-exemple', url: 'https://download.geofabrik.de/europe/region-exemple-latest.osm.pbf', bytes: 312475648 };
-  }
-  const p = await phonePos();
-  return api('/api/zones/gf/find', p ? { lat: p[0].toFixed(5), lon: p[1].toFixed(5) } : { lat: '', lon: '' }, 180000);
+  $('gfWarn').textContent = tr(`Téléchargé par le relais : forfait mobile ${cliOf()}.`, `Downloaded by the relay: mobile plan ${cliOf()}.`);
+  $('gfBatt').hidden = gfState.powered !== false;
 }
 $('bGfDl').onclick = async () => {
-  if (!gfRegion) {
+  const u = $('gfUrl').value.trim();
+  if (!GF_URL.test(u) || u.includes('..')) {
+    notify(tr('Lien Geofabrik attendu : https://download.geofabrik.de/…osm.pbf', 'Geofabrik link expected: https://download.geofabrik.de/…osm.pbf'), 'warn');
     return;
   }
   try {
-    const r = DEMO ? { msg: tr('Démo : rien téléchargé.', 'Demo: nothing downloaded.') } : await api('/api/zones/gf/download', { url: gfRegion.url, id: gfRegion.id, name: gfRegion.name });
+    const r = DEMO ? { msg: tr('Démo : rien téléchargé.', 'Demo: nothing downloaded.') } : await api('/api/zones/gf/download', { url: u });
     notify(r.msg, msgTone(r.msg) === 'err' ? 'err' : 'info');
+    if (msgTone(r.msg) !== 'err') {
+      zoneAddClose();
+      gfJobShow(gfFileName(u), tr('Téléchargement par le relais…', 'Download by the relay…'), 0);
+    }
   } catch (e) {
     failNote(e);
   }
-  zoneAddClose();
   loadZones();
 };
 $('bGfUp').onclick = () => {
-  if (gfState.powered === false) {
-    notify(GF_BATT(), 'warn');
-    return;
-  }
   $('gfFile').value = '';
   $('gfFile').click();
 };

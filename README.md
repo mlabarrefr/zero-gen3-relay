@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.9.37
+# Zero Gen3 Relay (Android) – v0.9.38
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.9.38** (écran Geofabrik simplifié) :
+  - Un seul écran : champ « Lien du fichier .osm.pbf » (avec « Ouvrir Geofabrik ↗ » pour copier l'adresse) puis « Télécharger » ; ou « Choisir un fichier ». Encadré « Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L'envoi au relais est local. » Une seule barre de progression, puis le traitement sur le relais.
+  - Lien vérifié sur la page et par le relais : https://download.geofabrik.de/…osm.pbf seulement (fichiers datés acceptés) ; nom de la zone lu dans le fichier.
+  - Retiré : recherche automatique de la région (index Geofabrik) et refus relais sur batterie, remplacé par l'information « Relais sur batterie : le traitement consommera de la batterie. »
 - **v0.9.37** (limites hors ligne depuis Geofabrik) :
   - Admin → Moto → Limites hors ligne → « Ajouter une zone » : choix de la source avec mises en garde. Geofabrik (« Fiable » : région entière, plusieurs centaines de Mo, traitement long sur le relais, relais alimenté, données mises à jour chaque jour) ou Overpass (« Peu fiable » : un département, quelques Mo, serveurs souvent en panne ; écran de choix inchangé).
   - Geofabrik, deux façons : le relais télécharge la région (index Geofabrik gardé 30 jours, plus petite région contenant la position, taille affichée avant ; mise en garde « forfait mobile » selon le téléphone client choisi à l'installation) ; ou envoi d'un fichier .osm.pbf choisi sur le téléphone client (lien « Ouvrir Geofabrik », transfert local par le partage de connexion, barre de progression, annulable).

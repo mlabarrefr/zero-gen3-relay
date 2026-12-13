@@ -102,21 +102,6 @@ public final class Http {
     boolean cancelled();
   }
 
-  /** Suivi sans affichage. */
-  static Transfer quiet() {
-    return new Transfer() {
-      @Override
-      public void at(long done, long total) {
-        // rien à afficher
-      }
-
-      @Override
-      public boolean cancelled() {
-        return false;
-      }
-    };
-  }
-
   /** Ouvre une connexion HTTPS (redirections suivies, 5 au plus) ; code 200 exigé. */
   static HttpURLConnection open(String url, String method) throws Exception {
     HttpURLConnection c = connect(url, method);
@@ -150,19 +135,6 @@ public final class Http {
     c.setRequestMethod(method);
     c.setRequestProperty("User-Agent", userAgent());
     return c;
-  }
-
-  /** Taille annoncée du fichier (requête HEAD), -1 si inconnue. */
-  public static long size(String url) throws Exception {
-    HttpURLConnection c = open(url, "HEAD");
-    try {
-      String len = c.getHeaderField("Content-Length");
-      return len == null ? -1 : Long.parseLong(len.trim());
-    } catch (NumberFormatException e) {
-      return -1;
-    } finally {
-      c.disconnect();
-    }
   }
 
   /** Télécharge vers un fichier au fil de l'eau (max octets au plus). */
