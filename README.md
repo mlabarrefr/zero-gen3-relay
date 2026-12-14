@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.2
+# Zero Gen3 Relay (Android) – v0.10.3
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,8 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.3** (étape « Capteurs ») :
+  - Nouvelle étape facultative dans l'assistant (page Autorisations, après Localisation) et dans la carte Installation des Réglages : « Mesurer » lance la mesure de la fréquence du GPS seul (10 s à partir de la première position, attendue 60 s au plus), puis de l'accéléromètre et du gyroscope (5 s chacun, rythme le plus rapide, fréquence maximale annoncée par le capteur). Refusée pendant un guidage, arrêtée au-delà de 5 km/h. Résultat court gardé (« Mesuré le 14/12/2026 : GPS 1,0 Hz · accéléromètre 200 Hz · gyroscope 200 Hz »), détail dans le journal (intervalles, précision, satellites ; sans coordonnées). Rien côté page.
 - **v0.10.2** (WebSocket complet, avancement Geofabrik) :
   - Toutes les requêtes de la page passent par le WebSocket (`{i, p, f}` → `{i, s, b}`), traitées par le même routeur que le HTTP, accès vérifié à chaque requête ; délai 15 s au plus ; 2 requêtes en parallèle, 16 en attente, sans bloquer l'état poussé. HTTP seulement pour les fichiers (Geofabrik, sauvegarde, radars) et en secours quand le WebSocket est fermé.
   - Poussés sans demande : état ; écran Relais quand il est ouvert ; zones quand Admin est ouvert (`{"w":"relay,zones"}`). Messages du relais : `{"k":"state"|"relay"|"zones","b":…}`.

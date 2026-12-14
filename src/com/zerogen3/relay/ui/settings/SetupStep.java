@@ -10,6 +10,7 @@ abstract class SetupStep {
   final String help;
   TextView mark;
   TextView btn;
+  TextView sub;
 
   SetupStep(String title, String help) {
     this.title = title;
@@ -25,6 +26,11 @@ abstract class SetupStep {
   /** Faite mais à reprendre (affichée en orange, comptée comme faite). */
   boolean warn() {
     return false;
+  }
+
+  /** Texte sous le titre (par défaut l'aide fixe ; l'étape Capteurs y met son avancement). */
+  String detail() {
+    return help;
   }
 
   /** Texte du bouton. */

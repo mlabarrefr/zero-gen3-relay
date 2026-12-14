@@ -20,6 +20,8 @@ import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Backup;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.service.SensorProbe;
+import com.zerogen3.relay.ui.settings.SensorSteps;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -595,6 +597,7 @@ public class WizardActivity extends Activity {
             }
           }
         });
+    sensors(c);
     perm(
         c,
         t("Accès aux notifications", "Notification access"),
@@ -903,6 +906,44 @@ public class WizardActivity extends Activity {
             m.setText(ok ? "✓" : "!");
             m.setTextColor(ok ? Ui.OK : Ui.WARN);
             btn.setVisibility(ok ? View.GONE : View.VISIBLE);
+          }
+        });
+  }
+
+  /** Étape « Capteurs » (0.10.3) : facultative, n'empêche pas de continuer. */
+  private void sensors(LinearLayout c) {
+    LinearLayout row = Ui.hbox(this);
+    row.setPadding(0, dp(10), 0, dp(10));
+    final TextView m = Ui.text(this, "–", 18, true, Ui.MUT);
+    m.setGravity(Gravity.CENTER);
+    row.addView(m, new LinearLayout.LayoutParams(dp(28), -2));
+    LinearLayout tb = Ui.vbox(this);
+    tb.addView(Ui.text(this, t("Capteurs (facultatif)", "Sensors (optional)"), 15, true, Ui.TXT));
+    final TextView sub = Ui.text(this, SensorSteps.help(), 12, false, Ui.MUT);
+    tb.addView(sub);
+    row.addView(tb, new LinearLayout.LayoutParams(0, -2, 1));
+    final TextView btn =
+        Ui.pill(
+            this,
+            t("Mesurer", "Measure"),
+            new View.OnClickListener() {
+              @Override
+              public void onClick(View v) {
+                SensorSteps.run(WizardActivity.this);
+              }
+            });
+    row.addView(btn);
+    c.addView(row);
+    live.add(
+        new Runnable() {
+          @Override
+          public void run() {
+            boolean busy = SensorProbe.busy();
+            boolean ok = !busy && SensorProbe.last(WizardActivity.this).length() > 0;
+            m.setText(ok ? "✓" : "–");
+            m.setTextColor(ok ? Ui.OK : Ui.MUT);
+            btn.setVisibility(busy ? View.GONE : View.VISIBLE);
+            sub.setText(SensorSteps.detail(WizardActivity.this));
           }
         });
   }

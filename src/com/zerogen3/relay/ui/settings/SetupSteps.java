@@ -11,6 +11,7 @@ import android.os.Build;
 import android.provider.Settings;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.service.SensorProbe;
 
 /** Les 10 étapes d'installation de l'écran Réglages (mêmes que Checks.setupMissing). */
 final class SetupSteps {
@@ -27,7 +28,7 @@ final class SetupSteps {
   static SetupStep[] all(Activity activity, boolean local, boolean iphone) {
     SetupSteps s = new SetupSteps(activity, local, iphone);
     return new SetupStep[] {
-      s.location(), s.notifications(), s.overlay(), s.battery(), s.stayAwake(),
+      s.location(), s.sensors(), s.notifications(), s.overlay(), s.battery(), s.stayAwake(),
       s.noLock(), s.usage(), s.writeSettings(), s.wifi(), s.radars()
     };
   }
@@ -217,6 +218,31 @@ final class SetupSteps {
       @Override
       void fix() {
         open(Settings.ACTION_WIFI_SETTINGS);
+      }
+    };
+  }
+
+  /** Capteurs (0.10.3) : fréquence du GPS, de l'accéléromètre et du gyroscope ; refaisable. */
+  private SetupStep sensors() {
+    return new SetupStep(t("Capteurs", "Sensors"), SensorSteps.help()) {
+      @Override
+      boolean done() {
+        return !SensorProbe.busy() && SensorProbe.last(activity).length() > 0;
+      }
+
+      @Override
+      String detail() {
+        return SensorSteps.detail(activity);
+      }
+
+      @Override
+      String action() {
+        return t("Mesurer", "Measure");
+      }
+
+      @Override
+      void fix() {
+        SensorSteps.run(activity);
       }
     };
   }

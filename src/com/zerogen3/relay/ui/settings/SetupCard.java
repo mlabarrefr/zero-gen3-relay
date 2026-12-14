@@ -53,10 +53,10 @@ final class SetupCard extends Card {
     LinearLayout tb = Ui.vbox(activity);
     TextView tt = text(n + ". " + p.title, 15, true, Ui.TXT);
     tt.setPadding(0, 0, 0, 0);
-    TextView th = text(p.help, 12, false, Ui.MUT);
-    th.setPadding(0, 0, 0, 0);
     tb.addView(tt);
-    tb.addView(th);
+    p.sub = text(p.detail(), 12, false, Ui.MUT);
+    p.sub.setPadding(0, 0, 0, 0);
+    tb.addView(p.sub);
     row.addView(tb, half());
     p.btn =
         Ui.pill(
@@ -79,6 +79,7 @@ final class SetupCard extends Card {
     p.mark.setText(d ? "✓" : "!");
     p.mark.setTextColor(w || !d ? Ui.WARN : Ui.OK);
     p.btn.setVisibility(d && !w ? View.GONE : View.VISIBLE);
+    p.sub.setText(p.detail());
     return d;
   }
 
