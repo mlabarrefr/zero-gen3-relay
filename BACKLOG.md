@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 15/12/2026, version 0.10.4.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 15/12/2026, version 0.10.5.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -106,7 +106,7 @@ Stockage de chaque essai :
 
 ### 11. Refonte de la page iPhone, puis réduction des alertes qualité
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne après les tests sur le XCover 5.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 710).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 709).
 
 ## 2. Idées sans décision
 
@@ -140,7 +140,9 @@ Stockage de chaque essai :
 | Limites de vitesse hors ligne (0.9.33) | Zones par code ISO 3166-2, téléchargées par le relais auprès d'Overpass ; complété en 0.9.37 par Geofabrik (voir « Sources des zones hors ligne ») | Geofabrik sur le relais : 284 Mo à chaque mise à jour et lecteur PBF à écrire ; essai Overpass d'abord (FR-33 : 26 270 tronçons) |
 | Recherche d'adresse (0.9.35) | 100 km autour de la position, puis sans limite à la relance (code postal ajouté), un seul bouton, aucun pays imposé | La plupart des trajets font moins de 100 km ; près d'une frontière (France et Espagne), un filtre par pays exclurait des destinations |
 | Messages de retour (0.9.35) | Bandeau en haut, un seul à la fois, sur la page et les écrans Android | Choix C, préféré à un encadré sous le champ, pour la cohérence de toute l'appli |
-| Navigation (0.10.4) | Barre du bas Accueil · Relais · GPS · Réglages sur tous les écrans ; « … » du haut supprimé ; ronds Relais et GPS de l'accueil conservés | Accès direct aux écrans principaux ; les ronds font partie du design |
+| Navigation (0.10.4, 0.10.5) | Barre du bas Accueil · Relais · GPS · Journaux · Réglages sur tous les écrans ; « … » et boutons « ← Accueil » supprimés ; pas d'arrêt du guidage sur l'accueil ; ronds Relais et GPS de l'accueil conservés | Accès direct aux écrans principaux ; les ronds font partie du design |
+| Couleurs (0.10.5) | Couleurs du mode seulement sur l'accueil ; icônes et boutons gris ; rouge pour les actions risquées ; vert pour les interrupteurs | Une seule couleur d'interface ; la couleur de la moto garde son sens |
+| Nom (0.10.5) | « Zero Gen3 Relay » partout, « Zero Gen3 Relay Standalone » en mode autonome | Même nom que l'appli Android |
 | Détail des trajets et de la capacité (0.10.4) | Affichés sur appui, refermés par un second appui | Cartes courtes par défaut |
 | Mesure des capteurs (0.10.3) | Étape « Capteurs » de l'installation, dans l'appli relais seulement : GPS seul 10 s, accéléromètre et gyroscope 5 s chacun ; hors guidage, téléphone immobile | Faite une fois au setup ; durées courtes suffisantes pour la fréquence |
 | Liaison iPhone ↔ relais (0.10.0, complète en 0.10.2) | Un seul WebSocket : état poussé, requêtes de l'API, informations du relais et zones poussées quand leur écran est ouvert ; HTTP en secours et pour les fichiers | Plus de connexions et déconnexions répétées ; un seul chemin d'accès (mêmes contrôles que l'API) |

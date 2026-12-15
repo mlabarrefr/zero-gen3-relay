@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.4
+# Zero Gen3 Relay (Android) – v0.10.5
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.5** (cohérence des écrans) :
+  - Nom « Zero Gen3 Relay » partout (« Zero Gen3 Relay Standalone » en mode autonome) : en-tête, onglet, raccourci iPhone, écran du code.
+  - Barre du bas à 5 boutons : Accueil · Relais · GPS · Journaux · Réglages ; « Admin » devient « Réglages » ; boutons « ← Accueil » / « ← Admin » supprimés ; rubrique Journaux retirée des Réglages (6 rubriques).
+  - Style : icônes et boutons en gris partout (couleurs du mode seulement sur l'accueil) ; actions en gris clair à contour fin ; choix sélectionné à contour foncé ; actions risquées (Effacer, Annuler, Arrêter le guidage, ✕) en rouge ; vert réservé aux interrupteurs ; loupe à la place de « Chercher ».
+  - Journaux : libellés du résumé (« km par % de batterie », « Wh/km estimé (batterie) », « Wh/km mesuré (compteur) », nombre de trajets), chevron d'ouverture sur chaque trajet et sur la capacité, vitesse max et mode sur deux lignes, « Selon les charges » / « Selon le compteur moto », prix des charges avec virgule.
+  - Relais : « Téléphone associé : le … ».
 - **v0.10.4** (barre du bas, trajets détaillés, batterie) :
   - Barre du bas sur tous les écrans (Accueil · Relais · GPS · Réglages), « … » du haut supprimé ; haut de l'écran 16 px plus bas sous la Dynamic Island ou l'encoche.
   - Trajets : suppression (✕, second appui pour confirmer, `POST /api/journal/trip/delete start=…`) ; détail sur appui : vitesse maximale, mode et changements, kilométrage moto, temps en mouvement et à l'arrêt, moyenne en roulant, températures au départ et à l'arrivée. Ligne du journal prolongée (anciennes lignes toujours lues).

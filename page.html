@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zero Relay">
+<meta name="apple-mobile-web-app-title" content="Zero Gen3 Relay">
 <link rel="apple-touch-icon" href="__TOUCH_ICON__">
 <link rel="icon" type="image/png" href="/icon-180.png">
 <meta id="themeColor" name="theme-color" content="#0E1113">
-<title>Zero Gen3 Reader</title>
+<title>Zero Gen3 Relay</title>
 <style>
   /* Thème sombre (par défaut) */
   :root { --bg:#0E1113; --card:#161B1F; --line:#2A3238; --txt:#E8ECEF; --mut:#9AA3AB; --acc:#9BE564; --mode:#9BE564; --err:#FF6B6B;
@@ -70,13 +70,25 @@
   a.btn { display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; border-radius:14px; border:1px solid var(--line); color:var(--txt); padding:0 12px; }
   .zsrc { font-size:11px; font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 5px; margin-left:6px; }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
+  /* Boutons et icônes (0.10.5) : gris partout, couleurs du mode seulement sur l'accueil ; vert seulement pour les interrupteurs */
+  #relayScr svg:not(.chv), #navScr svg:not(.chv), #admin svg:not(.chv), #jrnScr svg:not(.chv) { color:var(--txt) !important; }
+  section:not(#home) button:not(.sec):not(.nv):not(.pill):not(.ib):not(.tripDel):not(.seg > button),
+  #bGo, .srchBtn { background:var(--pill); color:var(--txt); border:1.5px solid var(--line); font-weight:700; }
+  .seg > button { background:var(--pill); color:var(--mut); border:1.5px solid transparent; }
+  .seg > button.on { background:var(--card); color:var(--txt); border:1.5px solid var(--txt); font-weight:700; }
+  #bJrnClr, #bCapClr, #bRelease, #bNavStop, #bCancel, #bPendCancel, .tripDel { color:var(--err); }
+  #admin .acc.open > .accH { border-color:var(--txt); }
+  .srchBtn { width:52px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+  .srchBtn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+  .chv { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; color:var(--mut); }
+  .tripChev { position:absolute; top:46px; right:16px; color:var(--mut); pointer-events:none; }
   /* Barre du bas (0.10.4) */
   .tabs { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around; background:var(--card);
           border-top:1px solid var(--line); padding:4px 0 max(8px, env(safe-area-inset-bottom)); }
   .tabs[hidden] { display:none; }
   .tabs button { background:transparent; border:0; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:2px;
                  font:500 12px -apple-system, system-ui, sans-serif; min-height:52px; min-width:64px; padding:4px 8px; }
-  .tabs button.on { color:var(--ok); }
+  .tabs button.on { color:var(--txt); font-weight:700; }
   .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:15px;
              background:var(--pill); color:var(--mut); border:1px solid var(--line); font-size:13px; }
@@ -156,7 +168,7 @@ __SPLASH__
 
 <!-- ===== Code d'accès ===== -->
 <section id="gate" class="wrap" style="margin:0; width:100%" hidden>
-  <span class="disp" style="font-size:22px">Zero Gen3 Reader</span>
+  <span class="disp" style="font-size:22px">Zero Gen3 Relay</span>
   <div class="card">
     <div class="rowk"><label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label><button class="ib nv" type="button" data-tip="tipGate" aria-label="Info">i</button></div>
     <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code" style="margin-top:8px; font-size:22px; letter-spacing:6px">
@@ -170,7 +182,7 @@ __SPLASH__
 <section id="home" class="wrap" style="margin:0; width:100%" hidden>
   <div id="homeHead" style="display:flex; justify-content:space-between; align-items:center; gap:8px">
     <div style="display:flex; flex-direction:column; gap:2px; min-width:0">
-      <span class="sub">Zero Gen3 Reader · <span id="appKind">…</span></span>
+      <span class="sub" id="appKind">Zero Gen3 Relay</span>
       <span id="bikeName" class="disp" style="font-size:22px">—</span>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex:0 0 auto">
@@ -243,7 +255,7 @@ __SPLASH__
 <section id="navScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px">GPS</span>
-    <button id="bNavBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <button id="bNavBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
   </div>
   <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
     <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
@@ -257,7 +269,7 @@ __SPLASH__
     <div style="display:flex; align-items:center; gap:8px; font-weight:500"><span data-icn="map-search"></span><span data-en="Destination">Destination</span></div>
     <form id="fAddr" style="display:flex; gap:8px">
       <input id="addr" class="nv" type="text" placeholder="Adresse de destination" data-en-ph="Destination address" autocomplete="street-address" enterkeyhint="search">
-      <button type="submit" class="nv" style="flex:0 0 auto" data-en="Search">Chercher</button>
+      <button type="submit" class="nv srchBtn" style="flex:0 0 auto" aria-label="Chercher" data-en-aria="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </form>
     <div id="srchLine" class="sub" aria-live="polite"></div>
     <div id="cands" style="display:flex; flex-direction:column; gap:8px"></div>
@@ -298,7 +310,7 @@ __SPLASH__
 <section id="relayScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px" data-en="Relay">Relais</span>
-    <button id="bRelBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <button id="bRelBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
   </div>
   <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
   <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
@@ -311,7 +323,7 @@ __SPLASH__
 <section id="jrnScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
     <span class="disp" style="font-size:22px" data-en="Logs">Journaux</span>
-    <button id="bJrnBack" class="nv sec" style="flex:0 0 auto" data-en="← Admin">← Admin</button>
+    <button id="bJrnBack" class="nv sec" style="flex:0 0 auto" data-en="← Admin" hidden>← Admin</button>
   </div>
   <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button></div>
   <div id="jrnCopy" class="sub" hidden></div>
@@ -322,8 +334,8 @@ __SPLASH__
 
 <section id="admin" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span class="disp" style="font-size:22px">Admin</span>
-    <button id="bBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button>
+    <span class="disp" style="font-size:22px" data-en="Settings">Réglages</span>
+    <button id="bBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
   </div>
   <!-- Affichage : réglages propres à ce téléphone -->
   <div class="card" style="display:flex; flex-direction:column; gap:8px">
@@ -440,7 +452,7 @@ __SPLASH__
     <div id="tipKeep" class="tipb" hidden data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame).">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame).</div>
     <div class="seg" id="segKeep"><button data-v="5">5&nbsp;s</button><button data-v="8">8&nbsp;s</button><button data-v="10">10&nbsp;s</button></div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Trips and charges">Trajets et charges</div><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></div>
+  <div class="card" hidden style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Trips and charges">Trajets et charges</div><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></div>
     <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
     <button id="bJrn" class="sec nv" data-en="Open the logs">Ouvrir les journaux</button></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
@@ -476,6 +488,7 @@ __SPLASH__
   <button class="nv" data-k="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg><span data-en="Home">Accueil</span></button>
   <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
   <button class="nv" data-k="gps" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l7 18-7-4-7 4z"/></svg><span>GPS</span></button>
+  <button class="nv" data-k="jrn" type="button"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-en="Logs">Journaux</span></button>
   <button class="nv" data-k="admin" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-en="Settings">Réglages</span></button>
 </nav>
 <script>
@@ -530,13 +543,12 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('themeColor').setAttribute('content', dark ? '#0E1113' : '#F3F5F6');
 }
-// ---------- Admin en accordéon : 7 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
+// ---------- Réglages en accordéon : 6 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
   ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['admLink', 'dashCard', 'zonesCard', 'limVerbCard', 'routeRain']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
-  ['jrn', 'Journaux', 'Logs', '<path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>', ['bJrn']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
   ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
@@ -796,7 +808,7 @@ const standalone = () => LOCAL || (S && S.appMode === 'local');
 function render(s) {
   S = s;
   syncJrn(s.jrnVer);
-  $('appKind').textContent = standalone() ? tr('autonome', 'standalone') : tr('relais', 'relay');
+  $('appKind').textContent = standalone() ? 'Zero Gen3 Relay Standalone' : 'Zero Gen3 Relay';
   $('link').hidden = LOCAL;
   $('bikeName').textContent = s.model || '—';
   $('stuck').hidden = !s.bikeStuck;
@@ -2238,7 +2250,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
 document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22).replace('vertical-align:-4px; margin-right:6px', 'display:block; margin-bottom:6px')));
 document.querySelectorAll('[data-icn]').forEach(e => { e.outerHTML = ic(e.dataset.icn, 20); });
 $('navIc').innerHTML = ic('navigation', 22); showLink();
-$('appKind').textContent = LOCAL ? tr('autonome', 'standalone') : tr('relais', 'relay'); $('link').hidden = LOCAL;
+$('appKind').textContent = LOCAL ? 'Zero Gen3 Relay Standalone' : 'Zero Gen3 Relay';
+$('link').hidden = LOCAL;
 $('navNowBig').textContent = tr('Aucun guidage en cours', 'No guidance running');
 $('navTxt').textContent = tr('Guidage', 'Guidance');
 // réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
@@ -2314,7 +2327,11 @@ async function loadJrn() {
 const tripOpen = new Set();
 let capOpen = false;
 const jrow = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
-const whTxt = (v) => (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km');
+// libellés du résumé (0.10.5) : l'unité dans le libellé, le nombre de trajets entre parenthèses
+const whLbl = (how) => (MPH ? 'Wh/mi ' : 'Wh/km ') + how;
+const nTrips = (n) => `(${n} ${tr('trajet', 'trip')}${n > 1 ? 's' : ''})`;
+const CHEV_D = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+const CHEV_U = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
 const degTxt = (v) => (v == null ? '?' : nf(v, 1) + ' °C');
 // depuis la mise en service : kilométrage et compteur d'énergie de la moto
 function lifeRows() {
@@ -2324,14 +2341,14 @@ function lifeRows() {
   }
   const dist = MPH ? nf(o / 1.609344, 0) + ' mi' : nf(o, 0) + ' km';
   return jrow(tr('Depuis la mise en service', 'Since first use'), `${dist} · ${k} kWh`)
-    + jrow(tr('Moyenne depuis la mise en service', 'Average since first use'), whTxt(k * 1000 / o));
+    + jrow(whLbl(tr('mesuré (compteur)', 'measured (counter)')), String(Math.round(MPH ? k * 1000 / o * 1.609344 : k * 1000 / o)));
 }
 function tripMode(x) {
   if (!x.mode) {
     return '';
   }
   const ch = x.modeChanges > 0 ? tr(` (+${x.modeChanges} changement${x.modeChanges > 1 ? 's' : ''})`, ` (+${x.modeChanges} change${x.modeChanges > 1 ? 's' : ''})`) : '';
-  return ' · ' + esc(x.mode) + ch;
+  return esc(x.mode) + ch;
 }
 function tripMore(x) {
   const sep = '<div style="border-top:1px dashed var(--line); margin:6px 0"></div>';
@@ -2340,11 +2357,17 @@ function tripMore(x) {
   }
   const odo = x.odo0 != null && x.odo1 != null ? `${kmTxt(x.odo0)} → ${kmTxt(x.odo1)}` : '–';
   const avg = x.movingS > 0 ? speed(x.km * 3600 / x.movingS) : '–';
-  return sep + jrow(tr('Vitesse max · mode', 'Top speed · mode'), speed(x.vmax) + tripMode(x))
+  return sep + jrow(tr('Vitesse max', 'Top speed'), speed(x.vmax))
+    + (x.mode ? jrow(tr('Mode', 'Mode'), tripMode(x)) : '')
     + jrow(tr('Compteur moto', 'Bike odometer'), odo)
     + jrow(tr('En mouvement · arrêt', 'Moving · stopped'), hm(Math.round(x.movingS / 60)) + ' · ' + hm(Math.round(x.stopS / 60)))
     + jrow(tr('Moyenne en roulant', 'Moving average'), avg)
     + jrow(tr('Température', 'Temperature'), x.temp0 == null && x.temp1 == null ? tr('inconnue', 'unknown') : `${degTxt(x.temp0)} → ${degTxt(x.temp1)}`);
+}
+// prix d'une charge (texte du relais « HP 0.2142 HC 0.1589 (23:00-07:00) ») : virgule en français (0.10.5)
+function priceTxt(t) {
+  const v = String(t).replace(' HC ', ' · HC ');
+  return EN ? v : v.replace(/(\d)\.(\d)/g, '$1,$2');
 }
 function capCounterTxt(J) {
   if (!(J.capCounter > 0)) {
@@ -2353,17 +2376,18 @@ function capCounterTxt(J) {
   if (J.capCounterOk) {
     return `${nf(J.capCounter, 1)} kWh ± ${nf(J.capCounter * J.capCounterMargin / 100, 1)}`;
   }
-  return tr(`en cours d’estimation · ${J.capCounterPct} % cumulés, ±${Math.round(J.capCounterMargin)} %`, `being estimated · ${J.capCounterPct} % so far, ±${Math.round(J.capCounterMargin)} %`);
+  return tr(`en cours d’estimation (±${Math.round(J.capCounterMargin)} %)`, `being estimated (±${Math.round(J.capCounterMargin)} %)`);
 }
 // capacité utilisée pour les calculs ; appui : capacité mesurée par les charges et par le compteur de la moto
 function capRows(J, cap) {
   const used = J.capUsed > 0 ? nf(J.capUsed, 1) + ' kWh' + (J.capMeasured > 0 ? '' : tr(' (nominale)', ' (nominal)')) : cap;
-  const head = `<div id="capHead" style="cursor:pointer"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${capOpen ? '▴' : '▾'}</span><span>${used}</span></div>`;
+  const head = `<div id="capHead" style="cursor:pointer"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${capOpen ? CHEV_U : CHEV_D}</span><span>${used}</span></div>`;
   if (!capOpen) {
     return head;
   }
-  return head + jrow(tr('Capacité (charges mesurées)', 'Capacity (measured charges)'), J.capMeasured > 0 ? cap : '–')
-    + jrow(tr('Capacité (compteur de la moto)', 'Capacity (bike counter)'), capCounterTxt(J));
+  const byCharges = J.capMeasured > 0 ? `${nf(J.capMeasured, 1)} kWh · ${J.capN} ${tr('charge', 'charge')}${J.capN > 1 ? 's' : ''}` : '–';
+  return head + jrow(tr('Selon les charges', 'From charges'), byCharges)
+    + jrow(tr('Selon le compteur moto', 'From bike counter'), capCounterTxt(J));
 }
 async function tripDelete(b) {
   if (!secondTap(b, '?')) {
@@ -2409,11 +2433,11 @@ function showJrn() {
   if (jrnTab === 'trips') {
     const t = J.trips || [], used = t.filter(x => x.used).slice(-10), km = used.reduce((a, x) => a + x.km, 0), pc = used.reduce((a, x) => a + x.from - x.to, 0);
     S2.innerHTML = row(tr('Trajets enregistrés', 'Recorded trips'), t.length) + row(tr('Distance totale', 'Total distance'), kmTxt(t.reduce((a, x) => a + x.km, 0)))
-      + row(tr('Moyenne (10 derniers trajets retenus)', 'Average (last 10 trips used)'), pc > 0 ? (MPH ? nf(km / pc / 1.609344, 2) + ' mi/%' : nf(km / pc, 2) + ' km/%') + ` (${used.length})` : '–')
+      + row(MPH ? tr('mi par % de batterie', 'mi per % of battery') : tr('km par % de batterie', 'km per % of battery'), pc > 0 ? nf(MPH ? km / pc / 1.609344 : km / pc, 2) + ' ' + nTrips(used.length) : '–')
       + (() => { const w = used.filter(x => x.whKm != null && x.km > 0), wk = w.reduce((a, x) => a + x.km, 0);   // moyenne pondérée par la distance
-        if (!wk) return row(tr('Consommation moyenne', 'Average consumption'), '–');
+        if (!wk) return row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), '–');
         const v = w.reduce((a, x) => a + x.whKm * x.km, 0) / wk;
-        return row(tr('Consommation moyenne', 'Average consumption'), (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km') + ` (${w.length})`); })()
+        return row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), Math.round(MPH ? v * 1.609344 : v) + ' ' + nTrips(w.length)); })()
       + lifeRows();
     L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip" data-start="${x.start}" style="padding:12px 46px 12px 16px; position:relative; cursor:pointer"><div class="rl" style="margin:0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
@@ -2421,7 +2445,7 @@ function showJrn() {
       + (x.whKm != null ? row(tr('Consommation', 'Consumption'), MPH ? Math.round(x.whKm * 1.609344) + ' Wh/mi' : x.whKm + ' Wh/km') : '')
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + (tripOpen.has(x.start) ? tripMore(x) : '')
-      + `</div><button class="tripDel nv" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
+      + `</div><button class="tripDel nv" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${tripOpen.has(x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
   } else {
     const c = J.charges || [];
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
@@ -2436,7 +2460,7 @@ function showJrn() {
       + row(dtf(x.at), `<b>+${Math.max(0, x.to - x.from)} %</b>`)
       + row(`${x.from} → ${x.to} %`, x.min > 0 ? hm(x.min) : '–')
       + (kw > 0 ? row((x.kwhHc > 0 ? `HP ${nf(x.kwhHp, 2)} + HC ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${eur(x.cost)}</b>`) : '')
-      + row(x.exact ? (kw > 0 && !x.complete ? tr('mesure incomplète', 'incomplete measurement') : tr('fin de charge', 'end of charge')) : tr('constatée (relais déconnecté)', 'noticed (relay disconnected)'), x.tariff ? `<span class="sub">${esc(x.tariff)}</span>` : '')
+      + row(x.exact ? (kw > 0 && !x.complete ? tr('mesure incomplète', 'incomplete measurement') : tr('fin de charge', 'end of charge')) : tr('constatée (relais déconnecté)', 'noticed (relay disconnected)'), x.tariff ? `<span class="sub">${esc(priceTxt(x.tariff))}</span>` : '')
       + `</div></div>`; }).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
@@ -2680,7 +2704,7 @@ function relayShow(r) {
     return;
   }
   const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
-  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(r.paired || relPair || '–'));
+  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(String(r.paired || relPair || '–').replace(/^(Associé le |Paired on )/, tr('le ', 'on '))));
   const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
   const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
     : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
@@ -2703,17 +2727,17 @@ $('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = fals
 $('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
 // ---------- Barre du bas (0.10.4) : Accueil, Relais, GPS, Réglages ----------
 const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin'];
-const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['admin', 'admin']]);
-const TAB_GO = new Map([['relay', 'link'], ['gps', 'bNavScr'], ['admin', 'bAdmin']]);
+const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['jrnScr', 'jrn'], ['admin', 'admin']]);
+const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn(jrnTab)], ['admin', () => $('bAdmin').onclick()]]);
 function goScreen(k) {
   clearTimeout(relTimer);
   SCREENS.forEach((id) => {
     $(id).hidden = true;
   });
   $('home').hidden = false;
-  const btn = TAB_GO.get(k);
-  if (btn) {
-    $(btn).onclick();
+  const go = TAB_GO.get(k);
+  if (go) {
+    go();
   } else {
     scrollTo(0, 0);
   }
