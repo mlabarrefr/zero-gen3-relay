@@ -25,6 +25,10 @@ public final class BikeState {
   public int soc = -1, chargeTarget = -1, chargePowerW = 0, chargeRemainMin = 0;
   public boolean plugged, charging, ready;
   public double odoKm = -1, speedKmh = 0, lat, lon;
+
+  /** Énergie consommée depuis la mise en service (kWh, octets 4-5 de la trame Live), -1 inconnu. */
+  public int energyKwh = -1;
+
   public boolean gpsValid;
   // Position du relais pour la page (GPS Android, sinon moto) ; relayPos : connue
   public double relayLat;
@@ -106,6 +110,11 @@ public final class BikeState {
   public boolean measure;
   public int keepaliveSec = 8, mFramesMin, mBytesMin, mCreditsMin, mRepliesMin, mFramesTotal;
 
+  /** Nom du mode actif, "" si inconnu. */
+  public String modeName() {
+    return activeMode >= 0 && activeMode < modes.size() ? modes.get(activeMode).name : "";
+  }
+
   public synchronized String toJson(boolean includeGps) {
     StringBuilder s = new StringBuilder(1024);
     s.append('{');
@@ -123,6 +132,7 @@ public final class BikeState {
     kv(s, "powerW", chargePowerW);
     kv(s, "remainMin", chargeRemainMin);
     kv(s, "odoKm", odoKm);
+    kv(s, "energyKwh", energyKwh);
     kv(s, "speedKmh", speedKmh);
     kv(s, "gpsValid", gpsValid && includeGps);
     if (gpsValid && includeGps) {

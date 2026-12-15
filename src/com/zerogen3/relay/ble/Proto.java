@@ -299,6 +299,9 @@ public final class Proto {
         }
         st.odoKm = u32(p, 0) / 10.0;
         st.speedKmh = s16(p, 10) / 100.0;
+        // octets 4-5 : compteur d'énergie consommée depuis la mise en service, très probablement
+        // en kWh (relevé du 14/12/2026 recoupé avec le kilométrage et la batterie)
+        st.energyKwh = u16(p, 4);
         st.soc = p[38] & 0xFF;
         // GPS (ZeroBLE LiveDataPacket : longitude en 30, latitude en 34, radians x 1e8)
         double lon = (int) u32(p, 30) * 57.29577951308e-8,

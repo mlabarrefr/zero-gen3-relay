@@ -2,6 +2,7 @@ package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.CounterCapacity;
 import com.zerogen3.relay.model.Journal;
 import com.zerogen3.relay.model.Tariff;
 import com.zerogen3.relay.service.BikeRecorder;
@@ -42,6 +43,7 @@ final class LogsApi {
             return WebServer.Resp.json(200, journalJson());
           }
         });
+    registerTrips(r);
     r.get(
         "/api/tariff",
         new Route() {
@@ -135,6 +137,32 @@ final class LogsApi {
     return v == null ? d : bounded(v, 0, MAX_PRICE, "prix");
   }
 
+  /** Suppression d'un trajet (0.10.4). */
+  private void registerTrips(Router r) {
+    r.post(
+        "/api/journal/trip/delete",
+        new Route() {
+          @Override
+          public WebServer.Resp handle(Request q) {
+            return deleteTrip(q.params.get("start"));
+          }
+        });
+  }
+
+  private WebServer.Resp deleteTrip(String start) {
+    long at;
+    try {
+      at = Long.parseLong(start == null ? "" : start);
+    } catch (NumberFormatException e) {
+      return WebServer.Resp.json(400, "{\"error\":\"trajet inconnu\"}");
+    }
+    if (!rec().journal().removeTrip(at)) {
+      return WebServer.Resp.json(404, "{\"error\":\"trajet introuvable\"}");
+    }
+    svc.log("Journal : un trajet supprimé");
+    return WebServer.Resp.json(200, journalJson());
+  }
+
   /** Charges et trajets enregistrés, capacité mesurée et nominale. */
   private String journalJson() {
     Journal journal = rec().journal();
@@ -164,8 +192,24 @@ final class LogsApi {
         .append(n[0])
         .append(",\"capNominal\":")
         .append(rec().tariff().capKwh)
+        .append(",\"capUsed\":")
+        .append(String.format(Locale.ROOT, "%.2f", journal.capacityUsed()))
+        .append(counter(CounterCapacity.of(journal.trips())))
         .append('}')
         .toString();
+  }
+
+  /** Capacité d'après le compteur d'énergie de la moto (0.10.4). */
+  private static String counter(CounterCapacity c) {
+    return String.format(
+        Locale.ROOT,
+        ",\"capCounter\":%.2f,\"capCounterMargin\":%.1f,\"capCounterPct\":%d,"
+            + "\"capCounterTrips\":%d,\"capCounterOk\":%b",
+        c.capKwh(),
+        c.marginPct(),
+        c.pct(),
+        c.trips(),
+        c.settled());
   }
 
   private static void charge(StringBuilder s, Journal.Charge c) {
@@ -214,7 +258,41 @@ final class LogsApi {
         .append(",\"used\":")
         .append(t.usable())
         .append(",\"whKm\":")
-        .append(t.whKm >= 0 ? String.valueOf(t.whKm) : "null")
-        .append('}');
+        .append(t.whKm >= 0 ? String.valueOf(t.whKm) : "null");
+    extra(s, t);
+    s.append('}');
+  }
+
+  /** Valeurs ajoutées en 0.10.4 (null pour les trajets plus anciens). */
+  private static void extra(StringBuilder s, Journal.Trip t) {
+    if (t.vmax < 0) {
+      return;
+    }
+    s.append(",\"vmax\":")
+        .append(t.vmax)
+        .append(",\"movingS\":")
+        .append(t.movingS)
+        .append(",\"stopS\":")
+        .append(t.stopS)
+        .append(",\"mode\":")
+        .append(BikeState.q(t.mode))
+        .append(",\"modeChanges\":")
+        .append(t.modeChanges)
+        .append(",\"temp0\":")
+        .append(num(t.temp0))
+        .append(",\"temp1\":")
+        .append(num(t.temp1))
+        .append(",\"kwh0\":")
+        .append(t.kwh0)
+        .append(",\"kwh1\":")
+        .append(t.kwh1)
+        .append(",\"odo0\":")
+        .append(num(t.odo0 < 0 ? Double.NaN : t.odo0))
+        .append(",\"odo1\":")
+        .append(num(t.odo1 < 0 ? Double.NaN : t.odo1));
+  }
+
+  private static String num(double v) {
+    return Double.isNaN(v) ? "null" : String.format(Locale.ROOT, "%.1f", v);
   }
 }

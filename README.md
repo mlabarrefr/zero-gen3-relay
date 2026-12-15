@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.3
+# Zero Gen3 Relay (Android) – v0.10.4
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.4** (barre du bas, trajets détaillés, batterie) :
+  - Barre du bas sur tous les écrans (Accueil · Relais · GPS · Réglages), « … » du haut supprimé ; haut de l'écran 16 px plus bas sous la Dynamic Island ou l'encoche.
+  - Trajets : suppression (✕, second appui pour confirmer, `POST /api/journal/trip/delete start=…`) ; détail sur appui : vitesse maximale, mode et changements, kilométrage moto, temps en mouvement et à l'arrêt, moyenne en roulant, températures au départ et à l'arrivée. Ligne du journal prolongée (anciennes lignes toujours lues).
+  - Compteur d'énergie de la moto (octets 4-5 de la trame Live, `energyKwh` dans l'état) : consommation depuis la mise en service ; capacité d'après le compteur (somme des kWh ÷ somme des % des trajets, marge ±1 kWh et ±0,82 × √n %), affichée dans Charges sur appui avec la capacité mesurée sur les charges. Calculs de portée et de Wh/km inchangés.
+  - Exports CSV et noms de fichiers exportés en heure locale (plus en UTC).
 - **v0.10.3** (étape « Capteurs ») :
   - Nouvelle étape facultative dans l'assistant (page Autorisations, après Localisation) et dans la carte Installation des Réglages : « Mesurer » lance la mesure de la fréquence du GPS seul (10 s à partir de la première position, attendue 60 s au plus), puis de l'accéléromètre et du gyroscope (5 s chacun, rythme le plus rapide, fréquence maximale annoncée par le capteur). Refusée pendant un guidage, arrêtée au-delà de 5 km/h. Résultat court gardé (« Mesuré le 14/12/2026 : GPS 1,0 Hz · accéléromètre 200 Hz · gyroscope 200 Hz »), détail dans le journal (intervalles, précision, satellites ; sans coordonnées). Rien côté page.
 - **v0.10.2** (WebSocket complet, avancement Geofabrik) :

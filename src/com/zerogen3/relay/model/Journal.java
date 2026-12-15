@@ -35,6 +35,20 @@ public final class Journal {
     public boolean ok;
     public int whKm = -1;
 
+    /** Valeurs ajoutées en 0.10.4 (-1, "" ou NaN pour les trajets plus anciens). */
+    public int vmax = -1;
+
+    public int movingS = -1;
+    public int stopS = -1;
+    public int modeChanges;
+    public int kwh0 = -1;
+    public int kwh1 = -1;
+    public String mode = "";
+    public double temp0 = Double.NaN;
+    public double temp1 = Double.NaN;
+    public double odo0 = -1;
+    public double odo1 = -1;
+
     public int pct() {
       return from - to;
     }
@@ -159,6 +173,7 @@ public final class Journal {
   private int startSoc, lastSoc;
   private double tempSum;
   private int tempN;
+  private final TripStats stats = new TripStats();
 
   /** Alimentation USB du relais (contact mis / coupé). */
   public synchronized void power(boolean on, long now) {
@@ -180,10 +195,17 @@ public final class Journal {
     startAt = now;
     tempSum = 0;
     tempN = 0;
+    stats.reset();
   }
 
   /** Trame d'état ou Live reçue : branchée au chargeur, %, compteur (km, -1 si inconnu). */
   public synchronized void bike(boolean plugged, int soc, double odoKm, long now) {
+    bike(plugged, soc, odoKm, now, 0, "", -1);
+  }
+
+  /** Idem, avec la vitesse (km/h), le mode actif et le compteur d'énergie de la moto (kWh). */
+  public synchronized void bike(
+      boolean plugged, int soc, double odoKm, long now, double kmh, String mode, int kwh) {
     if (!powered) {
       return;
     }
@@ -209,12 +231,14 @@ public final class Journal {
     lastOdo = odoKm;
     lastSoc = soc;
     lastSeen = now;
+    stats.sample(now, kmh, mode, kwh, odoKm);
   }
 
   public synchronized void temp(double c) {
     if (active && !Double.isNaN(c)) {
       tempSum += c;
       tempN++;
+      stats.temp(c);
     }
   }
 
@@ -258,7 +282,8 @@ public final class Journal {
             + "|"
             + (ok ? 1 : 0)
             + "|"
-            + whKm);
+            + whKm
+            + stats.line());
   }
 
   /** Dernier trajet enregistré, ou null. */
@@ -282,6 +307,7 @@ public final class Journal {
         t.tempC = p[6].length() > 0 ? Double.parseDouble(p[6]) : Double.NaN;
         t.ok = "1".equals(p[7]);
         t.whKm = p.length > 8 && p[8].length() > 0 ? Integer.parseInt(p[8]) : -1;
+        TripStats.read(t, p, 9);
         out.add(t);
       } catch (Exception ignored) {
       }
@@ -309,6 +335,25 @@ public final class Journal {
       n[0] = k;
     }
     return pct > 0 ? km / pct : 0;
+  }
+
+  /** Supprime le trajet commencé à cet instant (ms) ; faux s'il n'existe pas. */
+  public synchronized boolean removeTrip(long start) {
+    List<String> l = lines("jr.t");
+    String key = start + "|";
+    for (int i = 0; i < l.size(); i++) {
+      if (l.get(i).startsWith(key)) {
+        l.remove(i);
+        StringBuilder sb = new StringBuilder();
+        for (String x : l) {
+          sb.append(x).append('\n');
+        }
+        store.put("jr.t", sb.length() > 0 ? sb.toString() : null);
+        bump();
+        return true;
+      }
+    }
+    return false;
   }
 
   public synchronized void clear(String which) {

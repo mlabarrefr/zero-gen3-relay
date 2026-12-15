@@ -117,7 +117,8 @@ public final class BikeRecorder {
       }
       if (st.lastStatus > 0) {
         int n = journal.trips().size();
-        journal.bike(st.plugged, st.soc, st.odoKm, now);
+        journal.bike(
+            st.plugged, st.soc, st.odoKm, now, st.speedKmh, st.modeName(), st.energyKwh);
         if (journal.trips().size() != n) {
           logTrip();
         }

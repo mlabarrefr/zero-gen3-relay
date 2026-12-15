@@ -22,7 +22,7 @@
   /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
   html { -webkit-text-size-adjust:100%; }
   button, a, input, select, label { touch-action:manipulation; }
-  body { margin:0; padding:20px; padding-top:max(24px, env(safe-area-inset-top)); padding-bottom:max(20px, env(safe-area-inset-bottom));
+  body { margin:0; padding:20px; padding-top:max(24px, calc(env(safe-area-inset-top) + 16px)); padding-bottom:calc(max(20px, env(safe-area-inset-bottom)) + 64px);
          font:16px -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
   .disp { font-weight:700; letter-spacing:-0.01em; }
   .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
@@ -70,6 +70,16 @@
   a.btn { display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; border-radius:14px; border:1px solid var(--line); color:var(--txt); padding:0 12px; }
   .zsrc { font-size:11px; font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 5px; margin-left:6px; }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
+  /* Barre du bas (0.10.4) */
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around; background:var(--card);
+          border-top:1px solid var(--line); padding:4px 0 max(8px, env(safe-area-inset-bottom)); }
+  .tabs[hidden] { display:none; }
+  .tabs button { background:transparent; border:0; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:2px;
+                 font:500 12px -apple-system, system-ui, sans-serif; min-height:52px; min-width:64px; padding:4px 8px; }
+  .tabs button.on { color:var(--ok); }
+  .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:15px;
+             background:var(--pill); color:var(--mut); border:1px solid var(--line); font-size:13px; }
   .cand.km { display:flex; justify-content:space-between; align-items:center; gap:10px; } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
   .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:14px; padding:10px 14px; min-height:44px; }
   .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:8px; background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
@@ -165,7 +175,7 @@
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex:0 0 auto">
       <button id="bState" class="pill">● <span id="state">…</span></button>
-      <button id="bAdmin" class="nv pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px">…</button>
+      <button id="bAdmin" class="nv pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px" hidden>…</button>
     </div>
   </div>
 
@@ -462,6 +472,12 @@
 </section>
 </div>
 
+<nav id="tabs" class="tabs" hidden>
+  <button class="nv" data-k="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg><span data-en="Home">Accueil</span></button>
+  <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
+  <button class="nv" data-k="gps" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l7 18-7-4-7 4z"/></svg><span>GPS</span></button>
+  <button class="nv" data-k="admin" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-en="Settings">Réglages</span></button>
+</nav>
 <script>
 (function () {
 'use strict';
@@ -477,7 +493,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.10.3';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.10.4';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -582,6 +598,13 @@ const Dates = {
   time: (t) => new Date(t).toLocaleTimeString(Dates.loc(), { hour: Dates.loc() === 'en-US' ? 'numeric' : '2-digit', minute: '2-digit' }),
   dayTime: (t) => Dates.day(t) + (EN ? ' at ' : ' à ') + Dates.time(t),
   month: (t) => new Date(t).toLocaleDateString(Dates.loc(), { month: 'long', year: 'numeric' }),
+  // format technique en heure locale (exports CSV, noms de fichiers) : 2026-12-15 20:11 (0.10.4)
+  tech: (t) => {
+    const d = new Date(t);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  },
+  stamp: (t) => Dates.tech(t).replace(/[: ]/g, '-'),
   // date « jj/mm/aaaa » reçue du relais (fichier radars) remise au format courant
   fromFr: (v) => {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || '');
@@ -631,7 +654,7 @@ let token = store.get('relayToken', '');
 const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
 const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
-  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, energyKwh: 356, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
@@ -643,11 +666,15 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 47, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
   t.forEach(x => x.whKm = x.from > x.to ? Math.round((x.from - x.to) / 100 * 14.4 * 1000 / x.km) : null);
+  // valeurs ajoutées en 0.10.4 sur les deux derniers trajets
+  Object.assign(t[3], { vmax: 104, movingS: 2340, stopS: 480, mode: 'Street', modeChanges: 0, temp0: 6, temp1: 8.5, kwh0: 350, kwh1: 353, odo0: 5176.3, odo1: 5208.1 });
+  Object.assign(t[4], { vmax: 88, movingS: 1680, stopS: 420, mode: 'ML', modeChanges: 1, temp0: null, temp1: null, kwh0: 353, kwh1: 356, odo0: 5208.1, odo1: 5226.6 });
   const T1 = 'HP 0.2142 HC 0.1589 (23:00-07:00)';
   c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1 },
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1 },
          { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false, kwhHp: 0, kwhHc: 0, cost: 0, complete: false, tariff: '' });
-  c.sort((a, b) => a.at - b.at); return { trips: t, charges: c, capMeasured: 14.36, capN: 2, capNominal: 14.4 }; })();
+  c.sort((a, b) => a.at - b.at); return { trips: t, charges: c, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
+    capCounter: 15.38, capCounterMargin: 39.1, capCounterPct: 39, capCounterTrips: 2, capCounterOk: false }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
 const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
@@ -668,6 +695,10 @@ async function demoApi(path, form) {
   if (path === '/api/history/delete') { if (form.all === '1') demoHist.length = 0; else demoHist.splice(+form.i, 1); return demoHist; }
   if (path === '/api/journal') return demoJrn;
   if (path === '/api/journal/clear') { demoJrn[form.which] = []; return demoJrn; }
+  if (path === '/api/journal/trip/delete') {
+    demoJrn.trips = demoJrn.trips.filter(x => String(x.start) !== String(form.start));
+    return demoJrn;
+  }
   if (path === '/api/nav/stop') { demo.navActive = false; return { ok: true, result: 'stopped', action: 'clicked' }; }
   if (path === '/api/relay') return demoRelay;
   if (path === '/api/radars/update') { demo.radarsState = 'ok'; demo.radarsCheckedAt = Date.now(); return { ok: true, msg: tr('Démo : déjà à jour (fichier du 30/12/2025, 3309 radars)', 'Demo: already up to date') }; }
@@ -2244,7 +2275,7 @@ $('bLogExp').onclick = async () => {
   try {
     const lines = await api('/api/log');
     const txt = `Zero Gen3 Relay${S && S.version ? ' v' + S.version : ''} – ${tr('journal exporté le', 'log exported on')} ${Dates.dayTime(Date.now())}\n\n` + lines.join('\n');
-    const name = 'journal-relais-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+    const name = 'journal-relais-' + Dates.stamp(Date.now()) + '.txt';
     try { const f = new File([txt], name, { type: 'text/plain' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Journal du relais', 'Relay log') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
     if (navigator.share) { try { await navigator.share({ title: tr('Journal du relais', 'Relay log'), text: txt }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -2279,6 +2310,98 @@ async function loadJrn() {
   }
   showJrn();
 }
+// ---------- Trajets et capacité (0.10.4) : détail sur appui, suppression d'un trajet ----------
+const tripOpen = new Set();
+let capOpen = false;
+const jrow = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
+const whTxt = (v) => (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km');
+const degTxt = (v) => (v == null ? '?' : nf(v, 1) + ' °C');
+// depuis la mise en service : kilométrage et compteur d'énergie de la moto
+function lifeRows() {
+  const k = S && S.energyKwh, o = S && S.odoKm;
+  if (!(k > 0 && o > 0)) {
+    return '';
+  }
+  const dist = MPH ? nf(o / 1.609344, 0) + ' mi' : nf(o, 0) + ' km';
+  return jrow(tr('Depuis la mise en service', 'Since first use'), `${dist} · ${k} kWh`)
+    + jrow(tr('Moyenne depuis la mise en service', 'Average since first use'), whTxt(k * 1000 / o));
+}
+function tripMode(x) {
+  if (!x.mode) {
+    return '';
+  }
+  const ch = x.modeChanges > 0 ? tr(` (+${x.modeChanges} changement${x.modeChanges > 1 ? 's' : ''})`, ` (+${x.modeChanges} change${x.modeChanges > 1 ? 's' : ''})`) : '';
+  return ' · ' + esc(x.mode) + ch;
+}
+function tripMore(x) {
+  const sep = '<div style="border-top:1px dashed var(--line); margin:6px 0"></div>';
+  if (x.vmax == null) {
+    return sep + `<div class="sub">${tr('Détail non enregistré : trajet antérieur à la 0.10.4.', 'No detail: trip recorded before 0.10.4.')}</div>`;
+  }
+  const odo = x.odo0 != null && x.odo1 != null ? `${kmTxt(x.odo0)} → ${kmTxt(x.odo1)}` : '–';
+  const avg = x.movingS > 0 ? speed(x.km * 3600 / x.movingS) : '–';
+  return sep + jrow(tr('Vitesse max · mode', 'Top speed · mode'), speed(x.vmax) + tripMode(x))
+    + jrow(tr('Compteur moto', 'Bike odometer'), odo)
+    + jrow(tr('En mouvement · arrêt', 'Moving · stopped'), hm(Math.round(x.movingS / 60)) + ' · ' + hm(Math.round(x.stopS / 60)))
+    + jrow(tr('Moyenne en roulant', 'Moving average'), avg)
+    + jrow(tr('Température', 'Temperature'), x.temp0 == null && x.temp1 == null ? tr('inconnue', 'unknown') : `${degTxt(x.temp0)} → ${degTxt(x.temp1)}`);
+}
+function capCounterTxt(J) {
+  if (!(J.capCounter > 0)) {
+    return tr('pas encore de trajet mesuré', 'no measured trip yet');
+  }
+  if (J.capCounterOk) {
+    return `${nf(J.capCounter, 1)} kWh ± ${nf(J.capCounter * J.capCounterMargin / 100, 1)}`;
+  }
+  return tr(`en cours d’estimation · ${J.capCounterPct} % cumulés, ±${Math.round(J.capCounterMargin)} %`, `being estimated · ${J.capCounterPct} % so far, ±${Math.round(J.capCounterMargin)} %`);
+}
+// capacité utilisée pour les calculs ; appui : capacité mesurée par les charges et par le compteur de la moto
+function capRows(J, cap) {
+  const used = J.capUsed > 0 ? nf(J.capUsed, 1) + ' kWh' + (J.capMeasured > 0 ? '' : tr(' (nominale)', ' (nominal)')) : cap;
+  const head = `<div id="capHead" style="cursor:pointer"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${capOpen ? '▴' : '▾'}</span><span>${used}</span></div>`;
+  if (!capOpen) {
+    return head;
+  }
+  return head + jrow(tr('Capacité (charges mesurées)', 'Capacity (measured charges)'), J.capMeasured > 0 ? cap : '–')
+    + jrow(tr('Capacité (compteur de la moto)', 'Capacity (bike counter)'), capCounterTxt(J));
+}
+async function tripDelete(b) {
+  if (!secondTap(b, '?')) {
+    notify(tr('Appuyez encore sur ✕ pour supprimer ce trajet.', 'Tap ✕ again to delete this trip.'), 'warn');
+    return;
+  }
+  try {
+    JRN = await api('/api/journal/trip/delete', { start: b.dataset.start });
+    store.set('lastJrn', JSON.stringify(JRN));
+    showJrn();
+    notify(tr('Trajet supprimé.', 'Trip deleted.'), 'ok');
+  } catch (e) {
+    failNote(e);
+  }
+}
+$('jrnList').addEventListener('click', (ev) => {
+  const del = ev.target.closest('.tripDel');
+  if (del) {
+    tripDelete(del);
+    return;
+  }
+  const card = ev.target.closest('.trip');
+  if (card) {
+    const k = Number(card.dataset.start);
+    if (tripOpen.has(k)) {
+      tripOpen.delete(k);
+    } else {
+      tripOpen.add(k);
+    }
+    showJrn();
+  }
+});
+$('jrnSum').addEventListener('click', (ev) => {
+  if (ev.target.closest('#capHead')) {
+    capOpen = !capOpen;
+    showJrn();
+  }
+});
 function showJrn() {
   document.querySelectorAll('#segJrn button').forEach(b => b.classList.toggle('on', b.dataset.v === jrnTab));
   const J = JRN || { trips: [], charges: [] }, L = $('jrnList'), S2 = $('jrnSum');
@@ -2290,13 +2413,15 @@ function showJrn() {
       + (() => { const w = used.filter(x => x.whKm != null && x.km > 0), wk = w.reduce((a, x) => a + x.km, 0);   // moyenne pondérée par la distance
         if (!wk) return row(tr('Consommation moyenne', 'Average consumption'), '–');
         const v = w.reduce((a, x) => a + x.whKm * x.km, 0) / wk;
-        return row(tr('Consommation moyenne', 'Average consumption'), (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km') + ` (${w.length})`); })();
-    L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
+        return row(tr('Consommation moyenne', 'Average consumption'), (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km') + ` (${w.length})`); })()
+      + lifeRows();
+    L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip" data-start="${x.start}" style="padding:12px 46px 12px 16px; position:relative; cursor:pointer"><div class="rl" style="margin:0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
       + (x.whKm != null ? row(tr('Consommation', 'Consumption'), MPH ? Math.round(x.whKm * 1.609344) + ' Wh/mi' : x.whKm + ' Wh/km') : '')
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
-      + `</div></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
+      + (tripOpen.has(x.start) ? tripMore(x) : '')
+      + `</div><button class="tripDel nv" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
   } else {
     const c = J.charges || [];
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
@@ -2304,7 +2429,7 @@ function showJrn() {
     const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
     S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length)
       + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
-      + row(tr('Capacité batterie', 'Battery capacity'), cap)
+      + capRows(J, cap)
       + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${eur(months[k].cost)}`)).join('');
     L.innerHTML = c.length ? c.slice().reverse().map(x => { const kw = (x.kwhHp || 0) + (x.kwhHc || 0);
       return `<div class="card" style="padding:12px 16px"><div class="rl" style="margin:0">`
@@ -2323,14 +2448,14 @@ $('cOdo').onclick = () => openJrn('trips');
 $('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
 $('bJrnExp').onclick = () => {
-  const J = JRN || { trips: [], charges: [] }, iso = t => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
+  const J = JRN || { trips: [], charges: [] }, iso = t => Dates.tech(t);
   let csv;
   const dec = v => String(v).replace('.', ',');   // virgule décimale pour Excel en français
   if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee\n'
     + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0].join(';')).join('\n');
   else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout_eur;mesure_complete;prix_appliques\n'
     + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), dec((x.cost || 0).toFixed(4)), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' ')].join(';')).join('\n');
-  shareCsv(csv, (jrnTab === 'trips' ? 'trajets-' : 'charges-') + new Date().toISOString().slice(0, 10) + '.csv', jrnTab === 'trips' ? tr('Journal des trajets', 'Trip log') : tr('Journal des charges', 'Charge log'));
+  shareCsv(csv, (jrnTab === 'trips' ? 'trajets-' : 'charges-') + Dates.tech(Date.now()).slice(0, 10) + '.csv', jrnTab === 'trips' ? tr('Journal des trajets', 'Trip log') : tr('Journal des charges', 'Charge log'));
 };
 $('bJrnClr').onclick = async () => {
   if (!secondTap($('bJrnClr'), tr('Confirmer ?', 'Confirm?'))) {
@@ -2469,7 +2594,7 @@ $('capOn').onchange = async () => { try { await api('/api/setting', { capture: $
 $('bCapExp').onclick = async () => {
   if (DEMO) { notify(tr('Démo : rien à exporter.', 'Demo: nothing to export.'), 'info'); return; }
   try { const r = await fetch('/api/capture', { headers: authHeaders() }); if (!r.ok) throw new Error('HTTP ' + r.status);
-    await shareCsv(await r.text(), 'octets-moto-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv', tr('Octets inconnus', 'Unknown bytes')); }
+    await shareCsv(await r.text(), 'octets-moto-' + Dates.stamp(Date.now()) + '.csv', tr('Octets inconnus', 'Unknown bytes')); }
   catch (e) { notify(e.message, 'err'); } };
 $('bCapClr').onclick = async () => { if (!secondTap($('bCapClr'), tr('Confirmer ?', 'Confirm?'))) return; try { await api('/api/capture/clear', {}); notify(tr('Capture effacée.', 'Capture cleared.'), 'ok'); } catch (e) { failNote(e); } poll(); };
 $('bLog').onclick = async () => { try { $('log').textContent = (await api('/api/log')).reverse().join('\n'); } catch (e) { $('log').textContent = e.message; } };
@@ -2576,6 +2701,37 @@ function relayShow(r) {
 }
 $('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+// ---------- Barre du bas (0.10.4) : Accueil, Relais, GPS, Réglages ----------
+const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin'];
+const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['admin', 'admin']]);
+const TAB_GO = new Map([['relay', 'link'], ['gps', 'bNavScr'], ['admin', 'bAdmin']]);
+function goScreen(k) {
+  clearTimeout(relTimer);
+  SCREENS.forEach((id) => {
+    $(id).hidden = true;
+  });
+  $('home').hidden = false;
+  const btn = TAB_GO.get(k);
+  if (btn) {
+    $(btn).onclick();
+  } else {
+    scrollTo(0, 0);
+  }
+}
+function navSync() {
+  const on = SCREENS.find((id) => !$(id).hidden);
+  const hide = !$('gate').hidden || !on;
+  if ($('tabs').hidden !== hide) {   // n'écrire que si ça change : l'observateur réagit à chaque écriture
+    $('tabs').hidden = hide;
+  }
+  const cur = TAB_OF.get(on) || '';
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
+}
+document.querySelectorAll('#tabs button').forEach((b) => {
+  b.onclick = () => goScreen(b.dataset.k);
+});
+new MutationObserver(navSync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+navSync();
 $('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
   $('segKeep').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) { failNote(e); } poll(); }; });
