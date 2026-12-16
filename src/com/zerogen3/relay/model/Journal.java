@@ -62,6 +62,32 @@ public final class Journal {
     }
   }
 
+  /** Essai de performance (0.11.0) : temps par seuil en s (NaN si non atteint). */
+  public static final class Perf {
+    public long at;
+    public String type = "";
+    public String unit = "kmh";
+    public double[] times = new double[0];
+    public double vmaxKmh = -1;
+    public double maxG = -1;
+    public String mode = "";
+    public double tempC = Double.NaN;
+
+    /** Essai terminé x (temps par seuil, vitesse max m/s, G max), noté maintenant. */
+    public static Perf of(double[] x, int n, String type, boolean mph, String mode, double t) {
+      Perf p = new Perf();
+      p.at = System.currentTimeMillis();
+      p.type = type;
+      p.unit = mph ? "mph" : "kmh";
+      p.times = java.util.Arrays.copyOf(x, n);
+      p.vmaxKmh = x[n] * 3.6;
+      p.maxG = x[n + 1];
+      p.mode = mode == null ? "" : mode;
+      p.tempC = t;
+      return p;
+    }
+  }
+
   private final Access.Store store;
 
   public Journal(Access.Store store) {
@@ -361,8 +387,74 @@ public final class Journal {
       store.put("jr.c", null);
     } else if ("trips".equals(which)) {
       store.put("jr.t", null);
+    } else if ("perfs".equals(which)) {
+      store.put("jr.p", null);
     }
     bump();
+  }
+
+  // ---------- Performances (0.11.0) ----------
+
+  /** Ajoute un essai de performance. */
+  public synchronized void addPerf(Perf p) {
+    StringBuilder t = new StringBuilder();
+    for (double v : p.times) {
+      t.append(t.length() > 0 ? ";" : "").append(Double.isNaN(v) ? "" : fmt3(v));
+    }
+    add(
+        "jr.p",
+        p.at
+            + "|"
+            + p.type
+            + "|"
+            + p.unit
+            + "|"
+            + t
+            + "|"
+            + fmt3(p.vmaxKmh)
+            + "|"
+            + fmt3(p.maxG)
+            + "|"
+            + p.mode.replace("|", " ").replace("\n", " ")
+            + "|"
+            + (Double.isNaN(p.tempC) ? "" : fmt3(p.tempC)));
+  }
+
+  /** Ligne d'essai lisible (sinon ignorée) : date|type|unité|temps;…|vmax|G|mode|température. */
+  private static final java.util.regex.Pattern PERF_LINE =
+      java.util.regex.Pattern.compile(
+          "\\d+\\|[a-z]+\\|(kmh|mph)\\|[0-9.;]*\\|[0-9.-]+\\|[0-9.-]+\\|[^|]*\\|(-?[0-9.]+)?");
+
+  private static String fmt3(double v) {
+    return String.format(Locale.ROOT, "%.3f", v);
+  }
+
+  /** Essais de performance enregistrés, du plus ancien au plus récent. */
+  public synchronized List<Perf> perfs() {
+    List<Perf> out = new ArrayList<Perf>();
+    for (String l : lines("jr.p")) {
+      if (PERF_LINE.matcher(l).matches()) {
+        out.add(perf(l.split("\\|", -1)));
+      }
+    }
+    return out;
+  }
+
+  private static Perf perf(String... p) {
+    Perf r = new Perf();
+    r.at = Long.parseLong(p[0]);
+    r.type = p[1];
+    r.unit = p[2];
+    String[] t = p[3].split(";", -1);
+    r.times = new double[t.length];
+    for (int i = 0; i < t.length; i++) {
+      r.times[i] = t[i].length() > 0 ? Double.parseDouble(t[i]) : Double.NaN;
+    }
+    r.vmaxKmh = Double.parseDouble(p[4]);
+    r.maxG = Double.parseDouble(p[5]);
+    r.mode = p[6];
+    r.tempC = p[7].length() > 0 ? Double.parseDouble(p[7]) : Double.NaN;
+    return r;
   }
 
   /**

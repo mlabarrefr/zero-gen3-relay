@@ -142,7 +142,7 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclaration
 eslint|page.html|complexity	10
 eslint|page.html|curly	97
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	189
+eslint|page.html|max-statements-per-line	188
 eslint|page.html|no-empty	6
 eslint|page.html|no-unsanitized/method	1
 eslint|page.html|no-unsanitized/property	26

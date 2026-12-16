@@ -36,6 +36,7 @@ public final class Router implements WebServer.Handler {
     new NavApi(svc).register(this);
     new AdminApi(svc).register(this);
     new ZonesApi(svc).register(this);
+    new PerfApi(svc).register(this);
   }
 
   /** Route valable pour toutes les méthodes. */

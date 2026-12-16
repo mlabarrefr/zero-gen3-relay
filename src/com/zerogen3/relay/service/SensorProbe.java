@@ -34,6 +34,7 @@ public final class SensorProbe {
   static final float MAX_SPEED_MS = 5f / 3.6f;
   static final String K_AT = "sensorsAt";
   static final String K_BRIEF = "sensorsBrief";
+  static final String K_GPS_MAX = "sensorsGpsMax";
 
   private static SensorProbe current;
 
@@ -92,6 +93,20 @@ public final class SensorProbe {
       return "";
     }
     return t("Mesuré le ", "Measured on ") + Dates.day(at) + " : " + p.getString(K_BRIEF, "");
+  }
+
+  /** Date de la dernière mesure (ms), 0 si jamais mesuré. */
+  public static long measuredAt(Context c) {
+    return Checks.prefs(c).getLong(K_AT, 0);
+  }
+
+  /**
+   * Plus long intervalle entre deux positions GPS lors de la dernière mesure (s) ; -1 si inconnu
+   * (mesure faite avant la 0.11.0, ou moins de deux positions).
+   */
+  public static double gpsMaxS(Context c) {
+    float v = Checks.prefs(c).getFloat(K_GPS_MAX, -1f);
+    return v > 0 ? v : -1;
   }
 
   private static boolean guiding() {
@@ -249,6 +264,7 @@ public final class SensorProbe {
     Checks.prefs(ctx).edit()
         .putLong(K_AT, System.currentTimeMillis())
         .putString(K_BRIEF, rep.brief(en))
+        .putFloat(K_GPS_MAX, (float) rep.gps.maxS())
         .apply();
     end(t("Capteurs : ", "Sensors: ") + rep.full(en));
   }

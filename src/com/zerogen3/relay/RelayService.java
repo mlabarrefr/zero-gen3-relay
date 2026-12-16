@@ -30,6 +30,7 @@ import com.zerogen3.relay.service.LimitZones;
 import com.zerogen3.relay.service.MapsBridge;
 import com.zerogen3.relay.service.NavMeasure;
 import com.zerogen3.relay.service.Notifier;
+import com.zerogen3.relay.service.PerfMode;
 import com.zerogen3.relay.service.PhoneControl;
 import com.zerogen3.relay.service.PhoneLocation;
 import com.zerogen3.relay.service.Poller;
@@ -53,7 +54,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.10.5";
+  public static final String VERSION = "0.11.0";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -81,6 +82,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   private PhoneControl phone;
   private BikeRecorder recorder;
   private Guidance guidance;
+  private PerfMode perf;
   private MapsBridge maps;
   private History history;
   private Radars radars;
@@ -114,6 +116,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     notifier.start(I18n.t("Démarrage…", "Starting…"));
     ble = new ZeroBle(this, handler, this);
     createParts();
+    perf = new PerfMode(this);
     startParts();
   }
 
@@ -236,6 +239,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   @Override
   public void onDestroy() {
     instance = null;
+    perf.stop(I18n.t("relais arrêté", "relay stopped"));
     poller.stop();
     energy.stop();
     zones.stop();
@@ -316,6 +320,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   /** Trajets, charges, prix, capture. */
   public BikeRecorder recorder() {
     return recorder;
+  }
+
+  /** Mesure de performance (0.11.0). */
+  public PerfMode perf() {
+    return perf;
   }
 
   /** Guidage en cours. */

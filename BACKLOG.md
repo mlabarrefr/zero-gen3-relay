@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 16/12/2026, version 0.10.6.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 16/12/2026, version 0.11.0.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -25,6 +25,17 @@ garde que ce qui reste à faire.
 ### 3. Option « Performance » (mesures d'accélération)
 - Prérequis rempli : étape « Capteurs » mesurée sur le XCover 5 le 16/12/2026 : GPS 0,9 Hz (environ une position par seconde), accéléromètre 199 Hz, gyroscope 199 Hz.
 - Conséquence : GPS seul ±0,5 à 1 s sur un 0-100 (≈ 20 % sur 4 s) ; avec l'accéléromètre (≈ 5 ms entre deux mesures) recalé par le GPS, précision visée de l'ordre de ±0,1 s, à vérifier sur un vrai essai. Mesure à faire avec l'accéléromètre, recalé par le GPS.
+
+Livré en 0.11.0 : bouton, page, confirmation, départ arrêté complet, journal. Reste pour la 0.11.1 : reprises, distance, freinage, libre (réarmements propres à chaque test).
+
+Fonctionnement validé le 16/12/2026 (maquettes : bouton, page, tableau de bord) :
+- Accès : rond avec un damier en haut à droite de l'anneau de batterie, sans texte ; gris = désactivée, vert = mesure en cours.
+- Bouton inactif (damier atténué), raison dans le bandeau à l'appui : mesure des capteurs jamais faite sur le relais ; GPS trop lent (plus long intervalle entre deux positions au-delà de 2 s) ; guidage en cours ou en attente. Date et résultat de la mesure des capteurs à ajouter à l'état envoyé par le relais.
+- Page « Performance » (« ← Accueil » en haut, hors barre du bas) : type de test (Départ arrêté 0-50 et 0-100 ; Reprises 50-90 et 80-120 ; Distance 0-200, 0-400, 0-1000 m ; Freinage 100-0 et 50-0 ; Libre) ; fin : nombre d'essais (1, 3, 5, 10 ; 3 par défaut) ou durée (5, 10, 20 min ; 10 par défaut) ; conditions ; « Démarrer ».
+- Pendant la mesure : test et essai en cours, résultats par essai, texte du tableau de bord, « Arrêter la mesure » (rouge) ; arrêt automatique à la fin.
+- Réarmement : 0 km/h (départ arrêté, distance) ; vitesse stable sous le seuil 2 s (reprises) ; au-delà de 100 ou 50 km/h (freinage).
+- Tableau de bord : 2 lignes de 19 caractères au plus (38 octets au plus) ; picto « Tout droit », « Arrivée » 30 s à la fin ; « Restez arrêté 3 s / Calibrage en cours », « Départ arrêté / Prêt · essai 1/3 », « Mesure en cours / Essai 1/3 », « 0-50 : 2,6 s / 0-100 : 6,1 s », « Arrêtez-vous / pour l'essai 2/3 », « Meilleur 0-100 / 6,1 s · moy. 6,3 s » ; aucun ordre d'accélérer ou de freiner ; distances à 0 (0.00 km) ; heure d'arrivée affichée 00:00 (23:00 UTC la veille en hiver, 22:00 en été).
+- Résultat final : meilleur temps et moyenne. Stockage : onglet « Performances » dans Journaux, export CSV. Plus tard : vent, pente, validité d'un essai.
 - Mesures : tableau ci-dessous, en km/h ou en mph selon l'unité choisie dans le relais ; tout est enregistré, le tableau de bord (53 octets) n'en affiche que 3 ou 4 lignes, à choisir.
 - Option activée = guidage désactivé : pas de mesure et de guidage en même temps.
 - Téléphone relais seul : la moto n'est pas interrogée plus souvent (LiveData reste à 5 s).
@@ -52,7 +63,7 @@ Calcul :
 - Valeurs en G (m/s² / 9,81) enregistrées avec chaque essai : accélération maximale, freinage maximal.
 
 Conditions de mesure (rappelées dans la page avant d'activer le mode) :
-- Téléphone attaché à la moto (pas dans une poche ni un sac).
+- Téléphone relais bloqué dans le coffre : s'il bouge, les mesures sont fausses.
 - Téléphone orienté vers l'avant de la moto.
 - Calibrage à l'arrêt, moto immobile, avant le premier essai : le relais repère l'axe avant et la pesanteur.
 
@@ -60,7 +71,7 @@ Affichage sur le tableau de bord (comme le guidage) :
 - Pendant le relevé : picto 1 « Tout droit » ; première ligne à la place de l'adresse « Relevé accélération », deuxième « en cours... » (19 caractères par ligne ; « … » n'est pas accepté par le tableau de bord). Résultats ajoutés dès qu'ils sont atteints, une ligne chacun : « 0-50 : 2,6 s », « 0-100 : 6,1 s » (exemples) ; 53 octets maximum.
 - Relevé terminé : le mode s'arrête, picto 44 « Arrivée » avec les résultats pendant 30 s.
 - Réarmement : un nouveau relevé seulement après un retour à 0 km/h.
-- À décider : mode laissé activé (essais illimités) ou nombre d'essais limité, puis désactivation.
+- Décidé le 16/12 : nombre d'essais ou durée choisi sur la page, puis arrêt automatique.
 
 Stockage de chaque essai :
 - Numéro d'essai, date et heure, temps obtenus.
@@ -113,7 +124,7 @@ Stockage de chaque essai :
 
 ### 12. Refonte de la page iPhone, puis réduction des alertes qualité
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne après les tests sur le XCover 5.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 709).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 703).
 
 ## 2. Idées sans décision
 

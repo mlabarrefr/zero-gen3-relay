@@ -76,7 +76,16 @@
   #bGo, .srchBtn { background:var(--pill); color:var(--txt); border:1.5px solid var(--line); font-weight:700; }
   .seg > button { background:var(--pill); color:var(--mut); border:1.5px solid transparent; }
   .seg > button.on { background:var(--card); color:var(--txt); border:1.5px solid var(--txt); font-weight:700; }
-  #bJrnClr, #bCapClr, #bRelease, #bNavStop, #bCancel, #bPendCancel, .tripDel { color:var(--err); }
+  #bJrnClr, #bCapClr, #bRelease, #bNavStop, #bCancel, #bPendCancel, .tripDel, #bPerfStop, #bPerfOk { color:var(--err); }
+  /* Performance (0.11.0) : bouton damier, page, confirmation */
+  #bPerfStop, #bPerfOk { border-color:var(--err) !important; }
+  #bPerf { top:4px; bottom:auto; right:0; }
+  #perfTypes button.opt { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border-radius:12px; border:1.5px solid transparent; background:var(--pill); }
+  #perfTypes button.opt[aria-pressed="true"] { background:var(--card); border:1.5px solid var(--txt); }
+  #perfTypes button.opt:disabled { opacity:.45; }
+  #perfScr svg:not(.chv) { color:var(--txt) !important; }
+  .sheetBg { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:60; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:20px 20px calc(env(safe-area-inset-bottom) + 20px); display:flex; flex-direction:column; gap:12px; box-sizing:border-box; }
   #admin .acc.open > .accH { border-color:var(--txt); }
   .srchBtn { width:52px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
   .srchBtn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
@@ -210,6 +219,8 @@
       <span id="range" class="sub" style="font-size:14px; font-weight:600" hidden></span>
       <span id="stale" class="sub" style="font-size:11px; white-space:pre-line; text-align:center" hidden></span>
     </div></div>
+    <!-- haut droite : mesure de performance (0.11.0) ; gris = désactivée, vert = en cours, atténué = indisponible -->
+    <button id="bPerf" class="corner" aria-label="Performance"><span id="perfIc" class="round"></span></button>
     <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
     <button id="link" class="corner nv" style="left:0; text-align:left" aria-label="Relais">
       <span id="linkIc" class="round"></span>
@@ -325,11 +336,31 @@
     <span class="disp" style="font-size:22px" data-en="Logs">Journaux</span>
     <button id="bJrnBack" class="nv sec" style="flex:0 0 auto" data-en="← Admin" hidden>← Admin</button>
   </div>
-  <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button></div>
+  <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button><button data-v="perfs" class="nv" data-en="Performance">Performances</button></div>
   <div id="jrnCopy" class="sub" hidden></div>
   <div class="card"><div id="jrnSum" class="rl"></div></div>
   <div class="row"><button id="bJrnExp" class="sec nv" data-en="Export (CSV)">Exporter (CSV)</button><button id="bJrnClr" class="sec" data-en="Clear">Effacer</button></div>
   <div id="jrnList" style="display:flex; flex-direction:column; gap:8px"></div>
+</section>
+
+<section id="perfScr" class="wrap" style="margin:0; width:100%; display:flex; flex-direction:column; gap:12px" hidden>
+  <div style="display:flex; justify-content:space-between; align-items:center"><button id="bPerfBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button><span></span></div>
+  <span class="disp" style="font-size:22px">Performance</span>
+  <div id="perfSetup" style="display:flex; flex-direction:column; gap:12px">
+    <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Test type">Type de test</div><div id="perfTypes" style="display:flex; flex-direction:column; gap:8px"></div></div>
+    <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="End of the measurement">Fin de la mesure</div>
+      <div class="seg" id="segPerfEnd"><button data-v="n" data-en="Number of runs">Nombre d'essais</button><button data-v="t" data-en="Duration">Durée</button></div>
+      <div class="seg" id="segPerfVal"></div>
+      <div id="perfEndTxt" class="sub"></div></div>
+    <div class="card sub" style="font-size:13px; line-height:1.5" data-en="Before starting: relay phone held firmly in the top box (if it moves, the measurements are wrong), bike still for 3 s for the calibration. Guidance is unavailable during the measurement.">Avant de démarrer : téléphone relais bloqué dans le coffre (s’il bouge, les mesures sont fausses), moto immobile 3 s pour le calibrage. Le guidage est indisponible pendant la mesure.</div>
+    <button id="bPerfGo" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Start">Démarrer</button>
+  </div>
+  <div id="perfRunV" style="display:flex; flex-direction:column; gap:12px" hidden>
+    <div class="card" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="Measurement running">Mesure en cours</div><div id="perfTitle" class="disp" style="font-size:20px"></div><div id="perfStep" class="sub"></div></div>
+    <div class="card" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="Results">Résultats</div><div id="perfRes" class="rl" style="margin:0"></div></div>
+    <div class="card" style="display:flex; flex-direction:column; gap:4px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div><div id="perfDash" style="white-space:pre-line; font-family:ui-monospace, monospace; font-size:14px"></div></div>
+    <button id="bPerfStop" class="sec" style="font-weight:700" data-en="Stop the measurement">Arrêter la mesure</button>
+  </div>
 </section>
 
 <section id="admin" class="wrap" style="margin:0; width:100%" hidden>
@@ -484,6 +515,14 @@
 </section>
 </div>
 
+<div id="perfSheet" class="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="perfWarnT">
+    <div id="perfWarnT" class="disp" style="font-size:19px; color:var(--err)" data-en="Warning">Attention</div>
+    <div style="font-size:15px; line-height:1.5"><span data-en="These measurements must only be made on a track or ground closed to traffic, following safety rules.">Ces mesures se font uniquement sur un circuit ou un terrain fermé à la circulation, dans le respect des règles de sécurité.</span><br><br><b data-en="You alone are responsible">Vous en êtes seul responsable</b><span data-en=": the relay measures, it guarantees neither safety nor accuracy of the results."> : le relais mesure, il ne garantit ni la sécurité ni l’exactitude des résultats.</span></div>
+    <button id="bPerfOk" class="sec" style="font-weight:700" data-en="I understand, start">J’ai compris, démarrer</button>
+    <button id="bPerfCancel" class="sec nv" data-en="Cancel">Annuler</button>
+  </div>
+</div>
 <nav id="tabs" class="tabs" hidden>
   <button class="nv" data-k="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg><span data-en="Home">Accueil</span></button>
   <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
@@ -506,7 +545,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.10.5';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.0';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -673,7 +712,8 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
-  measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41 };
+  measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41,
+  sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh' };
 const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 47, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
@@ -685,7 +725,9 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1 },
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1 },
          { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false, kwhHp: 0, kwhHc: 0, cost: 0, complete: false, tariff: '' });
-  c.sort((a, b) => a.at - b.at); return { trips: t, charges: c, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
+  c.sort((a, b) => a.at - b.at);
+  const pf = [[2.8, 5.5, 104, 0.52], [2.7, 5.6, 101, 0.53], [2.9, null, 83, 0.49]].map((x, i) => ({ at: now - (30 - i) * 60000, type: 'dep', unit: 'kmh', t: [x[0], x[1]], vmax: x[2], g: x[3], mode: 'ML', temp: 9 }));
+  return { trips: t, charges: c, perfs: pf, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
     capCounter: 15.38, capCounterMargin: 39.1, capCounterPct: 39, capCounterTrips: 2, capCounterOk: false }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
 const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
@@ -713,8 +755,36 @@ async function demoApi(path, form) {
   }
   if (path === '/api/nav/stop') { demo.navActive = false; return { ok: true, result: 'stopped', action: 'clicked' }; }
   if (path === '/api/relay') return demoRelay;
+  if (path.startsWith('/api/perf/')) {
+    return demoPerf(path, form);
+  }
   if (path === '/api/radars/update') { demo.radarsState = 'ok'; demo.radarsCheckedAt = Date.now(); return { ok: true, msg: tr('Démo : déjà à jour (fichier du 30/12/2025, 3309 radars)', 'Demo: already up to date') }; }
   if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k.startsWith('dzLen')) demo.dzLen[+k.slice(5)] = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
+  return { ok: true };
+}
+// démo de la mesure de performance : calibrage, prêt, essai, résultats, puis fin (environ 6 s par étape)
+let demoPerfT = null;
+const DEMO_PERF = [['calib', null, 'Restez arrêté 3 s\nCalibrage en cours'], ['ready', null, 'Départ arrêté\nPrêt · essai 1/3'], ['run', [2.8, null], '0-50 : 2,8 s'],
+  ['wait', [2.8, 5.5], 'Arrêtez-vous\npour l’essai 2/3'], ['end', [2.8, 5.5], 'Meilleur 0-100\n5,5 s · moy. 5,5 s']];
+function demoPerfStep(i) {
+  const d = DEMO_PERF[Math.min(i, DEMO_PERF.length - 1)], done = i >= 3;
+  demo.perf = { on: true, phase: d[0], type: 'dep', run: done ? 2 : 1, runs: 3, unit: 'kmh', dash: d[2], cur: done ? null : d[1], res: done ? [[2.8, 5.5, 29, 0.52]] : [] };
+  const next = () => {
+    if (i + 1 < DEMO_PERF.length) {
+      demoPerfStep(i + 1);
+    } else {
+      demo.perf = null;
+    }
+  };
+  demoPerfT = setTimeout(next, 6000);
+}
+function demoPerf(path) {
+  clearTimeout(demoPerfT);
+  if (path === '/api/perf/start') {
+    demoPerfStep(0);
+  } else {
+    demo.perf = null;
+  }
   return { ok: true };
 }
 async function api(path, form, timeoutMs) {
@@ -805,6 +875,13 @@ function renderLim(s) {
 // ---------- Affichage ----------
 let S = null, accOpen = false, accIdx = null;
 const standalone = () => LOCAL || (S && S.appMode === 'local');
+// carte de charge d'après un état ancien : « Charge (état du …) », sans heure de fin estimée
+function chgStale(s) {
+  const from = s.ccFrom >= 0 ? s.ccFrom : s.soc;
+  $('chgT').textContent = tr('Charge (dernier état connu)', 'Charge (last known state)');
+  $('chgV').textContent = (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
+  $('chgSub').textContent = tr('état du ', 'state from ') + Dates.dayTime(new Date(s._kt));
+}
 function render(s) {
   S = s;
   syncJrn(s.jrnVer);
@@ -813,6 +890,7 @@ function render(s) {
   $('bikeName').textContent = s.model || '—';
   $('stuck').hidden = !s.bikeStuck;
   renderDz(s);
+  perfBtn(s);
   showPend();
   setTimeout(updPills, 0);
   // bandeau « Guidage en cours » au-dessus de la batterie
@@ -851,7 +929,9 @@ function render(s) {
   $('capN').textContent = s.capLines > 0 ? tr(`(${s.capLines} lignes)`, `(${s.capLines} lines)`) : '';
   // 2e carte : charge en cours (moto branchée) ou dernière charge
   const plugd = !!(s.lastStatus && s.plugged), hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
-  if (plugd) {
+  if (plugd && s._kt) {   // valeurs anciennes (hors ligne ou moto pas encore relue) : pas d'heure de fin (0.11.0)
+    chgStale(s);
+  } else if (plugd) {
     const from = s.ccFrom >= 0 ? s.ccFrom : s.soc, end = s.charging && s.remainMin > 0 ? new Date(Date.now() + s.remainMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
     $('chgT').textContent = s.charging || !(s.target > 0 && s.soc >= s.target - 1) ? tr('Charge en cours', 'Charging') : tr('Charge', 'Charge');
     $('chgV').textContent = (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
@@ -2536,7 +2616,49 @@ $('jrnSum').addEventListener('click', (ev) => {
     showJrn();
   }
 });
+// Journaux → Performances (0.11.0) : meilleurs temps, puis un essai par carte, le plus récent en haut
+function perfJrnShow(list, sum, box) {
+  const best = (u, i) => list.filter((x) => x.unit === u && x.t.at(i) != null).reduce((b, x) => (b == null || x.t.at(i) < b ? x.t.at(i) : b), null);
+  const rows = [rowEl(tr('Essais enregistrés', 'Recorded runs'), String(list.length))];
+  [...new Set(list.map((x) => x.unit))].forEach((u) => {
+    perfLabels(u).forEach((l, i) => rows.push(rowEl(tr('Meilleur ', 'Best ') + l, perfSec(best(u, i)))));
+  });
+  sum.replaceChildren(...rows);
+  if (!list.length) {
+    const d = document.createElement('div');
+    d.className = 'sub';
+    d.textContent = tr('Aucun essai enregistré pour l’instant.', 'No run recorded yet.');
+    box.replaceChildren(d);
+    return;
+  }
+  box.replaceChildren(...list.slice().reverse().map(perfCard));
+}
+// un essai : date et test, temps, vitesse max, accélération max, mode, température
+function perfCard(x) {
+  const c = document.createElement('div');
+  const r = document.createElement('div');
+  const vmax = x.unit === 'mph' ? Math.round(x.vmax / 1.609344) + ' mph' : Math.round(x.vmax) + ' km/h';
+  c.className = 'card';
+  c.style.padding = '12px 16px';
+  r.className = 'rl';
+  r.style.margin = '0';
+  r.append(rowEl(dtf(x.at), PERF_TYPES[0][1]()), rowEl(perfTimes(x.t, perfLabels(x.unit)), ''),
+    rowEl(tr('Vitesse max', 'Top speed'), x.vmax == null ? '–' : vmax),
+    rowEl(tr('Accélération max', 'Max acceleration'), x.g == null ? '–' : nf(x.g, 2) + ' G'),
+    rowEl(tr('Mode', 'Mode'), x.mode || '–'), rowEl(tr('Température', 'Temperature'), degTxt(x.temp)));
+  c.append(r);
+  return c;
+}
 function showJrn() {
+  if (jrnTab === 'perfs') {
+    document.querySelectorAll('#segJrn button').forEach((b) => b.classList.toggle('on', b.dataset.v === jrnTab));
+    perfJrnShow((JRN && JRN.perfs) || [], $('jrnSum'), $('jrnList'));
+  } else {
+    showJrnTc();
+  }
+}
+// trajets et charges
+function showJrnTc() {
   document.querySelectorAll('#segJrn button').forEach(b => b.classList.toggle('on', b.dataset.v === jrnTab));
   const J = JRN || { trips: [], charges: [] }, L = $('jrnList'), S2 = $('jrnSum');
   const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
@@ -2555,7 +2677,7 @@ function showJrn() {
       + (x.whKm != null ? row(tr('Consommation', 'Consumption'), MPH ? Math.round(x.whKm * 1.609344) + ' Wh/mi' : x.whKm + ' Wh/km') : '')
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + (tripOpen.has(x.start) ? tripMore(x) : '')
-      + `</div><button class="tripDel nv" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${tripOpen.has(x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
+      + `</div><button class="tripDel" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${tripOpen.has(x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
   } else {
     const c = J.charges || [];
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
@@ -2581,6 +2703,12 @@ function openJrn(tab) { jrnTab = tab; jrnFromHome = true; $('bJrnBack').textCont
 $('cOdo').onclick = () => openJrn('trips');
 $('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
+// export des essais : une ligne par essai, temps en secondes (virgule décimale)
+function perfCsv(list, iso, dec) {
+  const v = (x) => (x == null ? '' : dec(x));
+  return 'date;test;unite;t1_s;t2_s;vitesse_max_kmh;g_max;mode;temp_ext_C\n'
+    + list.map((x) => [iso(x.at), x.type, x.unit, v(x.t[0]), v(x.t[1]), v(x.vmax), v(x.g), x.mode, v(x.temp)].join(';')).join('\n');
+}
 $('bJrnExp').onclick = () => {
   const J = JRN || { trips: [], charges: [] }, iso = t => Dates.tech(t);
   let csv;
@@ -2589,12 +2717,22 @@ $('bJrnExp').onclick = () => {
     + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0].join(';')).join('\n');
   else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout_eur;mesure_complete;prix_appliques\n'
     + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), dec((x.cost || 0).toFixed(4)), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' ')].join(';')).join('\n');
-  shareCsv(csv, (jrnTab === 'trips' ? 'trajets-' : 'charges-') + Dates.tech(Date.now()).slice(0, 10) + '.csv', jrnTab === 'trips' ? tr('Journal des trajets', 'Trip log') : tr('Journal des charges', 'Charge log'));
+  if (jrnTab === 'perfs') {
+    csv = perfCsv(J.perfs || [], iso, dec);
+  }
+  const JN = new Map([['trips', ['trajets-', tr('Journal des trajets', 'Trip log')]], ['charges', ['charges-', tr('Journal des charges', 'Charge log')]], ['perfs', ['performances-', tr('Journal des performances', 'Performance log')]]]);
+  const jn = JN.get(jrnTab);
+  shareCsv(csv, jn[0] + Dates.tech(Date.now()).slice(0, 10) + '.csv', jn[1]);
 };
+const CLR_ASK = new Map([
+  ['trips', () => tr('Appuyez encore pour effacer tout le journal des trajets. La portée estimée repartira de zéro.', 'Tap again to clear the whole trip log. The range estimate will start from scratch.')],
+  ['charges', () => tr('Appuyez encore pour effacer tout le journal des charges.', 'Tap again to clear the whole charge log.')],
+  ['perfs', () => tr('Appuyez encore pour effacer tout le journal des performances.', 'Tap again to clear the whole performance log.')],
+]);
+const clrAsk = () => CLR_ASK.get(jrnTab)();
 $('bJrnClr').onclick = async () => {
   if (!secondTap($('bJrnClr'), tr('Confirmer ?', 'Confirm?'))) {
-    notify(jrnTab === 'trips' ? tr('Appuyez encore pour effacer tout le journal des trajets. La portée estimée repartira de zéro.', 'Tap again to clear the whole trip log. The range estimate will start from scratch.')
-      : tr('Appuyez encore pour effacer tout le journal des charges.', 'Tap again to clear the whole charge log.'), 'warn');
+    notify(clrAsk(), 'warn');
     return;
   }
   try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); notify(tr('Journal effacé.', 'Log cleared.'), 'ok'); poll(); } catch (e) { failNote(e); }
@@ -2851,8 +2989,186 @@ function relayShow(r0) {
 }
 $('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+// ---------- Mesure de performance (0.11.0) : bouton damier, page, confirmation ----------
+const FLAG_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
+  + '<rect x="6" y="4" width="13" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+  + '<path d="M6 4h3.25v3H6zM12.5 4h3.25v3H12.5zM9.25 7h3.25v3H9.25zM15.75 7H19v3h-3.25zM6 10h3.25v3H6zM12.5 10h3.25v3H12.5z" fill="currentColor"/></svg>';
+$('perfIc').innerHTML = FLAG_SVG;
+const PERF_GPS_MAX_S = 2;
+const perfMph = () => !!(S && S.dashUnit === 'mph');   // seuils du tableau de bord : unité du relais
+// type, libellé, seuils ; en 0.11.0 seul le départ arrêté est mesuré
+const PERF_TYPES = [
+  ['dep', () => tr('Départ arrêté', 'Standing start'), () => (perfMph() ? '0-30 · 0-60 mph' : '0-50 · 0-100 km/h'), true],
+  ['rep', () => tr('Reprises', 'Roll-ons'), () => (perfMph() ? '30-50 · 50-75 mph' : '50-90 · 80-120 km/h'), false],
+  ['dist', () => tr('Distance', 'Distance'), () => (perfMph() ? '1/8 · 1/4 · 1 mile' : '0-200 · 0-400 · 0-1000 m'), false],
+  ['brake', () => tr('Freinage', 'Braking'), () => (perfMph() ? '60-0 · 30-0 mph' : '100-0 · 50-0 km/h'), false],
+  ['free', () => tr('Libre', 'Free'), () => tr('tout est mesuré, 3 premiers résultats au tableau de bord', 'everything measured, first 3 results on the dashboard'), false],
+];
+const perfSel = { type: 'dep', end: 'n', n: 3, min: 10 };
+const perfLabels = (unit) => (unit === 'mph' ? ['0-30', '0-60'] : ['0-50', '0-100']);
+const perfOn = (s) => !!(s && s.perf && s.perf.on);
+// raison pour laquelle le bouton est inactif, '' s'il est utilisable
+function perfWhy(s) {
+  if (!s) {
+    return tr('Performance : relais non joignable.', 'Performance: relay not reachable.');
+  }
+  if (s.navActive || s.navWaiting) {
+    return tr('Performance : indisponible pendant un guidage.', 'Performance: unavailable during guidance.');
+  }
+  if (!(s.sensorsAt > 0) || !(s.sensorsGpsMax > 0)) {
+    return tr('Performance : faire d’abord la mesure des capteurs sur le relais (Réglages → Installation → Capteurs).',
+      'Performance: first measure the sensors on the relay (Settings → Setup → Sensors).');
+  }
+  if (s.sensorsGpsMax > PERF_GPS_MAX_S) {
+    return tr('Performance : GPS trop lent (2 s au plus entre deux positions).', 'Performance: GPS too slow (2 s at most between two fixes).');
+  }
+  if (!s.connected) {
+    return tr('Performance : moto non connectée.', 'Performance: bike not connected.');
+  }
+  return '';
+}
+function perfBtn(s) {
+  const on = perfOn(s);
+  $('perfIc').className = 'round' + (on ? ' ok' : '');
+  $('perfIc').style.opacity = !on && perfWhy(s) ? '.45' : '';
+  if (!$('perfScr').hidden) {
+    perfShow();
+  }
+}
+$('bPerf').onclick = () => {
+  const why = perfOn(S) ? '' : perfWhy(S);
+  if (why) {
+    notify(why, 'warn');
+    return;
+  }
+  $('home').hidden = true;
+  $('perfScr').hidden = false;
+  scrollTo(0, 0);
+  perfShow();
+};
+$('bPerfBack').onclick = () => goScreen('home');
+function perfShow() {
+  const on = perfOn(S);
+  $('perfSetup').hidden = on;
+  $('perfRunV').hidden = !on;
+  if (on) {
+    perfRunShow(S.perf);
+  } else {
+    perfSetupShow();
+  }
+}
+function perfTypeBtn([k, name, sub, ok]) {
+  const b = document.createElement('button');
+  const t = document.createElement('b');
+  const u = document.createElement('span');
+  b.className = 'opt nv';
+  b.setAttribute('aria-pressed', String(k === perfSel.type));
+  b.disabled = !ok;
+  t.style.fontWeight = '600';
+  t.textContent = name();
+  u.className = 'sub';
+  u.textContent = ok ? sub() : sub() + tr(' · version suivante', ' · next version');
+  b.append(t, u);
+  b.onclick = () => {
+    perfSel.type = k;
+    perfSetupShow();
+  };
+  return b;
+}
+function perfValBtn(v, cur, byRuns) {
+  const b = document.createElement('button');
+  b.className = v === cur ? 'on' : '';
+  b.textContent = v + (byRuns ? '' : ' min');
+  b.onclick = () => {
+    if (byRuns) {
+      perfSel.n = v;
+    } else {
+      perfSel.min = v;
+    }
+    perfSetupShow();
+  };
+  return b;
+}
+function perfSetupShow() {
+  $('perfTypes').replaceChildren(...PERF_TYPES.map(perfTypeBtn));
+  $('segPerfEnd').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === perfSel.end));
+  const byRuns = perfSel.end === 'n', vals = byRuns ? [1, 3, 5, 10] : [5, 10, 20], cur = byRuns ? perfSel.n : perfSel.min;
+  $('segPerfVal').replaceChildren(...vals.map((v) => perfValBtn(v, cur, byRuns)));
+  $('perfEndTxt').textContent = byRuns ? tr(`La mesure s’arrête après le ${cur}e essai.`, `The measurement stops after run ${cur}.`)
+    : tr(`La mesure s’arrête au bout de ${cur} min.`, `The measurement stops after ${cur} min.`);
+}
+$('segPerfEnd').querySelectorAll('button').forEach((b) => {
+  b.onclick = () => {
+    perfSel.end = b.dataset.v;
+    perfSetupShow();
+  };
+});
+const PERF_STEP = new Map([
+  ['calib', () => tr('Calibrage : restez arrêté 3 s', 'Calibration: stay still 3 s')],
+  ['ready', () => tr('Prêt : départ arrêté', 'Ready: standing start')],
+  ['run', () => tr('Mesure en cours', 'Measuring')],
+  ['wait', () => tr('Arrêtez-vous pour l’essai suivant', 'Stop for the next run')],
+  ['end', () => tr('Mesure terminée', 'Measurement over')],
+]);
+const perfSec = (v) => (v == null ? '–' : nf(v, 1) + ' s');
+const perfTimes = (t, lab) => lab.map((l, i) => `${l} : ${perfSec(t.at(i))}`).join(' · ');
+// ligne « libellé · valeur » construite sans HTML
+function rowEl(k, v, mut) {
+  const d = document.createElement('div');
+  const a = document.createElement('span');
+  const b = document.createElement('span');
+  a.textContent = k;
+  b.textContent = v;
+  d.append(a, b);
+  if (mut) {
+    d.style.color = 'var(--mut)';
+  }
+  return d;
+}
+function perfRunShow(p) {
+  const lab = perfLabels(p.unit), name = PERF_TYPES[0][1](), step = PERF_STEP.get(p.phase);
+  $('perfTitle').textContent = `${name} · ${tr('essai', 'run')} ${p.runs > 0 ? `${p.run}/${p.runs}` : p.run}`;
+  $('perfStep').textContent = step ? step() : '';
+  const rows = p.res.map((r, i) => rowEl(tr('Essai ', 'Run ') + (i + 1), perfTimes(r, lab)));
+  if (p.phase === 'run' && p.cur) {
+    rows.push(rowEl(tr('Essai ', 'Run ') + p.run, perfTimes(p.cur, lab)));
+  } else if (p.phase !== 'end') {
+    rows.push(rowEl(tr('Essai ', 'Run ') + p.run, tr('en attente', 'waiting'), true));
+  }
+  $('perfRes').replaceChildren(...rows);
+  $('perfDash').textContent = p.dash || '';
+}
+$('bPerfGo').onclick = () => {
+  const why = perfWhy(S);
+  if (why) {
+    notify(why, 'warn');
+    return;
+  }
+  $('perfSheet').hidden = false;
+};
+$('bPerfCancel').onclick = () => {
+  $('perfSheet').hidden = true;
+};
+$('bPerfOk').onclick = async () => {
+  $('perfSheet').hidden = true;
+  const byRuns = perfSel.end === 'n';
+  try {
+    await api('/api/perf/start', { type: perfSel.type, runs: byRuns ? perfSel.n : 0, min: byRuns ? 0 : perfSel.min });
+    poll();
+  } catch (e) {
+    failNote(e);
+  }
+};
+$('bPerfStop').onclick = async () => {
+  try {
+    await api('/api/perf/stop', {});
+    poll();
+  } catch (e) {
+    failNote(e);
+  }
+};
 // ---------- Barre du bas (0.10.4) : Accueil, Relais, GPS, Réglages ----------
-const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin'];
+const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin', 'perfScr'];
 const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['jrnScr', 'jrn'], ['admin', 'admin']]);
 const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn(jrnTab)], ['admin', () => $('bAdmin').onclick()]]);
 function goScreen(k) {

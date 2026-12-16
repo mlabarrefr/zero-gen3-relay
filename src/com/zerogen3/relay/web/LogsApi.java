@@ -39,7 +39,7 @@ final class LogsApi {
           public WebServer.Resp handle(Request q) {
             String w = q.params.get("which");
             rec().journal().clear(w);
-            svc.log("Journal effacé : " + ("charges".equals(w) ? "charges" : "trajets"));
+            svc.log("Journal effacé : " + clearedName(w));
             return WebServer.Resp.json(200, journalJson());
           }
         });
@@ -163,6 +163,10 @@ final class LogsApi {
     return WebServer.Resp.json(200, journalJson());
   }
 
+  private static String clearedName(String w) {
+    return "charges".equals(w) ? "charges" : "perfs".equals(w) ? "performances" : "trajets";
+  }
+
   /** Charges et trajets enregistrés, capacité mesurée et nominale. */
   private String journalJson() {
     Journal journal = rec().journal();
@@ -184,9 +188,11 @@ final class LogsApi {
       first = false;
       trip(s, t);
     }
+    s.append(']');
+    perfs(s, journal);
     int[] n = new int[1];
     double cap = journal.capacity(n);
-    return s.append("],\"capMeasured\":")
+    return s.append(",\"capMeasured\":")
         .append(String.format(Locale.ROOT, "%.2f", cap))
         .append(",\"capN\":")
         .append(n[0])
@@ -197,6 +203,36 @@ final class LogsApi {
         .append(counter(CounterCapacity.of(journal.trips())))
         .append('}')
         .toString();
+  }
+
+  /** Essais de performance (0.11.0) : temps par seuil (null si non atteint), unité, mode. */
+  private static void perfs(StringBuilder s, Journal journal) {
+    s.append(",\"perfs\":[");
+    boolean first = true;
+    for (Journal.Perf p : journal.perfs()) {
+      s.append(first ? "{" : ",{");
+      first = false;
+      BikeState.kv(s, "at", p.at);
+      BikeState.kv(s, "type", p.type);
+      BikeState.kv(s, "unit", p.unit);
+      BikeState.kv(s, "mode", p.mode);
+      s.append("\"t\":[");
+      for (int i = 0; i < p.times.length; i++) {
+        s.append(i > 0 ? "," : "").append(num3(p.times[i]));
+      }
+      s.append("],\"vmax\":")
+          .append(num3(p.vmaxKmh))
+          .append(",\"g\":")
+          .append(num3(p.maxG))
+          .append(",\"temp\":")
+          .append(num3(p.tempC))
+          .append('}');
+    }
+    s.append(']');
+  }
+
+  private static String num3(double v) {
+    return Double.isNaN(v) || v < 0 ? "null" : String.format(Locale.ROOT, "%.3f", v);
   }
 
   /** Capacité d'après le compteur d'énergie de la moto (0.10.4). */

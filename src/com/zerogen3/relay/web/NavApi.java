@@ -119,6 +119,13 @@ final class NavApi {
   }
 
   private WebServer.Resp navigate(Request q) {
+    if (svc.perf().on()) {
+      return Json.error(
+          409,
+          I18n.t(
+              "Indisponible pendant une mesure de performance",
+              "Unavailable during a performance measurement"));
+    }
     double lat;
     double lon;
     try {

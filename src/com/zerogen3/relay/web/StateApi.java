@@ -8,6 +8,7 @@ import com.zerogen3.relay.service.BackupStore;
 import com.zerogen3.relay.service.BikeRecorder;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.Radars;
+import com.zerogen3.relay.service.SensorProbe;
 import com.zerogen3.relay.ui.I18n;
 
 /** État de la moto et du relais pour la page (/api/state, /api/log, /api/relay). */
@@ -83,6 +84,8 @@ final class StateApi {
     st.dashUnit = I18n.mph ? "mph" : "kmh";
     st.measure = svc.guidance().measure();
     st.keepaliveSec = svc.guidance().keepaliveSec();
+    st.sensorsAt = SensorProbe.measuredAt(svc);
+    st.sensorsGpsMax = SensorProbe.gpsMaxS(svc);
   }
 
   /** Position du relais, départ du tracé estimé si l'iPhone ne donne pas la sienne. */

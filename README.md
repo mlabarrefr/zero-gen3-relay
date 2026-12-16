@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.6
+# Zero Gen3 Relay (Android) – v0.11.0
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,15 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.0** (mesure de performance, départ arrêté) :
+  - Accueil : bouton damier en haut à droite de l'anneau (gris = désactivée, vert = en cours) ; inactif et raison au toucher si la mesure des capteurs n'a pas été faite (ou faite avant la 0.11.0), si le GPS met plus de 2 s entre deux positions, pendant un guidage ou moto non connectée.
+  - Page « Performance » (« ← Accueil ») : type de test (départ arrêté 0-50 et 0-100 km/h, ou 0-30 et 0-60 mph ; les autres pour la 0.11.1), fin après 1, 3, 5 ou 10 essais ou après 5, 10 ou 20 min ; confirmation de sécurité à chaque démarrage ; pendant la mesure : essai, résultats, texte du tableau de bord, « Arrêter la mesure ».
+  - Relais : calibrage 3 s à l'arrêt (pesanteur), départ détecté par l'accéléromètre (axe avant = direction de la première accélération), vitesse par l'accéléromètre recalée à chaque position GPS, passages des seuils interpolés ; faux départ (choc, moto poussée) non compté ; réarmement à l'arrêt.
+  - Tableau de bord comme le guidage : « Restez arrêté 3 s / Calibrage en cours », « Départ arrêté / Prêt · essai 1/3 », « Mesure en cours », résultats, « Arrêtez-vous / pour l'essai 2/3 », fin « Meilleur 0-100 / 6,1 s · moy. 6,3 s » 30 s (picto « Arrivée ») ; distances à 0, heure d'arrivée 00:00. Guidage refusé pendant une mesure ; mesure arrêtée si un guidage démarre.
+  - Journaux → Performances : meilleurs temps, un essai par carte (temps, vitesse max, accélération max en G, mode, température), export CSV, effacement.
+  - Mesure des capteurs : plus long intervalle GPS gardé et envoyé à la page (à refaire une fois).
+  - Hors ligne : carte de charge d'après un état ancien sans heure de fin estimée (« Charge (dernier état connu) », date de l'état) ; ✕ des trajets inactif hors ligne.
+  - Version affichée par le relais corrigée (restée à 0.10.5 en 0.10.6).
 - **v0.10.6** (hors ligne) :
   - Écran Relais : état et âge de la dernière réponse mis à jour pendant une coupure, même règle des 15 s que l'accueil ; plus de bandeau « Relais injoignable » toutes les 5 s ; plus d'interrogation du relais hors ligne.
   - WebSocket rouvert dès que le relais répond de nouveau (il restait fermé après 3 échecs jusqu'au rechargement).

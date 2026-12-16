@@ -106,6 +106,14 @@ public final class BikeState {
 
   /** Traitement Geofabrik en cours (objet JSON de GfJob), pour la pastille d'accueil (0.10.2). */
   public String gfJson = "";
+
+  /** Mesure de performance en cours (objet JSON de PerfMode), "" sinon (0.11.0). */
+  public String perfJson = "";
+
+  /** Dernière mesure des capteurs : date (ms, 0 jamais) et plus long intervalle GPS (s, -1). */
+  public long sensorsAt;
+
+  public double sensorsGpsMax = -1;
   public long radarsCheckedAt;
   public boolean measure;
   public int keepaliveSec = 8, mFramesMin, mBytesMin, mCreditsMin, mRepliesMin, mFramesTotal;
@@ -227,6 +235,9 @@ public final class BikeState {
     kv(s, "radarsCheckedAt", radarsCheckedAt);
     kv(s, "radarsMsg", radarsMsg);
     s.append("\"gf\":").append(gfJson.isEmpty() ? "null" : gfJson).append(',');
+    s.append("\"perf\":").append(perfJson.isEmpty() ? "null" : perfJson).append(',');
+    kv(s, "sensorsAt", sensorsAt);
+    kv(s, "sensorsGpsMax", sensorsGpsMax);
     kv(s, "measure", measure);
     kv(s, "keepaliveSec", keepaliveSec);
     kv(s, "mFramesMin", mFramesMin);
