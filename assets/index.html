@@ -208,7 +208,7 @@
       <span class="disp" style="font-size:64px; line-height:1"><span id="soc">–</span><span style="font-size:28px">%</span></span>
       <span class="sub" style="font-size:14px"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
       <span id="range" class="sub" style="font-size:14px; font-weight:600" hidden></span>
-      <span id="stale" class="sub" style="font-size:11px" hidden></span>
+      <span id="stale" class="sub" style="font-size:11px; white-space:pre-line; text-align:center" hidden></span>
     </div></div>
     <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
     <button id="link" class="corner nv" style="left:0; text-align:left" aria-label="Relais">
@@ -480,7 +480,7 @@
     <div id="tipCap" class="tipb" hidden data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="capOn" type="checkbox" style="width:auto"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
     <div class="row"><button id="bCapExp" class="sec" data-en="Export (CSV)">Exporter (CSV)</button><button id="bCapClr" class="sec" data-en="Clear">Effacer</button></div></div>
-  <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row" style="margin:8px 0"><button id="bLog" class="sec" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
+  <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row" style="margin:8px 0"><button id="bLog" class="sec nv" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec nv" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
 </section>
 </div>
 
@@ -964,9 +964,9 @@ function showGps() {
 }
 
 // ---------- Boucle ----------
-let timer = null, lastOk = 0, fails = 0;
+let timer = null, lastOk = 0;
 function showLink() {             // liaison téléphone client ↔ relais : réponse à /api/state toutes les 2 s
-  const ok = lastOk && Date.now() - lastOk < OFFLINE_MS, age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1;
+  const ok = linkOk(), age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1;
   $('linkIc').className = 'round ' + (ok ? 'ok' : 'ko');
   $('linkIc').innerHTML = ic(ok ? 'wifi' : 'wifi-off', 22);
   $('linkTxt').textContent = DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : (age < 0 ? tr('Injoignable', 'Unreachable') : tr(`Perdu (${age} s)`, `Lost (${age} s)`));
@@ -975,6 +975,23 @@ function showLink() {             // liaison téléphone client ↔ relais : ré
   $('linkTxt').style.color = ok ? '' : 'var(--err)';
 }
 // ---------- Mode hors ligne : relais hors de portée → dernier état connu, actions grisées ----------
+// copies datées des autres écrans (0.10.6) : { at, v }
+function copyGet(key) {
+  try {
+    return JSON.parse(store.get(key, '') || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+function copySet(key, v) {
+  if (!DEMO && !LOCAL) {
+    store.set(key, JSON.stringify({ at: Date.now(), v }));
+  }
+}
+const knownAt = (k) => k.kt || k.t;   // date des valeurs gardées
+const copyNote = (at) => tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + Dates.dayTime(at);
+// liaison avec le relais : même règle partout (une coupure de moins de 15 s ne change rien)
+const linkOk = () => !!lastOk && Date.now() - lastOk < OFFLINE_MS;
 let offline = false;
 function lastKnown() { try { return JSON.parse(store.get('lastState', '') || 'null'); } catch (e) { return null; } }
 function setOffline(on) {
@@ -982,13 +999,13 @@ function setOffline(on) {
   offline = on;
   document.body.classList.toggle('offline', on);
   const k = lastKnown();
-  if (on && k && k.s) { try { render(Object.assign({}, k.s, { navActive: false })); } catch (e) {} }   // guidage : état inconnu hors ligne
+  if (on && k && k.s) { try { render(Object.assign({}, k.s, { navActive: false, _kt: knownAt(k) })); } catch (e) {} }   // guidage : état inconnu hors ligne ; valeurs datées (0.10.6)
   if (on) { $('state').textContent = tr('Hors ligne', 'Offline'); $('bState').classList.remove('on'); }
   $('offBan').hidden = !on;
   if (on) {
     const d = k ? new Date(k.t) : null;
     const when = d ? Dates.dayTime(d) : '';
-    $('offBan').innerHTML = `<b>${tr('Relais hors de portée', 'Relay out of reach')}</b><br><span class="sub">${k ? tr('Dernier état connu du ', 'Last known state from ') + when + tr(' · actions indisponibles', ' · actions unavailable')
+    $('offBan').innerHTML = `<b>${tr('Relais hors de portée', 'Relay out of reach')}</b><br><span class="sub">${k ? tr('Dernier contact avec le relais le ', 'Last contact with the relay on ') + when + tr(' · actions indisponibles', ' · actions unavailable')
       : tr('Aucun état enregistré sur ce téléphone pour l’instant.', 'No state saved on this phone yet.')}</span>`;
     $('navBan').hidden = true;
   }
@@ -1061,7 +1078,7 @@ function wsPush(m) {
   } else if (m.k === 'relay' && !$('relayScr').hidden) {
     relayShow(m.b);
   } else if (m.k === 'zones' && !$('admin').hidden) {
-    zoneShow(m.b);
+    zoneGot(m.b);
   }
 }
 function wsDown() {
@@ -1085,7 +1102,6 @@ function gfEnd(g) {
 function onState(s) {
   gfEnd(s.gf);
   lastOk = Date.now();
-  fails = 0;
   if (offline) {
     setOffline(false);
   }
@@ -1096,34 +1112,41 @@ function onState(s) {
   }
   if (!DEMO && !LOCAL) {
     store.set('lastState', JSON.stringify(keepKnown(s, k, lastOk)));
+    logSync();
   }
 }
 // valeurs que le relais ne connaît pas encore (moto non connectée depuis son démarrage) : dernières connues
-const KNOWN = new Set(['soc', 'target', 'odoKm', 'ltKm', 'ltPct', 'rangeKm']);
+// 0.10.6 : aussi les modes et le compteur d'énergie (le relais ne les garde pas à son redémarrage)
+const KNOWN = new Set(['soc', 'target', 'odoKm', 'ltKm', 'ltPct', 'rangeKm', 'energyKwh', 'activeMode', 'modes', 'factoryModes']);
+const isKnown = (v) => (Array.isArray(v) ? v.length > 0 : v >= 0);
 function withKnown(s, k) {
-  if (s.soc >= 0 || !k || !k.s || !(k.s.soc >= 0)) {
+  if (!k || !k.s) {
     return s;
   }
-  const old = Object.entries(k.s).filter(([key, v]) => KNOWN.has(key) && v >= 0);
   const now = new Map(Object.entries(s));
-  const keep = old.filter(([key]) => !(now.get(key) >= 0));
-  return Object.assign({}, s, Object.fromEntries(keep), { _kt: k.kt || k.t });
+  const keep = Object.entries(k.s).filter(([key, v]) => KNOWN.has(key) && isKnown(v) && !isKnown(now.get(key)));
+  if (!keep.length) {
+    return s;
+  }
+  const old = keep.some(([key]) => key === 'soc') ? { _kt: k.kt || k.t } : {};   // date affichée : batterie ancienne
+  return Object.assign({}, s, Object.fromEntries(keep), old);
 }
 // dernier état gardé sur le téléphone : jamais écrasé par des valeurs inconnues ; kt = date des valeurs
 function keepKnown(s, k, now) {
-  if (s.soc >= 0 || !k || !k.s) {
+  const m = withKnown(s, k);
+  if (m === s) {
     return { t: now, kt: now, s };
   }
-  const m = withKnown(s, k);
+  const kt = m._kt || now;
   delete m._kt;
-  return { t: now, kt: k.kt || k.t, s: m };
+  return { t: now, kt, s: m };
 }
 function staleShow(s) {
   const el = $('stale');
   el.hidden = !s._kt;
   if (s._kt) {
     const d = new Date(s._kt);
-    el.textContent = tr('Dernières valeurs connues : ', 'Last known values: ') + Dates.dayTime(d);
+    el.textContent = tr('Dernières valeurs connues', 'Last known values') + '\n' + Dates.dayTime(d);
   }
 }
 function wsOpen() {
@@ -1175,11 +1198,11 @@ async function pollOnce() {
   try {
     onState(await api('/api/state', null, 3000));
     wsDenied = false;   // accès accepté (code saisi) : le WebSocket peut être rouvert
+    wsFails = 0;   // relais de nouveau joignable : nouvel essai du WebSocket (0.10.6)
   } catch (e) {
     if (e.message === 'code') {
       return;
     }
-    fails++;
     if (Date.now() - Math.max(lastOk, awakeAt) >= OFFLINE_MS) {
       setOffline(true);
     }
@@ -1687,6 +1710,25 @@ async function zoneAct(path, form) {
   }
   loadZones();
 }
+// liste reçue du relais : affichée et gardée (0.10.6)
+function zoneGot(z) {
+  copySet('lastZones', z.zones || []);
+  zoneShow(z);
+}
+// hors ligne : dernière liste gardée, sans les traitements en cours (0.10.6)
+function zoneCopy() {
+  const c = copyGet('lastZones');
+  if (!c) {
+    $('zoneList').className = 'sub';
+    $('zoneList').textContent = tr('Relais hors de portée : aucune copie des zones sur ce téléphone.', 'Relay out of reach: no copy of the zones on this phone.');
+    return;
+  }
+  zoneShow({ zones: c.v, jobs: [], gf: null });
+  const note = document.createElement('div');
+  note.className = 'sub';
+  note.textContent = copyNote(c.at);
+  $('zoneList').prepend(note);
+}
 function zoneShow(z) {
   const box = $('zoneList');
   box.innerHTML = '';
@@ -1724,9 +1766,12 @@ async function loadZones() {
     return;
   }
   try {
-    zoneShow(await api('/api/zones', null, 8000));
+    if (offline) {
+      throw new Error('offline');
+    }
+    zoneGot(await api('/api/zones', null, 8000));
   } catch (e) {
-    $('zoneList').textContent = tr('Relais injoignable', 'Relay unreachable');
+    zoneCopy();
   }
 }
 function zonePickShow(p) {
@@ -2286,8 +2331,7 @@ if (INAPP) { $('bLogExp').textContent = tr('Partager : ⚙ → Journal', 'Share:
 $('bLogExp').onclick = async () => {
   if (INAPP) return;
   try {
-    const lines = await api('/api/log');
-    const txt = `Zero Gen3 Relay${S && S.version ? ' v' + S.version : ''} – ${tr('journal exporté le', 'log exported on')} ${Dates.dayTime(Date.now())}\n\n` + lines.join('\n');
+    const txt = logTxt(await logGet());
     const name = 'journal-relais-' + Dates.stamp(Date.now()) + '.txt';
     try { const f = new File([txt], name, { type: 'text/plain' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Journal du relais', 'Relay log') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -2295,6 +2339,55 @@ $('bLogExp').onclick = async () => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; a.click();
   } catch (e) { $('log').textContent = e.message; }
 };
+// Journal du relais (0.10.6) : copie gardée sur le téléphone à la connexion, toutes les 5 min et à chaque affichage
+// (le relais ne garde le journal qu'en mémoire : perdu à son redémarrage)
+const LOG_EVERY_MS = 300000;
+let logBusy = false;
+async function logFetch() {
+  const lines = await api('/api/log', null, 5000);
+  if (!Array.isArray(lines)) {
+    throw new Error(tr('Réponse du relais illisible', 'Unreadable relay answer'));
+  }
+  copySet('lastLog', lines);
+  return lines;
+}
+async function logSync() {
+  const c = copyGet('lastLog');
+  if (DEMO || LOCAL || logBusy || (c && Date.now() - c.at < LOG_EVERY_MS)) {
+    return;
+  }
+  logBusy = true;
+  try {
+    await logFetch();
+  } catch (e) {
+    /* nouvel essai au prochain état reçu */
+  } finally {
+    logBusy = false;
+  }
+}
+// texte exporté : en-tête (avec la date de la copie s'il y a lieu) puis les lignes
+function logTxt(g) {
+  if (!g.lines) {
+    throw new Error(g.err);
+  }
+  const from = g.at ? ` (${tr('copie du ', 'copy from ')}${Dates.dayTime(g.at)})` : '';
+  const ver = S && S.version ? ' v' + S.version : '';
+  return `Zero Gen3 Relay${ver} – ${tr('journal exporté le', 'log exported on')} ${Dates.dayTime(Date.now())}${from}\n\n` + g.lines.join('\n');
+}
+// lignes du relais, sinon la copie (at = date de la copie)
+async function logGet() {
+  if (!offline) {
+    try {
+      return { lines: await logFetch(), at: 0 };
+    } catch (e) {
+      if (e.message === 'code') {
+        return { err: e.message };
+      }
+    }
+  }
+  const c = copyGet('lastLog');
+  return c ? { lines: c.v, at: c.at } : { err: tr('Relais hors de portée : aucune copie du journal sur ce téléphone.', 'Relay out of reach: no copy of the log on this phone.') };
+}
 // ---------- Journaux des trajets et des charges ----------
 let jrnTab = 'trips', JRN = null;
 async function shareCsv(txt, name, title) {
@@ -2311,12 +2404,29 @@ let jrnSyncing = false;
 async function syncJrn(ver) {
   if (DEMO || jrnSyncing || ver == null || store.get('jrnVer', '') === String(ver)) return;
   jrnSyncing = true;
-  try { saveJrn(await api('/api/journal'), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
+  try { saveJrn(await api('/api/journal', null, 5000), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
+}
+// copie gardée sur le téléphone, affichée avant la réponse du relais (0.10.6)
+function jrnStored() {
+  try {
+    return JSON.parse(store.get('lastJrn', 'null'));
+  } catch (x) {
+    return null;
+  }
 }
 async function loadJrn() {
-  try { saveJrn(await api('/api/journal'), S && S.jrnVer); $('jrnCopy').hidden = true; }
-  catch (e) {
-    try { JRN = JSON.parse(store.get('lastJrn', 'null')); } catch (x) { JRN = null; }
+  if (!JRN) {
+    JRN = jrnStored();
+    showJrn();
+  }
+  try {
+    if (offline) {
+      throw new Error('offline');
+    }
+    saveJrn(await api('/api/journal', null, 5000), S && S.jrnVer);
+    $('jrnCopy').hidden = true;
+  } catch (e) {
+    JRN = jrnStored();
     const at = +store.get('jrnAt', '0');
     $('jrnCopy').hidden = false;
     $('jrnCopy').textContent = JRN && at ? tr('Relais hors de portée : copie du ', 'Relay out of reach: copy from ') + Dates.dayTime(at) : tr('Relais hors de portée : aucune copie des journaux sur ce téléphone.', 'Relay out of reach: no copy of the logs on this phone.');
@@ -2621,7 +2731,10 @@ $('bCapExp').onclick = async () => {
     await shareCsv(await r.text(), 'octets-moto-' + Dates.stamp(Date.now()) + '.csv', tr('Octets inconnus', 'Unknown bytes')); }
   catch (e) { notify(e.message, 'err'); } };
 $('bCapClr').onclick = async () => { if (!secondTap($('bCapClr'), tr('Confirmer ?', 'Confirm?'))) return; try { await api('/api/capture/clear', {}); notify(tr('Capture effacée.', 'Capture cleared.'), 'ok'); } catch (e) { failNote(e); } poll(); };
-$('bLog').onclick = async () => { try { $('log').textContent = (await api('/api/log')).reverse().join('\n'); } catch (e) { $('log').textContent = e.message; } };
+$('bLog').onclick = async () => {
+  const g = await logGet();
+  $('log').textContent = (g.at ? copyNote(g.at) + '\n\n' : '') + (g.lines ? g.lines.slice().reverse().join('\n') : g.err);
+};
 $('tMan').value = 6;
 $('bCapture').onclick = async () => {
   try { const r = await api('/api/nav/capture', {}); notify(tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`), 'ok'); $('bLog').click(); }
@@ -2682,24 +2795,37 @@ async function loadRelay() {
   clearTimeout(relTimer);
   if ($('relayScr').hidden) return;
   relTimer = setTimeout(loadRelay, 5000);
-  if (wsLive()) {   // poussées par le relais : seul l'âge de la dernière réponse est recalculé ici
+  if (wsLive() || offline) {   // poussées par le relais, ou hors ligne : seul l'âge de la dernière réponse est recalculé ici
     wsWatch();
     relayShow(relLast);
     return;
   }
   try {
-    relayShow(await api('/api/relay'));
+    relayShow(await api('/api/relay', null, 5000));
   } catch (e) {
-    if (e.message !== 'code') notify(tr('Relais injoignable : informations non actualisées', 'Relay unreachable: information not refreshed'), 'warn');
+    relayShow(relLast);   // pas de bandeau : la liaison perdue s'affiche dans « État » (0.10.6)
   }
 }
-function relayShow(r) {
-  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = lastOk && fails === 0;
+// informations affichées : celles du relais, sinon la dernière copie gardée (0.10.6)
+function relayPick(r) {
+  if (r && r !== relLast) {
+    copySet('lastRelay', r);
+  }
+  if (r) {
+    return { r, at: 0 };
+  }
+  const c = copyGet('lastRelay');
+  return c ? { r: c.v, at: c.at } : { r: null, at: 0 };
+}
+function relayShow(r0) {
+  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = DEMO || linkOk();
+  const { r, at } = relayPick(r0);
   $('rLink').innerHTML = row(tr('État', 'State'), DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'), !ok && !DEMO)
     + row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
-    + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'));
+    + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'))
+    + (at ? row(tr('Informations', 'Information'), tr('copie du ', 'copy from ') + Dates.dayTime(at), true) : '');
   const relPair = DEMO ? tr('Associé le ', 'Paired on ') + Dates.dayTime(new Date(2026, 11, 8, 11, 50)) : '';
-  relLast = r;
+  relLast = r0 || relLast;
   if (!r) {
     return;
   }

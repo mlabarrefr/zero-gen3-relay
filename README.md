@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.10.5
+# Zero Gen3 Relay (Android) – v0.10.6
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,14 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.10.6** (hors ligne) :
+  - Écran Relais : état et âge de la dernière réponse mis à jour pendant une coupure, même règle des 15 s que l'accueil ; plus de bandeau « Relais injoignable » toutes les 5 s ; plus d'interrogation du relais hors ligne.
+  - WebSocket rouvert dès que le relais répond de nouveau (il restait fermé après 3 échecs jusqu'au rechargement).
+  - Hors ligne : bandeau « Dernier contact avec le relais le … » ; la ligne « Dernières valeurs connues » donne la date des valeurs de la moto, sur deux lignes dans l'anneau.
+  - Délai de 5 s sur les journaux, le journal du relais et l'écran Relais ; copie des journaux affichée tout de suite.
+  - Page de secours (relais sans réponse, aucune copie) lisible sur fond sombre, avec « Réessayer » (avant : texte clair sur fond blanc).
+  - Modes, mode actif, modes d'usine et compteur d'énergie gardés quand le relais ne les connaît pas encore (redémarrage sans moto).
+  - Copies datées sur le téléphone : journal du relais (à la connexion, toutes les 5 min, à chaque affichage ; export possible hors ligne), écran Relais, liste des zones.
 - **v0.10.5** (cohérence des écrans) :
   - Nom « Zero Gen3 Relay » partout (« Zero Gen3 Relay Standalone » en mode autonome) : en-tête, onglet, raccourci iPhone, écran du code.
   - Barre du bas à 5 boutons : Accueil · Relais · GPS · Journaux · Réglages ; « Admin » devient « Réglages » ; boutons « ← Accueil » / « ← Admin » supprimés ; rubrique Journaux retirée des Réglages (6 rubriques).

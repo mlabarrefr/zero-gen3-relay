@@ -10,6 +10,12 @@ const TILE_FRESH_MS = 7 * 24 * 3600 * 1000;
 const noCors = new Set();   // serveurs sans en-tête CORS : tuiles servies normalement, non gardées
 // Écran de chargement envoyé tout de suite, puis la page dans la même réponse (relais, sinon copie gardée)
 const PREFIX = __PREFIX__;
+// relais sans réponse et aucune copie : message lisible sur fond sombre, avec un nouvel essai (0.10.6 ; avant : texte clair sur fond blanc)
+const NONE = '<style>.zgSplash{display:none}html,body{background:#0E1113;margin:0}</style>'
+  + '<div style="color:#E8ECEF;font:16px/1.5 sans-serif;padding:calc(env(safe-area-inset-top) + 32px) 24px 24px">'
+  + '<p>Relais hors de portée et page pas encore enregistrée sur ce téléphone (adresse ' + location.host + ').</p>'
+  + '<p style="color:#9AA4AB;font-size:14px">Vérifier que le relais est allumé et sur le même partage de connexion, puis réessayer.</p>'
+  + '<button onclick="location.reload()" style="margin-top:8px;padding:12px 20px;border:0;border-radius:12px;background:#2A3238;color:#E8ECEF;font:600 16px sans-serif">Réessayer</button></div>';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/', { cache: 'reload' }))).then(() => self.skipWaiting()));
 });
@@ -73,7 +79,7 @@ self.addEventListener('fetch', e => {
       } catch (err) {
         const r = await c.match('/');
         if (r) { html = await r.text(); src = 'cache'; }
-        else { html = '<p style="color:#E8ECEF;font:16px sans-serif;padding:24px">Relais hors de portée et page pas encore enregistrée sur ce téléphone.</p><style>.zgSplash{display:none}</style>'; src = 'none'; }
+        else { html = NONE; src = 'none'; }
       }
       ctl.enqueue(enc.encode(html + '<script>window.ZG_LOAD={src:"' + src + '",ms:' + (Date.now() - t0) + '}</script>'));
       ctl.close();

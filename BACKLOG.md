@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 15/12/2026, version 0.10.5.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 16/12/2026, version 0.10.6.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -10,6 +10,7 @@ garde que ce qui reste à faire.
 ### 1. Mise à jour de l'APK depuis l'iPhone
 - But : installer une nouvelle version du relais sans toucher au téléphone relais.
 - Principe : fichier APK choisi sur l'iPhone (app Fichiers), envoyé au relais par la page, installé par le relais (PackageInstaller, autorisation « installer des applis inconnues »).
+- Décision du 16/12 : seulement l'envoi depuis la page (iPhone ou autre client) puis l'installation ; pas de recherche de mise à jour sur Google Drive ni sur GitHub.
 - Contrôles avant installation : même nom de paquet, même signature, version supérieure ; sinon refus et message.
 - Contrainte Android : sans condition particulière, Android demande une confirmation à l'écran du relais.
 - Mise à jour sans confirmation possible depuis Android 12 si le relais est lui-même l'installateur de la version en place, et, sur Android 14, si l'appli vise l'API 31 ou plus. Aujourd'hui l'appli vise l'API 24 : passage à l'API 31+ à évaluer (autorisations de localisation en arrière-plan, type de service au premier plan, autorisation des notifications).
@@ -22,7 +23,8 @@ garde que ce qui reste à faire.
 - À vérifier : écoute des capteurs sans perturber la liaison moto.
 
 ### 3. Option « Performance » (mesures d'accélération)
-- Prérequis : étape « Capteurs » de l'installation (livrée en 0.10.3) ; précision annoncée fixée selon son résultat.
+- Prérequis rempli : étape « Capteurs » mesurée sur le XCover 5 le 16/12/2026 : GPS 0,9 Hz (environ une position par seconde), accéléromètre 199 Hz, gyroscope 199 Hz.
+- Conséquence : GPS seul ±0,5 à 1 s sur un 0-100 (≈ 20 % sur 4 s) ; avec l'accéléromètre (≈ 5 ms entre deux mesures) recalé par le GPS, précision visée de l'ordre de ±0,1 s, à vérifier sur un vrai essai. Mesure à faire avec l'accéléromètre, recalé par le GPS.
 - Mesures : tableau ci-dessous, en km/h ou en mph selon l'unité choisie dans le relais ; tout est enregistré, le tableau de bord (53 octets) n'en affiche que 3 ou 4 lignes, à choisir.
 - Option activée = guidage désactivé : pas de mesure et de guidage en même temps.
 - Téléphone relais seul : la moto n'est pas interrogée plus souvent (LiveData reste à 5 s).
@@ -104,7 +106,12 @@ Stockage de chaque essai :
 ### 10. Changer de mode de conduite depuis la page
 - Passer d'un mode à un autre (les valeurs des modes restent réglées dans l'appli Zero). Condition : vérifier que la moto accepte l'écriture.
 
-### 11. Refonte de la page iPhone, puis réduction des alertes qualité
+### 11. Installation : « Accès aux données d'utilisation » n'est plus un prérequis
+- Constat (écran Relais) : « Installation 8/9 OK · Manque : Accès aux données d'utilisation » en rouge, alors que cette autorisation n'est plus nécessaire.
+- Usage actuel : vérifier au démarrage du téléphone que Google Maps est au premier plan ; sans l'autorisation, le relais note « Maps non vérifié » et continue.
+- À faire : ne plus compter cette étape dans le total de l'installation ni l'afficher en « Manque » (page et appli relais) ; à décider : étape facultative dans l'assistant, ou retirée.
+
+### 12. Refonte de la page iPhone, puis réduction des alertes qualité
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne après les tests sur le XCover 5.
 - Ensuite baisse des alertes du contrôle qualité (référence 1 709).
 
@@ -141,6 +148,7 @@ Stockage de chaque essai :
 | Recherche d'adresse (0.9.35) | 100 km autour de la position, puis sans limite à la relance (code postal ajouté), un seul bouton, aucun pays imposé | La plupart des trajets font moins de 100 km ; près d'une frontière (France et Espagne), un filtre par pays exclurait des destinations |
 | Messages de retour (0.9.35) | Bandeau en haut, un seul à la fois, sur la page et les écrans Android | Choix C, préféré à un encadré sous le champ, pour la cohérence de toute l'appli |
 | Navigation (0.10.4, 0.10.5) | Barre du bas Accueil · Relais · GPS · Journaux · Réglages sur tous les écrans ; « … » et boutons « ← Accueil » supprimés ; pas d'arrêt du guidage sur l'accueil ; ronds Relais et GPS de l'accueil conservés | Accès direct aux écrans principaux ; les ronds font partie du design |
+| Source des mises à jour de l'APK (16/12) | Fichier envoyé depuis la page puis installé ; Google Drive et GitHub écartés | Solution la plus simple : rien à publier ni à configurer |
 | Couleurs (0.10.5) | Couleurs du mode seulement sur l'accueil ; icônes et boutons gris ; rouge pour les actions risquées ; vert pour les interrupteurs | Une seule couleur d'interface ; la couleur de la moto garde son sens |
 | Nom (0.10.5) | « Zero Gen3 Relay » partout, « Zero Gen3 Relay Standalone » en mode autonome | Même nom que l'appli Android |
 | Détail des trajets et de la capacité (0.10.4) | Affichés sur appui, refermés par un second appui | Cartes courtes par défaut |
