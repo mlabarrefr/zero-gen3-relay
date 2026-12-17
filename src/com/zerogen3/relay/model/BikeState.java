@@ -29,6 +29,16 @@ public final class BikeState {
   /** Énergie consommée depuis la mise en service (kWh, octets 4-5 de la trame Live), -1 inconnu. */
   public int energyKwh = -1;
 
+  /** Trame live : puissance (kW, négative en régénération) et couple (N·m) (0.11.1). */
+  public int powerKw;
+
+  public int torqueNm;
+
+  /** Trajets : enregistrement automatique, trace GPS (0.11.1). */
+  public boolean tripsOn = true;
+
+  public boolean traceOn;
+
   public boolean gpsValid;
   // Position du relais pour la page (GPS Android, sinon moto) ; relayPos : connue
   public double relayLat;
@@ -237,6 +247,8 @@ public final class BikeState {
     s.append("\"gf\":").append(gfJson.isEmpty() ? "null" : gfJson).append(',');
     s.append("\"perf\":").append(perfJson.isEmpty() ? "null" : perfJson).append(',');
     kv(s, "sensorsAt", sensorsAt);
+    kv(s, "tripsOn", tripsOn);
+    kv(s, "traceOn", traceOn);
     kv(s, "sensorsGpsMax", sensorsGpsMax);
     kv(s, "measure", measure);
     kv(s, "keepaliveSec", keepaliveSec);

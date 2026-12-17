@@ -652,23 +652,25 @@ public class WizardActivity extends Activity {
             }
           }
         });
-    perm(
-        c,
-        t("Écran toujours allumé", "Screen always on"),
-        t(
-            "Options de développement → « Rester activé » (si elles sont masquées : 7 appuis sur «"
-                + " Numéro de version »)",
-            "Developer options → “Stay awake” (if hidden: tap “Build number” 7 times)"),
-        new Check() {
-          public boolean ok() {
-            return Checks.stayAwakeOk(WizardActivity.this);
-          }
-        },
-        new Runnable() {
-          public void run() {
-            Checks.openDevOptions(WizardActivity.this);
-          }
-        });
+    if (Checks.stayAwakeNeeded()) { // option absente sous Android 14 (0.11.1)
+      perm(
+          c,
+          t("Écran toujours allumé", "Screen always on"),
+          t(
+              "Options de développement → « Rester activé » (si elles sont masquées : 7 appuis"
+                  + " sur « Numéro de version »)",
+              "Developer options → “Stay awake” (if hidden: tap “Build number” 7 times)"),
+          new Check() {
+            public boolean ok() {
+              return Checks.stayAwakeOk(WizardActivity.this);
+            }
+          },
+          new Runnable() {
+            public void run() {
+              Checks.openDevOptions(WizardActivity.this);
+            }
+          });
+    }
     perm(
         c,
         t("Accès aux données d'utilisation", "Usage access"),

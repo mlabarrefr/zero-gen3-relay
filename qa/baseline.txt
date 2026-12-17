@@ -140,10 +140,10 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocMethodCheck	8
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclarationsCheck	3
 eslint|page.html|complexity	10
-eslint|page.html|curly	97
+eslint|page.html|curly	96
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	188
-eslint|page.html|no-empty	6
+eslint|page.html|max-statements-per-line	181
+eslint|page.html|no-empty	5
 eslint|page.html|no-unsanitized/method	1
 eslint|page.html|no-unsanitized/property	26
 eslint|page.html|security/detect-object-injection	22

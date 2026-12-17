@@ -37,10 +37,7 @@ final class LogsApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            String w = q.params.get("which");
-            rec().journal().clear(w);
-            svc.log("Journal effacé : " + clearedName(w));
-            return WebServer.Resp.json(200, journalJson());
+            return clear(q.params.get("which"));
           }
         });
     registerTrips(r);
@@ -159,7 +156,18 @@ final class LogsApi {
     if (!rec().journal().removeTrip(at)) {
       return WebServer.Resp.json(404, "{\"error\":\"trajet introuvable\"}");
     }
+    rec().forgetTrace(at);
     svc.log("Journal : un trajet supprimé");
+    return WebServer.Resp.json(200, journalJson());
+  }
+
+  /** Effacement d'un journal ; les traces GPS partent avec les trajets (0.11.1). */
+  private WebServer.Resp clear(String w) {
+    rec().journal().clear(w);
+    if ("trips".equals(w)) {
+      rec().forgetTraces();
+    }
+    svc.log("Journal effacé : " + clearedName(w));
     return WebServer.Resp.json(200, journalJson());
   }
 
@@ -186,7 +194,7 @@ final class LogsApi {
         s.append(',');
       }
       first = false;
-      trip(s, t);
+      trip(s, t, rec().hasTrace(t.start));
     }
     s.append(']');
     perfs(s, journal);
@@ -216,6 +224,7 @@ final class LogsApi {
       BikeState.kv(s, "type", p.type);
       BikeState.kv(s, "unit", p.unit);
       BikeState.kv(s, "mode", p.mode);
+      BikeState.kv(s, "soc", p.soc);
       s.append("\"t\":[");
       for (int i = 0; i < p.times.length; i++) {
         s.append(i > 0 ? "," : "").append(num3(p.times[i]));
@@ -270,10 +279,16 @@ final class LogsApi {
         .append(c.complete)
         .append(",\"tariff\":")
         .append(BikeState.q(c.tariff))
+        .append(",\"powerMaxW\":")
+        .append(c.powerMaxW)
+        .append(",\"dur80\":")
+        .append(c.dur80Min)
+        .append(",\"tempC\":")
+        .append(num(c.tempC))
         .append('}');
   }
 
-  private static void trip(StringBuilder s, Journal.Trip t) {
+  private static void trip(StringBuilder s, Journal.Trip t, boolean trace) {
     String temp = Double.isNaN(t.tempC) ? "null" : String.format(Locale.ROOT, "%.1f", t.tempC);
     s.append("{\"start\":")
         .append(t.start)
@@ -296,7 +311,8 @@ final class LogsApi {
         .append(",\"whKm\":")
         .append(t.whKm >= 0 ? String.valueOf(t.whKm) : "null");
     extra(s, t);
-    s.append('}');
+    power(s, t);
+    s.append(",\"trace\":").append(trace).append('}');
   }
 
   /** Valeurs ajoutées en 0.10.4 (null pour les trajets plus anciens). */
@@ -330,5 +346,17 @@ final class LogsApi {
 
   private static String num(double v) {
     return Double.isNaN(v) ? "null" : String.format(Locale.ROOT, "%.1f", v);
+  }
+
+  /** Énergie consommée et récupérée (kWh), puissance et couple max (trajets depuis la 0.11.1). */
+  private static void power(StringBuilder s, Journal.Trip t) {
+    if (Double.isNaN(t.kwhOut)) {
+      return;
+    }
+    s.append(String.format(Locale.ROOT, ",\"kwhOut\":%.3f,\"kwhIn\":%.3f", t.kwhOut, t.kwhIn))
+        .append(",\"powerMax\":")
+        .append(t.powerMax)
+        .append(",\"torqueMax\":")
+        .append(t.torqueMax);
   }
 }

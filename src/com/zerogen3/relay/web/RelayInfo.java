@@ -108,8 +108,8 @@ final class RelayInfo {
 
   private void setup() {
     List<String> miss = Checks.setupMissing(svc);
-    BikeState.kv(out, "setupOk", Checks.SETUP_STEPS - miss.size());
-    BikeState.kv(out, "setupTotal", Checks.SETUP_STEPS);
+    BikeState.kv(out, "setupOk", Checks.setupSteps() - miss.size());
+    BikeState.kv(out, "setupTotal", Checks.setupSteps());
     out.append("\"setupWarn\":[");
     if ("old".equals(svc.radars().state())) {
       out.append(

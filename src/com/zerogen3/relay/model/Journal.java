@@ -21,6 +21,10 @@ public final class Journal {
     public boolean exact, complete;
     public double kwhHp, kwhHc, cost;
     public String tariff = "";
+    /** Puissance max (W), durée jusqu'à 80 % (min, -1), température extérieure (0.11.1). */
+    public int powerMaxW = -1;
+    public int dur80Min = -1;
+    public double tempC = Double.NaN;
 
     public double kwh() {
       return kwhHp + kwhHc;
@@ -48,6 +52,11 @@ public final class Journal {
     public double temp1 = Double.NaN;
     public double odo0 = -1;
     public double odo1 = -1;
+    /** Énergie consommée, récupérée (kWh, NaN), puissance (kW), couple (N·m) max (0.11.1). */
+    public double kwhOut = Double.NaN;
+    public double kwhIn = Double.NaN;
+    public int powerMax = -1;
+    public int torqueMax = -1;
 
     public int pct() {
       return from - to;
@@ -72,8 +81,10 @@ public final class Journal {
     public double maxG = -1;
     public String mode = "";
     public double tempC = Double.NaN;
+    /** % de batterie au départ de l'essai, -1 si inconnu (0.11.1). */
+    public int soc = -1;
 
-    /** Essai terminé x (temps par seuil, vitesse max m/s, G max), noté maintenant. */
+    /** Essai terminé x (temps par seuil, vitesse max m/s, G max, % au départ), noté maintenant. */
     public static Perf of(double[] x, int n, String type, boolean mph, String mode, double t) {
       Perf p = new Perf();
       p.at = System.currentTimeMillis();
@@ -84,6 +95,7 @@ public final class Journal {
       p.maxG = x[n + 1];
       p.mode = mode == null ? "" : mode;
       p.tempC = t;
+      p.soc = x.length > n + 2 ? (int) x[n + 2] : -1;
       return p;
     }
   }
@@ -96,7 +108,22 @@ public final class Journal {
 
   // ---------- Charges ----------
   public synchronized void addCharge(long at, int from, int to, int durMin, boolean exact) {
-    addCharge(at, from, to, durMin, exact, 0, 0, 0, false, "");
+    addCharge(at, from, to, durMin, exact, 0, 0, 0, false, "", ChargeExtra.NONE);
+  }
+
+  /** Charge avec énergie, coût et prix appliqués, sans les mesures ajoutées en 0.11.1. */
+  public synchronized void addCharge(
+      long at,
+      int from,
+      int to,
+      int durMin,
+      boolean exact,
+      double kwhHp,
+      double kwhHc,
+      double cost,
+      boolean complete,
+      String tariff) {
+    addCharge(at, from, to, durMin, exact, kwhHp, kwhHc, cost, complete, tariff, ChargeExtra.NONE);
   }
 
   /**
@@ -113,7 +140,8 @@ public final class Journal {
       double kwhHc,
       double cost,
       boolean complete,
-      String tariff) {
+      String tariff,
+      ChargeExtra extra) {
     add(
         "jr.c",
         at
@@ -130,7 +158,28 @@ public final class Journal {
             + "|"
             + (complete ? 1 : 0)
             + "|"
-            + (tariff == null ? "" : tariff.replace("|", " ").replace("\n", " ")));
+            + (tariff == null ? "" : tariff.replace("|", " ").replace("\n", " "))
+            + extra.line());
+  }
+
+  /** Mesures ajoutées à une charge (0.11.1) : puissance max, durée jusqu'à 80 %, température. */
+  public static final class ChargeExtra {
+    public static final ChargeExtra NONE = new ChargeExtra(-1, -1, Double.NaN);
+    final int powerMaxW;
+    final int dur80Min;
+    final double tempC;
+
+    /** Puissance max (W, -1), durée jusqu'à 80 % (min, -1), température extérieure (°C, NaN). */
+    public ChargeExtra(int powerMaxW, int dur80Min, double tempC) {
+      this.powerMaxW = powerMaxW;
+      this.dur80Min = dur80Min;
+      this.tempC = tempC;
+    }
+
+    String line() {
+      String t = Double.isNaN(tempC) ? "" : String.format(Locale.ROOT, "%.1f", tempC);
+      return "|" + powerMaxW + "|" + dur80Min + "|" + t;
+    }
   }
 
   /**
@@ -185,6 +234,11 @@ public final class Journal {
           c.complete = "1".equals(p[8]);
           c.tariff = p[9];
         }
+        if (p.length > 12) {
+          c.powerMaxW = Integer.parseInt(p[10]);
+          c.dur80Min = Integer.parseInt(p[11]);
+          c.tempC = p[12].length() > 0 ? Double.parseDouble(p[12]) : Double.NaN;
+        }
         out.add(c);
       } catch (Exception ignored) {
       }
@@ -194,6 +248,9 @@ public final class Journal {
 
   // ---------- Trajets ----------
   private boolean powered, active, have, late;
+  private boolean recording = true;
+  private boolean manual;
+  private final TripPower power = new TripPower();
   private long startAt, lastSeen;
   private double startOdo, lastOdo;
   private int startSoc, lastSoc;
@@ -214,7 +271,42 @@ public final class Journal {
     }
   }
 
+  /** Enregistrement automatique des trajets (réglage, 0.11.1). */
+  public synchronized void setRecording(boolean on) {
+    recording = on;
+  }
+
+  /**
+   * Enregistre le trajet en cours alors que l'enregistrement automatique est coupé (0.11.1) : vrai
+   * si le contact est mis et qu'aucun trajet n'était enregistré.
+   */
+  public synchronized boolean recordNow(long now) {
+    if (!powered || active) {
+      return false;
+    }
+    manual = true;
+    begin(now);
+    return true;
+  }
+
+  /** Début du trajet en cours (ms), 0 si aucun. */
+  public synchronized long tripStart() {
+    return active ? startAt : 0;
+  }
+
+  /** Puissance (kW) et couple (N·m) de la trame live, pendant un trajet (0.11.1). */
+  public synchronized void drive(long now, int kw, int nm) {
+    if (active) {
+      power.sample(now, kw, nm);
+    }
+  }
+
   private void begin(long now) {
+    if (!recording && !manual) {
+      active = false;
+      return;
+    }
+    manual = false;
     active = true;
     have = false;
     late = false;
@@ -222,6 +314,7 @@ public final class Journal {
     tempSum = 0;
     tempN = 0;
     stats.reset();
+    power.reset();
   }
 
   /** Trame d'état ou Live reçue : branchée au chargeur, %, compteur (km, -1 si inconnu). */
@@ -309,7 +402,8 @@ public final class Journal {
             + (ok ? 1 : 0)
             + "|"
             + whKm
-            + stats.line());
+            + stats.line()
+            + power.line());
   }
 
   /** Dernier trajet enregistré, ou null. */
@@ -334,6 +428,7 @@ public final class Journal {
         t.ok = "1".equals(p[7]);
         t.whKm = p.length > 8 && p[8].length() > 0 ? Integer.parseInt(p[8]) : -1;
         TripStats.read(t, p, 9);
+        TripPower.read(t, p, 20);
         out.add(t);
       } catch (Exception ignored) {
       }
@@ -417,13 +512,16 @@ public final class Journal {
             + "|"
             + p.mode.replace("|", " ").replace("\n", " ")
             + "|"
-            + (Double.isNaN(p.tempC) ? "" : fmt3(p.tempC)));
+            + (Double.isNaN(p.tempC) ? "" : fmt3(p.tempC))
+            + "|"
+            + p.soc);
   }
 
   /** Ligne d'essai lisible (sinon ignorée) : date|type|unité|temps;…|vmax|G|mode|température. */
   private static final java.util.regex.Pattern PERF_LINE =
       java.util.regex.Pattern.compile(
-          "\\d+\\|[a-z]+\\|(kmh|mph)\\|[0-9.;]*\\|[0-9.-]+\\|[0-9.-]+\\|[^|]*\\|(-?[0-9.]+)?");
+          "\\d+\\|[a-z]+\\|(kmh|mph)\\|[0-9.;]*\\|[0-9.-]+\\|[0-9.-]+\\|[^|]*\\|"
+              + "(-?[0-9.]+)?(\\|-?\\d+)?");
 
   private static String fmt3(double v) {
     return String.format(Locale.ROOT, "%.3f", v);
@@ -454,6 +552,7 @@ public final class Journal {
     r.maxG = Double.parseDouble(p[5]);
     r.mode = p[6];
     r.tempC = p[7].length() > 0 ? Double.parseDouble(p[7]) : Double.NaN;
+    r.soc = p.length > 8 ? Integer.parseInt(p[8]) : -1;
     return r;
   }
 

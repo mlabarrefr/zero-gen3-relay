@@ -32,7 +32,8 @@ public class ApiMethodsTest {
 
   static boolean check(Router r, String method, String path) {
     if (path.equals("/api/pair")) { return true; }   // association : traitée avant les routes
-    boolean good = r.match(method, path) == Router.FOUND;
+    int q = path.indexOf('?');                        // paramètres : hors du chemin de la route
+    boolean good = r.match(method, q < 0 ? path : path.substring(0, q)) == Router.FOUND;
     if (!good) { System.out.println("ÉCHEC " + method + " " + path); }
     return good;
   }

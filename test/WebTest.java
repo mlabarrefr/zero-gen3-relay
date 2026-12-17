@@ -114,6 +114,7 @@ public class WebTest {
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
             for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
             if (p.containsKey("speedOnDash")) st.speedOnDash="1".equals(p.get("speedOnDash")); if (p.containsKey("routeRain")) st.routeRain="1".equals(p.get("routeRain")); if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/tariff")) return WebServer.Resp.json(200, "{\"mode\":\"hphc\",\"base\":0.2001,\"hp\":0.2142,\"hc\":0.1589,\"r1s\":\"23:00\",\"r1e\":\"07:00\",\"r2s\":\"\",\"r2e\":\"\",\"loss\":0,\"cap\":14.4}");   // 0.11.1
         if (path.equals("/api/history")) return WebServer.Resp.json(200, "[]");
         if (path.equals("/api/radars/import")) {
             String raw = p.get("_raw"); if (raw == null) return WebServer.Resp.json(400, "{\"error\":\"vide\"}");

@@ -30,7 +30,9 @@ final class AdminApi {
     "dzPn",
     "dzHaz",
     "dzCam",
-    "capture"
+    "capture",
+    "tripsOn",
+    "traceOn"
   };
   static final String[] OSM_KEYS = {"dzOn", "dzPn", "dzHaz", "dzCam"};
 
@@ -106,6 +108,7 @@ final class AdminApi {
         svc.danger().resetOsm();
       }
     }
+    logTrips(p);
     if (p.containsKey("capture")) {
       svc.log(
           "1".equals(p.get("capture"))
@@ -121,6 +124,17 @@ final class AdminApi {
       svc.setLimVerbose("1".equals(p.get("limVerbose")));
     }
     navSettings(prefs, p);
+  }
+
+  /** Réglages des trajets (0.11.1) notés dans le journal du relais. */
+  private void logTrips(Map<String, String> p) {
+    if (p.containsKey("tripsOn")) {
+      svc.log("Trajets : " + ("1".equals(p.get("tripsOn")) ? "enregistrés" : "non enregistrés"));
+    }
+    if (p.containsKey("traceOn")) {
+      boolean on = "1".equals(p.get("traceOn"));
+      svc.log("Trace GPS des trajets : " + (on ? "activée" : "désactivée"));
+    }
   }
 
   private static void zoneLengths(SharedPreferences prefs, Map<String, String> p) {

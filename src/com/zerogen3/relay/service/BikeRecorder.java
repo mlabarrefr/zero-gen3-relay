@@ -10,6 +10,7 @@ import com.zerogen3.relay.model.ChargeLog;
 import com.zerogen3.relay.model.Journal;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.Tariff;
+import com.zerogen3.relay.model.TraceStore;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +26,8 @@ public final class BikeRecorder {
   static final long TEMP_EVERY_MS = 15 * 60000L;
   static final long TEMP_RETRY_MS = 10 * 60000L;
   static final long PHONE_FIX_MAX_MS = 20 * 60000L;
+  /** Position du téléphone retenue pour la trace : 10 s au plus (moto sans position GPS). */
+  static final long TRACE_FIX_MAX_MS = 10000L;
 
   private final BikeState st;
   private final SharedPreferences prefs;
@@ -36,6 +39,7 @@ public final class BikeRecorder {
   private final Journal journal;
   private final ChargeLog charges;
   private final Capture capture;
+  private final TraceStore traces;
   private volatile double extTemp = Double.NaN;
   private volatile long extTempAt;
   private boolean wasPlugged;
@@ -60,8 +64,29 @@ public final class BikeRecorder {
     charges = new ChargeLog(store);
     journal = new Journal(store);
     capture = new Capture(captureFile);
+    traces = new TraceStore(new File(captureFile.getParentFile(), "traces"));
     showLastCharge();
     journal.setCapacityDefault(tariff().capKwh);
+  }
+
+  /** Trace GPS d'un trajet en GPX (0.11.1), null s'il n'y en a pas. */
+  public String traceGpx(long start) {
+    return traces.gpx(start);
+  }
+
+  /** Vrai si le trajet a une trace GPS. */
+  public boolean hasTrace(long start) {
+    return traces.has(start);
+  }
+
+  /** Supprime la trace d'un trajet. */
+  public void forgetTrace(long start) {
+    traces.delete(start);
+  }
+
+  /** Supprime toutes les traces (journal des trajets effacé). */
+  public void forgetTraces() {
+    traces.clear();
   }
 
   /** Journal des trajets et des charges. */
@@ -117,15 +142,33 @@ public final class BikeRecorder {
       }
       if (st.lastStatus > 0) {
         int n = journal.trips().size();
+        journal.setRecording(prefs.getBoolean("tripsOn", true));
         journal.bike(
             st.plugged, st.soc, st.odoKm, now, st.speedKmh, st.modeName(), st.energyKwh);
         if (journal.trips().size() != n) {
           logTrip();
         }
       }
+      if (f.type == Proto.T_LIVE) {
+        drive(now);
+      }
     }
     if (f.type == Proto.T_STATUS) {
       status(now);
+    }
+  }
+
+  /** Trame live pendant un trajet : puissance, couple et, si le réglage est activé, la trace. */
+  private void drive(long now) {
+    journal.drive(now, st.powerKw, st.torqueNm);
+    long start = journal.tripStart();
+    if (start == 0 || !prefs.getBoolean("traceOn", false)) {
+      return;
+    }
+    double[] pos =
+        st.gpsValid ? new double[] {st.lat, st.lon} : location.phone(now, TRACE_FIX_MAX_MS);
+    if (pos != null) {
+      traces.add(start, now, pos[0], pos[1], st.speedKmh);
     }
   }
 
@@ -156,7 +199,11 @@ public final class BikeRecorder {
         cl.kwhHc,
         cl.cost,
         cl.complete,
-        cl.tariff);
+        cl.tariff,
+        new Journal.ChargeExtra(
+            cl.powerMaxW,
+            cl.dur80Ms < 0 ? -1 : (int) Math.round(cl.dur80Ms / 60000.0),
+            extTemp));
     if (cl.kwhHp + cl.kwhHc > 0) {
       log.log(
           String.format(

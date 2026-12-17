@@ -86,6 +86,9 @@ final class StateApi {
     st.keepaliveSec = svc.guidance().keepaliveSec();
     st.sensorsAt = SensorProbe.measuredAt(svc);
     st.sensorsGpsMax = SensorProbe.gpsMaxS(svc);
+    st.tripsOn = svc.prefs().getBoolean("tripsOn", true);
+    st.traceOn = svc.prefs().getBoolean("traceOn", false);
+    st.tripActive = svc.recorder().journal().tripActive();
   }
 
   /** Position du relais, départ du tracé estimé si l'iPhone ne donne pas la sienne. */

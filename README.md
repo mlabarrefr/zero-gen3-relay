@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.0
+# Zero Gen3 Relay (Android) – v0.11.1
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,15 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.1** (hors ligne, métriques des trajets et des charges) :
+  - Hors ligne : réglages d'affichage (thème, taille, langue) modifiables ; sauvegarde (mot de passe compris) et prix de l'énergie gardés en copie datée ; liaison moto « Inconnue (relais hors de portée) » ; appels au relais coupés quand il est hors de portée (5 s maximum sinon).
+  - Journaux : un seul détail ouvert à la fois (trajets et charges).
+  - Trajet (depuis la 0.11.1) : énergie consommée, énergie récupérée (part en %), puissance max (kW), couple max (N·m), lus dans la trame live 22 ; « non enregistrées » pour les trajets plus anciens.
+  - Charge : détail ouvrable avec puissance moyenne · max, énergie par %, durée jusqu'à 80 % · 80 → 100 %, température extérieure, prix appliqués (déplacés du résumé).
+  - Essais de performance : % de batterie au départ.
+  - Réglages → Moto → Trajets : « Enregistrer les trajets » (activé par défaut) ; « Enregistrer la trace GPS » (désactivé par défaut, grisé si les trajets sont coupés). Trajets coupés : Journaux → Trajets propose « Enregistrer ce trajet » (contact mis). Trace exportable en GPX depuis le détail du trajet.
+  - Exports CSV : nouvelles colonnes (kwh_consommes, kwh_recuperes, puissance_max_kw, couple_max_nm ; puissance_max_w, duree_80_min, temp_ext_C ; batterie_depart_pct).
+  - Relais : « Écran toujours allumé » demandé seulement avant Android 14 ; mesure des capteurs faite avant la 0.11.0 ou sans GPS signalée « À refaire ».
 - **v0.11.0** (mesure de performance, départ arrêté) :
   - Accueil : bouton damier en haut à droite de l'anneau (gris = désactivée, vert = en cours) ; inactif et raison au toucher si la mesure des capteurs n'a pas été faite (ou faite avant la 0.11.0), si le GPS met plus de 2 s entre deux positions, pendant un guidage ou moto non connectée.
   - Page « Performance » (« ← Accueil ») : type de test (départ arrêté 0-50 et 0-100 km/h, ou 0-30 et 0-60 mph ; les autres pour la 0.11.1), fin après 1, 3, 5 ou 10 essais ou après 5, 10 ou 20 min ; confirmation de sécurité à chaque démarrage ; pendant la mesure : essai, résultats, texte du tableau de bord, « Arrêter la mesure ».

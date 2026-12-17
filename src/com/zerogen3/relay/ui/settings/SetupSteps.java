@@ -27,10 +27,16 @@ final class SetupSteps {
 
   static SetupStep[] all(Activity activity, boolean local, boolean iphone) {
     SetupSteps s = new SetupSteps(activity, local, iphone);
-    return new SetupStep[] {
-      s.location(), s.sensors(), s.notifications(), s.overlay(), s.battery(), s.stayAwake(),
-      s.noLock(), s.usage(), s.writeSettings(), s.wifi(), s.radars()
-    };
+    java.util.List<SetupStep> l =
+        new java.util.ArrayList<SetupStep>(
+            java.util.Arrays.asList(
+                s.location(), s.sensors(), s.notifications(), s.overlay(), s.battery()));
+    if (Checks.stayAwakeNeeded()) {
+      l.add(s.stayAwake()); // option absente sous Android 14 (0.11.1)
+    }
+    l.addAll(
+        java.util.Arrays.asList(s.noLock(), s.usage(), s.writeSettings(), s.wifi(), s.radars()));
+    return l.toArray(new SetupStep[0]);
   }
 
   private void open(String action) {
@@ -227,7 +233,9 @@ final class SetupSteps {
     return new SetupStep(t("Capteurs", "Sensors"), SensorSteps.help()) {
       @Override
       boolean done() {
-        return !SensorProbe.busy() && SensorProbe.last(activity).length() > 0;
+        return !SensorProbe.busy()
+            && SensorProbe.last(activity).length() > 0
+            && SensorProbe.gpsMaxS(activity) > 0; // plus long intervalle GPS mesuré (0.11.0)
       }
 
       @Override

@@ -47,6 +47,8 @@ public final class PerfRun {
   private double[] cur;
   private int counted;
   private long waitAt;
+  private int soc = -1;
+  private int runSoc = -1;
 
   /**
    * Seuils en m/s, croissants ; runs = nombre d'essais (0 : durée) ; durNs = durée de la mesure en
@@ -84,9 +86,14 @@ public final class PerfRun {
     return cur == null ? null : cur.clone();
   }
 
-  /** Essais terminés : temps par seuil (s, NaN si non atteint), vitesse max (m/s), G max. */
+  /** Essais terminés : temps par seuil (s, NaN si non atteint), vitesse max (m/s), G max, %. */
   public List<double[]> results() {
     return new ArrayList<double[]>(results);
+  }
+
+  /** Dernier % de batterie lu (-1 si inconnu) : retenu au départ de chaque essai (0.11.1). */
+  public void soc(int value) {
+    soc = value;
   }
 
   /** Fin du dernier essai (ns), pour afficher ses résultats quelques secondes. */
@@ -171,6 +178,7 @@ public final class PerfRun {
     vmax = 0;
     maxG = 0;
     smoothA = 0;
+    runSoc = soc;
     phase = RUN;
   }
 
@@ -209,10 +217,11 @@ public final class PerfRun {
   /** Fin d'un essai : compté si le premier seuil est atteint. */
   private void finish() {
     if (done[0]) {
-      double[] r = new double[thr.length + 2];
+      double[] r = new double[thr.length + 3];
       System.arraycopy(cur, 0, r, 0, thr.length);
       r[thr.length] = vmax;
       r[thr.length + 1] = maxG;
+      r[thr.length + 2] = runSoc;
       results.add(r);
       counted++;
     }

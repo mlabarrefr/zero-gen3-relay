@@ -39,6 +39,9 @@ public final class Checks {
    * le guidage ne marche pas écran éteint.
    */
   public static boolean stayAwakeOk(Context c) {
+    if (!stayAwakeNeeded()) {
+      return true;
+    }
     try {
       return android.provider.Settings.Global.getInt(
               c.getContentResolver(), android.provider.Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0)
@@ -280,7 +283,7 @@ public final class Checks {
     if (!batteryOk(c)) {
       m.add(I18n.t("Batterie non optimisée", "Battery not optimized"));
     }
-    if (!stayAwakeOk(c)) {
+    if (stayAwakeNeeded() && !stayAwakeOk(c)) {
       m.add(I18n.t("Écran toujours allumé", "Screen always on"));
     }
     if (!local && lockSecure(c)) {
@@ -305,4 +308,17 @@ public final class Checks {
   }
 
   public static final int SETUP_STEPS = 10;
+
+  /**
+   * Étape « Écran toujours allumé » : jusqu'à Android 13 seulement ; l'option « Rester activé »
+   * n'existe plus sur le XCover 5 sous Android 14 (constaté le 16/12/2026, 0.11.1).
+   */
+  public static boolean stayAwakeNeeded() {
+    return Build.VERSION.SDK_INT < 34;
+  }
+
+  /** Nombre d'étapes comptées dans l'installation sur ce téléphone. */
+  public static int setupSteps() {
+    return stayAwakeNeeded() ? SETUP_STEPS : SETUP_STEPS - 1;
+  }
 }

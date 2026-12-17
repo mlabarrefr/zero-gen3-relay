@@ -31,6 +31,9 @@ public final class SensorSteps {
     if (msg.length() > 0 && !msg.contains(" Hz")) {
       return msg; // dernière mesure arrêtée : sa raison
     }
+    if (last.length() > 0 && SensorProbe.gpsMaxS(c) < 0) {
+      return t("À refaire (nécessaire depuis la 0.11.0)", "To redo (needed since 0.11.0)");
+    }
     return last.length() > 0 ? last : help();
   }
 

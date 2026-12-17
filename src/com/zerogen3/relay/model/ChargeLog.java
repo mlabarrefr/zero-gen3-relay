@@ -14,6 +14,9 @@ public final class ChargeLog {
     public double kwhHp, kwhHc, cost;
     public boolean complete;
     public String tariff = "";
+    /** Puissance max (W, -1 si inconnue) et temps de charge jusqu'à 80 % (ms, -1) (0.11.1). */
+    public int powerMaxW = -1;
+    public long dur80Ms = -1;
   } // durMs : temps de charge réel, pauses exclues (0 si inconnu)
 
   private final Access.Store store;
@@ -72,6 +75,8 @@ public final class ChargeLog {
       put("cl.ucost", 0);
       put("cl.lastS", now);
       put("cl.gap", seen >= 0 && seen < soc ? 1 : 0); // début de charge non vu : énergie incomplète
+      put("cl.pMax", -1);
+      put("cl.d80", num("cl.from", soc) >= 80 ? 0 : -1); // 0 : charge commencée au-delà de 80 %
       if (tariff != null) {
         store.put("cl.tar", tariff.describe());
       }
@@ -85,6 +90,7 @@ public final class ChargeLog {
           put("cl.since", now);
         }
         energy(now, powerW, tariff, tz);
+        reach80(soc, now);
         return;
       }
       pause(now);
@@ -97,6 +103,7 @@ public final class ChargeLog {
         return;
       }
       // débranchée : charge terminée
+      store.put("cl.lastX", num("cl.pMax", -1) + "," + num("cl.d80", -1));
       long end = num("cl.endAt", 0);
       save(
           end > 0 ? end : now,
@@ -115,6 +122,7 @@ public final class ChargeLog {
     }
     if (!plugged) {
       if (seen >= 0 && soc >= seen + 3) {
+        store.put("cl.lastX", "-1,-1");
         save(now, (int) seen, soc, false, 0, 0, 0, 0, false, ""); // charge faite sans le relais
       }
       put("cl.seenSoc", soc);
@@ -128,6 +136,15 @@ public final class ChargeLog {
         : null;
   }
 
+  /** Premier passage à 80 % : temps de charge écoulé (pauses exclues). */
+  private void reach80(int soc, long now) {
+    if (soc < 80 || num("cl.d80", -1) >= 0) {
+      return;
+    }
+    long since = num("cl.since", 0);
+    put("cl.d80", num("cl.dur", 0) + (since > 0 ? Math.max(0, now - since) : 0));
+  }
+
   /** Fin d'une période de charge : sa durée s'ajoute au temps de charge. */
   private void pause(long now) {
     long since = num("cl.since", 0);
@@ -139,6 +156,9 @@ public final class ChargeLog {
 
   /** Énergie depuis le relevé précédent (mWh) et coût (millionièmes d'euro). */
   private void energy(long now, int powerW, Tariff t, java.util.TimeZone tz) {
+    if (powerW > num("cl.pMax", -1)) {
+      put("cl.pMax", powerW); // puissance max, même relevée seule (0.11.1)
+    }
     long last = num("cl.lastS", 0);
     if (last > 0) {
       long dt = now - last;
@@ -193,6 +213,16 @@ public final class ChargeLog {
             + (tar == null ? "" : tar.replace(",", " ")));
   }
 
+  /** Puissance max et temps jusqu'à 80 % de la dernière charge (0.11.1). */
+  private void extra(Last l) {
+    String x = store.get("cl.lastX");
+    String[] p = x == null ? new String[0] : x.split(",", -1);
+    if (p.length >= 2) {
+      l.powerMaxW = Integer.parseInt(p[0]);
+      l.dur80Ms = Long.parseLong(p[1]);
+    }
+  }
+
   public synchronized Last last() {
     String v = store.get("cl.last");
     if (v == null) {
@@ -213,6 +243,7 @@ public final class ChargeLog {
         l.complete = "1".equals(p[8]);
         l.tariff = p[9];
       }
+      extra(l);
       return l;
     } catch (Exception e) {
       return null;

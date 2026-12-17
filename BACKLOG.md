@@ -1,9 +1,12 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 16/12/2026, version 0.11.0.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 17/12/2026, version 0.11.1.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
+
+## Retouches à inclure dans la prochaine version
+- Page, écran Relais : bouton « Mesurer les capteurs » (relais dans le coffre), avec avancement et résultat ; maquette à valider avant de coder (accord du 16/12).
 
 ## 1. Prochaines versions (dans l'ordre)
 
@@ -21,12 +24,13 @@ garde que ce qui reste à faire.
 - Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle BLE au format connu (ZEEPIN TP630, BR, DJTPMS), version avec appli et sans écran.
 - Sinon rétro-ingénierie : appli du fabricant sur l'Android, relevé des annonces brutes avec nRF Connect, variation d'une valeur à la fois (pression, température) pour trouver les octets, comparaison avec les formats connus.
 - À vérifier : écoute des capteurs sans perturber la liaison moto.
+- Familles de capteurs décodées par l'appli ZeroLogs (17/12) : TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS. Choisir un capteur de l'une d'elles évite la rétro-ingénierie.
 
 ### 3. Option « Performance » (mesures d'accélération)
 - Prérequis rempli : étape « Capteurs » mesurée sur le XCover 5 le 16/12/2026 : GPS 0,9 Hz (environ une position par seconde), accéléromètre 199 Hz, gyroscope 199 Hz.
 - Conséquence : GPS seul ±0,5 à 1 s sur un 0-100 (≈ 20 % sur 4 s) ; avec l'accéléromètre (≈ 5 ms entre deux mesures) recalé par le GPS, précision visée de l'ordre de ±0,1 s, à vérifier sur un vrai essai. Mesure à faire avec l'accéléromètre, recalé par le GPS.
 
-Livré en 0.11.0 : bouton, page, confirmation, départ arrêté complet, journal. Reste pour la 0.11.1 : reprises, distance, freinage, libre (réarmements propres à chaque test).
+Livré en 0.11.0 : bouton, page, confirmation, départ arrêté complet, journal. Livré en 0.11.1 : % de batterie au départ de chaque essai. Reste pour la version suivante : reprises, distance, freinage, libre (réarmements propres à chaque test).
 
 Fonctionnement validé le 16/12/2026 (maquettes : bouton, page, tableau de bord) :
 - Accès : rond avec un damier en haut à droite de l'anneau de batterie, sans texte ; gris = désactivée, vert = mesure en cours.
@@ -88,10 +92,15 @@ Stockage de chaque essai :
 - Limites : compteur côté batterie ou côté moteur inconnu ; % de batterie estimé par la moto.
 
 ### 5. Trajets : énergie et puissance (après confirmation des octets)
+- Livré en 0.11.1 : par trajet, énergie consommée et récupérée (somme de la puissance, octets 16-17, en kW), puissance max, couple max (octets 18-21) ; par charge, puissance max, durée jusqu'à 80 %, température extérieure. Reste : unités à confirmer par un second relevé, puis Wh/km par la puissance.
 - Prérequis : hypothèses du relevé du 14/12 confirmées par un second relevé (trajet compteur remis à zéro à l'arrêt, photo du tableau de bord à l'arrivée), et rythme réel des trames live vérifié (≈ 25 % manquantes le 14/12).
 - Énergie du trajet en kWh (octets 16-17, puissance supposée en kW) et Wh/km plus précis que par pas de 1 % ; puissance maximale ; énergie récupérée (octets 22-25) en kWh et en % ; accélérateur maximal (octet 18) si son échelle se confirme.
+- Format de la trame live d'après l'appli ZeroLogs 0.40.0 (décompilée le 17/12, aucun code repris) : 0-3 compteur (÷10 = km) ; 4-7 énergie en kWh sur 4 octets (le relais lit 2 octets) ; 8-9 « efficacité » brute ; 10-11 vitesse (÷100 = km/h) ; 12-15 angle d'inclinaison (÷10 = degrés) ; 16-17 puissance brute ; 18-21 couple en N·m ; 22-25 régénération au lever de gaz ; 26-29 régénération au freinage ; 30-33 longitude et 34-37 latitude (radians × 10⁸, déjà lues par le relais pour la position de la moto (météo, recherche d'adresse, zones de danger), jamais écrites dans le journal ni dans la capture) ; 38 % de batterie.
+- Vérifié sur la capture du 14/12 (450 lignes en roulant) : puissance signée jusqu'à 19 kW, négative au lever de gaz ; couple cohérent avec puissance ÷ vitesse ; régénérations non nulles seulement au lever de gaz (−2 à −18) et au freinage (−13) ; efficacité et angle toujours à 0 sur cette moto. À confirmer : unité de la puissance et des régénérations.
+- Possible avec ce format : énergie par trajet par la somme des puissances (consommée et récupérée séparées), couple et puissance maximum par trajet et par essai de performance (relevé toutes les 5 s : un pic peut être manqué), part de régénération.
 
 ### 6. Trajets, étape 2 : tracé et météo
+- Livré en 0.11.1 : trace GPS enregistrée sur le relais si activée (Réglages → Moto → Trajets, désactivée par défaut), export GPX ; enregistrement des trajets désactivable, « Enregistrer ce trajet » à la demande. Reste : affichage sur une carte, météo par trajet.
 - Tracé : positions GPS du téléphone du contact mis à la coupure, affichées sur une carte dans Journaux → Trajets (relais alimenté : pas d'impact batterie).
 - Réglage de l'enregistrement du tracé : tous les trajets / trajets guidés seulement / aucun.
 - Météo par trajet : pluie, vitesse et direction du vent, ajoutées au même appel Open-Meteo ; vent de face ou de dos calculé avec le cap de la moto.
@@ -130,12 +139,13 @@ Stockage de chaque essai :
 
 | Idée | Condition |
 |---|---|
-| Codes défaut de la moto affichés sur la page | Trouver une trame qui les porte (voir ZeroGen3LogParser) |
+| Codes défaut de la moto affichés sur la page | Trame 12 (codes défaut) : lecture par une trame vide ; réponse = nombre de codes (0 à 256) sur 4 octets, puis un code sur 2 octets chacun (0 ignoré) ; nouvel essai à 250 puis 500 ms si pas de réponse (d'après ZeroLogs, 17/12). Avec la trame 23 (autonomie, 5 octets : ville, route, ville et route, voie rapide, ville et voie rapide) |
 | Zones de danger : infos de Waze (l'existant suffit sinon) | À tester (faisabilité) |
 | Bornes de recharge sur le trajet (Open Charge Map) | Internet |
 | Météo sur le trajet, bouton « Rentrer », pictogramme sur l'écran GPS | — |
 | Import d'itinéraire GPX avec points de passage | — |
 | Export des trajets en GPX (Strava ou autre) | Tracé des trajets (version 6) |
+| Télémétrie pour la vidéo : CSV ou GPX par trajet (vitesse, % de batterie, puissance, angle et régénération une fois confirmés), pour Telemetry Overlay ou équivalent ; trame live toutes les 5 s et GPS du téléphone, contre une ligne par minute dans les logs de la moto (zerologs.bike, 17/12) | Tracé des trajets (version 6) ; positions enregistrées : même réserve que pour les mesures de performance (infraction, RGPD) ; vidéo calée sur l'heure du téléphone relais |
 | Carnet de bord CSV, santé de la batterie sur plusieurs mois, rappels d'entretien au kilométrage | Historique des trajets et charges |
 | Plusieurs pilotes (pas plusieurs motos) : séparer les trajets de chacun | Voir comment appairer 2 téléphones et identifier le porteur |
 | Alerte 90 jours avant l'expiration de l'autorité HTTPS (10 ans) | — |
@@ -160,6 +170,7 @@ Stockage de chaque essai :
 | Messages de retour (0.9.35) | Bandeau en haut, un seul à la fois, sur la page et les écrans Android | Choix C, préféré à un encadré sous le champ, pour la cohérence de toute l'appli |
 | Navigation (0.10.4, 0.10.5) | Barre du bas Accueil · Relais · GPS · Journaux · Réglages sur tous les écrans ; « … » et boutons « ← Accueil » supprimés ; pas d'arrêt du guidage sur l'accueil ; ronds Relais et GPS de l'accueil conservés | Accès direct aux écrans principaux ; les ronds font partie du design |
 | Source des mises à jour de l'APK (16/12) | Fichier envoyé depuis la page puis installé ; Google Drive et GitHub écartés | Solution la plus simple : rien à publier ni à configurer |
+| Trames Bluetooth envoyées à la moto (17/12) | Lectures (trames vides) seulement, plus le guidage (31) déjà en place. Jamais : 9, 14, 28, 29 (firmware), 15 (CMD_CH), 17 (charge programmée), 20 (horloge), 27 (enregistrement), 33 (déblocage de fonctions), ni 16, 18, 21 avec un contenu (écritures) | La moto ne vérifie pas qui écrit ; une mauvaise écriture peut l'empêcher de démarrer (zerologs.bike, liste de l'appli ZeroLogs) |
 | Couleurs (0.10.5) | Couleurs du mode seulement sur l'accueil ; icônes et boutons gris ; rouge pour les actions risquées ; vert pour les interrupteurs | Une seule couleur d'interface ; la couleur de la moto garde son sens |
 | Nom (0.10.5) | « Zero Gen3 Relay » partout, « Zero Gen3 Relay Standalone » en mode autonome | Même nom que l'appli Android |
 | Détail des trajets et de la capacité (0.10.4) | Affichés sur appui, refermés par un second appui | Cartes courtes par défaut |

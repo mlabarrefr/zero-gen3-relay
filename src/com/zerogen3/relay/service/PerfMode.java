@@ -234,6 +234,7 @@ public final class PerfMode {
       stop(t("guidage lancé, mesure arrêtée", "guidance started, measurement stopped"));
       return;
     }
+    r.soc(svc().state().soc);
     saveNew(r);
     if (r.phase() == PerfRun.OFF) {
       stop(t("mesure terminée", "measurement over"));
