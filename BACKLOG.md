@@ -1,12 +1,9 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 17/12/2026, version 0.11.1.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.2.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
-
-## Retouches à inclure dans la prochaine version
-- Page, écran Relais : bouton « Mesurer les capteurs » (relais dans le coffre), avec avancement et résultat ; maquette à valider avant de coder (accord du 16/12).
 
 ## 1. Prochaines versions (dans l'ordre)
 
@@ -100,7 +97,7 @@ Stockage de chaque essai :
 - Possible avec ce format : énergie par trajet par la somme des puissances (consommée et récupérée séparées), couple et puissance maximum par trajet et par essai de performance (relevé toutes les 5 s : un pic peut être manqué), part de régénération.
 
 ### 6. Trajets, étape 2 : tracé et météo
-- Livré en 0.11.1 : trace GPS enregistrée sur le relais si activée (Réglages → Moto → Trajets, désactivée par défaut), export GPX ; enregistrement des trajets désactivable, « Enregistrer ce trajet » à la demande. Reste : affichage sur une carte, météo par trajet.
+- Livré en 0.11.1 : trace GPS enregistrée sur le relais si activée (Réglages → Moto → Trajets, désactivée par défaut), export GPX ; enregistrement des trajets désactivable, « Enregistrer ce trajet » à la demande. Livré en 0.11.2 : carte dans le détail du trajet (petit format, couleur selon la vitesse). Reste : météo par trajet.
 - Tracé : positions GPS du téléphone du contact mis à la coupure, affichées sur une carte dans Journaux → Trajets (relais alimenté : pas d'impact batterie).
 - Réglage de l'enregistrement du tracé : tous les trajets / trajets guidés seulement / aucun.
 - Météo par trajet : pluie, vitesse et direction du vent, ajoutées au même appel Open-Meteo ; vent de face ou de dos calculé avec le cap de la moto.

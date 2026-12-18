@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.1
+# Zero Gen3 Relay (Android) – v0.11.2
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.2** (icône, animations, carte des trajets) :
+  - Icône de l'appli et de la page : selle arrondie, éclair en vert dégradé.
+  - Accueil, moto en charge : un éclair parcourt l'anneau jusqu'au niveau de charge et dilate la barre à son passage (remplace le reflet blanc) ; arrêté hors ligne et si « réduire les animations » est activé.
+  - Damier et GPS : vert si disponible, vert pulsé en cours (mesure, guidage), gris atténué si impossible (hors ligne ; GPS aussi pendant une mesure). Relais : vert ou rouge, inchangé.
+  - Journaux → Trajets, détail ouvert d'un trajet avec trace : carte 180 px, tracé coloré selon la vitesse (vert ≤ 50 km/h, orange 50 à 90, rouge au-delà), départ et arrivée, légende. Trace lue sur le relais à l'ouverture, gardée en mémoire seulement ; hors ligne : « Carte disponible quand le relais est à portée ».
+  - Démo : moto en charge, trajet fictif Bordeaux centre → Pessac centre avec trace (export GPX possible), charge complète, trace GPS activée.
 - **v0.11.1** (hors ligne, métriques des trajets et des charges) :
   - Hors ligne : réglages d'affichage (thème, taille, langue) modifiables ; sauvegarde (mot de passe compris) et prix de l'énergie gardés en copie datée ; liaison moto « Inconnue (relais hors de portée) » ; appels au relais coupés quand il est hors de portée (5 s maximum sinon).
   - Journaux : un seul détail ouvert à la fois (trajets et charges).

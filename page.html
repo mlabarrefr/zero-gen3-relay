@@ -142,6 +142,9 @@
   .rl > div > span:first-child { color:var(--mut); }
   .rl > div > span:last-child { text-align:right; }
   .round.ko { background:var(--koBg); color:var(--err); }
+  .round.pulse { animation:rPulse 1.6s ease-in-out infinite; }
+  @keyframes rPulse { 0%, 100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 50% { box-shadow:0 0 0 8px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .round.pulse { animation:none; } }
   .lnk { flex:1 1 140px; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:14px; color:var(--txt); text-decoration:none; font-weight:600; font-size:15px; }
   [hidden] { display:none !important; }
   /* interrupteurs et bulles « i » (0.9.34) */
@@ -210,7 +213,7 @@ __SPLASH__
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
       <circle id="gaugeArc" cx="100" cy="100" r="90" fill="none" stroke="#9BE564" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 566" stroke-opacity="0" transform="rotate(-90 100 100)"></circle>
-      <circle id="gaugeShine" cx="100" cy="100" r="90" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-opacity="0" stroke-dasharray="36 700" stroke-dashoffset="36" transform="rotate(-90 100 100)"></circle>
+      <g id="gaugeBolt" opacity="0"><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><path id="boltPath" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path></g>
       <g id="tgtMark" transform="rotate(0 100 100)" opacity="0"><line x1="100" y1="2" x2="100" y2="22" style="stroke:var(--txt)" stroke-width="3" stroke-linecap="round"></line></g>
     </svg>
     <div id="ringTxt">
@@ -712,7 +715,7 @@ let token = store.get('relayToken', '');
 const APP_TOK = LOCAL ? (Q.get('tok') || '') : '';
 const authHeaders = () => APP_TOK ? { 'X-App-Token': APP_TOK } : { 'X-Token': token };
 const demo = { connected: true, released: false, model: 'Zero Motorcycles S', link: 'Démo : données simulées, rien n’est envoyé', relayIps: '192.168.x.x', protocol: '29.0.0',
-  plugged: false, charging: false, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: -1, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, energyKwh: 356, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 0, speedKmh: 0,
+  plugged: true, charging: true, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: 66, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, energyKwh: 356, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 95, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
@@ -720,7 +723,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
   measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41,
-  sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh', tripsOn: true, traceOn: false, tripActive: false };
+  sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh', tripsOn: true, traceOn: true, tripActive: false };
 const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 47, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
@@ -730,8 +733,13 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   Object.assign(t[4], { vmax: 88, movingS: 1680, stopS: 420, mode: 'ML', modeChanges: 1, temp0: null, temp1: null, kwh0: 353, kwh1: 356, odo0: 5208.1, odo1: 5226.6 });
   // valeurs ajoutées en 0.11.1 sur le dernier trajet
   Object.assign(t[4], { kwhOut: 2.9, kwhIn: 0.3, powerMax: 31, torqueMax: 106, trace: false });
+  // 0.11.2 : trajet fictif Bordeaux centre → Pessac centre, avec sa trace (carte dans le détail)
+  const e5 = now - 2 * H;
+  t.push({ start: e5 - 19 * 60000, end: e5, km: 7.6, from: 72, to: 66, min: 19, temp: 8, ok: true, used: true, whKm: 114,
+    vmax: 71, movingS: 960, stopS: 180, mode: 'ML', modeChanges: 0, temp0: 8, temp1: 8.5, kwh0: 356, kwh1: 357, odo0: 5226.6, odo1: 5234.2,
+    kwhOut: 1.1, kwhIn: 0.2, powerMax: 24, torqueMax: 98, trace: true });
   const T1 = 'HP 0.2142 HC 0.1589 (23:00-07:00)';
-  c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1 },
+  c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1, powerMaxW: 2600, dur80: 190, tempC: 9 },
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1, powerMaxW: 2300, dur80: -1, tempC: 7.5 },
          { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false, kwhHp: 0, kwhHc: 0, cost: 0, complete: false, tariff: '' });
   c.sort((a, b) => a.at - b.at);
@@ -772,6 +780,29 @@ async function demoApi(path, form) {
   return { ok: true };
 }
 // démo de la mesure de performance : calibrage, prêt, essai, résultats, puis fin (environ 6 s par étape)
+// trace fictive (démo, 0.11.2) : Bordeaux centre → Pessac centre, un point toutes les 2 s
+const DEMO_ROUTE = [[44.8425, -0.5747, 25], [44.8412, -0.5806, 30], [44.8363, -0.5864, 45], [44.8287, -0.5930, 60],
+  [44.8198, -0.6082, 70], [44.8131, -0.6205, 55], [44.8066, -0.6311, 30]];
+function demoTrace(start) {
+  const out = [];
+  let t = start;
+  for (let i = 0; i + 1 < DEMO_ROUTE.length; i++) {
+    const a = DEMO_ROUTE.at(i), b = DEMO_ROUTE.at(i + 1), km = geoKm(a, b), n = Math.max(2, Math.round((km / a[2]) * 1800));
+    for (let k = 0; k < n; k++) {
+      const f = k / n, wob = Math.sin((i * 7 + k) / 3) * 0.00012;
+      out.push([a[0] + (b[0] - a[0]) * f + wob, a[1] + (b[1] - a[1]) * f - wob, t]);
+      t += 2000;
+    }
+  }
+  const z = DEMO_ROUTE[DEMO_ROUTE.length - 1];
+  out.push([z[0], z[1], t]);
+  return out;
+}
+function gpxText(pts) {
+  const rows = pts.map((q) => `<trkpt lat="${q[0].toFixed(6)}" lon="${q[1].toFixed(6)}"><time>${new Date(q[2]).toISOString()}</time></trkpt>`);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Zero Gen3 Relay (démo)" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>\n'
+    + rows.join('\n') + '\n</trkseg></trk></gpx>\n';
+}
 let demoPerfT = null;
 const DEMO_PERF = [['calib', null, 'Restez arrêté 3 s\nCalibrage en cours'], ['ready', null, 'Départ arrêté\nPrêt · essai 1/3'], ['run', [2.8, null], '0-50 : 2,8 s'],
   ['wait', [2.8, 5.5], 'Arrêtez-vous\npour l’essai 2/3'], ['end', [2.8, 5.5], 'Meilleur 0-100\n5,5 s · moy. 5,5 s']];
@@ -930,7 +961,7 @@ function render(s) {
   // compteur : dernier trajet dessous (si connu)
   const hasT = s.ltKm >= 0; $('ltSub').hidden = !hasT;
   if (hasT) $('ltSub').innerHTML = tr('dernier trajet', 'last trip') + '<br>' + (MPH ? nf(s.ltKm / 1.609344, 1) + ' mi' : nf(s.ltKm, 1) + ' km') + ' · −' + s.ltPct + ' %';
-  shine(s.charging ? s.soc : -1);
+  shine(s.charging && !offline ? s.soc : -1);
   // portée estimée (moyenne des derniers trajets)
   $('range').hidden = !(s.rangeKm >= 0);
   if (s.rangeKm >= 0) $('range').textContent = tr('Portée estimée ≈ ', 'Estimated range ≈ ') + (MPH ? Math.round(s.rangeKm / 1.609344) + ' mi' : s.rangeKm + ' km');
@@ -994,18 +1025,57 @@ function render(s) {
   $('segKeep').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (s.keepaliveSec || 8)));
 }
 
-let shineKey = null;
+// Charge (0.11.2) : un éclair parcourt l'arc jusqu'au niveau de charge et dilate la barre à son passage
+const BOLT_MS = 1400, BOLT_LEN = 0.12, ARC_R = 90, ARC_L = 565.5, BULGE_PX = 9;
+let boltSoc = -1, boltRaf = 0, boltT0 = 0;
 function shine(soc) {
-  const el = $('gaugeShine'), key = soc;
-  if (key === shineKey) return; shineKey = key;
-  el.querySelectorAll('animate').forEach(x => x.remove());
-  const len = soc / 100 * 565.5, seg = 36;
-  if (soc < 0 || len <= seg || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { el.setAttribute('stroke-opacity', '0'); return; }
-  const mk = (attr, values, keyTimes) => { const a = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
-    a.setAttribute('attributeName', attr); a.setAttribute('values', values); a.setAttribute('keyTimes', keyTimes);
-    a.setAttribute('dur', '3.5s'); a.setAttribute('repeatCount', 'indefinite'); el.appendChild(a); if (a.beginElement) a.beginElement(); };
-  mk('stroke-dashoffset', `${seg};${(-(len - seg)).toFixed(1)};${(-(len - seg)).toFixed(1)}`, '0;0.6;1');
-  mk('stroke-opacity', '0;0.5;0.5;0;0', '0;0.1;0.5;0.6;1');
+  const calm = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  boltSoc = soc > 0 && !calm ? Math.min(100, soc) / 100 : -1;
+  $('gaugeBolt').setAttribute('opacity', boltSoc > 0 ? '1' : '0');
+  if (boltSoc > 0 && !boltRaf) {
+    boltT0 = performance.now();
+    boltRaf = requestAnimationFrame(boltStep);
+  }
+}
+function boltStep(now) {
+  if (boltSoc <= 0) {
+    boltRaf = 0;
+    return;
+  }
+  if (!document.hidden && !$('home').hidden) {
+    boltDraw(((now - boltT0) % BOLT_MS) / BOLT_MS);
+  }
+  boltRaf = requestAnimationFrame(boltStep);
+}
+// h : avancement du cycle (0 → 1) ; tête de l'éclair de 0 au niveau de charge, puis pause
+function boltDraw(h) {
+  const head = Math.min(boltSoc, h * boltSoc * 1.15), tail = Math.max(0, head - BOLT_LEN);
+  const on = h < 0.87 && head > tail, col = $('gaugeArc').getAttribute('stroke');
+  $('boltPath').setAttribute('d', on ? boltZig(tail, head) : '');
+  $('boltPath').style.stroke = `color-mix(in srgb, ${col} 45%, white)`;
+  document.querySelectorAll('#gaugeBolt .bulge').forEach((c, i) => boltBulge(c, i, on ? head : -1, col));
+}
+// renflement i autour de la tête : plus large et plus court pour i = 0
+function boltBulge(c, i, head, col) {
+  const span = 0.03 + i * 0.025, s0 = Math.max(0, head - span * 0.8), s1 = Math.min(boltSoc, head + span * 0.2);
+  if (head < 0 || s1 <= s0) {
+    c.setAttribute('stroke-opacity', '0');
+    return;
+  }
+  c.setAttribute('stroke-opacity', '1');
+  c.setAttribute('stroke-width', (12 + BULGE_PX * (1 - i / 6)).toFixed(1));
+  c.style.stroke = i === 0 ? `color-mix(in srgb, ${col} 70%, white)` : col;
+  c.setAttribute('stroke-dasharray', ((s1 - s0) * ARC_L).toFixed(1) + ' ' + ARC_L);
+  c.setAttribute('stroke-dashoffset', (-s0 * ARC_L).toFixed(1));
+}
+// éclair en zigzag le long de l'arc, de f0 à f1 (fractions du tour, 0 = en haut)
+function boltZig(f0, f1) {
+  let d = '';
+  for (let i = 0; i <= 10; i++) {
+    const a = -Math.PI / 2 + (f0 + ((f1 - f0) * i) / 10) * 2 * Math.PI, r = ARC_R + (i % 2 ? 5 : -5);
+    d += (i ? 'L' : 'M') + (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1);
+  }
+  return d;
 }
 
 function bar(label, v, f, col, icon) {
@@ -1099,7 +1169,7 @@ function setOffline(on) {
       : tr('Aucun état enregistré sur ce téléphone pour l’instant.', 'No state saved on this phone yet.')}</span>`;
     $('navBan').hidden = true;
   }
-  showPend(); updPills();
+  showPend(); updPills(); perfBtn(S);
 }
 let polling = false;
 async function poll() {
@@ -2626,7 +2696,7 @@ function tripMore(x) {
 }
 // énergie consommée et récupérée, puissance et couple max (trajets depuis la 0.11.1), trace GPS
 function tripPower(x) {
-  const gpx = x.trace ? `<button class="sec nv trGpx" data-start="${x.start}" style="margin-top:6px">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
+  const gpx = x.trace ? tripMapBox(x) + `<button class="sec nv trGpx" data-start="${x.start}" style="margin-top:6px">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
   if (x.kwhOut == null) {
     return jrow(tr('Énergie et puissance', 'Energy and power'), tr('non enregistrées', 'not recorded')) + gpx;
   }
@@ -2660,6 +2730,130 @@ function capRows(J, cap) {
   const byCharges = J.capMeasured > 0 ? `${nf(J.capMeasured, 1)} kWh · ${J.capN} ${tr('charge', 'charge')}${J.capN > 1 ? 's' : ''}` : '–';
   return head + jrow(tr('Selon les charges', 'From charges'), byCharges)
     + jrow(tr('Selon le compteur moto', 'From bike counter'), capCounterTxt(J));
+}
+// carte d'un trajet (0.11.2), détail ouvert seulement : trace lue sur le relais, gardée en mémoire (jamais sur le téléphone)
+const traceMem = new Map();
+const SPEED_COLS = [[50, '#43B05C'], [90, '#FFB547'], [Infinity, '#FF6B6B']];
+const TRACE_MAX_PTS = 800;
+function tripMapBox(x) {
+  const dot = (c) => `<b style="color:${c}">●</b>`;
+  const leg = `<div class="sub" style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:6px">`
+    + `<span>${dot(SPEED_COLS[0][1])} ≤ ${speed(50)}</span><span>${dot(SPEED_COLS[1][1])} ${speed(50)} ${tr('à', 'to')} ${speed(90)}</span>`
+    + `<span>${dot(SPEED_COLS[2][1])} &gt; ${speed(90)}</span><span>○ ${tr('départ', 'start')}</span></div>`;
+  return `<div style="display:block; margin-top:6px"><div class="trMap" data-start="${x.start}" style="position:relative; height:${MAP_H}px; border-radius:10px; overflow:hidden; background:var(--pill)"></div>${leg}</div>`;
+}
+function tripMapsLoad() {
+  document.querySelectorAll('#jrnList .trMap').forEach((box) => tripMapLoad(box, Number(box.dataset.start)));
+}
+async function tripMapLoad(box, start) {
+  const far = tr('Carte disponible quand le relais est à portée', 'Map available when the relay is in reach');
+  if (DEMO && !traceMem.has(start)) {
+    traceMem.set(start, traceSpeeds(demoTrace(start)));
+  }
+  if (traceMem.has(start)) {
+    tripMapDraw(box, traceMem.get(start));
+    return;
+  }
+  tripMapNote(box, offline ? far : tr('Chargement de la carte…', 'Loading the map…'));
+  if (offline) {
+    return;
+  }
+  try {
+    const pts = traceSpeeds(gpxPoints(await apiText('/api/journal/trace?start=' + start)));
+    traceMem.set(start, pts);
+    tripMapDraw(box, pts);
+  } catch (e) {
+    tripMapNote(box, far);
+  }
+}
+// texte brut d'une route du relais, 5 s au plus
+async function apiText(path) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    const r = await fetch(path, { headers: authHeaders(), signal: ctl.signal });
+    if (!r.ok) {
+      throw new Error('HTTP ' + r.status);
+    }
+    return await r.text();
+  } finally {
+    clearTimeout(t);
+  }
+}
+function tripMapNote(box, txt) {
+  box.textContent = '';
+  const d = document.createElement('div');
+  d.textContent = txt;
+  d.style.cssText = 'height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; color:var(--mut); font-size:14px; box-sizing:border-box';
+  box.appendChild(d);
+}
+// GPX du relais → [[lat, lon, t ms]…]
+function gpxPoints(txt) {
+  const out = [], re = /<trkpt lat="([-\d.]+)" lon="([-\d.]+)"><time>([^<]+)<\/time>/g;
+  for (let m = re.exec(txt); m; m = re.exec(txt)) {
+    out.push([+m[1], +m[2], Date.parse(m[3])]);
+  }
+  return out;
+}
+function geoKm(a, b) {
+  const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// vitesse de chaque point (moyenne sur ±3 points), puis 800 points au plus pour le dessin
+function traceSpeeds(pts) {
+  const n = pts.length, step = Math.max(1, Math.ceil(n / TRACE_MAX_PTS)), out = [];
+  for (let i = 0; i < n; i += step) {
+    const a = pts[Math.max(0, i - 3)], b = pts[Math.min(n - 1, i + 3)], h = (b[2] - a[2]) / 3600000;
+    const q = pts.at(i);
+    out.push([q[0], q[1], h > 0 ? geoKm(a, b) / h : 0]);
+  }
+  if (n > 1 && (n - 1) % step) {
+    out.push([pts[n - 1][0], pts[n - 1][1], out[out.length - 1][2]]);
+  }
+  return out;
+}
+const speedCol = (kmh) => SPEED_COLS.find((c) => kmh <= c[0])[1];
+function tripMapDraw(box, pts) {
+  if (!box.isConnected) {
+    return;
+  }
+  if (pts.length < 2) {
+    tripMapNote(box, tr('Trace vide', 'Empty track'));
+    return;
+  }
+  const w = box.clientWidth || 300, v = mapView(pts, w);
+  box.textContent = '';
+  mapTiles(box, v, w);
+  box.appendChild(speedLine(v, w, pts));
+  box.appendChild(mapDot(v, pts[0], 14, 'var(--txt)'));
+  box.appendChild(mapDot(v, pts[pts.length - 1], 16, SPEED_COLS[0][1]));
+  box.appendChild(mapCredit());
+}
+// tracé en morceaux de même couleur (vitesse)
+function speedLine(v, w, pts) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', MAP_H);
+  svg.style.cssText = 'position:absolute; left:0; top:0';
+  traceRuns(pts).forEach((run) => {
+    const line = document.createElementNS(ns, 'polyline');
+    line.setAttribute('points', run.pts.map((q) => mapPx(v, q).join(',')).join(' '));
+    line.style.cssText = `fill:none; stroke:${run.col}; stroke-width:4; stroke-linejoin:round; stroke-linecap:round`;
+    svg.appendChild(line);
+  });
+  return svg;
+}
+function traceRuns(pts) {
+  const runs = [];
+  pts.forEach((q) => {
+    const col = speedCol(q[2]), last = runs[runs.length - 1];
+    if (last && last.col === col) {
+      last.pts.push(q);
+      return;
+    }
+    runs.push({ col, pts: last ? [last.pts[last.pts.length - 1], q] : [q] });
+  });
+  return runs;
 }
 // une charge : résumé, puis détail sur appui (0.11.1) ; prix appliqués dans le détail
 function chgCard(x) {
@@ -2702,7 +2896,7 @@ function chgDur(x) {
 // trace GPS d'un trajet (0.11.1) : fichier GPX partagé ou téléchargé
 async function traceExport(start) {
   if (DEMO) {
-    notify(tr('Démo : pas de trace.', 'Demo: no track.'), 'info');
+    await shareFile(gpxText(demoTrace(Number(start))), 'trace-demo.gpx', 'application/gpx+xml', tr('Trace du trajet', 'Trip track'));
     return;
   }
   try {
@@ -2741,7 +2935,7 @@ $('jrnList').addEventListener('click', (ev) => {
     return;
   }
   const card = ev.target.closest('.trip, .chg');
-  if (card) {
+  if (card && !ev.target.closest('.trMap')) {
     toggleOpen(card.dataset.k);
   }
 });
@@ -2814,6 +3008,7 @@ function showJrnTc() {
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + (isOpen('t:' + x.start) ? tripMore(x) : '')
       + `</div><button class="tripDel" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${isOpen('t:' + x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
+    tripMapsLoad();
   } else {
     const c = J.charges || [];
     $('tripRec').hidden = true;
@@ -3211,10 +3406,17 @@ function perfWhy(s) {
   }
   return '';
 }
+// icône GPS (0.11.2) : vert si un guidage est possible, pulsé pendant un guidage, gris atténué si impossible
+function navIcShow(s) {
+  const off = offline || perfOn(s);
+  $('navIc').className = 'round' + (off ? '' : ' ok') + (!off && s && s.navActive ? ' pulse' : '');
+  $('navIc').style.opacity = off ? '.45' : '';
+}
 function perfBtn(s) {
-  const on = perfOn(s);
-  $('perfIc').className = 'round' + (on ? ' ok' : '');
-  $('perfIc').style.opacity = !on && perfWhy(s) ? '.45' : '';
+  const on = perfOn(s), off = !on && (offline || !!perfWhy(s));
+  $('perfIc').className = 'round' + (off ? '' : ' ok') + (on ? ' pulse' : '');
+  $('perfIc').style.opacity = off ? '.45' : '';
+  navIcShow(s);
   if (!$('perfScr').hidden) {
     perfShow();
   }
