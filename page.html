@@ -341,7 +341,7 @@ __SPLASH__
     <div id="updBar" style="height:8px; border-radius:4px; background:var(--pill); overflow:hidden" hidden><div id="updBarIn" style="width:0; height:100%; background:var(--ok)"></div></div>
     <div id="updBig" class="disp" style="font-size:18px" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
     <div id="updTxt" class="sub" style="font-size:12px"></div>
-    <input id="updIn" type="file" accept=".apk,application/vnd.android.package-archive" hidden>
+    <input id="updIn" type="file" hidden><!-- sans filtre : Safari (iPhone) grise les .apk sinon ; extension contrôlée par la page (0.11.5) -->
     <button id="bUpd" class="sec" style="border:1.5px solid var(--txt); font-weight:700"></button></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
 </section>

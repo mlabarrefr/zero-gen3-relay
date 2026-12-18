@@ -341,7 +341,7 @@
     <div id="updBar" style="height:8px; border-radius:4px; background:var(--pill); overflow:hidden" hidden><div id="updBarIn" style="width:0; height:100%; background:var(--ok)"></div></div>
     <div id="updBig" class="disp" style="font-size:18px" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
     <div id="updTxt" class="sub" style="font-size:12px"></div>
-    <input id="updIn" type="file" accept=".apk,application/vnd.android.package-archive" hidden>
+    <input id="updIn" type="file" hidden><!-- sans filtre : Safari (iPhone) grise les .apk sinon ; extension contrôlée par la page (0.11.5) -->
     <button id="bUpd" class="sec" style="border:1.5px solid var(--txt); font-weight:700"></button></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
 </section>
@@ -567,7 +567,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.4';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.5';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)

@@ -54,7 +54,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.4";
+  public static final String VERSION = "0.11.5";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;

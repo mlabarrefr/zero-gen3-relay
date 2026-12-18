@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.4
+# Zero Gen3 Relay (Android) – v0.11.5
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,7 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.5** : correctif, mise à jour depuis la page : le sélecteur de fichier n'est plus filtré (Safari sur iPhone grisait les .apk) ; la page refuse toujours un fichier qui ne finit pas par .apk.
 - **v0.11.4** : version de test de la mise à jour depuis la page ; aucun autre changement que le numéro de version.
 - **v0.11.3** (mise à jour de l'appli depuis la page) :
   - Onglet Relais → « Mise à jour de l'appli » : fichier APK choisi sur le téléphone client, envoyé au relais avec progression (annulable).
