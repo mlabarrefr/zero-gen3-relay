@@ -54,7 +54,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.2";
+  public static final String VERSION = "0.11.3";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -83,6 +83,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   private BikeRecorder recorder;
   private Guidance guidance;
   private PerfMode perf;
+  private com.zerogen3.relay.service.AppUpdate update;
   private MapsBridge maps;
   private History history;
   private Radars radars;
@@ -117,6 +118,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     ble = new ZeroBle(this, handler, this);
     createParts();
     perf = new PerfMode(this);
+    update = new com.zerogen3.relay.service.AppUpdate(getCacheDir());
     startParts();
   }
 
@@ -325,6 +327,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   /** Mesure de performance (0.11.0). */
   public PerfMode perf() {
     return perf;
+  }
+
+  /** Mise à jour de l'appli depuis la page (0.11.3). */
+  public com.zerogen3.relay.service.AppUpdate update() {
+    return update;
   }
 
   /** Guidage en cours. */

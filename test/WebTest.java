@@ -9,6 +9,7 @@ import com.zerogen3.relay.web.Tls;
 import com.zerogen3.relay.web.WebServer;
 import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
+  static final String[] UPD = {"idle", "", ""};   // mise à jour (0.11.3) : étape, message, version reçue
   static final Router RULES = new Router(null);
   static final Map<String,String> ZS = new java.util.LinkedHashMap<String,String>(), ZJ = new java.util.LinkedHashMap<String,String>();
   // Geofabrik simulé (0.9.37) : phase, nom, passage, reçu, total, dernier message, réussite, -, annulation
@@ -54,6 +55,13 @@ public class WebTest {
     final java.util.Set<String> ips = new java.util.HashSet<String>(); for (String x : System.getProperty("ips", "").split(",")) if (x.length() > 0) ips.add(x);
     WebServer.Handler H = new WebServer.Handler() {
       public WebServer.Resp upload(String path, java.io.InputStream in, long len, Map<String,String> h) {
+        if (path.equals("/api/update/upload")) {   // 0.11.3 : petit fichier refusé, sinon confirmation attendue
+          long got = 0; byte[] b = new byte[65536];
+          try { while (got < len) { int n = in.read(b, 0, (int) Math.min(b.length, len - got)); if (n <= 0) break; got += n; } } catch (java.io.IOException e) { return WebServer.Resp.json(409, "{\"error\":\"fichier incomplet\"}"); }
+          if (got < 1000) { UPD[0] = "refused"; UPD[1] = "fichier APK illisible"; UPD[2] = ""; return WebServer.Resp.json(409, "{\"error\":\"fichier APK illisible\"}"); }
+          UPD[0] = "confirm"; UPD[1] = "Confirmez sur l'écran du relais"; UPD[2] = "0.11.4";
+          return WebServer.Resp.json(200, "{\"ok\":true}");
+        }
         if (!path.equals(Router.UPLOAD)) return null;
         long got = 0; byte[] b = new byte[65536];
         try { synchronized (GF) { GF[1] = "Région exemple"; } while (got < len) { int n = in.read(b, 0, (int) Math.min(b.length, len - got)); if (n <= 0) break; got += n; gfSet("réception", "0", got, len); } } catch (Exception e) { }
@@ -114,6 +122,7 @@ public class WebTest {
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
             for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
             if (p.containsKey("speedOnDash")) st.speedOnDash="1".equals(p.get("speedOnDash")); if (p.containsKey("routeRain")) st.routeRain="1".equals(p.get("routeRain")); if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/update")) return WebServer.Resp.json(200, "{\"phase\":\"" + UPD[0] + "\",\"msg\":\"" + UPD[1] + "\",\"to\":\"" + UPD[2] + "\",\"version\":\"0.11.3\",\"refusal\":null}");   // 0.11.3
         if (path.equals("/api/journal/trace")) { StringBuilder g=new StringBuilder("<gpx><trk><trkseg>\n"); for(int k=0;k<40;k++){ g.append("<trkpt lat=\""+(45.0+k*0.0004)+"\" lon=\""+(1.0+k*0.0005)+"\"><time>"+java.time.Instant.ofEpochMilli(1765000000000L+k*2000L)+"</time></trkpt>\n"); } return WebServer.Resp.json(200, g.append("</trkseg></trk></gpx>").toString()); }   // 0.11.2
         if (path.equals("/api/tariff")) return WebServer.Resp.json(200, "{\"mode\":\"hphc\",\"base\":0.2001,\"hp\":0.2142,\"hc\":0.1589,\"r1s\":\"23:00\",\"r1e\":\"07:00\",\"r2s\":\"\",\"r2e\":\"\",\"loss\":0,\"cap\":14.4}");   // 0.11.1
         if (path.equals("/api/history")) return WebServer.Resp.json(200, "[]");

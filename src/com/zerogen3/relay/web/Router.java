@@ -19,6 +19,7 @@ public final class Router implements WebServer.Handler {
 
   private final RelayService svc;
   private Pages pages;
+  private UpdateApi update;
   private final Map<String, Route> any = new HashMap<String, Route>();
   private final Map<String, Route> get = new HashMap<String, Route>();
   private final Map<String, Route> post = new HashMap<String, Route>();
@@ -38,6 +39,8 @@ public final class Router implements WebServer.Handler {
     new ZonesApi(svc).register(this);
     new PerfApi(svc).register(this);
     new TripsApi(svc).register(this);
+    update = new UpdateApi(svc);
+    update.register(this);
   }
 
   /** Route valable pour toutes les méthodes. */
@@ -178,6 +181,9 @@ public final class Router implements WebServer.Handler {
   @Override
   public WebServer.Resp upload(
       String path, java.io.InputStream in, long len, Map<String, String> headers) {
+    if (UpdateApi.UPLOAD.equals(path)) {
+      return update.receive(in, len);
+    }
     if (!UPLOAD.equals(path)) {
       return null;
     }
@@ -197,7 +203,7 @@ public final class Router implements WebServer.Handler {
    * test, pour qu'il applique exactement les mêmes règles.
    */
   public int match(String method, String path) {
-    if (UPLOAD.equals(path)) {
+    if (UPLOAD.equals(path) || UpdateApi.UPLOAD.equals(path)) {
       return "POST".equals(method) ? FOUND : NOT_ALLOWED;
     }
     if (any.containsKey(path)) {

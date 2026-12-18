@@ -331,6 +331,18 @@
   <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Setup">Installation</div><div id="rSetup" class="rl"></div></div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="App update">Mise à jour de l’appli</div>
+    <div class="rl" style="margin:0"><div><span data-en="Installed version">Version installée</span><span id="updVer">–</span></div>
+      <div id="updFileRow" hidden><span data-en="File">Fichier</span><span id="updFile" style="overflow-wrap:anywhere; text-align:right"></span></div>
+      <div id="updPctRow" hidden><span data-en="Sending to the relay">Envoi au relais</span><span id="updPct"></span></div>
+      <div id="updChkRow" hidden><span data-en="Checks">Contrôles</span><b id="updChk"></b></div>
+      <div id="updToRow" hidden><span data-en="Version">Version</span><span id="updTo"></span></div>
+      <div id="updSigRow" hidden><span data-en="Signature">Signature</span><span data-en="identical">identique</span></div></div>
+    <div id="updBar" style="height:8px; border-radius:4px; background:var(--pill); overflow:hidden" hidden><div id="updBarIn" style="width:0; height:100%; background:var(--ok)"></div></div>
+    <div id="updBig" class="disp" style="font-size:18px" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
+    <div id="updTxt" class="sub" style="font-size:12px"></div>
+    <input id="updIn" type="file" accept=".apk,application/vnd.android.package-archive" hidden>
+    <button id="bUpd" class="sec" style="border:1.5px solid var(--txt); font-weight:700"></button></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
 </section>
 
@@ -555,7 +567,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.2';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.3';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -3308,10 +3320,165 @@ let relTimer = null;
 const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' style="color:var(--err)"' : ''}>${v}</span></div>`;
 const dur = m => m >= 1440 ? `${Math.floor(m / 1440)} ${tr('j', 'd')} ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 let relLast = null;   // dernières informations du relais (poussées par le WebSocket, 0.10.2)
+// mise à jour de l'appli depuis la page (0.11.3) : envoi du fichier APK, contrôles puis confirmation sur l'écran du relais
+let updLast = null, updXhr = null, updSending = false;
+const UPD_IDS = ['updFileRow', 'updPctRow', 'updBar', 'updChkRow', 'updToRow', 'updSigRow', 'updBig', 'bUpd'];
+const UPD_VIEWS = new Map([['idle', ['bUpd']], ['send', ['updFileRow', 'updPctRow', 'updBar', 'bUpd']],
+  ['confirm', ['updChkRow', 'updToRow', 'updSigRow', 'updBig']], ['ko', ['updChkRow', 'updToRow', 'bUpd']]]);
+async function updLoad() {
+  if (DEMO) {
+    updShow(updLast || { phase: 'idle', version: PAGE_VER });
+    return;
+  }
+  if (offline) {
+    updShow(updLast);
+    return;
+  }
+  try {
+    updShow(await api('/api/update', null, 5000));
+  } catch (e) {
+    updShow(updLast);
+  }
+}
+function updShow(u) {
+  updDone(u);
+  updLast = u || updLast;
+  const v = updLast || {}, k = updView(v);
+  $('updVer').textContent = v.version || '–';
+  UPD_IDS.forEach((id) => {
+    $(id).hidden = !UPD_VIEWS.get(k).includes(id);
+  });
+  updCheck(k, v);
+  $('updTxt').textContent = updText(k, v);
+  $('bUpd').textContent = updBtn(k);
+}
+// relais revenu avec une autre version après une confirmation : mise à jour faite
+function updDone(u) {
+  if (u && updLast && updLast.phase === 'confirm' && u.version && u.version !== updLast.version) {
+    notify(tr('Relais mis à jour : v', 'Relay updated: v') + u.version, 'ok');
+  }
+}
+function updCheck(k, v) {
+  const ok = k === 'confirm';
+  $('updChk').textContent = ok ? 'OK' : tr('Refusé', 'Refused');
+  $('updChk').style.color = ok ? 'var(--ok)' : 'var(--err)';
+  $('updToRow').hidden = $('updToRow').hidden || !v.to;
+  $('updTo').textContent = (v.version || '–') + ' → ' + (v.to || '–');
+}
+function updView(v) {
+  if (updSending) {
+    return 'send';
+  }
+  if (v.phase === 'confirm') {
+    return 'confirm';
+  }
+  return v.phase === 'refused' || v.phase === 'failed' ? 'ko' : 'idle';
+}
+function updText(k, v) {
+  if (k === 'confirm') {
+    return tr('Première fois : activez d’abord « Autoriser depuis cette source ». Le relais redémarre après l’installation ; la page se reconnecte seule.',
+      'First time: turn on “Allow from this source” first. The relay restarts after the installation; the page reconnects by itself.');
+  }
+  if (k === 'ko') {
+    return (v.msg || '') + tr('. Rien n’a été installé.', '. Nothing was installed.');
+  }
+  if (k === 'send') {
+    return '';
+  }
+  return v.refusal ? v.refusal + '.' : tr('Moto coupée ou non connectée, sans guidage ni mesure en cours. La mise à jour se confirme sur l’écran du relais.',
+    'Bike switched off or not connected, no guidance or measurement running. The update is confirmed on the relay screen.');
+}
+function updBtn(k) {
+  if (k === 'send') {
+    return tr('Annuler', 'Cancel');
+  }
+  return k === 'ko' ? tr('Choisir un autre fichier', 'Choose another file') : tr('Choisir le fichier APK', 'Choose the APK file');
+}
+$('bUpd').onclick = () => {
+  if (updSending) {
+    if (updXhr) {
+      updXhr.abort();
+    }
+    return;
+  }
+  if (updLast && updLast.refusal) {
+    notify(updLast.refusal + '.', 'warn');
+    return;
+  }
+  $('updIn').value = '';
+  $('updIn').click();
+};
+$('updIn').onchange = () => {
+  const f = $('updIn').files[0];
+  if (!f) {
+    return;
+  }
+  if (!/\.apk$/i.test(f.name)) {
+    notify(tr('Fichier .apk attendu.', 'An .apk file is expected.'), 'warn');
+    return;
+  }
+  updSend(f);
+};
+function updProgress(f, done) {
+  const kb = (n) => nf(n / 1024, 0);
+  $('updFile').textContent = f.name;
+  $('updPct').textContent = `${Math.round((done * 100) / f.size)} % · ${kb(done)} / ${kb(f.size)} Ko`;
+  $('updBarIn').style.width = Math.round((done * 100) / f.size) + '%';
+}
+// envoi au relais par le partage de connexion (trafic local), avec progression
+function updSend(f) {
+  updSending = true;
+  updProgress(f, 0);
+  updShow(updLast);
+  if (DEMO) {
+    demoUpd(f);
+    return;
+  }
+  const x = new XMLHttpRequest();
+  updXhr = x;
+  x.upload.onprogress = (ev) => updProgress(f, ev.loaded);
+  x.onload = () => updSent(x);
+  x.onerror = () => updSent(null);
+  x.onabort = () => updSent(null, true);
+  x.open('POST', '/api/update/upload');
+  Object.entries(authHeaders()).forEach(([k, v]) => x.setRequestHeader(k, v));
+  x.setRequestHeader('Content-Type', 'application/octet-stream');
+  x.send(f);
+}
+function updSent(x, aborted) {
+  updXhr = null;
+  updSending = false;
+  if (x && x.status === 200) {
+    updLoad();
+    return;
+  }
+  let why = aborted ? tr('envoi annulé', 'sending cancelled') : tr('envoi interrompu', 'sending interrupted');
+  try {
+    why = JSON.parse(x.responseText).error || why;
+  } catch (e) {
+    // pas de réponse lisible : message générique
+  }
+  updShow(Object.assign({}, updLast, { phase: aborted ? 'idle' : 'refused', msg: why }));
+}
+// démo : envoi simulé en 2 s, puis confirmation attendue sur le relais
+function demoUpd(f) {
+  let done = 0;
+  const t = setInterval(() => {
+    done = Math.min(f.size, done + f.size / 10);
+    updProgress(f, done);
+    if (done >= f.size) {
+      clearInterval(t);
+      updSending = false;
+      const m = /(\d+\.\d+\.\d+)/.exec(f.name);
+      updShow({ phase: 'confirm', version: PAGE_VER, to: m ? m[1] : '?' });
+    }
+  }, 200);
+}
 async function loadRelay() {
   clearTimeout(relTimer);
   if ($('relayScr').hidden) return;
   relTimer = setTimeout(loadRelay, 5000);
+  updLoad();
   if (wsLive() || offline) {   // poussées par le relais, ou hors ligne : seul l'âge de la dernière réponse est recalculé ici
     wsWatch();
     relayShow(relLast);

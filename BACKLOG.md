@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.2.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.3.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -8,14 +8,8 @@ garde que ce qui reste à faire.
 ## 1. Prochaines versions (dans l'ordre)
 
 ### 1. Mise à jour de l'APK depuis l'iPhone
-- But : installer une nouvelle version du relais sans toucher au téléphone relais.
-- Principe : fichier APK choisi sur l'iPhone (app Fichiers), envoyé au relais par la page, installé par le relais (PackageInstaller, autorisation « installer des applis inconnues »).
-- Décision du 16/12 : seulement l'envoi depuis la page (iPhone ou autre client) puis l'installation ; pas de recherche de mise à jour sur Google Drive ni sur GitHub.
-- Contrôles avant installation : même nom de paquet, même signature, version supérieure ; sinon refus et message.
-- Contrainte Android : sans condition particulière, Android demande une confirmation à l'écran du relais.
-- Mise à jour sans confirmation possible depuis Android 12 si le relais est lui-même l'installateur de la version en place, et, sur Android 14, si l'appli vise l'API 31 ou plus. Aujourd'hui l'appli vise l'API 24 : passage à l'API 31+ à évaluer (autorisations de localisation en arrière-plan, type de service au premier plan, autorisation des notifications).
-- Première mise à jour par ce moyen : confirmation à l'écran du relais dans tous les cas (la version en place a été installée depuis un gestionnaire de fichiers).
-- À étudier avant de coder : impact du passage à l'API 31+, ou à défaut confirmation sur le relais.
+- Livré en 0.11.3 : onglet Relais → « Mise à jour de l'appli » ; envoi depuis la page, contrôles (paquet, signature, version supérieure), installation par le système avec confirmation sur l'écran du relais (décision du 18/12) ; refusée si la moto est prête à rouler, pendant un guidage ou une mesure.
+- Reste : premier essai réel sur le XCover 5 (écran « Autoriser depuis cette source », ouverture de la confirmation relais en arrière-plan, redémarrage après la mise à jour).
 
 ### 2. Pression des pneus
 - Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle BLE au format connu (ZEEPIN TP630, BR, DJTPMS), version avec appli et sans écran.
