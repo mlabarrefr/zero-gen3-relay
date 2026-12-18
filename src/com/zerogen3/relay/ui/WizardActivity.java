@@ -673,7 +673,7 @@ public class WizardActivity extends Activity {
     }
     perm(
         c,
-        t("Accès aux données d'utilisation", "Usage access"),
+        t("Accès aux données d'utilisation (facultatif)", "Usage access (optional)"),
         t(
             "Pour vérifier que Google Maps démarre bien (et le rouvrir s'il plante)",
             "To check Google Maps starts (and reopen it if it crashes)"),

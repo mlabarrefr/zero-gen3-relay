@@ -175,11 +175,16 @@ final class SetupSteps {
 
   private SetupStep usage() {
     return new SetupStep(
-        t("Accès aux données d'utilisation", "Usage access"),
+        t("Accès aux données d'utilisation (facultatif)", "Usage access (optional)"),
         t(
             "Pour vérifier que Google Maps a bien démarré au démarrage du téléphone (et le rouvrir"
                 + " s'il plante)",
             "To check Google Maps started when the phone boots (and reopen it if it crashes)")) {
+      @Override
+      boolean optional() {
+        return true; // hors du total depuis la 0.11.7
+      }
+
       @Override
       boolean done() {
         return Checks.usageOk(activity);

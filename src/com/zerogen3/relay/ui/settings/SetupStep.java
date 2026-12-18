@@ -23,6 +23,11 @@ abstract class SetupStep {
   /** Ouvre le réglage qui la règle. */
   abstract void fix();
 
+  /** Facultative : ni comptée dans le total, ni signalée comme manquante (0.11.7). */
+  boolean optional() {
+    return false;
+  }
+
   /** Faite mais à reprendre (affichée en orange, comptée comme faite). */
   boolean warn() {
     return false;

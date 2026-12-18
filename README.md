@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.6
+# Zero Gen3 Relay (Android) – v0.11.7
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.7** (éclair, installation, météo, trajets guidés) :
+  - Accueil, moto en charge : l'éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine (8 morceaux, 0,8 à 4 px), crépitement 14 fois par seconde ; dilatation de la barre à sa pointe.
+  - Installation : « Accès aux données d'utilisation » facultative (hors du total et des « Manque ») ; 8/8 sur Android 14.
+  - Météo par trajet (Open-Meteo, toutes les 15 min) : pluie (sec / faible ≤ 2,5 mm/h / modérée ≤ 7,5 / forte, cumul en mm), vent moyen et direction, vent sur le trajet (de face, de dos, de côté sous 5 km/h) d'après le cap suivi ; aucune position gardée. Colonnes CSV pluie_mm, pluie_max_mm_h, vent_kmh, vent_dir_deg, vent_face_kmh.
+  - Trajets guidés : durée prévue par Maps à la première notification, distance, durée réelle jusqu'à l'arrivée (ou fin du guidage, « arrivée non détectée ») ; gardés dans le journal (champ guided de /api/journal) et notés dans le journal du relais. Rien d'affiché.
 - **v0.11.6** : version de test de la mise à jour depuis la page (à installer depuis la page sur une 0.11.5) ; seul le numéro change.
 - **v0.11.5** : correctif, mise à jour depuis la page : le sélecteur de fichier n'est plus filtré (Safari sur iPhone grisait les .apk) ; la page refuse toujours un fichier qui ne finit pas par .apk.
 - **v0.11.4** : version de test de la mise à jour depuis la page ; aucun autre changement que le numéro de version.

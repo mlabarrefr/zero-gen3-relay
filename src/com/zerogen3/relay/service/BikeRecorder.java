@@ -161,6 +161,10 @@ public final class BikeRecorder {
   /** Trame live pendant un trajet : puissance, couple et, si le réglage est activé, la trace. */
   private void drive(long now) {
     journal.drive(now, st.powerKw, st.torqueNm);
+    double[] at = position(now);
+    if (at != null) {
+      journal.move(at[0], at[1]); // vent sur le trajet (0.11.7) : cap seulement
+    }
     long start = journal.tripStart();
     if (start == 0 || !prefs.getBoolean("traceOn", false)) {
       return;
@@ -277,7 +281,8 @@ public final class BikeRecorder {
     final String u =
         String.format(
             Locale.ROOT,
-            "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&current=temperature_2m",
+            "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f"
+                + "&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m",
             p[0],
             p[1]);
     net.execute(
@@ -300,12 +305,16 @@ public final class BikeRecorder {
 
   private void fetchTemp(String url) {
     try {
-      double c =
-          new JSONObject(new String(Http.get(url), "UTF-8"))
-              .getJSONObject("current")
-              .getDouble("temperature_2m");
+      JSONObject cur = new JSONObject(new String(Http.get(url), "UTF-8")).getJSONObject("current");
+      double c = cur.getDouble("temperature_2m");
       extTemp = c;
       journal.temp(c);
+      if (cur.has("wind_speed_10m")) {
+        journal.weather(
+            cur.optDouble("precipitation", 0),
+            cur.getDouble("wind_speed_10m"),
+            cur.getDouble("wind_direction_10m"));
+      }
       synchronized (st) {
         st.extTempC = c;
       }

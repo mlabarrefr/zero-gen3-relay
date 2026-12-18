@@ -213,7 +213,7 @@ __SPLASH__
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
       <circle id="gaugeArc" cx="100" cy="100" r="90" fill="none" stroke="#9BE564" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 566" stroke-opacity="0" transform="rotate(-90 100 100)"></circle>
-      <g id="gaugeBolt" opacity="0"><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><path id="boltPath" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path></g>
+      <g id="gaugeBolt" opacity="0"><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path></g>
       <g id="tgtMark" transform="rotate(0 100 100)" opacity="0"><line x1="100" y1="2" x2="100" y2="22" style="stroke:var(--txt)" stroke-width="3" stroke-linecap="round"></line></g>
     </svg>
     <div id="ringTxt">
@@ -744,12 +744,12 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   Object.assign(t[3], { vmax: 104, movingS: 2340, stopS: 480, mode: 'Street', modeChanges: 0, temp0: 6, temp1: 8.5, kwh0: 350, kwh1: 353, odo0: 5176.3, odo1: 5208.1 });
   Object.assign(t[4], { vmax: 88, movingS: 1680, stopS: 420, mode: 'ML', modeChanges: 1, temp0: null, temp1: null, kwh0: 353, kwh1: 356, odo0: 5208.1, odo1: 5226.6 });
   // valeurs ajoutées en 0.11.1 sur le dernier trajet
-  Object.assign(t[4], { kwhOut: 2.9, kwhIn: 0.3, powerMax: 31, torqueMax: 106, trace: false });
+  Object.assign(t[4], { kwhOut: 2.9, kwhIn: 0.3, powerMax: 31, torqueMax: 106, trace: false, rainMm: 0.6, rainMax: 2.0, windKmh: 18, windDir: 315, windHead: 11 });
   // 0.11.2 : trajet fictif Bordeaux centre → Pessac centre, avec sa trace (carte dans le détail)
   const e5 = now - 2 * H;
   t.push({ start: e5 - 19 * 60000, end: e5, km: 7.6, from: 72, to: 66, min: 19, temp: 8, ok: true, used: true, whKm: 114,
     vmax: 71, movingS: 960, stopS: 180, mode: 'ML', modeChanges: 0, temp0: 8, temp1: 8.5, kwh0: 356, kwh1: 357, odo0: 5226.6, odo1: 5234.2,
-    kwhOut: 1.1, kwhIn: 0.2, powerMax: 24, torqueMax: 98, trace: true });
+    kwhOut: 1.1, kwhIn: 0.2, powerMax: 24, torqueMax: 98, trace: true, rainMm: 0, rainMax: 0, windKmh: 7, windDir: 180, windHead: 2 });
   const T1 = 'HP 0.2142 HC 0.1589 (23:00-07:00)';
   c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1, powerMaxW: 2600, dur80: 190, tempC: 9 },
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1, powerMaxW: 2300, dur80: -1, tempC: 7.5 },
@@ -1037,9 +1037,9 @@ function render(s) {
   $('segKeep').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (s.keepaliveSec || 8)));
 }
 
-// Charge (0.11.2) : un éclair parcourt l'arc jusqu'au niveau de charge et dilate la barre à son passage
-const BOLT_MS = 1400, BOLT_LEN = 0.12, ARC_R = 90, ARC_L = 565.5, BULGE_PX = 9;
-let boltSoc = -1, boltRaf = 0, boltT0 = 0;
+// Charge (0.11.7) : un éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine ; la barre se dilate à sa pointe
+const BOLT_MS = 1400, ARC_R = 90, ARC_L = 565.5, BULGE_PX = 9, BOLT_FPS = 14;
+let boltSoc = -1, boltRaf = 0, boltT0 = 0, boltTick = -1;
 function shine(soc) {
   const calm = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   boltSoc = soc > 0 && !calm ? Math.min(100, soc) / 100 : -1;
@@ -1055,17 +1055,30 @@ function boltStep(now) {
     return;
   }
   if (!document.hidden && !$('home').hidden) {
-    boltDraw(((now - boltT0) % BOLT_MS) / BOLT_MS);
+    boltDraw(((now - boltT0) % BOLT_MS) / BOLT_MS, now);
   }
   boltRaf = requestAnimationFrame(boltStep);
 }
-// h : avancement du cycle (0 → 1) ; tête de l'éclair de 0 au niveau de charge, puis pause
-function boltDraw(h) {
-  const head = Math.min(boltSoc, h * boltSoc * 1.15), tail = Math.max(0, head - BOLT_LEN);
-  const on = h < 0.87 && head > tail, col = $('gaugeArc').getAttribute('stroke');
-  $('boltPath').setAttribute('d', on ? boltZig(tail, head) : '');
-  $('boltPath').style.stroke = `color-mix(in srgb, ${col} 45%, white)`;
+// h : avancement du cycle (0 → 1) ; pointe de l'éclair de 0 au niveau de charge, puis pause
+function boltDraw(h, now) {
+  const head = Math.min(boltSoc, h * boltSoc * 1.15), on = h < 0.87 && head > 0.005;
+  const col = $('gaugeArc').getAttribute('stroke'), tick = Math.floor(now / (1000 / BOLT_FPS));
+  if (tick !== boltTick) {
+    boltTick = tick;
+    boltSegs(on ? boltZig(0.003, head) : [], `color-mix(in srgb, ${col} 45%, white)`);
+  }
   document.querySelectorAll('#gaugeBolt .bulge').forEach((c, i) => boltBulge(c, i, on ? head : -1, col));
+}
+// éclair en 8 morceaux, du zéro (fin, discret) à la pointe (épais)
+function boltSegs(pts, stroke) {
+  const segs = document.querySelectorAll('#gaugeBolt .boltSeg'), n = segs.length, last = pts.length - 1;
+  segs.forEach((g, i) => {
+    const a = Math.floor((i * last) / n), b = Math.floor(((i + 1) * last) / n), k = (i + 1) / n;
+    g.setAttribute('d', b > a ? pts.slice(a, b + 1).map((q, m) => (m ? 'L' : 'M') + q).join('') : '');
+    g.setAttribute('stroke-width', (0.8 + 3.2 * k).toFixed(2));
+    g.setAttribute('opacity', (0.35 + 0.65 * k).toFixed(2));
+    g.style.stroke = stroke;
+  });
 }
 // renflement i autour de la tête : plus large et plus court pour i = 0
 function boltBulge(c, i, head, col) {
@@ -1080,14 +1093,15 @@ function boltBulge(c, i, head, col) {
   c.setAttribute('stroke-dasharray', ((s1 - s0) * ARC_L).toFixed(1) + ' ' + ARC_L);
   c.setAttribute('stroke-dashoffset', (-s0 * ARC_L).toFixed(1));
 }
-// éclair en zigzag le long de l'arc, de f0 à f1 (fractions du tour, 0 = en haut)
+// points de l'éclair en zigzag le long de l'arc, de f0 à f1 (fractions du tour, 0 = en haut), écart variable
 function boltZig(f0, f1) {
-  let d = '';
-  for (let i = 0; i <= 10; i++) {
-    const a = -Math.PI / 2 + (f0 + ((f1 - f0) * i) / 10) * 2 * Math.PI, r = ARC_R + (i % 2 ? 5 : -5);
-    d += (i ? 'L' : 'M') + (100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1);
+  const n = Math.max(2, Math.round((f1 - f0) * 90)), out = [];
+  for (let i = 0; i <= n; i++) {
+    const a = -Math.PI / 2 + (f0 + ((f1 - f0) * i) / n) * 2 * Math.PI;
+    const r = ARC_R + (i % 2 ? 4.5 : -4.5) * (0.6 + Math.random() * 0.8);
+    out.push((100 + r * Math.cos(a)).toFixed(1) + ' ' + (100 + r * Math.sin(a)).toFixed(1));
   }
-  return d;
+  return out;
 }
 
 function bar(label, v, f, col, icon) {
@@ -2704,7 +2718,42 @@ function tripMore(x) {
     + jrow(tr('En mouvement · arrêt', 'Moving · stopped'), hm(Math.round(x.movingS / 60)) + ' · ' + hm(Math.round(x.stopS / 60)))
     + jrow(tr('Moyenne en roulant', 'Moving average'), avg)
     + jrow(tr('Température', 'Temperature'), x.temp0 == null && x.temp1 == null ? tr('inconnue', 'unknown') : `${degTxt(x.temp0)} → ${degTxt(x.temp1)}`)
+    + tripWeather(x)
     + tripPower(x);
+}
+// météo du trajet (0.11.7) : pluie, vent, vent de face ou de dos selon le cap suivi
+const WIND_SIDE_KMH = 5;
+const WIND_DIRS_FR = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
+const WIND_DIRS_EN = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+function tripWeather(x) {
+  if (x.rainMm == null) {
+    return jrow(tr('Météo', 'Weather'), tr('non enregistrée', 'not recorded'));
+  }
+  const dirs = EN ? WIND_DIRS_EN : WIND_DIRS_FR, dir = dirs.at(Math.round(x.windDir / 45) % 8);
+  return jrow(tr('Météo', 'Weather'), rainTxt(x))
+    + jrow(tr('Vent', 'Wind'), `${speed(x.windKmh)} ${tr('de', 'from')} ${dir}`)
+    + jrow(tr('Vent sur le trajet', 'Wind on the trip'), headTxt(x.windHead));
+}
+function rainTxt(x) {
+  if (!(x.rainMm > 0)) {
+    return tr('sec', 'dry');
+  }
+  let k = tr('pluie faible', 'light rain');
+  if (x.rainMax > 7.5) {
+    k = tr('pluie forte', 'heavy rain');
+  } else if (x.rainMax > 2.5) {
+    k = tr('pluie modérée', 'moderate rain');
+  }
+  return k + ' · ' + nf(x.rainMm, 1) + ' mm';
+}
+function headTxt(h) {
+  if (h == null) {
+    return '–';
+  }
+  if (Math.abs(h) < WIND_SIDE_KMH) {
+    return tr('de côté', 'crosswind');
+  }
+  return (h > 0 ? tr('de face', 'headwind') : tr('de dos', 'tailwind')) + ' · ' + speed(Math.round(Math.abs(h)));
 }
 // énergie consommée et récupérée, puissance et couple max (trajets depuis la 0.11.1), trace GPS
 function tripPower(x) {
@@ -3044,6 +3093,7 @@ document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrn
 // colonnes ajoutées en 0.11.1 (vides pour les trajets et charges plus anciens)
 const tripCsvExtra = (x, dec) => (x.kwhOut == null ? ['', '', '', ''] : [dec(x.kwhOut), dec(x.kwhIn), x.powerMax, x.torqueMax]);
 const chgCsvExtra = (x, dec) => (x.powerMaxW == null || x.powerMaxW < 0 ? ['', '', ''] : [x.powerMaxW, x.dur80 >= 0 ? x.dur80 : '', x.tempC != null ? dec(x.tempC) : '']);
+const tripCsvWx = (x, dec) => (x.rainMm == null ? ['', '', '', '', ''] : [dec(x.rainMm), dec(x.rainMax), x.windKmh, x.windDir, x.windHead == null ? '' : dec(x.windHead)]);
 // export des essais : une ligne par essai, temps en secondes (virgule décimale)
 function perfCsv(list, iso, dec) {
   const v = (x) => (x == null ? '' : dec(x));
@@ -3054,8 +3104,8 @@ $('bJrnExp').onclick = () => {
   const J = JRN || { trips: [], charges: [] }, iso = t => Dates.tech(t);
   let csv;
   const dec = v => String(v).replace('.', ',');   // virgule décimale pour Excel en français
-  if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee;kwh_consommes;kwh_recuperes;puissance_max_kw;couple_max_nm\n'
-    + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0, ...tripCsvExtra(x, dec)].join(';')).join('\n');
+  if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee;kwh_consommes;kwh_recuperes;puissance_max_kw;couple_max_nm;pluie_mm;pluie_max_mm_h;vent_kmh;vent_dir_deg;vent_face_kmh\n'
+    + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0, ...tripCsvExtra(x, dec), ...tripCsvWx(x, dec)].join(';')).join('\n');
   else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout_eur;mesure_complete;prix_appliques;puissance_max_w;duree_80_min;temp_ext_C\n'
     + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), dec((x.cost || 0).toFixed(4)), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' '), ...chgCsvExtra(x, dec)].join(';')).join('\n');
   if (jrnTab === 'perfs') {

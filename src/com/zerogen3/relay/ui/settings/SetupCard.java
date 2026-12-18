@@ -76,8 +76,9 @@ final class SetupCard extends Card {
   private static boolean show(SetupStep p) {
     boolean d = p.done();
     boolean w = d && p.warn();
-    p.mark.setText(d ? "✓" : "!");
-    p.mark.setTextColor(w || !d ? Ui.WARN : Ui.OK);
+    boolean opt = !d && p.optional();
+    p.mark.setText(d ? "✓" : opt ? "–" : "!");
+    p.mark.setTextColor(opt ? Ui.MUT : w || !d ? Ui.WARN : Ui.OK);
     p.btn.setVisibility(d && !w ? View.GONE : View.VISIBLE);
     p.sub.setText(p.detail());
     return d;
@@ -86,16 +87,19 @@ final class SetupCard extends Card {
   @Override
   void update(RelayService s, Snapshot n) {
     int ok = 0;
+    int total = 0;
     for (SetupStep p : steps) {
-      if (show(p)) {
-        ok++;
+      boolean d = show(p);
+      if (!p.optional()) {
+        total++;
+        ok += d ? 1 : 0;
       }
     }
-    boolean all = ok == steps.length;
+    boolean all = ok == total;
     head.setText(
         all
             ? t("Installation : tout est prêt ✓", "Setup: all ready ✓")
-            : t("Installation : ", "Setup: ") + ok + "/" + steps.length);
+            : t("Installation : ", "Setup: ") + ok + "/" + total);
     head.setTextColor(all ? Ui.OK : Ui.TXT);
     if (!userToggled) {
       open = !all;

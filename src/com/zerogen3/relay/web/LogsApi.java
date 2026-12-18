@@ -198,6 +198,7 @@ final class LogsApi {
     }
     s.append(']');
     perfs(s, journal);
+    guided(s, journal);
     int[] n = new int[1];
     double cap = journal.capacity(n);
     return s.append(",\"capMeasured\":")
@@ -211,6 +212,19 @@ final class LogsApi {
         .append(counter(CounterCapacity.of(journal.trips())))
         .append('}')
         .toString();
+  }
+
+  /** Trajets guidés (0.11.7) : début, minutes prévues par Maps, km, minutes réelles, arrivée. */
+  private static void guided(StringBuilder s, Journal journal) {
+    s.append(",\"guided\":[");
+    boolean first = true;
+    for (long[] g : journal.guided()) {
+      String one =
+          String.format(Locale.ROOT, "[%d,%d,%.1f,%d,%d]", g[0], g[1], g[2] / 10.0, g[3], g[4]);
+      s.append(first ? "" : ",").append(one);
+      first = false;
+    }
+    s.append(']');
   }
 
   /** Essais de performance (0.11.0) : temps par seuil (null si non atteint), unité, mode. */
@@ -312,6 +326,7 @@ final class LogsApi {
         .append(t.whKm >= 0 ? String.valueOf(t.whKm) : "null");
     extra(s, t);
     power(s, t);
+    weather(s, t);
     s.append(",\"trace\":").append(trace).append('}');
   }
 
@@ -358,5 +373,22 @@ final class LogsApi {
         .append(t.powerMax)
         .append(",\"torqueMax\":")
         .append(t.torqueMax);
+  }
+
+  /** Pluie (mm, mm/h), vent (km/h, °), vent de face ou de dos (km/h) ; trajets depuis la 0.11.7. */
+  private static void weather(StringBuilder s, Journal.Trip t) {
+    if (Double.isNaN(t.rainMm)) {
+      return;
+    }
+    s.append(",\"rainMm\":")
+        .append(num(t.rainMm))
+        .append(",\"rainMax\":")
+        .append(num(t.rainMax))
+        .append(",\"windKmh\":")
+        .append(t.windKmh)
+        .append(",\"windDir\":")
+        .append(t.windDir)
+        .append(",\"windHead\":")
+        .append(num(t.windHead));
   }
 }

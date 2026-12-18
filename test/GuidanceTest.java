@@ -40,6 +40,7 @@ public class GuidanceTest {
         });
     set(g, "st", new BikeState()); set(g, "prefs", p); set(g, "log", L); set(g, "location", loc);
     set(g, "gpsShown", -1); set(g, "gpsAt", -Guidance.POLL_MS);
+    set(g, "run", new com.zerogen3.relay.model.GuideRun());   // 0.11.7
     return g;
   }
 

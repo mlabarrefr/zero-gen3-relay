@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.6.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.7.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -9,7 +9,7 @@ garde que ce qui reste à faire.
 
 ### 1. Mise à jour de l'APK depuis l'iPhone
 - Livré en 0.11.3 : onglet Relais → « Mise à jour de l'appli » ; envoi depuis la page, contrôles (paquet, signature, version supérieure), installation par le système avec confirmation sur l'écran du relais (décision du 18/12) ; refusée si la moto est prête à rouler, pendant un guidage ou une mesure.
-- Reste : premier essai réel sur le XCover 5 (écran « Autoriser depuis cette source », ouverture de la confirmation relais en arrière-plan, redémarrage après la mise à jour).
+- Essai réel réussi le 18/12 : 0.11.5 → 0.11.6 depuis l'iPhone (0.11.3 et 0.11.4 : APK non sélectionnable sur iPhone, corrigé en 0.11.5). Terminé.
 
 ### 2. Pression des pneus
 - Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle BLE au format connu (ZEEPIN TP630, BR, DJTPMS), version avec appli et sans écran.
@@ -91,7 +91,7 @@ Stockage de chaque essai :
 - Possible avec ce format : énergie par trajet par la somme des puissances (consommée et récupérée séparées), couple et puissance maximum par trajet et par essai de performance (relevé toutes les 5 s : un pic peut être manqué), part de régénération.
 
 ### 6. Trajets, étape 2 : tracé et météo
-- Livré en 0.11.1 : trace GPS enregistrée sur le relais si activée (Réglages → Moto → Trajets, désactivée par défaut), export GPX ; enregistrement des trajets désactivable, « Enregistrer ce trajet » à la demande. Livré en 0.11.2 : carte dans le détail du trajet (petit format, couleur selon la vitesse). Reste : météo par trajet.
+- Livré en 0.11.1 : trace GPS enregistrée sur le relais si activée (Réglages → Moto → Trajets, désactivée par défaut), export GPX ; enregistrement des trajets désactivable, « Enregistrer ce trajet » à la demande. Livré en 0.11.2 : carte dans le détail du trajet (petit format, couleur selon la vitesse). Livré en 0.11.7 : météo par trajet (pluie, vent, vent de face ou de dos d'après le cap). Terminé.
 - Tracé : positions GPS du téléphone du contact mis à la coupure, affichées sur une carte dans Journaux → Trajets (relais alimenté : pas d'impact batterie).
 - Réglage de l'enregistrement du tracé : tous les trajets / trajets guidés seulement / aucun.
 - Météo par trajet : pluie, vitesse et direction du vent, ajoutées au même appel Open-Meteo ; vent de face ou de dos calculé avec le cap de la moto.
@@ -108,7 +108,7 @@ Stockage de chaque essai :
 - Heure d'arrivée corrigée (idée du 12/12) : les durées de Google Maps sont calculées pour une voiture. Enregistrement par trajet guidé : durée prévue par Maps au départ, durée réelle jusqu'à l'arrivée détectée (0.9.31), distance, heure de départ, jour.
 - Calcul : médiane du rapport durée réelle ÷ durée Maps, par tranche (heures de pointe ou creuses, courte ou longue distance) ; pas de correction sous 5 trajets dans la tranche ; trajets écartés si arrivée non détectée ou durée anormale (arrêt en route).
 - Affichage : « Arrivée 17:32 · moto ~17:26 » sur l'écran GPS de l'iPhone, tableau de bord à décider. Même enregistrement que la batterie prévue.
-- À décider : livrer l'enregistrement seul plus tôt, pour accumuler des trajets avant le calcul.
+- Livré en 0.11.7 : enregistrement seul (durée Maps au départ, durée réelle, distance, heure, arrivée détectée ou non), noté dans le journal du relais. Reste : calcul et affichage, après au moins 5 trajets par tranche.
 
 ### 9. Option API Google (après les tests sur le XCover 5)
 - Clé API Google facultative : tracé fidèle (Routes API) et jusqu'à 3 « passer par ».
@@ -118,6 +118,7 @@ Stockage de chaque essai :
 - Passer d'un mode à un autre (les valeurs des modes restent réglées dans l'appli Zero). Condition : vérifier que la moto accepte l'écriture.
 
 ### 11. Installation : « Accès aux données d'utilisation » n'est plus un prérequis
+- Livré en 0.11.7 : étape facultative (décision du 18/12), hors du total et des « Manque ». Terminé.
 - Constat (écran Relais) : « Installation 8/9 OK · Manque : Accès aux données d'utilisation » en rouge, alors que cette autorisation n'est plus nécessaire.
 - Usage actuel : vérifier au démarrage du téléphone que Google Maps est au premier plan ; sans l'autorisation, le relais note « Maps non vérifié » et continue.
 - À faire : ne plus compter cette étape dans le total de l'installation ni l'afficher en « Manque » (page et appli relais) ; à décider : étape facultative dans l'assistant, ou retirée.

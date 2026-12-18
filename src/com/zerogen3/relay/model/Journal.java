@@ -57,6 +57,12 @@ public final class Journal {
     public double kwhIn = Double.NaN;
     public int powerMax = -1;
     public int torqueMax = -1;
+    /** Pluie (mm, NaN), pluie max (mm/h), vent (km/h, -1), direction (°), vent de face (0.11.7). */
+    public double rainMm = Double.NaN;
+    public double rainMax = Double.NaN;
+    public int windKmh = -1;
+    public int windDir = -1;
+    public double windHead = Double.NaN;
 
     public int pct() {
       return from - to;
@@ -251,6 +257,7 @@ public final class Journal {
   private boolean recording = true;
   private boolean manual;
   private final TripPower power = new TripPower();
+  private final TripWeather weather = new TripWeather();
   private long startAt, lastSeen;
   private double startOdo, lastOdo;
   private int startSoc, lastSoc;
@@ -301,6 +308,20 @@ public final class Journal {
     }
   }
 
+  /** Relevé météo pendant un trajet (0.11.7) : pluie des 15 min (mm), vent (km/h, °). */
+  public synchronized void weather(double rain15Mm, double windKmh, double fromDeg) {
+    if (active) {
+      weather.sample(rain15Mm, windKmh, fromDeg);
+    }
+  }
+
+  /** Position de la moto pendant un trajet (0.11.7) : cap pour le vent de face ; non gardée. */
+  public synchronized void move(double lat, double lon) {
+    if (active) {
+      weather.move(lat, lon);
+    }
+  }
+
   private void begin(long now) {
     if (!recording && !manual) {
       active = false;
@@ -315,6 +336,7 @@ public final class Journal {
     tempN = 0;
     stats.reset();
     power.reset();
+    weather.reset();
   }
 
   /** Trame d'état ou Live reçue : branchée au chargeur, %, compteur (km, -1 si inconnu). */
@@ -402,8 +424,12 @@ public final class Journal {
             + (ok ? 1 : 0)
             + "|"
             + whKm
-            + stats.line()
-            + power.line());
+            + tail());
+  }
+
+  /** Champs de fin de ligne : statistiques (0.10.4), énergie (0.11.1), météo (0.11.7). */
+  private String tail() {
+    return stats.line() + power.line() + weather.line();
   }
 
   /** Dernier trajet enregistré, ou null. */
@@ -429,6 +455,7 @@ public final class Journal {
         t.whKm = p.length > 8 && p[8].length() > 0 ? Integer.parseInt(p[8]) : -1;
         TripStats.read(t, p, 9);
         TripPower.read(t, p, 20);
+        TripWeather.read(t, p, 24);
         out.add(t);
       } catch (Exception ignored) {
       }
@@ -570,6 +597,36 @@ public final class Journal {
 
   private void bump() {
     store.put("jr.v", String.valueOf(version() + 1));
+  }
+
+  // ---------- Trajets guidés (0.11.7) ----------
+  /** Durées d'un trajet guidé, ligne de GuideRun.end. */
+  public synchronized void addGuided(String line) {
+    add("jr.g", line);
+  }
+
+  /** Trajets guidés : {début, min prévues, km × 10, min réelles, arrivé}. */
+  public synchronized List<long[]> guided() {
+    List<long[]> out = new ArrayList<long[]>();
+    for (String l : lines("jr.g")) {
+      String[] p = l.split("\\|", -1);
+      if (p.length < 5) {
+        continue;
+      }
+      try {
+        out.add(
+            new long[] {
+              Long.parseLong(p[0]),
+              Integer.parseInt(p[1]),
+              Math.round(Double.parseDouble(p[2]) * 10),
+              Integer.parseInt(p[3]),
+              Integer.parseInt(p[4])
+            });
+      } catch (NumberFormatException e) {
+        continue; // ligne abîmée : ignorée
+      }
+    }
+    return out;
   }
 
   // ---------- Stockage : une entrée par ligne ----------

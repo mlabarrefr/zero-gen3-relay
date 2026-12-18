@@ -289,9 +289,6 @@ public final class Checks {
     if (!local && lockSecure(c)) {
       m.add(I18n.t("Aucun verrouillage d'écran", "No screen lock"));
     }
-    if (!usageOk(c)) {
-      m.add(I18n.t("Accès aux données d'utilisation", "Usage access"));
-    }
     if (dimWanted(c) && !writeSettingsOk(c)) {
       m.add(I18n.t("Modifier les paramètres système", "Modify system settings"));
     }
@@ -307,7 +304,8 @@ public final class Checks {
     return m;
   }
 
-  public static final int SETUP_STEPS = 10;
+  /** Étapes comptées ; « Accès aux données d'utilisation » est facultative depuis la 0.11.7. */
+  public static final int SETUP_STEPS = 9;
 
   /**
    * Étape « Écran toujours allumé » : jusqu'à Android 13 seulement ; l'option « Rester activé »

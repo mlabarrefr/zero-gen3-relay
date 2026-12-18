@@ -8,6 +8,7 @@ import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.model.GuideRun;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.SpeedLimit;
 import com.zerogen3.relay.ui.I18n;
@@ -83,6 +84,26 @@ public final class Guidance {
     this.log = log;
   }
 
+  private final GuideRun run = new GuideRun();
+
+  /** Fin d'un trajet guidé : durées enregistrées et notées dans le journal du relais. */
+  private void runEnd(boolean ok) {
+    String l;
+    synchronized (st) {
+      l = run.end(System.currentTimeMillis(), ok);
+    }
+    if (l == null) {
+      return;
+    }
+    com.zerogen3.relay.RelayService svc = com.zerogen3.relay.RelayService.instance;
+    if (svc != null) {
+      svc.recorder().journal().addGuided(l);
+    }
+    String[] p = l.split("\\|");
+    log.log("Trajet guidé : " + p[1] + " min prévues par Maps, " + p[3] + " min réelles, " + p[2]
+        + " km" + (ok ? "" : " (arrivée non détectée)"));
+  }
+
   /** Zones de danger (alerte en fin de texte). */
   public void setDanger(DangerZones danger) {
     this.danger = danger;
@@ -90,6 +111,7 @@ public final class Guidance {
 
   /** Destination envoyée par l'iPhone : arrivée détectée par le GPS du relais. */
   public void setDestination(double lat, double lon) {
+    runEnd(false); // nouvelle destination : le trajet guidé précédent s'arrête là
     synchronized (st) {
       destLat = lat;
       destLon = lon;
@@ -124,6 +146,7 @@ public final class Guidance {
     synchronized (st) {
       nav = r;
       etaMillis = System.currentTimeMillis() + r.etaMin * 60000L;
+      run.begin(System.currentTimeMillis(), r.etaMin, r.destM);
       st.navActive = true;
       st.navSource = "Google Maps";
       st.navNext = r.next;
@@ -149,6 +172,7 @@ public final class Guidance {
         hasDest = false;
       }
     }
+    runEnd(false);
     ble.setFast(false);
     log.log("Guidage Google Maps terminé");
   }
@@ -170,6 +194,7 @@ public final class Guidance {
       hasDest = false;
       arrived = false;
     }
+    runEnd(false);
     ble.setFast(false);
   }
 
@@ -279,6 +304,7 @@ public final class Guidance {
                 + (dest.isEmpty() ? "" : "\n" + Proto.fitLine(dest, SpeedLimit.LINE)));
     arrivalPayload = Proto.navPayload(PICTO_ARRIVAL, 0, arrivalText, "", 0, eta);
     log.log("Guidage : arrivée (" + why + ")");
+    runEnd(true);
   }
 
   /** Message d'arrivée pendant 30 s, puis plus rien ; Maps terminé : prêt pour un autre guidage. */
