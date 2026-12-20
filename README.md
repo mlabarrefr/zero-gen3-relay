@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.8
+# Zero Gen3 Relay (Android) – v0.11.9
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.9** (code de secours) :
+  - Réglages → Diagnostic → « Code de secours » : choisi une seule fois depuis la page connectée, puis jamais modifiable ; 6 à 8 chiffres, refusés : un seul chiffre répété, suite entière qui monte ou descend. Gardé sur le relais sous forme d'empreinte salée (PBKDF2), jamais en clair ni sur l'iPhone.
+  - Écran verrouillé de l'appli du relais : accepte le code d'accès ou le code de secours ; après 5 codes faux, attente de 30 s doublée à chaque série.
+  - Juste après le choix : « Enregistrer le code et le mot de passe de sauvegarde » (menu Partager) ; ensuite, seul le mot de passe de sauvegarde.
+  - Démo : plus de faux code d'accès (« – »).
 - **v0.11.8** (démo, squelettes, mise à jour) :
   - Mode démo : plus aucune écriture dans le stockage du téléphone (seul l'interrupteur du mode démo écrit) ; avant, ouvrir les Journaux en démo remplaçait la copie du vrai journal par celle de la démo.
   - Squelettes de chargement (barres grises animées) quand rien n'est encore connu, ni en direct ni en copie : écran Relais, version de la mise à jour, Journaux, Sauvegarde, Énergie (prix), Limites hors ligne, Accueil au premier lancement. Hors ligne sans copie : « Relais hors de portée : aucune copie sur ce téléphone ».

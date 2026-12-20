@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Access;
+import com.zerogen3.relay.model.Recovery;
 
 /**
  * Écran de code d'accès à l'appli du relais (iPhone associé absent). S'ouvre tout seul si l'iPhone
@@ -24,8 +25,11 @@ public class LockActivity extends Activity {
   private final Handler h = new Handler();
   private EditText in;
   private TextView msg;
-  private int fails;
-  private long blockedUntil;
+  private static int fails;
+  /** Attente après 5 codes faux, doublée à chaque série (0.11.9) ; gardée si l'écran est recréé. */
+  private static long blockedUntil;
+
+  private static int series;
 
   private final Runnable watch =
       new Runnable() {
@@ -52,12 +56,12 @@ public class LockActivity extends Activity {
         Ui.text(
             this,
             I18n.t(
-                "Le téléphone associé n'est pas connecté. Saisir le code d'accès qu'il affiche :"
-                    + " Admin → Diagnostic → Code d'accès au relais. L'écran s'ouvre aussi tout"
-                    + " seul dès qu'il se reconnecte.",
-                "The paired phone is not connected. Enter the access code it shows:"
-                    + " Admin → Diagnostics → Relay access code. This screen also opens by itself"
-                    + " as soon as it reconnects."),
+                "Le téléphone associé n'est pas connecté. Saisir le code d'accès qu'il affiche"
+                    + " (Réglages → Diagnostic), ou votre code de secours. L'écran s'ouvre aussi"
+                    + " tout seul dès qu'il se reconnecte.",
+                "The paired phone is not connected. Enter the access code it shows"
+                    + " (Settings → Diagnostics), or your recovery code. This screen also opens by"
+                    + " itself as soon as it reconnects."),
             14,
             false,
             Ui.MUT));
@@ -89,12 +93,11 @@ public class LockActivity extends Activity {
         Ui.text(
             this,
             I18n.t(
-                "Téléphone associé perdu : Réglages Android → Applications → Zero Gen3 Relay →"
-                    + " Stockage →"
-                    + " Effacer les données, puis refaire la configuration.",
-                "Paired phone lost: Android Settings → Apps → Zero Gen3 Relay → Storage → Clear"
-                    + " data,"
-                    + " then set the relay up again."),
+                "Téléphone associé et code de secours perdus : Réglages Android → Applications"
+                    + " → Zero Gen3 Relay → Stockage → Effacer les données, puis refaire la"
+                    + " configuration.",
+                "Paired phone and recovery code lost: Android Settings → Apps → Zero Gen3 Relay"
+                    + " → Storage → Clear data, then set the relay up again."),
             12,
             false,
             Ui.MUT));
@@ -110,26 +113,39 @@ public class LockActivity extends Activity {
               + " s");
       return;
     }
+    String got = in.getText().toString().trim();
     String want = new Access(RelayService.prefsStore(this)).lockCode();
-    if (want != null && want.equals(in.getText().toString().trim())) {
+    boolean rescue = Recovery.check(RelayService.prefsStore(this), got);
+    if (rescue || want != null && want.equals(got)) {
+      fails = 0;
+      series = 0;
       AppLock.unlock();
+      logRescue(rescue);
       open();
       return;
     }
     in.setText("");
     if (++fails >= 5) {
-      blockedUntil = now + 30000;
+      long wait = 30000L << Math.min(series++, 16);
+      blockedUntil = now + wait;
       fails = 0;
       msg.setText(
           I18n.t(
-              "Code faux. Trop d'essais : attendre 30 s",
-              "Wrong code. Too many attempts: wait 30 s"));
+              "Code faux. Trop d'essais : attendre " + wait / 1000 + " s",
+              "Wrong code. Too many attempts: wait " + wait / 1000 + " s"));
     } else {
       msg.setText(I18n.t("Code faux", "Wrong code"));
     }
     RelayService s = RelayService.instance;
     if (s != null) {
       s.log("Appli du relais : code d'accès faux");
+    }
+  }
+
+  private static void logRescue(boolean rescue) {
+    RelayService s = RelayService.instance;
+    if (s != null && rescue) {
+      s.log("Appli du relais ouverte avec le code de secours");
     }
   }
 

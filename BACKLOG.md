@@ -1,12 +1,12 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.8.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 18/12/2026, version 0.11.9.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
 
 ## Retouches à inclure dans la prochaine version
-- 0.11.9 = remaniement, sans changement visible (accord du 20/12) : supprimer toute logique dupliquée relevée par la revue du 20/12 (page : stockage, copies, bascules de réglages, envois de fichier, partage, délais d'appel, distances, heure hh:mm, blocs répétés ; relais : distance GPS, échappement JSON, flux HTTP, écrans Android, blocs internes), puis règle « pas de logique dupliquée » dans CONVENTIONS.md, avec jscpd (page) et PMD CPD (Java) dans la QA bloquante.
+- 0.11.10 = remaniement, sans changement visible (accord du 20/12) : supprimer toute logique dupliquée relevée par la revue du 20/12 (page : stockage, copies, bascules de réglages, envois de fichier, partage, délais d'appel, distances, heure hh:mm, blocs répétés ; relais : distance GPS, échappement JSON, flux HTTP, écrans Android, blocs internes), puis règle « pas de logique dupliquée » dans CONVENTIONS.md, avec jscpd (page) et PMD CPD (Java) dans la QA bloquante.
 - À vérifier : écran vide et destinations perdues après une sortie de la démo, relais hors de portée (20/12) : non reproduit ; captures Accueil et GPS à faire si cela revient.
 
 ## 1. Prochaines versions (dans l'ordre)

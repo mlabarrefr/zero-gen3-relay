@@ -429,6 +429,19 @@
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
     <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
     <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
+  <div class="card" id="rcCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Recovery code">Code de secours</div>
+    <div class="rl" style="margin:0"><div><span data-en="State">État</span><b id="rcState">–</b></div></div>
+    <div id="rcTxt" class="sub" style="font-size:12px"></div>
+    <div id="rcForm" style="display:flex; flex-direction:column; gap:8px" hidden>
+      <input id="rcIn1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" style="font-size:22px; letter-spacing:4px; text-align:center" placeholder="6 à 8 chiffres" data-en-ph="6 to 8 digits">
+      <input id="rcIn2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" style="font-size:22px; letter-spacing:4px; text-align:center" placeholder="Confirmer le code" data-en-ph="Confirm the code">
+      <div class="sub" style="font-size:12px"><span data-en="Refused: a single repeated digit (000000), a run going up or down (123456).">Refusés : un seul chiffre répété (000000), une suite qui monte ou descend (123456).</span> <b data-en="Final: it can never be changed.">Définitif : il ne pourra plus être changé.</b></div>
+      <div id="rcErr" class="sub" style="color:var(--err); font-size:13px" hidden></div>
+      <button id="bRcOk" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Confirm for good">Valider définitivement</button>
+      <button id="bRcCancel" class="sec" data-en="Cancel">Annuler</button>
+    </div>
+    <button id="bRc" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Choose the recovery code" hidden>Choisir le code de secours</button>
+    <button id="bRcSave" class="sec" hidden></button></div>
   <div class="card" id="dashCard" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <label class="sw"><span data-en="Speed limit">Limite de vitesse</span><input id="limDash" type="checkbox"></label>
     <div style="font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
@@ -571,7 +584,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.8';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.9';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -616,7 +629,7 @@ const ACC = [
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
 function buildAcc() {
@@ -2540,11 +2553,108 @@ showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 $('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) { failNote(e); } poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); loadBk(); };
+$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); loadBk(); rcLoad(); };
+// code de secours (0.11.9) : choisi une seule fois, gardé sur le relais (empreinte) ; ouvre l'appli verrouillée du relais
+let rcInfo = null, rcFresh = '';   // rcFresh : code tout juste choisi, en mémoire le temps de l'enregistrer
+function rcRefusal(c) {
+  if (!/^\d{6,8}$/.test(c)) {
+    return tr('de 6 à 8 chiffres', '6 to 8 digits');
+  }
+  if (/^(\d)\1+$/.test(c)) {
+    return tr('un seul chiffre répété', 'a single repeated digit');
+  }
+  const d = [...c].map(Number), run = (k) => d.every((x, i) => i === 0 || x - d.at(i - 1) === k);
+  return run(1) || run(-1) ? tr('suite qui monte ou descend', 'a run going up or down') : '';
+}
+async function rcLoad() {
+  if (DEMO) {
+    rcShow(rcInfo || { set: false, at: 0 });
+    return;
+  }
+  try {
+    rcShow(offline ? null : await api('/api/recovery', null, 5000));
+  } catch (e) {
+    rcShow(null);
+  }
+}
+function rcShow(r) {
+  rcInfo = r || rcInfo;
+  const v = rcInfo, set = !!(v && v.set);
+  rcState(v, set);
+  $('bRc').hidden = !v || set || !$('rcForm').hidden;
+  $('bRcSave').hidden = !set;
+  $('bRcSave').textContent = rcFresh ? tr('Enregistrer le code et le mot de passe de sauvegarde', 'Save the code and the backup password')
+    : tr('Enregistrer le mot de passe de sauvegarde', 'Save the backup password');
+}
+function rcState(v, set) {
+  if (!v) {
+    $('rcState').textContent = '–';
+    $('rcState').style.color = '';
+    $('rcTxt').textContent = NO_COPY();
+    return;
+  }
+  $('rcState').textContent = set ? tr('choisi le ', 'chosen on ') + Dates.day(v.at) : tr('non choisi', 'not chosen');
+  $('rcState').style.color = set ? 'var(--ok)' : 'var(--err)';
+  $('rcTxt').textContent = set
+    ? tr('Ne peut plus être changé. À saisir sur l’écran verrouillé de l’appli du relais.', 'Can no longer be changed. To enter on the locked screen of the relay app.')
+    : tr('Ouvre l’appli du relais si ce téléphone perd son association. Sans lui, seule issue : effacer les données du relais.',
+      'Opens the relay app if this phone loses its pairing. Without it, the only way out: clear the relay data.');
+}
+$('bRc').onclick = () => {
+  $('rcForm').hidden = false;
+  $('rcErr').hidden = true;
+  $('rcIn1').value = '';
+  $('rcIn2').value = '';
+  rcShow(rcInfo);
+  $('rcIn1').focus();
+};
+$('bRcCancel').onclick = () => {
+  $('rcForm').hidden = true;
+  rcShow(rcInfo);
+};
+['rcIn1', 'rcIn2'].forEach((id) => $(id).addEventListener('input', () => {
+  $('rcErr').hidden = true;
+}));
+function rcError(t) {
+  $('rcErr').textContent = t;
+  $('rcErr').hidden = false;
+}
+$('bRcOk').onclick = async () => {
+  const c = $('rcIn1').value.trim(), no = rcRefusal(c);
+  if (no) {
+    rcError(tr('Code refusé : ', 'Code refused: ') + no + '.');
+    return;
+  }
+  if (c !== $('rcIn2').value.trim()) {
+    rcError(tr('Les deux codes sont différents.', 'The two codes differ.'));
+    return;
+  }
+  try {
+    if (!DEMO) {
+      await api('/api/recovery', { code: c });
+    }
+    rcFresh = c;
+    $('rcForm').hidden = true;
+    rcShow({ set: true, at: Date.now() });
+    notify(tr('Code de secours enregistré sur le relais.', 'Recovery code saved on the relay.'), 'ok');
+  } catch (e) {
+    rcError(e.message);
+  }
+};
+// enregistrement : code de secours (juste après le choix seulement) et mot de passe de sauvegarde, par le menu Partager
+$('bRcSave').onclick = async () => {
+  const bk = copyGet('lastBk'), pw = DEMO ? demoBk.pw : bk && bk.v && bk.v.pw;
+  const lines = [tr('Zero Gen3 Relay : codes à garder', 'Zero Gen3 Relay: codes to keep'), ''];
+  if (rcFresh) {
+    lines.push(tr('Code de secours (appli du relais) : ', 'Recovery code (relay app): ') + rcFresh);
+  }
+  lines.push(tr('Mot de passe de sauvegarde : ', 'Backup password: ') + (pw || tr('inconnu (ouvrir Réglages → Sauvegarde)', 'unknown (open Settings → Backup)')));
+  await shareFile(lines.join('\n') + '\n', 'zero-gen3-relay-codes.txt', 'text/plain', tr('Codes du relais', 'Relay codes'));
+};
 // Code d'accès à l'appli du relais : HMAC-SHA256(jeton, « zgr-app-lock »), 6 chiffres (même calcul sur le relais)
 async function showLockCode() {
   const el = $('lockCode');
-  if (DEMO) { el.textContent = '482 915'; return; }
+  if (DEMO) { el.textContent = '–'; return; }   // pas de faux code en démo (0.11.9)
   const tok = store.get('relayToken', '');
   if (!tok || !(window.crypto && crypto.subtle)) { el.textContent = '–'; return; }
   try {
