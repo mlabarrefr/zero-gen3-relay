@@ -143,6 +143,10 @@
   .rl > div > span:last-child { text-align:right; }
   .round.ko { background:var(--koBg); color:var(--err); }
   .round.pulse { animation:rPulse 1.6s ease-in-out infinite; }
+  .sk { display:block; height:12px; margin:8px 0; border-radius:6px; background:linear-gradient(90deg, var(--pill) 0%, color-mix(in srgb, var(--pill) 55%, var(--card)) 50%, var(--pill) 100%); background-size:200% 100%; animation:skMove 1.2s linear infinite; }
+  .sk.inl { display:inline-block; vertical-align:middle; margin:0; }
+  @keyframes skMove { from { background-position:200% 0; } to { background-position:0 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation:none; } }
   @keyframes rPulse { 0%, 100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 50% { box-shadow:0 0 0 8px transparent; } }
   @media (prefers-reduced-motion: reduce) { .round.pulse { animation:none; } }
   .lnk { flex:1 1 140px; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:14px; color:var(--txt); text-decoration:none; font-weight:600; font-size:15px; }
@@ -567,13 +571,14 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.7';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.8';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
 
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
-const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// stockage du téléphone ; en démo, aucune écriture (0.11.8) : seul l'interrupteur du mode démo écrit, directement
+const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { if (DEMO) { return; } try { localStorage.setItem(k, v); } catch (e) {} } };
 const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: Q.get('size') || store.get('zgSize', '100'), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
 const SIZES = ['85', '100', '115', '130', '150', '175'];
 // Taille d'affichage : toute la page est mise à l'échelle (textes, boutons, jauge), sans dépasser sur les côtés
@@ -1983,6 +1988,9 @@ async function loadZones() {
     zoneShow({ zones: [{ code: 'GF-REGION-EXEMPLE', name: 'Région-exemple', ways: 70584, kb: 4500, at: Date.now() - 86400000 }], jobs: [], gf: { phase: '', powered: true } });
     return;
   }
+  if (!$('zoneList').childNodes.length) {
+    skel($('zoneList'), 2);
+  }
   try {
     if (offline) {
       throw new Error('offline');
@@ -3040,6 +3048,12 @@ function perfCard(x) {
   return c;
 }
 function showJrn() {
+  if (!JRN) {
+    $('tripRec').hidden = true;
+    skel($('jrnSum'), 4);
+    skel($('jrnList'), 3);
+    return;
+  }
   if (jrnTab === 'perfs') {
     document.querySelectorAll('#segJrn button').forEach((b) => b.classList.toggle('on', b.dataset.v === jrnTab));
     perfJrnShow((JRN && JRN.perfs) || [], $('jrnSum'), $('jrnList'));
@@ -3160,6 +3174,10 @@ async function loadBk() {
   const c = copyGet('lastBk');
   if (c) {
     bkShow(c.v, c.at);
+  } else if (!offline) {
+    $('bkPw').textContent = '';
+    $('bkPw').append(skBar('120px', true));
+    skel($('bkSt'), 1);
   }
   try {
     if (offline) {
@@ -3280,6 +3298,10 @@ function tarCopy() {
   }
   $('tarCopy').textContent = c ? copyNote(c.at) : '';
   $('tarCopy').hidden = !c;
+  if (!c && !offline && !$('tBase').value) {
+    skel($('tarCopy'), 2);   // rien de connu : champs remplis à la réponse du relais
+    $('tarCopy').hidden = false;
+  }
 }
 async function loadTar() {
   tarCopy();
@@ -3374,7 +3396,7 @@ let relLast = null;   // dernières informations du relais (poussées par le Web
 let updLast = null, updXhr = null, updSending = false;
 const UPD_IDS = ['updFileRow', 'updPctRow', 'updBar', 'updChkRow', 'updToRow', 'updSigRow', 'updBig', 'bUpd'];
 const UPD_VIEWS = new Map([['idle', ['bUpd']], ['send', ['updFileRow', 'updPctRow', 'updBar', 'bUpd']],
-  ['confirm', ['updChkRow', 'updToRow', 'updSigRow', 'updBig']], ['ko', ['updChkRow', 'updToRow', 'bUpd']]]);
+  ['confirm', ['updChkRow', 'updToRow', 'updSigRow', 'updBig', 'bUpd']], ['ko', ['updChkRow', 'updToRow', 'bUpd']]]);
 async function updLoad() {
   if (DEMO) {
     updShow(updLast || { phase: 'idle', version: PAGE_VER });
@@ -3394,7 +3416,10 @@ function updShow(u) {
   updDone(u);
   updLast = u || updLast;
   const v = updLast || {}, k = updView(v);
-  $('updVer').textContent = v.version || '–';
+  $('updVer').textContent = v.version || '';
+  if (!v.version) {
+    $('updVer').append(offline ? '–' : skBar('48px', true));
+  }
   UPD_IDS.forEach((id) => {
     $(id).hidden = !UPD_VIEWS.get(k).includes(id);
   });
@@ -3441,6 +3466,9 @@ function updText(k, v) {
 function updBtn(k) {
   if (k === 'send') {
     return tr('Annuler', 'Cancel');
+  }
+  if (k === 'confirm') {
+    return tr('Renvoyer le fichier', 'Send the file again');   // écran Android fermé ou sans réponse (0.11.8)
   }
   return k === 'ko' ? tr('Choisir un autre fichier', 'Choose another file') : tr('Choisir le fichier APK', 'Choose the APK file');
 }
@@ -3540,6 +3568,39 @@ async function loadRelay() {
     relayShow(relLast);   // pas de bandeau : la liaison perdue s'affiche dans « État » (0.10.6)
   }
 }
+// squelette de chargement (0.11.8) : barres grises animées tant que les données ne sont ni reçues ni en copie ;
+// hors ligne sans copie, le message « relais hors de portée » à la place
+const SK_W = [92, 70, 84, 60, 76];
+const NO_COPY = () => tr('Relais hors de portée : aucune copie sur ce téléphone.', 'Relay out of reach: no copy on this phone.');
+function skel(el, n) {
+  el.textContent = '';
+  if (offline) {
+    const d = document.createElement('div');
+    d.className = 'sub';
+    d.textContent = NO_COPY();
+    el.append(d);
+    return;
+  }
+  for (let i = 0; i < n; i++) {
+    el.append(skBar(SK_W.at(i % SK_W.length) + '%', false));
+  }
+}
+function skBar(w, inline) {
+  const b = document.createElement('span');
+  b.className = inline ? 'sk inl' : 'sk';
+  b.style.width = w;
+  return b;
+}
+const RELAY_SK = [['rApp', 5], ['rPhone', 7], ['rBle', 1], ['rSetup', 1], ['rMaps', 1]];
+function relaySkel() {
+  RELAY_SK.forEach(([id, n], i) => {
+    if (offline && i > 0) {
+      $(id).textContent = '';
+      return;
+    }
+    skel($(id), n);
+  });
+}
 // informations affichées : celles du relais, sinon la dernière copie gardée (0.10.6)
 function relayPick(r) {
   if (r && r !== relLast) {
@@ -3561,6 +3622,7 @@ function relayShow(r0) {
   const relPair = DEMO ? tr('Associé le ', 'Paired on ') + Dates.dayTime(new Date(2026, 11, 8, 11, 50)) : '';
   relLast = r0 || relLast;
   if (!r) {
+    relaySkel();
     return;
   }
   const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
@@ -3815,6 +3877,12 @@ document.querySelectorAll('.zgSplash').forEach(e => e.remove());   // écran de 
 $('home').hidden = false;
 // dernier état connu affiché tout de suite, puis reconnexion silencieuse (0.10.0)
 const k0 = DEMO || LOCAL ? null : lastKnown();
+if (!(k0 && k0.s) && !DEMO) {   // premier lancement : rien de connu (0.11.8)
+  $('bikeName').textContent = '';
+  $('bikeName').append(skBar('160px', true));
+  $('soc').textContent = '';
+  $('soc').append(skBar('90px', true));
+}
 if (k0 && k0.s) {
   try { render(Object.assign({}, k0.s, { navActive: false, _kt: k0.kt || k0.t })); } catch (e) { /* état ancien illisible : ignoré */ }
 }

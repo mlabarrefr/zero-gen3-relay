@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.7
+# Zero Gen3 Relay (Android) – v0.11.8
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.8** (démo, squelettes, mise à jour) :
+  - Mode démo : plus aucune écriture dans le stockage du téléphone (seul l'interrupteur du mode démo écrit) ; avant, ouvrir les Journaux en démo remplaçait la copie du vrai journal par celle de la démo.
+  - Squelettes de chargement (barres grises animées) quand rien n'est encore connu, ni en direct ni en copie : écran Relais, version de la mise à jour, Journaux, Sauvegarde, Énergie (prix), Limites hors ligne, Accueil au premier lancement. Hors ligne sans copie : « Relais hors de portée : aucune copie sur ce téléphone ».
+  - Mise à jour depuis la page : bouton « Renvoyer le fichier » dans l'état « Confirmez sur l'écran du relais » ; sans réponse d'Android en 3 min, l'état passe en échec (« Pas de réponse d'Android sur le relais : renvoyez le fichier »).
 - **v0.11.7** (éclair, installation, météo, trajets guidés) :
   - Accueil, moto en charge : l'éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine (8 morceaux, 0,8 à 4 px), crépitement 14 fois par seconde ; dilatation de la barre à sa pointe.
   - Installation : « Accès aux données d'utilisation » facultative (hors du total et des « Manque ») ; 8/8 sur Android 14.

@@ -22,6 +22,9 @@ import java.util.Arrays;
  * demande toujours une confirmation à l'écran du relais.
  */
 public final class AppUpdate {
+  /** Sans réponse d'Android après la demande de confirmation : échec affiché (0.11.8). */
+  static final long CONFIRM_MS = 3 * 60_000L;
+
   /** Taille maximale d'un APK accepté (octets). */
   static final long MAX_APK = 64L << 20;
 
@@ -41,6 +44,7 @@ public final class AppUpdate {
   private volatile String phase = IDLE;
   private volatile String message = "";
   private volatile String toVersion = "";
+  private volatile long confirmAt;
 
   /** Fichier reçu gardé dans le cache de l'appli, effacé après un refus ou un échec. */
   public AppUpdate(File cacheDir) {
@@ -146,6 +150,7 @@ public final class AppUpdate {
       return "installation impossible : " + e.getMessage();
     }
     end(CONFIRM, "Confirmez sur l'écran du relais");
+    confirmAt = System.currentTimeMillis();
     svc().log("Mise à jour : " + toVersion + " contrôlée, confirmation demandée sur le relais");
     return null;
   }
@@ -182,8 +187,17 @@ public final class AppUpdate {
     message = msg;
   }
 
+  /** Confirmation sans réponse d'Android depuis CONFIRM_MS : échec, nouvel envoi possible. */
+  private void expire() {
+    if (CONFIRM.equals(phase) && System.currentTimeMillis() - confirmAt > CONFIRM_MS) {
+      end(FAILED, "Pas de réponse d'Android sur le relais : renvoyez le fichier");
+      svc().log("Mise à jour : pas de réponse d'Android en 3 min, demande abandonnée");
+    }
+  }
+
   /** État pour la page. */
   public String json() {
+    expire();
     String no = refusal();
     return "{\"phase\":\"" + phase + "\",\"msg\":\"" + esc(message)
         + "\",\"to\":\"" + esc(toVersion) + "\",\"version\":\"" + RelayService.VERSION
