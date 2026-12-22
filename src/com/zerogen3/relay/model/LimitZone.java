@@ -161,7 +161,7 @@ public final class LimitZone {
     for (int p = a; p < z; p++) {
       int q = p + 1 < z ? p + 1 : p;
       double d =
-          SpeedLimit.segDist(
+          Geo.segDist(
               lat,
               lon,
               coords[2 * p] / E6,

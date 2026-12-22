@@ -48,6 +48,16 @@ def pmd(d, c):
             c["cpd", short(f), "duplication"] += 1
 
 
+def jscpd(d, c):
+    """Blocs dupliqués dans la page (jscpd, 0.11.10)."""
+    rep = d / "js" / "jscpd" / "jscpd-report.json"
+    if not rep.exists():
+        c["jscpd", "page.html", "rapport absent"] += 1
+        return
+    for _ in json.loads(rep.read_text(encoding=U)).get("duplicates", []):
+        c["jscpd", "page.html", "duplication"] += 1
+
+
 def spotbugs(d, c):
     """Alertes SpotBugs (fichier source de la classe)."""
     for b in ET.parse(d / "spotbugs.xml").getroot().iter("BugInstance"):
@@ -87,7 +97,7 @@ def main():
     d, base = Path(sys.argv[1]), Path(sys.argv[2])
     update = len(sys.argv) == ARGS_UPDATE and sys.argv[3] == "--update"
     c = collections.Counter()
-    for step in (checkstyle, pmd, spotbugs, scripts):
+    for step in (checkstyle, pmd, jscpd, spotbugs, scripts):
         step(d, c)
     total = collections.Counter()
     for (tool, _, _), n in c.items():

@@ -58,7 +58,7 @@ public final class TripWeather {
       lastLon = lon;
       return;
     }
-    double d = meters(lastLat, lastLon, lat, lon);
+    double d = Geo.dist(lastLat, lastLon, lat, lon);
     if (d < STEP_M) {
       return;
     }
@@ -69,16 +69,6 @@ public final class TripWeather {
     }
     lastLat = lat;
     lastLon = lon;
-  }
-
-  static double meters(double la1, double lo1, double la2, double lo2) {
-    double r = Math.PI / 180;
-    double dlat = (la2 - la1) * r;
-    double dlon = (lo2 - lo1) * r;
-    double h =
-        Math.sin(dlat / 2) * Math.sin(dlat / 2)
-            + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(dlon / 2) * Math.sin(dlon / 2);
-    return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
   /** Cap de 1 vers 2, en degrés (0 = nord, 90 = est). */

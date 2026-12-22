@@ -69,6 +69,7 @@ public final class Poller implements Runnable {
     }
     parts.autoStop.check(guiding);
     parts.recorder.tempTick();
+    parts.recorder.chargeTick(ready, parts.energy.plugged());
     parts.phone.keepScreen(guiding || waiting || MapsBridge.mapsGuiding());
     if (tick % PER_MINUTE == 0) {
       parts.measure.tick(guiding);

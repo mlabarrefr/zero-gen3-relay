@@ -153,6 +153,16 @@ public final class WebServer {
     }
   }
 
+  /** Chemin d'une requête ; paramètres de l'adresse (après « ? ») ajoutés à params (0.11.10). */
+  static String route(String target, Map<String, String> params) {
+    int qm = target.indexOf('?');
+    if (qm < 0) {
+      return target;
+    }
+    parseForm(target.substring(qm + 1), params);
+    return target.substring(0, qm);
+  }
+
   /** Route d'envoi au fil de l'eau : vrai si la requête a été traitée. */
   private boolean streamed(Socket s, InputStream in, String path, Map<String, String> headers)
       throws IOException {
@@ -211,12 +221,7 @@ public final class WebServer {
         }
       }
       Map<String, String> params = new HashMap<String, String>();
-      String path = target;
-      int qm = target.indexOf('?');
-      if (qm >= 0) {
-        path = target.substring(0, qm);
-        parseForm(target.substring(qm + 1), params);
-      }
+      String path = route(target, params);
       Resp deny;
       try {
         deny = handler.authorize(method, path, headers, s.getInetAddress(), ssl != null);

@@ -3,8 +3,8 @@ package com.zerogen3.relay.service;
 import android.content.SharedPreferences;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.Logger;
-import com.zerogen3.relay.model.SpeedLimit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -141,7 +141,7 @@ public final class DangerZones {
     if (osmFailed) {
       return t - osmAt < OSM_GAP_MS;
     }
-    return t - osmAt < OSM_GAP_MS || SpeedLimit.dist(lat, lon, osmLat, osmLon) < OSM_MOVE_M;
+    return t - osmAt < OSM_GAP_MS || Geo.dist(lat, lon, osmLat, osmLon) < OSM_MOVE_M;
   }
 
   private void fetchOsm(double lat, double lon, boolean pn, boolean hazard, boolean cam) {

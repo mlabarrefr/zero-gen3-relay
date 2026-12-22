@@ -8,6 +8,7 @@ import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.GuideRun;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.SpeedLimit;
@@ -282,7 +283,7 @@ public final class Guidance {
       lo = destLon;
     }
     if (dest && ok) {
-      long d = Math.round(SpeedLimit.dist(f.lat(), f.lon(), la, lo));
+      long d = Math.round(Geo.dist(f.lat(), f.lon(), la, lo));
       return d <= ARRIVAL_M
           ? "GPS " + d + " m, précision " + Math.round(f.accuracy()) + " m"
           : null;

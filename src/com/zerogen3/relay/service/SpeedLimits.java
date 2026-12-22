@@ -1,8 +1,8 @@
 package com.zerogen3.relay.service;
 
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.Logger;
-import com.zerogen3.relay.model.SpeedLimit;
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -113,7 +113,7 @@ public final class SpeedLimits {
       return;
     }
     noPosSince = 0;
-    if (okAt > 0 && !failed && SpeedLimit.dist(p[0], p[1], okLat, okLon) < MIN_MOVE_M) {
+    if (okAt > 0 && !failed && Geo.dist(p[0], p[1], okLat, okLon) < MIN_MOVE_M) {
       freshAt = now; // toujours sur place : la limite lue reste valable
     }
     if (!due(p, now)) {
@@ -141,7 +141,7 @@ public final class SpeedLimits {
       return now - lastAt >= RETRY_MS;
     }
     return now - lastAt >= MIN_GAP_MS
-        && SpeedLimit.dist(p[0], p[1], lastLat, lastLon) >= MIN_MOVE_M;
+        && Geo.dist(p[0], p[1], lastLat, lastLon) >= MIN_MOVE_M;
   }
 
   private void fetch(double lat, double lon) {

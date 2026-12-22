@@ -199,13 +199,17 @@ public final class AppUpdate {
   public String json() {
     expire();
     String no = refusal();
-    return "{\"phase\":\"" + phase + "\",\"msg\":\"" + esc(message)
-        + "\",\"to\":\"" + esc(toVersion) + "\",\"version\":\"" + RelayService.VERSION
-        + "\",\"refusal\":" + (no == null ? "null" : "\"" + esc(no) + "\"") + "}";
-  }
-
-  private static String esc(String s) {
-    return s.replace("\\", "\\\\").replace("\"", "\\\"");
+    try {
+      return new org.json.JSONObject() // échappement JSON commun (0.11.10)
+          .put("phase", phase)
+          .put("msg", message)
+          .put("to", toVersion)
+          .put("version", RelayService.VERSION)
+          .put("refusal", no == null ? org.json.JSONObject.NULL : no)
+          .toString();
+    } catch (org.json.JSONException e) {
+      return "{}";
+    }
   }
 
   /** Sans suivi : la page affiche sa propre progression. */

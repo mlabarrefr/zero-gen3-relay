@@ -35,7 +35,7 @@ checkstyle|src/com/zerogen3/relay/ble/FrameQueue.java|MultipleVariableDeclaratio
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|AvoidEscapedUnicodeCharactersCheck	2
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|CyclomaticComplexityCheck	3
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|MethodLengthCheck	3
-checkstyle|src/com/zerogen3/relay/ble/Proto.java|MissingJavadocMethodCheck	6
+checkstyle|src/com/zerogen3/relay/ble/Proto.java|MissingJavadocMethodCheck	5
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|MultipleVariableDeclarationsCheck	2
 checkstyle|src/com/zerogen3/relay/ble/Proto.java|SummaryJavadocCheck	1
@@ -81,7 +81,6 @@ checkstyle|src/com/zerogen3/relay/model/Journal.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/model/Journal.java|MultipleVariableDeclarationsCheck	13
 checkstyle|src/com/zerogen3/relay/model/SpeedLimit.java|CyclomaticComplexityCheck	1
 checkstyle|src/com/zerogen3/relay/model/SpeedLimit.java|MissingJavadocMethodCheck	2
-checkstyle|src/com/zerogen3/relay/model/SpeedLimit.java|MultipleVariableDeclarationsCheck	3
 checkstyle|src/com/zerogen3/relay/model/SpeedLimit.java|OverloadMethodsDeclarationOrderCheck	1
 checkstyle|src/com/zerogen3/relay/model/Tariff.java|EmptyCatchBlockCheck	1
 checkstyle|src/com/zerogen3/relay/model/Tariff.java|MissingJavadocMethodCheck	5
@@ -114,7 +113,6 @@ checkstyle|src/com/zerogen3/relay/ui/MotoActivity.java|MethodLengthCheck	1
 checkstyle|src/com/zerogen3/relay/ui/RestoreUi.java|MultipleVariableDeclarationsCheck	1
 checkstyle|src/com/zerogen3/relay/ui/RestoreUi.java|SummaryJavadocCheck	1
 checkstyle|src/com/zerogen3/relay/ui/SimActivity.java|CyclomaticComplexityCheck	1
-checkstyle|src/com/zerogen3/relay/ui/SimActivity.java|MemberNameCheck	1
 checkstyle|src/com/zerogen3/relay/ui/SimActivity.java|MethodLengthCheck	2
 checkstyle|src/com/zerogen3/relay/ui/SimActivity.java|MultipleVariableDeclarationsCheck	5
 checkstyle|src/com/zerogen3/relay/ui/SimActivity.java|VariableDeclarationUsageDistanceCheck	2
@@ -124,7 +122,7 @@ checkstyle|src/com/zerogen3/relay/ui/Ui.java|MultipleVariableDeclarationsCheck	2
 checkstyle|src/com/zerogen3/relay/ui/WakeActivity.java|EmptyCatchBlockCheck	3
 checkstyle|src/com/zerogen3/relay/ui/WakeActivity.java|MethodLengthCheck	1
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|CyclomaticComplexityCheck	1
-checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MemberNameCheck	3
+checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MemberNameCheck	2
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MethodLengthCheck	8
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MultipleVariableDeclarationsCheck	3
 checkstyle|src/com/zerogen3/relay/web/Tls.java|EmptyCatchBlockCheck	1
@@ -139,10 +137,10 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MethodLengthCheck	3
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocMethodCheck	8
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclarationsCheck	3
-eslint|page.html|complexity	10
-eslint|page.html|curly	94
+eslint|page.html|complexity	9
+eslint|page.html|curly	89
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	176
+eslint|page.html|max-statements-per-line	147
 eslint|page.html|no-empty	5
 eslint|page.html|no-unsanitized/method	1
 eslint|page.html|no-unsanitized/property	26
@@ -197,7 +195,6 @@ pmd|src/com/zerogen3/relay/model/Journal.java|UseVarargs	2
 pmd|src/com/zerogen3/relay/model/LogBuffer.java|LooseCoupling	1
 pmd|src/com/zerogen3/relay/model/SpeedLimit.java|ArrayIsStoredDirectly	1
 pmd|src/com/zerogen3/relay/model/SpeedLimit.java|AvoidReassigningParameters	1
-pmd|src/com/zerogen3/relay/model/SpeedLimit.java|OneDeclarationPerLine	3
 pmd|src/com/zerogen3/relay/model/SpeedLimit.java|UseStandardCharsets	1
 pmd|src/com/zerogen3/relay/model/SpeedLimit.java|UseVarargs	1
 pmd|src/com/zerogen3/relay/model/Tariff.java|OneDeclarationPerLine	2
@@ -212,7 +209,6 @@ pmd|src/com/zerogen3/relay/service/Checks.java|GodClass	1
 pmd|src/com/zerogen3/relay/service/Checks.java|OneDeclarationPerLine	2
 pmd|src/com/zerogen3/relay/service/Checks.java|UseLocaleWithCaseConversions	1
 pmd|src/com/zerogen3/relay/service/Http.java|AssignmentInOperand	1
-pmd|src/com/zerogen3/relay/service/Http.java|AvoidBranchingStatementAsLastInLoop	1
 pmd|src/com/zerogen3/relay/service/Http.java|UseTryWithResources	1
 pmd|src/com/zerogen3/relay/service/HttpsServers.java|AvoidCatchingThrowable	2
 pmd|src/com/zerogen3/relay/service/PhoneLocation.java|ReturnEmptyCollectionRatherThanNull	2
@@ -221,19 +217,16 @@ pmd|src/com/zerogen3/relay/ui/I18n.java|SimplifyBooleanReturns	1
 pmd|src/com/zerogen3/relay/ui/LockActivity.java|AssignmentInOperand	1
 pmd|src/com/zerogen3/relay/ui/LockActivity.java|CallSuperLast	1
 pmd|src/com/zerogen3/relay/ui/LockActivity.java|MissingOverride	2
-pmd|src/com/zerogen3/relay/ui/MainActivity.java|CallSuperLast	1
 pmd|src/com/zerogen3/relay/ui/MotoActivity.java|MissingOverride	2
 pmd|src/com/zerogen3/relay/ui/RestoreUi.java|MissingOverride	4
 pmd|src/com/zerogen3/relay/ui/RestoreUi.java|OneDeclarationPerLine	1
-pmd|src/com/zerogen3/relay/ui/SimActivity.java|CallSuperLast	1
-pmd|src/com/zerogen3/relay/ui/SimActivity.java|MissingOverride	2
+pmd|src/com/zerogen3/relay/ui/SimActivity.java|MissingOverride	1
 pmd|src/com/zerogen3/relay/ui/SimActivity.java|OneDeclarationPerLine	4
 pmd|src/com/zerogen3/relay/ui/Ui.java|MissingOverride	1
 pmd|src/com/zerogen3/relay/ui/Ui.java|OneDeclarationPerLine	1
 pmd|src/com/zerogen3/relay/ui/WakeActivity.java|MissingOverride	1
-pmd|src/com/zerogen3/relay/ui/WizardActivity.java|CallSuperLast	1
 pmd|src/com/zerogen3/relay/ui/WizardActivity.java|GodClass	1
-pmd|src/com/zerogen3/relay/ui/WizardActivity.java|MissingOverride	32
+pmd|src/com/zerogen3/relay/ui/WizardActivity.java|MissingOverride	29
 pmd|src/com/zerogen3/relay/ui/WizardActivity.java|OneDeclarationPerLine	2
 pmd|src/com/zerogen3/relay/ui/settings/Card.java|AbstractClassWithoutAbstractMethod	1
 pmd|src/com/zerogen3/relay/ui/settings/LogCard.java|AvoidReassigningLoopVariables	1
@@ -281,7 +274,6 @@ spotbugs|src/com/zerogen3/relay/model/Access.java|EI_EXPOSE_REP2	1
 spotbugs|src/com/zerogen3/relay/model/Access.java|REC_CATCH_EXCEPTION	1
 spotbugs|src/com/zerogen3/relay/model/ChargeLog.java|EI_EXPOSE_REP2	1
 spotbugs|src/com/zerogen3/relay/model/ChargeLog.java|PZLA_PREFER_ZERO_LENGTH_ARRAYS	1
-spotbugs|src/com/zerogen3/relay/model/ChargeLog.java|REC_CATCH_EXCEPTION	1
 spotbugs|src/com/zerogen3/relay/model/Danger.java|MS_MUTABLE_ARRAY	2
 spotbugs|src/com/zerogen3/relay/model/Danger.java|URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD	2
 spotbugs|src/com/zerogen3/relay/model/Journal.java|EI_EXPOSE_REP2	1

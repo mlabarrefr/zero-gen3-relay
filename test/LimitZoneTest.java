@@ -73,7 +73,7 @@ public class LimitZoneTest {
       double best = LimitZone.NEAR_M; int want = 0;
       for (int w = 0; w < geo.size(); w++) { double[] g = geo.get(w);
         for (int k = 0; k + 1 < g.length; k += 2) { int q = k + 3 < g.length ? k + 2 : k;
-          double d = SpeedLimit.segDist(p[0], p[1], g[k], g[k+1], g[q], g[q+1]); if (d <= best) { best = d; want = lim.get(w); } } }
+          double d = com.zerogen3.relay.model.Geo.segDist(p[0], p[1], g[k], g[k+1], g[q], g[q+1]); if (d <= best) { best = d; want = lim.get(w); } } }
       long s0 = System.nanoTime(); int got = z.lookup(p[0], p[1]); tl += System.nanoTime() - s0;
       if (got == want) same++; if (got > 0) found++;
     }

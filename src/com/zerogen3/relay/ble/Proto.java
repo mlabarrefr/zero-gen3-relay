@@ -396,14 +396,6 @@ public final class Proto {
     return r;
   }
 
-  public static String hex(byte[] b) {
-    StringBuilder sb = new StringBuilder();
-    for (byte x : b) {
-      sb.append(String.format("%02x", x & 0xFF));
-    }
-    return sb.toString();
-  }
-
   static byte[] concat(byte[] a, byte[] b) {
     ByteArrayOutputStream o = new ByteArrayOutputStream();
     o.write(a, 0, a.length);

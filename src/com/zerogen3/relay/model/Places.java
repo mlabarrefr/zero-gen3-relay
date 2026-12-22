@@ -25,9 +25,6 @@ public final class Places {
   /** Adresses demandées à un service avant le tri (une partie peut être hors du rayon). */
   public static final int FETCH = 20;
 
-  static final double KM_LAT = 110.574;
-  static final double KM_LON = 111.320;
-  static final double MIN_COS = 0.01;
   static final String NOMINATIM = "https://nominatim.openstreetmap.org/search?format=jsonv2";
 
   private Places() {}
@@ -64,8 +61,8 @@ public final class Places {
 
   /** Cadre {sud, ouest, nord, est} de km autour de la position. */
   public static double[] box(double lat, double lon, int km) {
-    double latSpan = km / KM_LAT;
-    double lonSpan = km / (KM_LON * Math.max(MIN_COS, Math.cos(Math.toRadians(lat))));
+    double latSpan = km * 1000.0 / Geo.M_LAT;
+    double lonSpan = km * 1000.0 / Geo.metersLon(lat);
     return new double[] {
       Math.max(-90, lat - latSpan), Math.max(-180, lon - lonSpan),
       Math.min(90, lat + latSpan), Math.min(180, lon + lonSpan)
@@ -83,7 +80,7 @@ public final class Places {
         out.add(p);
         continue;
       }
-      double d = SpeedLimit.dist(pos[0], pos[1], p.lat, p.lon) / 1000.0;
+      double d = Geo.dist(pos[0], pos[1], p.lat, p.lon) / 1000.0;
       if (km <= 0 || d <= km) {
         out.add(new Place(p.label, p.lat, p.lon, d));
       }

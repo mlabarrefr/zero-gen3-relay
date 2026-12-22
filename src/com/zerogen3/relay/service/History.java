@@ -1,7 +1,7 @@
 package com.zerogen3.relay.service;
 
 import android.content.SharedPreferences;
-import com.zerogen3.relay.model.SpeedLimit;
+import com.zerogen3.relay.model.Geo;
 import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -63,7 +63,7 @@ public final class History {
 
   private static boolean same(JSONObject x, String label, double lat, double lon) {
     return x.optString("label").equals(label)
-        || SpeedLimit.dist(lat, lon, x.optDouble("lat"), x.optDouble("lon")) < SAME_PLACE_M;
+        || Geo.dist(lat, lon, x.optDouble("lat"), x.optDouble("lon")) < SAME_PLACE_M;
   }
 
   /** Supprime tout (all) ou la destination d'indice index ; renvoie la liste restante. */

@@ -36,8 +36,8 @@ public class CostTest {
     // capacité mesurée et Wh/km
     Journal j = new Journal(st); j.setCapacityDefault(14.4);
     t("capacité par défaut", j.capacityUsed()==14.4);
-    j.addCharge(1,30,70,200,true,2.8,2.8,1.0,true,"x");   // 5,6 kWh pour 40 % → 14 kWh
-    j.addCharge(2,50,60,30,true,1.5,0,0.3,true,"x");      // 10 % : exclue
+    j.addCharge(1,30,70,200,true,2.8,2.8,1.0,true,"x",Journal.ChargeExtra.NONE);   // 5,6 kWh pour 40 % → 14 kWh
+    j.addCharge(2,50,60,30,true,1.5,0,0.3,true,"x",Journal.ChargeExtra.NONE);      // 10 % : exclue
     int[] n=new int[1]; double cap=j.capacity(n); t("capacité 14,0 kWh sur 1 charge", Math.abs(cap-14.0)<1e-9 && n[0]==1);
     j.power(true,0); j.bike(false,80,100.0,1000); j.bike(false,70,120.0,600000); j.power(false,601000);
     t("Wh/km = 10 % × 14 kWh / 20 km = 70", j.trips().get(0).whKm==70);

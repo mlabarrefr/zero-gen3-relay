@@ -92,9 +92,7 @@ final class AdminApi {
     }
     lastRefreshAt = now;
     ZeroBle ble = svc.ble();
-    ble.send(Proto.request(Proto.T_STATUS), "Status");
-    ble.send(Proto.request(Proto.T_LIVE), "LiveData");
-    ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+    ble.askState(false);
     if (Poller.stopped(svc.state())) {
       ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
     }

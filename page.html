@@ -675,14 +675,22 @@ function setPref(k, v) {
   pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
   applyTheme(); applyLang(); showSegs(); showLink(); if (S) render(S); mapRedraw();
 }
+// réglages d'affichage : bouton → préférence (une seule liste, 0.11.10)
+const DISP_SEGS = [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']];
+// boutons segmentés : seul celui de valeur v est allumé (une seule logique, 0.11.10)
+const segOn = (id, v) => $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
 function showSegs() {
-  [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']].forEach(([id, k]) =>
-    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === pref[k])));
+  DISP_SEGS.forEach(([id, k]) => segOn(id, pref[k]));
   $('toneRow').hidden = pref.map === 'topo';
 }
 
 // ---------- Unités et formats ----------
 // Formats de date communs (0.10.1) : français, anglais UK, ou anglais US si le téléphone est en en-US
+const pad2 = (n) => String(n).padStart(2, '0');
+// distance (km) entre [lat, lon] : projection locale, même calcul que le relais (Geo.java, 0.11.10)
+const KM_LAT = 110.54, KM_LON = 111.32;
+const kmLon = (lat) => KM_LON * Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+const geoKm = (a, b) => Math.hypot((b[1] - a[1]) * kmLon(a[0]), (b[0] - a[0]) * KM_LAT);
 const Dates = {
   loc: () => (EN ? (/^en-US/i.test(navigator.language || '') ? 'en-US' : 'en-GB') : 'fr-FR'),
   day: (t) => new Date(t).toLocaleDateString(Dates.loc(), { day: '2-digit', month: '2-digit', year: 'numeric' }),
@@ -692,9 +700,10 @@ const Dates = {
   // format technique en heure locale (exports CSV, noms de fichiers) : 2026-12-15 20:11 (0.10.4)
   tech: (t) => {
     const d = new Date(t);
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${Dates.hhmm(t)}`;
   },
+  // heure « 08:05 » sur 24 h (0.11.10 : une seule logique)
+  hhmm: (t) => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); },
   stamp: (t) => Dates.tech(t).replace(/[: ]/g, '-'),
   // date « jj/mm/aaaa » reçue du relais (fichier radars) remise au format courant
   fromFr: (v) => {
@@ -857,6 +866,18 @@ function demoPerf(path) {
   }
   return { ok: true };
 }
+// requête abandonnée après ms (Wi-Fi perdu sans coupure propre) : une seule logique (0.11.10)
+async function fetchWithin(url, opt, ms) {
+  const ac = ms && window.AbortController ? new AbortController() : null;
+  const to = ac ? setTimeout(() => ac.abort(), ms) : null;
+  try {
+    return await fetch(url, ac ? Object.assign({}, opt, { signal: ac.signal }) : opt);
+  } finally {
+    if (to) {
+      clearTimeout(to);
+    }
+  }
+}
 async function api(path, form, timeoutMs) {
   if (DEMO) return demoApi(path, form);
   if (wsLive()) {
@@ -867,11 +888,7 @@ async function api(path, form, timeoutMs) {
   }
   const opt = { headers: authHeaders() };
   if (form) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
-  // délai maximum : Wi-Fi perdu sans coupure propre → la requête est abandonnée au lieu de rester bloquée
-  let to = null;
-  if (timeoutMs && window.AbortController) { const ac = new AbortController(); opt.signal = ac.signal; to = setTimeout(() => ac.abort(), timeoutMs); }
-  let r;
-  try { r = await fetch(path, opt); } finally { if (to) clearTimeout(to); }
+  const r = await fetchWithin(path, opt, timeoutMs);
   const j = r.status === 401 || r.status === 403 ? {} : await r.json().catch(() => ({}));
   return apiResult(r.status, j);
 }
@@ -946,10 +963,14 @@ function renderLim(s) {
 let S = null, accOpen = false, accIdx = null;
 const standalone = () => LOCAL || (S && S.appMode === 'local');
 // carte de charge d'après un état ancien : « Charge (état du …) », sans heure de fin estimée
-function chgStale(s) {
+// charge en cours : « départ → cible % » (une seule logique, 0.11.10)
+function chgRange(s) {
   const from = s.ccFrom >= 0 ? s.ccFrom : s.soc;
+  return (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
+}
+function chgStale(s) {
   $('chgT').textContent = tr('Charge (dernier état connu)', 'Charge (last known state)');
-  $('chgV').textContent = (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
+  $('chgV').textContent = chgRange(s);
   $('chgSub').textContent = tr('état du ', 'state from ') + Dates.dayTime(new Date(s._kt));
 }
 function render(s) {
@@ -967,7 +988,7 @@ function render(s) {
   const nb = s.navActive && !offline;
   $('navBan').hidden = !nb;
   if (nb) {
-    const eta = s.navEtaMin > 0 ? new Date(Date.now() + s.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const eta = s.navEtaMin > 0 ? hhmm(s.navEtaMin) : '';
     $('navBan').innerHTML = `<span>${tr('Guidage en cours vers ', 'Guidance to ')}${esc(s.navDestLabel || tr('la destination', 'the destination'))}</span>`
       + `<span class="sub">${[s.navDestM > 0 ? dist(s.navDestM) : '', eta ? tr('arrivée ', 'arrival ') + eta : ''].filter(Boolean).join(' · ')}</span>`;
   }
@@ -998,13 +1019,13 @@ function render(s) {
   if (document.activeElement !== $('capOn')) $('capOn').checked = !!s.capOn;
   $('capN').textContent = s.capLines > 0 ? tr(`(${s.capLines} lignes)`, `(${s.capLines} lines)`) : '';
   // 2e carte : charge en cours (moto branchée) ou dernière charge
-  const plugd = !!(s.lastStatus && s.plugged), hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
+  const plugd = !!(s.lastStatus && s.plugged);
   if (plugd && s._kt) {   // valeurs anciennes (hors ligne ou moto pas encore relue) : pas d'heure de fin (0.11.0)
     chgStale(s);
   } else if (plugd) {
-    const from = s.ccFrom >= 0 ? s.ccFrom : s.soc, end = s.charging && s.remainMin > 0 ? new Date(Date.now() + s.remainMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const end = s.charging && s.remainMin > 0 ? hhmm(s.remainMin) : '';
     $('chgT').textContent = s.charging || !(s.target > 0 && s.soc >= s.target - 1) ? tr('Charge en cours', 'Charging') : tr('Charge', 'Charge');
-    $('chgV').textContent = (from >= 0 ? from : '–') + ' → ' + (s.target > 0 ? s.target : '–') + ' %';
+    $('chgV').textContent = chgRange(s);
     $('chgSub').textContent = (s.ccGap ? tr('(incomplète) ', '(incomplete) ') : '') + (s.charging ? (end ? tr('fin estimée ', 'estimated end ') + end : '') : (s.target > 0 && s.soc >= s.target - 1 ? tr('terminée', 'done') : tr('en pause', 'paused')));
   } else if (s.lcAt > 0) {
     $('chgT').textContent = tr('Dernière charge', 'Last charge');
@@ -1052,7 +1073,7 @@ function render(s) {
   if (s.measure) $('navMeas').textContent = tr(`Mesure (dernière minute) : ${s.mFramesMin} trames · ${s.mBytesMin} octets · ${s.mCreditsMin} crédits rendus · ${s.mRepliesMin} réponses · total ${s.mFramesTotal} trames · maintien ${s.keepaliveSec} s`,
     `Measurement (last minute): ${s.mFramesMin} frames · ${s.mBytesMin} bytes · ${s.mCreditsMin} credits returned · ${s.mRepliesMin} replies · total ${s.mFramesTotal} frames · keep-alive ${s.keepaliveSec} s`);
   if (document.activeElement !== $('navMeasure')) $('navMeasure').checked = !!s.measure;
-  $('segKeep').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (s.keepaliveSec || 8)));
+  segOn('segKeep', s.keepaliveSec || 8);
 }
 
 // Charge (0.11.7) : un éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine ; la barre se dilate à sa pointe
@@ -1180,15 +1201,17 @@ function showLink() {             // liaison téléphone client ↔ relais : ré
 }
 // ---------- Mode hors ligne : relais hors de portée → dernier état connu, actions grisées ----------
 // copies datées des autres écrans (0.10.6) : { at, v }
-function copyGet(key) {
+// lecture JSON d'une valeur gardée sur ce téléphone, def si absente ou illisible (une seule, 0.11.10)
+function stored(key, def = null) {
   try {
-    return JSON.parse(store.get(key, '') || 'null');
+    const v = JSON.parse(store.get(key, '') || 'null');
+    return v == null ? def : v;
   } catch (e) {
-    return null;
+    return def;
   }
 }
 function copySet(key, v) {
-  if (!DEMO && !LOCAL) {
+  if (!LOCAL) {   // démo : store.set n'écrit rien
     store.set(key, JSON.stringify({ at: Date.now(), v }));
   }
 }
@@ -1197,7 +1220,7 @@ const copyNote = (at) => tr('Relais hors de portée : copie du ', 'Relay out of 
 // liaison avec le relais : même règle partout (une coupure de moins de 15 s ne change rien)
 const linkOk = () => !!lastOk && Date.now() - lastOk < OFFLINE_MS;
 let offline = false;
-function lastKnown() { try { return JSON.parse(store.get('lastState', '') || 'null'); } catch (e) { return null; } }
+const lastKnown = () => stored('lastState');
 function setOffline(on) {
   if (DEMO || LOCAL) return;
   offline = on;
@@ -1495,18 +1518,21 @@ function mapPx(v, q) {
   const p = project(q[0], q[1], v.z);
   return [Math.round(p[0] - v.x), Math.round(p[1] - v.y)];
 }
-function mapLine(v, w, pts) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  const line = document.createElementNS(ns, 'polyline');
+// tracé sur la carte : un trait par morceau [{ pts, col }] (une seule logique, 0.11.10)
+function mapSvg(v, w, runs) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('width', w);
   svg.setAttribute('height', MAP_H);
   svg.style.cssText = 'position:absolute; left:0; top:0';
-  line.setAttribute('points', pts.map((q) => mapPx(v, q).join(',')).join(' '));
-  line.style.cssText = 'fill:none; stroke:var(--mode); stroke-width:4; stroke-linejoin:round; stroke-linecap:round';
-  svg.appendChild(line);
+  runs.forEach((run) => {
+    const line = document.createElementNS(ns, 'polyline');
+    line.setAttribute('points', run.pts.map((q) => mapPx(v, q).join(',')).join(' '));
+    line.style.cssText = `fill:none; stroke:${run.col}; stroke-width:4; stroke-linejoin:round; stroke-linecap:round`;
+    svg.appendChild(line);
+  });
   return svg;
 }
+const mapLine = (v, w, pts) => mapSvg(v, w, [{ pts, col: 'var(--mode)' }]);
 function mapDot(v, q, size, color) {
   const d = document.createElement('div');
   const p = mapPx(v, q);
@@ -1680,7 +1706,7 @@ function along(pts, f) {
   let total = 0;
   const d = pts.map((p, i) => {
     const q = i > 0 ? pts.at(i - 1) : p;
-    total += Math.hypot(p[0] - q[0], (p[1] - q[1]) * Math.cos((p[0] * Math.PI) / 180));
+    total += geoKm(q, p);
     return total;
   });
   const i = d.findIndex((x) => x >= f * total);
@@ -1706,9 +1732,7 @@ function rainSlot(loc, t) {
 }
 function clock(t) {
   const d = new Date(t * 1000);
-  const h = d.getHours();
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return EN ? `${String(h).padStart(2, '0')}:${mm}` : `${h} h ${mm}`;
+  return EN ? Dates.hhmm(d) : `${d.getHours()} h ${pad2(d.getMinutes())}`;
 }
 function rainWhere(f) {
   if (f <= 0.25) {
@@ -1757,20 +1781,12 @@ async function rainFetch(pp, now) {
   if (DEMO) {
     return demoRain(pp, now);
   }
-  const ac = window.AbortController ? new AbortController() : null;
-  const to = ac ? setTimeout(() => ac.abort(), 8000) : null;
-  try {
-    const r = await fetch(rainUrl(pp), ac ? { signal: ac.signal } : {});
-    if (!r.ok) {
-      throw new Error('HTTP ' + r.status);
-    }
-    const j = await r.json();
-    return Array.isArray(j) ? j : [j];
-  } finally {
-    if (to) {
-      clearTimeout(to);
-    }
+  const r = await fetchWithin(rainUrl(pp), {}, 8000);
+  if (!r.ok) {
+    throw new Error('HTTP ' + r.status);
   }
+  const j = await r.json();
+  return Array.isArray(j) ? j : [j];
 }
 // pluie sur le trajet (0.9.35) : en bandeau, avertissement s'il pleut ou s'il risque de pleuvoir
 async function rainShow(rt, c, seq) {
@@ -1801,18 +1817,28 @@ function tripsShow(s) {
     : tr('Enregistrement des trajets désactivé (Réglages → Moto).', 'Trip recording turned off (Settings → Bike).');
   $('bTripRec').hidden = !!s.tripActive;
 }
-[['tripsOn', 'tripsOn'], ['traceOn', 'traceOn']].forEach(([id, k]) => {
+// case à cocher → réglage du relais, remise en place s'il ne répond pas (une seule logique, 0.11.10)
+async function setting(form) {
+  try {
+    await api('/api/setting', form);
+    return true;
+  } catch (e) {
+    failNote(e);
+    return false;
+  }
+}
+function settingToggle(id, key, after) {
   $(id).onchange = async () => {
     const on = $(id).checked;
-    try {
-      await api('/api/setting', { [k]: on ? '1' : '0' });
-    } catch (e) {
+    if (!(await setting({ [key || id]: on ? '1' : '0' }))) {
       $(id).checked = !on;
-      failNote(e);
     }
-    poll();
+    if (after) {
+      after();
+    }
   };
-});
+}
+['tripsOn', 'traceOn'].forEach(id => settingToggle(id, id, poll));
 $('bTripRec').onclick = async () => {
   try {
     await api('/api/journal/trip/record', {});
@@ -1822,15 +1848,7 @@ $('bTripRec').onclick = async () => {
   }
   poll();
 };
-$('routeRain').onchange = async () => {
-  const on = $('routeRain').checked;
-  try {
-    await api('/api/setting', { routeRain: on ? '1' : '0' });
-  } catch (e) {
-    $('routeRain').checked = !on;
-    failNote(e);
-  }
-};
+settingToggle('routeRain');
 // ---------- Interrupteurs et bulles « i » (0.9.34) ----------
 document.querySelectorAll('label input[type=checkbox]').forEach((c) => {
   c.classList.add('tg');
@@ -1895,6 +1913,7 @@ function disarm(b) {
   b.classList.remove('arm');
 }
 // action ou réglage refusé : bandeau d'erreur (sauf code demandé, la page du code s'affiche)
+const failMsg = (e) => notify(tr('Échec : ', 'Failed: ') + e.message, 'err');
 function failNote(e) {
   if (e && e.message !== 'code') {
     notify(tr('Non enregistré : ', 'Not saved: ') + (e.http ? e.message : tr('relais injoignable', 'relay unreachable')), 'err');
@@ -1953,7 +1972,7 @@ function zoneGot(z) {
 }
 // hors ligne : dernière liste gardée, sans les traitements en cours (0.10.6)
 function zoneCopy() {
-  const c = copyGet('lastZones');
+  const c = stored('lastZones');
   if (!c) {
     $('zoneList').className = 'sub';
     $('zoneList').textContent = tr('Relais hors de portée : aucune copie des zones sur ce téléphone.', 'Relay out of reach: no copy of the zones on this phone.');
@@ -2143,33 +2162,39 @@ $('gfFile').onchange = () => {
   $('bZoneAdd').hidden = true;
   gfSend(f);
 };
-// envoi au relais par le partage de connexion (trafic local), avec progression
-function gfSend(f) {
+// envoi d'un fichier au relais par le partage de connexion (trafic local), avec progression :
+// progress(octets envoyés), done(reçu, erreur du relais ou '', annulé) (une seule logique, 0.11.10)
+function upload(path, f, progress, done) {
   const x = new XMLHttpRequest();
-  gfXhr = x;
-  gfJobShow(f.name, tr('Envoi au relais : ', 'Sending to the relay: ') + gfMb(0) + ' / ' + gfMb(f.size), 0);
-  x.upload.onprogress = (ev) => gfJobShow(f.name, tr('Envoi au relais : ', 'Sending to the relay: ') + gfMb(ev.loaded) + ' / ' + gfMb(f.size), ev.loaded / f.size);
-  x.onload = () => gfSent(x);
-  x.onerror = () => gfSent(null);
-  x.onabort = () => gfSent(null, true);
-  x.open('POST', '/api/zones/gf/upload');
-  const h = authHeaders();
-  Object.entries(h).forEach(([k, v]) => x.setRequestHeader(k, v));
+  x.upload.onprogress = (ev) => progress(ev.loaded);
+  x.onload = () => done(x.status === 200, uploadError(x), false);
+  x.onerror = () => done(false, '', false);
+  x.onabort = () => done(false, '', true);
+  x.open('POST', path);
+  Object.entries(authHeaders()).forEach(([k, v]) => x.setRequestHeader(k, v));
   x.setRequestHeader('Content-Type', 'application/octet-stream');
   x.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
   x.send(f);
+  return x;
 }
-function gfSent(x, aborted) {
+function uploadError(x) {
+  try {
+    return JSON.parse(x.responseText).error || '';
+  } catch (e) {
+    return ''; // pas de réponse lisible : message générique
+  }
+}
+function gfSend(f) {
+  const show = (n) => gfJobShow(f.name, tr('Envoi au relais : ', 'Sending to the relay: ') + gfMb(n) + ' / ' + gfMb(f.size), n / f.size);
+  show(0);
+  gfXhr = upload('/api/zones/gf/upload', f, show, gfSent);
+}
+function gfSent(ok, err, aborted) {
   gfXhr = null;
-  if (x && x.status === 200) {
+  if (ok) {
     notify(tr('Fichier reçu : traitement sur le relais.', 'File received: processing on the relay.'), 'info');
   } else {
-    let why = aborted ? tr('annulé', 'cancelled') : tr('envoi interrompu', 'sending interrupted');
-    try {
-      why = JSON.parse(x.responseText).error || why;
-    } catch (e) {
-      // pas de réponse lisible : message générique
-    }
+    const why = err || (aborted ? tr('annulé', 'cancelled') : tr('envoi interrompu', 'sending interrupted'));
     notify(tr('Envoi du fichier : ', 'File sending: ') + why, aborted ? 'info' : 'err');
     $('gfJob').hidden = true;
   }
@@ -2239,7 +2264,7 @@ function choose(c) {
   drawMap([[+c.lat, +c.lon]], null);
   routeShow(c, false);
 }
-function hhmm(min) { const d = new Date(Date.now() + min * 60000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+const hhmm = (min) => Dates.hhmm(Date.now() + min * 60000);
 // Suivi de l'envoi : Envoyé → Reçu par le relais → Google Maps ouvert → Guidage détecté
 let mapsRetried = false;                        // le relais a renvoyé l'ordre à Maps (aucune notification après 8 s)
 const STEP_NAMES = () => [tr('Envoyé', 'Sent'), tr('Reçu par le relais', 'Received by the relay'),
@@ -2348,7 +2373,7 @@ $('addr').addEventListener('input', () => {
 // ---------- Historique des destinations (stocké sur le relais) ----------
 function histDate(t) {
   const d = new Date(t), today = new Date();
-  if (d.toDateString() === today.toDateString()) return tr('aujourd’hui', 'today') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (d.toDateString() === today.toDateString()) return tr('aujourd’hui', 'today') + ' ' + Dates.hhmm(d);
   return Dates.day(d);
 }
 // Destinations récentes : copie gardée par l'iPhone affichée tout de suite (relais hors de portée compris),
@@ -2368,11 +2393,7 @@ function histShow(list) {
 }
 async function loadHist() {
   if (!DEMO) {
-    try {
-      histShow(JSON.parse(store.get('lastHist', '[]')));
-    } catch (x) {
-      // copie illisible : rien à afficher en attendant le relais
-    }
+    histShow(stored('lastHist', []));
   }
   try {
     if (offline) {
@@ -2394,8 +2415,11 @@ function confirmShow(on) { $('confirm').hidden = !on; $('goRow').hidden = !on; h
 $('bCancel').onclick = () => { chosen = null; confirmShow(false); };
 // ---------- Envoi en attente : relais hors de portée → la destination attend sur l'iPhone 15 min au plus ----------
 const PEND_MS = 15 * 60000;
-function pending() { try { const p = JSON.parse(store.get('pendNav', 'null')); return p && Date.now() - p.t < PEND_MS ? p : null; } catch (e) { return null; } }
-function pendAbandoned() { try { const p = JSON.parse(store.get('pendNav', 'null')); return p && Date.now() - p.t >= PEND_MS ? p : null; } catch (e) { return null; } }
+// destination en attente : encore valable (pending) ou abandonnée (pendAbandoned)
+const pendAged = (old) => { const p = stored('pendNav'); return p && p.t && (Date.now() - p.t >= PEND_MS) === old ? p : null; };
+const pending = () => pendAged(false);
+const pendLeft = (p) => Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000)); // minutes restantes
+const pendAbandoned = () => pendAged(true);
 let pendSending = false;
 function showPend() {
   const p = pending(), gone = pendAbandoned();
@@ -2404,7 +2428,7 @@ function showPend() {
     if (!$('check').hidden) setSteps(['ok', 'ko', '', ''], tr('Envoi abandonné : relais non joint en 15 min', 'Send dropped: relay not reached within 15 min')); }
   const b = $('pendBan');
   if (p) {
-    const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
+    const left = pendLeft(p);
     b.innerHTML = `<span>${tr('Envoi en attente vers ', 'Pending send to ')}${esc(p.label)}</span><span class="sub">${tr('relais hors de portée · encore ', 'relay out of reach · ')}${left} min${EN ? ' left' : ''}</span>`;
     b.hidden = false;
   } else b.hidden = true;
@@ -2437,19 +2461,15 @@ async function geocodeOsm(q, wide) {
   const km = pos ? 100 : 0;
   let url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&accept-language=' + (EN ? 'en' : 'fr') + '&q=' + encodeURIComponent(q);
   if (pos) {
-    const dLat = km / 110.574;
-    const dLon = km / (111.32 * Math.max(0.01, Math.cos((pos[0] * Math.PI) / 180)));
+    const dLat = km / KM_LAT;
+    const dLon = km / kmLon(pos[0]);
     url += '&viewbox=' + [pos[1] - dLon, pos[0] + dLat, pos[1] + dLon, pos[0] - dLat].map((v) => v.toFixed(5)).join(',') + '&bounded=1';
   }
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 8000);
   let r;
   try {
-    r = await fetch(url, { signal: ctl.signal });
+    r = await fetchWithin(url, {}, 8000);
   } catch (e) {
     throw new Error(tr('OpenStreetMap ne répond pas (8 s)', 'OpenStreetMap not answering (8 s)'), { cause: e });
-  } finally {
-    clearTimeout(t);
   }
   if (!r.ok) {
     throw new Error(tr('Recherche OpenStreetMap indisponible', 'OpenStreetMap search unavailable'));
@@ -2460,9 +2480,8 @@ async function geocodeOsm(q, wide) {
 function placesNear(raw, pos, km) {
   let items = raw.map((x) => ({ label: x.display_name, lat: (+x.lat).toFixed(6), lon: (+x.lon).toFixed(6), km: -1 }));
   if (pos) {
-    const k = Math.cos((pos[0] * Math.PI) / 180) * 111.32;
     items.forEach((c) => {
-      c.km = Math.round(Math.hypot((c.lon - pos[1]) * k, (c.lat - pos[0]) * 110.54));
+      c.km = Math.round(geoKm(pos, [+c.lat, +c.lon]));
     });
     items = items.filter((c) => c.km <= km).sort((a, b) => a.km - b.km);
   }
@@ -2489,29 +2508,13 @@ async function startNav(dest, fromPending) {
     setSteps(e.stage === 'maps' ? ['ok', 'ok', 'ko', ''] : ['ok', 'ko', '', ''], e.message);
   }
 }
-$('avT').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidTolls: $('avT').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
-$('avH').onchange = async () => { routeSoon(); try { await api('/api/setting', { avoidHighways: $('avH').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
+settingToggle('avT', 'avoidTolls', routeSoon);
+settingToggle('avH', 'avoidHighways', routeSoon);
 // journal détaillé de la limite (0.9.27) : case remise en place si le relais ne répond pas
-$('limVerb').onchange = async () => {
-  const on = $('limVerb').checked;
-  try {
-    await api('/api/setting', { limVerbose: on ? '1' : '0' });
-  } catch (e) {
-    $('limVerb').checked = !on;
-    failNote(e);
-  }
-};
-$('limDash').onchange = async () => { try { await api('/api/setting', { limitOnDash: $('limDash').checked ? '1' : '0' }); } catch (e) { failNote(e); } };
+settingToggle('limVerb', 'limVerbose');
+settingToggle('limDash', 'limitOnDash');
 // vitesse GPS sur le tableau de bord (0.9.31) : remise en place si le relais ne répond pas
-$('speedDash').onchange = async () => {
-  const on = $('speedDash').checked;
-  try {
-    await api('/api/setting', { speedOnDash: on ? '1' : '0' });
-  } catch (e) {
-    $('speedDash').checked = !on;
-    failNote(e);
-  }
-};
+settingToggle('speedDash', 'speedOnDash');
 // Arrêt : le relais coupe l'affichage moto, appuie sur « Quitter la navigation » de Maps et vérifie
 $('bNavStop').onclick = async () => {
   if (!secondTap($('bNavStop'), tr('Confirmer l’arrêt ?', 'Confirm stop?'))) return;
@@ -2544,7 +2547,7 @@ $('navTxt').textContent = tr('Guidage', 'Guidance');
 // réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
 $('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
 // réglages d'affichage : gardés sur ce téléphone seulement, donc actifs hors ligne (classe nv, 0.11.1)
-[['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']].forEach(([id, k]) =>
+DISP_SEGS.forEach(([id, k]) =>
   $(id).querySelectorAll('button').forEach(b => {
     b.classList.add('nv');
     b.onclick = () => setPref(k, b.dataset.v);
@@ -2552,8 +2555,10 @@ $('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
 showSegs();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
-$('bState').onclick = async () => { try { await api(S && S.released ? '/api/resume' : '/api/refresh', {}); } catch (e) { failNote(e); } poll(); };
-$('bAdmin').onclick = () => { $('home').hidden = true; $('admin').hidden = false; openAcc(null); scrollTo(0, 0); loadTar(); showLockCode(); loadBk(); rcLoad(); };
+// action simple sur le relais, puis état relu (une seule logique, 0.11.10)
+async function apiPoll(path, form) { try { await api(path, form || {}); } catch (e) { failNote(e); } poll(); }
+$('bState').onclick = () => apiPoll(S && S.released ? '/api/resume' : '/api/refresh');
+$('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); loadBk(); rcLoad(); };
 // code de secours (0.11.9) : choisi une seule fois, gardé sur le relais (empreinte) ; ouvre l'appli verrouillée du relais
 let rcInfo = null, rcFresh = '';   // rcFresh : code tout juste choisi, en mémoire le temps de l'enregistrer
 function rcRefusal(c) {
@@ -2643,7 +2648,7 @@ $('bRcOk').onclick = async () => {
 };
 // enregistrement : code de secours (juste après le choix seulement) et mot de passe de sauvegarde, par le menu Partager
 $('bRcSave').onclick = async () => {
-  const bk = copyGet('lastBk'), pw = DEMO ? demoBk.pw : bk && bk.v && bk.v.pw;
+  const bk = stored('lastBk'), pw = DEMO ? demoBk.pw : bk && bk.v && bk.v.pw;
   const lines = [tr('Zero Gen3 Relay : codes à garder', 'Zero Gen3 Relay: codes to keep'), ''];
   if (rcFresh) {
     lines.push(tr('Code de secours (appli du relais) : ', 'Recovery code (relay app): ') + rcFresh);
@@ -2664,22 +2669,19 @@ async function showLockCode() {
   } catch (e) { el.textContent = '–'; }
 }
 $('navBan').onclick = () => $('bNavScr').click();
-$('bNavScr').onclick = () => { $('home').hidden = true; $('navScr').hidden = false; scrollTo(0, 0); loadHist();
+$('bNavScr').onclick = () => { showScreen('navScr'); loadHist();
   const p = pending(); if (p && $('check').hidden) { $('check').hidden = false; holdPending(p); } };
-$('bNavBack').onclick = () => { $('navScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
-$('bBack').onclick = () => { $('admin').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
-$('bRelease').onclick = async () => { try { await api('/api/release', {}); } catch (e) { failNote(e); } poll(); };
-$('bResume').onclick = async () => { try { await api('/api/resume', {}); } catch (e) { failNote(e); } poll(); };
+$('bNavBack').onclick = () => showScreen('home');
+$('bBack').onclick = () => showScreen('home');
+$('bRelease').onclick = () => apiPoll('/api/release');
+$('bResume').onclick = () => apiPoll('/api/resume');
 if (INAPP) { $('bLogExp').textContent = tr('Partager : ⚙ → Journal', 'Share: ⚙ → Log'); delete $('bLogExp').dataset.en; }
 $('bLogExp').onclick = async () => {
   if (INAPP) return;
   try {
     const txt = logTxt(await logGet());
     const name = 'journal-relais-' + Dates.stamp(Date.now()) + '.txt';
-    try { const f = new File([txt], name, { type: 'text/plain' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Journal du relais', 'Relay log') }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-    if (navigator.share) { try { await navigator.share({ title: tr('Journal du relais', 'Relay log'), text: txt }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; a.click();
+    await shareFile(txt, name, 'text/plain', tr('Journal du relais', 'Relay log'), true);
   } catch (e) { $('log').textContent = e.message; }
 };
 // Journal du relais (0.10.6) : copie gardée sur le téléphone à la connexion, toutes les 5 min et à chaque affichage
@@ -2695,7 +2697,7 @@ async function logFetch() {
   return lines;
 }
 async function logSync() {
-  const c = copyGet('lastLog');
+  const c = stored('lastLog');
   if (DEMO || LOCAL || logBusy || (c && Date.now() - c.at < LOG_EVERY_MS)) {
     return;
   }
@@ -2728,7 +2730,7 @@ async function logGet() {
       }
     }
   }
-  const c = copyGet('lastLog');
+  const c = stored('lastLog');
   return c ? { lines: c.v, at: c.at } : { err: tr('Relais hors de portée : aucune copie du journal sur ce téléphone.', 'Relay out of reach: no copy of the log on this phone.') };
 }
 // ---------- Journaux des trajets et des charges ----------
@@ -2736,26 +2738,35 @@ let jrnTab = 'trips', JRN = null;
 async function shareCsv(txt, name, title) {
   await shareFile(txt, name, 'text/csv', title);
 }
-// fichier texte : menu Partager d'iOS, sinon téléchargement
-async function shareFile(txt, name, type, title) {
+// fichier (texte ou Blob) : menu Partager du téléphone, sinon texte partagé (asText), sinon
+// téléchargement. Résultat : 'shared', 'saved' ou 'abort' (une seule logique, 0.11.10)
+async function shareTry(data) {
   try {
-    const f = new File([txt], name, { type });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      await navigator.share({ files: [f], title });
-      return;
-    }
+    await navigator.share(data);
+    return 'shared';
   } catch (e) {
-    if (e.name === 'AbortError') {
-      return;
-    }
+    return e.name === 'AbortError' ? 'abort' : '';
+  }
+}
+async function shareFile(data, name, type, title, asText) {
+  const f = new File([data], name, { type });
+  let r = navigator.canShare && navigator.canShare({ files: [f] }) ? await shareTry({ files: [f], title }) : '';
+  if (!r && asText && navigator.share) {
+    r = await shareTry({ title, text: data });
+  }
+  if (r) {
+    return r;
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([txt], { type }));
+  a.href = URL.createObjectURL(f);
   a.download = name;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  return 'saved';
 }
 const dtf = t => Dates.dayTime(t);
-const hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min';
+const hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + pad2(m % 60) : m + ' min';
 const kmTxt = km => MPH ? nf(km / 1.609344, 1) + ' mi' : nf(km, 1) + ' km';
 // Journaux : copie gardée sur l'iPhone, consultable hors ligne ; recopiée dès que leur version change sur le relais (y compris à la reconnexion)
 function saveJrn(j, ver) { JRN = j; store.set('lastJrn', JSON.stringify(j)); store.set('jrnAt', String(Date.now())); if (ver != null) store.set('jrnVer', String(ver)); }
@@ -2766,13 +2777,7 @@ async function syncJrn(ver) {
   try { saveJrn(await api('/api/journal', null, 5000), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
 }
 // copie gardée sur le téléphone, affichée avant la réponse du relais (0.10.6)
-function jrnStored() {
-  try {
-    return JSON.parse(store.get('lastJrn', 'null'));
-  } catch (x) {
-    return null;
-  }
-}
+const jrnStored = () => stored('lastJrn');
 async function loadJrn() {
   if (!JRN) {
     JRN = jrnStored();
@@ -2947,16 +2952,11 @@ async function tripMapLoad(box, start) {
 }
 // texte brut d'une route du relais, 5 s au plus
 async function apiText(path) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
-  try {
-    const r = await fetch(path, { headers: authHeaders(), signal: ctl.signal });
-    if (!r.ok) {
-      throw new Error('HTTP ' + r.status);
-    }
-    return await r.text();
-  } finally {
-    clearTimeout(t);
+  const r = await fetchWithin(path, { headers: authHeaders() }, 5000);
+  if (!r.ok) {
+    throw new Error('HTTP ' + r.status);
   }
+  return r.text();
 }
 function tripMapNote(box, txt) {
   box.textContent = '';
@@ -2972,11 +2972,6 @@ function gpxPoints(txt) {
     out.push([+m[1], +m[2], Date.parse(m[3])]);
   }
   return out;
-}
-function geoKm(a, b) {
-  const r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 // vitesse de chaque point (moyenne sur ±3 points), puis 800 points au plus pour le dessin
 function traceSpeeds(pts) {
@@ -3009,19 +3004,7 @@ function tripMapDraw(box, pts) {
   box.appendChild(mapCredit());
 }
 // tracé en morceaux de même couleur (vitesse)
-function speedLine(v, w, pts) {
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', w);
-  svg.setAttribute('height', MAP_H);
-  svg.style.cssText = 'position:absolute; left:0; top:0';
-  traceRuns(pts).forEach((run) => {
-    const line = document.createElementNS(ns, 'polyline');
-    line.setAttribute('points', run.pts.map((q) => mapPx(v, q).join(',')).join(' '));
-    line.style.cssText = `fill:none; stroke:${run.col}; stroke-width:4; stroke-linejoin:round; stroke-linecap:round`;
-    svg.appendChild(line);
-  });
-  return svg;
-}
+const speedLine = (v, w, pts) => mapSvg(v, w, traceRuns(pts));
 function traceRuns(pts) {
   const runs = [];
   pts.forEach((q) => {
@@ -3095,7 +3078,7 @@ async function tripDelete(b) {
   }
   try {
     JRN = await api('/api/journal/trip/delete', { start: b.dataset.start });
-    store.set('lastJrn', JSON.stringify(JRN));
+    saveJrn(JRN);
     showJrn();
     notify(tr('Trajet supprimé.', 'Trip deleted.'), 'ok');
   } catch (e) {
@@ -3165,7 +3148,7 @@ function showJrn() {
     return;
   }
   if (jrnTab === 'perfs') {
-    document.querySelectorAll('#segJrn button').forEach((b) => b.classList.toggle('on', b.dataset.v === jrnTab));
+    segOn('segJrn', jrnTab);
     perfJrnShow((JRN && JRN.perfs) || [], $('jrnSum'), $('jrnList'));
   } else {
     showJrnTc();
@@ -3173,7 +3156,7 @@ function showJrn() {
 }
 // trajets et charges
 function showJrnTc() {
-  document.querySelectorAll('#segJrn button').forEach(b => b.classList.toggle('on', b.dataset.v === jrnTab));
+  segOn('segJrn', jrnTab);
   const J = JRN || { trips: [], charges: [] }, L = $('jrnList'), S2 = $('jrnSum');
   const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
   if (jrnTab === 'trips') {
@@ -3207,10 +3190,10 @@ function showJrnTc() {
     L.innerHTML = c.length ? c.slice().reverse().map(chgCard).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
-$('bJrn').onclick = () => { jrnFromHome = false; $('bJrnBack').textContent = tr('← Admin', '← Admin'); $('admin').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); };
+$('bJrn').onclick = () => { jrnFromHome = false; $('bJrnBack').textContent = tr('← Admin', '← Admin'); showScreen('jrnScr'); showJrn(); loadJrn(); };
 let jrnFromHome = false;
-$('bJrnBack').onclick = () => { $('jrnScr').hidden = true; $(jrnFromHome ? 'home' : 'admin').hidden = false; scrollTo(0, 0); };
-function openJrn(tab) { jrnTab = tab; jrnFromHome = true; $('bJrnBack').textContent = tr('← Accueil', '← Home'); $('home').hidden = true; $('jrnScr').hidden = false; scrollTo(0, 0); showJrn(); loadJrn(); }
+$('bJrnBack').onclick = () => showScreen(jrnFromHome ? 'home' : 'admin');
+function openJrn(tab) { jrnTab = tab; jrnFromHome = true; $('bJrnBack').textContent = tr('← Accueil', '← Home'); showScreen('jrnScr'); showJrn(); loadJrn(); }
 $('cOdo').onclick = () => openJrn('trips');
 $('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
@@ -3250,7 +3233,7 @@ $('bJrnClr').onclick = async () => {
     notify(clrAsk(), 'warn');
     return;
   }
-  try { JRN = await api('/api/journal/clear', { which: jrnTab }); store.set('lastJrn', JSON.stringify(JRN)); showJrn(); notify(tr('Journal effacé.', 'Log cleared.'), 'ok'); poll(); } catch (e) { failNote(e); }
+  try { saveJrn(await api('/api/journal/clear', { which: jrnTab })); showJrn(); notify(tr('Journal effacé.', 'Log cleared.'), 'ok'); poll(); } catch (e) { failNote(e); }
 };
 // ---------- Pastilles de l'accueil : un message court par pastille ----------
 // rouge = bloquant, orange = à surveiller, vert = en cours ; avec lien : ouvre la bonne partie de l'appli ; sans lien : chevron + bulle de détail
@@ -3281,7 +3264,7 @@ function bkShow(b, at) {
   $('bkSt').textContent = bkState(b) + (at ? ' · ' + copyNote(at) : '');
 }
 async function loadBk() {
-  const c = copyGet('lastBk');
+  const c = stored('lastBk');
   if (c) {
     bkShow(c.v, c.at);
   } else if (!offline) {
@@ -3316,12 +3299,14 @@ $('bkGet').onclick = async () => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       blob = await r.blob();
     }
-    const d = new Date(), z = n => String(n).padStart(2, '0');
-    const name = `zgr-sauvegarde-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.zgrb`;
-    const file = new File([blob], name, { type: 'application/octet-stream' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); notifyClear(); }
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove(); notify(tr('Fichier téléchargé.', 'File downloaded.'), 'ok'); }
-  } catch (e) { if (e.name === 'AbortError') notifyClear(); else notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
+    const d = new Date();
+    const name = `zgr-sauvegarde-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.zgrb`;
+    if ((await shareFile(blob, name, 'application/octet-stream')) === 'saved') {
+      notify(tr('Fichier téléchargé.', 'File downloaded.'), 'ok');
+    } else {
+      notifyClear();
+    }
+  } catch (e) { notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
 };
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function openZones() {
@@ -3352,10 +3337,10 @@ function updPills() {
     L.push({ id: 'gf', c: 'g', ic: 'wait', t: gf, go: openZones });
   }
   const p = typeof pending === 'function' ? pending() : null;
-  if (p) { const left = Math.max(1, Math.ceil((PEND_MS - (Date.now() - p.t)) / 60000));
+  if (p) { const left = pendLeft(p);
     L.push({ id: 'pend', c: 'o', ic: 'wait', t: tr('Envoi en attente · ', 'Pending send · ') + left + ' min', go: () => $('bNavScr').click() }); }
   if (!$('navBan').hidden && S) {
-    const eta = S.navEtaMin > 0 ? new Date(Date.now() + S.navEtaMin * 60000).toLocaleTimeString(EN ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const eta = S.navEtaMin > 0 ? hhmm(S.navEtaMin) : '';
     L.push({ id: 'nav', c: 'g', ic: 'nav', t: tr('Guidage', 'Guidance') + (eta ? tr(' · arrivée ', ' · arrival ') + eta : ''), go: () => $('bNavScr').click() });
   }
   if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
@@ -3382,25 +3367,20 @@ const eur = v => (v || 0).toLocaleString(EN ? 'en-GB' : 'fr-FR', { style: 'curre
 let tarMode = 'base';
 const demoTar = { mode: 'hphc', base: 0.2001, hp: 0.2142, hc: 0.1589, r1s: '23:00', r1e: '07:00', r2s: '', r2e: '', loss: 0, cap: 14.4 };
 function showTar(t) {
-  tarMode = t.mode; document.querySelectorAll('#segTar button').forEach(b => b.classList.toggle('on', b.dataset.v === tarMode));
-  $('tarBase').hidden = tarMode !== 'base'; $('tarHphc').hidden = tarMode !== 'hphc';
+  tarSeg(t.mode);
   const d = v => String(v).replace('.', EN ? '.' : ',');
   $('tBase').value = d(t.base); $('tHp').value = d(t.hp); $('tHc').value = d(t.hc); $('tLoss').value = d(t.loss); $('tCap').value = d(t.cap);
   $('tR1s').value = t.r1s; $('tR1e').value = t.r1e; $('tR2s').value = t.r2s; $('tR2e').value = t.r2e;
 }
 function tarOld() {
-  try {
-    const t = JSON.parse(store.get('lastTar', 'null'));
-    if (t) {
-      showTar(t);
-    }
-  } catch (x) {
-    // copie illisible : champs laissés tels quels
+  const t = stored('lastTar');
+  if (t) {
+    showTar(t); // sans copie lisible : champs laissés tels quels
   }
 }
 // prix : copie gardée sur ce téléphone, affichée tout de suite et datée si le relais ne répond pas (0.11.1)
 function tarCopy() {
-  const c = copyGet('lastTarC');
+  const c = stored('lastTarC');
   if (c) {
     showTar(c.v);
   } else {
@@ -3427,7 +3407,14 @@ async function loadTar() {
     // relais hors de portée : la copie datée reste affichée
   }
 }
-document.querySelectorAll('#segTar button').forEach(b => b.onclick = () => { tarMode = b.dataset.v; document.querySelectorAll('#segTar button').forEach(x => x.classList.toggle('on', x === b)); $('tarBase').hidden = tarMode !== 'base'; $('tarHphc').hidden = tarMode !== 'hphc'; });
+// prix unique ou HP / HC : bouton et champs affichés
+function tarSeg(mode) {
+  tarMode = mode;
+  segOn('segTar', mode);
+  $('tarBase').hidden = mode !== 'base';
+  $('tarHphc').hidden = mode !== 'hphc';
+}
+document.querySelectorAll('#segTar button').forEach(b => b.onclick = () => tarSeg(b.dataset.v));
 $('bTarSave').onclick = async () => {
   const f = { mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
   if (DEMO) { notify(tr('Démo : non enregistré.', 'Demo: not saved.'), 'info'); return; }
@@ -3435,7 +3422,7 @@ $('bTarSave').onclick = async () => {
   catch (e) { notify(e.message, 'err'); }
 };
 // ---------- Capture des octets inconnus ----------
-$('capOn').onchange = async () => { try { await api('/api/setting', { capture: $('capOn').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
+settingToggle('capOn', 'capture', poll);
 $('bCapExp').onclick = async () => {
   if (DEMO) { notify(tr('Démo : rien à exporter.', 'Demo: nothing to export.'), 'info'); return; }
   try { const r = await fetch('/api/capture', { headers: authHeaders() }); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3450,7 +3437,7 @@ $('tMan').value = 6;
 $('bCapture').onclick = async () => {
   try { const r = await api('/api/nav/capture', {}); notify(tr(`${r.lines} lignes ajoutées au journal`, `${r.lines} lines added to the log`), 'ok'); $('bLog').click(); }
   catch (e) { notify(e.message, 'err'); } };
-$('bTest').onclick = async () => { try { await api('/api/nav/test', { maneuver: $('tMan').value }); } catch (e) { failNote(e); } poll(); };
+$('bTest').onclick = () => apiPoll('/api/nav/test', { maneuver: $('tMan').value });
 
 // ---------- Zones de danger ----------
 const DZ_CHOICES = [4000, 3000, 2000, 1000, 500, 250];
@@ -3458,10 +3445,9 @@ const lenTxt = m => m >= 1000 ? (m / 1000) + ' km' : m + ' m';
 for (let i = 0; i < 4; i++) {
   const sel = $('dzLen' + i);
   sel.innerHTML = DZ_CHOICES.map(v => `<option value="${v}">${lenTxt(v)}</option>`).join('');
-  sel.onchange = async () => { try { await api('/api/setting', { ['dzLen' + i]: sel.value }); } catch (e) { failNote(e); } poll(); };
+  sel.onchange = () => apiPoll('/api/setting', { ['dzLen' + i]: sel.value });
 }
-['dzPn', 'dzHaz', 'dzCam'].forEach(k => { $(k).onchange = async () => { try { await api('/api/setting', { [k]: $(k).checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); }; });
-$('dzOn').onchange = async () => { try { await api('/api/setting', { dzOn: $('dzOn').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
+['dzOn', 'dzPn', 'dzHaz', 'dzCam'].forEach(k => settingToggle(k, k, poll));
 function renderDz(s) {
   ['dzOn', 'dzPn', 'dzHaz', 'dzCam'].forEach(k => { if (document.activeElement !== $(k)) $(k).checked = k === 'dzOn' ? s.dzOn !== false : !!s[k]; });
   (s.dzLen || [4000, 2000, 500, 250]).forEach((v, i) => { const sel = $('dzLen' + i); if (document.activeElement !== sel) sel.value = String(v); });
@@ -3478,7 +3464,7 @@ function renderDz(s) {
 }
 $('bRadUp').onclick = async () => {
   $('bRadUp').disabled = true; notify(tr('Récupération en cours…', 'Downloading…'), 'info');
-  try { const r = await api('/api/radars/update', { go: '1' }); notify(r.msg, msgTone(r.msg)); } catch (e) { notify(tr('Échec : ', 'Failed: ') + e.message, 'err'); }
+  try { const r = await api('/api/radars/update', { go: '1' }); notify(r.msg, msgTone(r.msg)); } catch (e) { failMsg(e); }
   $('bRadUp').disabled = false; poll();
 };
 $('bRadImp').onclick = () => $('radFile').click();
@@ -3493,7 +3479,7 @@ $('radFile').onchange = async () => {
       j = await r.json(); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     }
     notify(j.msg, msgTone(j.msg));
-  } catch (e) { notify(tr('Échec : ', 'Failed: ') + e.message, 'err'); }
+  } catch (e) { failMsg(e); }
   $('radFile').value = ''; poll();
 };
 
@@ -3622,30 +3608,16 @@ function updSend(f) {
     demoUpd(f);
     return;
   }
-  const x = new XMLHttpRequest();
-  updXhr = x;
-  x.upload.onprogress = (ev) => updProgress(f, ev.loaded);
-  x.onload = () => updSent(x);
-  x.onerror = () => updSent(null);
-  x.onabort = () => updSent(null, true);
-  x.open('POST', '/api/update/upload');
-  Object.entries(authHeaders()).forEach(([k, v]) => x.setRequestHeader(k, v));
-  x.setRequestHeader('Content-Type', 'application/octet-stream');
-  x.send(f);
+  updXhr = upload('/api/update/upload', f, (n) => updProgress(f, n), updSent);
 }
-function updSent(x, aborted) {
+function updSent(ok, err, aborted) {
   updXhr = null;
   updSending = false;
-  if (x && x.status === 200) {
+  if (ok) {
     updLoad();
     return;
   }
-  let why = aborted ? tr('envoi annulé', 'sending cancelled') : tr('envoi interrompu', 'sending interrupted');
-  try {
-    why = JSON.parse(x.responseText).error || why;
-  } catch (e) {
-    // pas de réponse lisible : message générique
-  }
+  const why = err || (aborted ? tr('envoi annulé', 'sending cancelled') : tr('envoi interrompu', 'sending interrupted'));
   updShow(Object.assign({}, updLast, { phase: aborted ? 'idle' : 'refused', msg: why }));
 }
 // démo : envoi simulé en 2 s, puis confirmation attendue sur le relais
@@ -3719,7 +3691,7 @@ function relayPick(r) {
   if (r) {
     return { r, at: 0 };
   }
-  const c = copyGet('lastRelay');
+  const c = stored('lastRelay');
   return c ? { r: c.v, at: c.at } : { r: null, at: 0 };
 }
 function relayShow(r0) {
@@ -3755,8 +3727,8 @@ function relayShow(r0) {
     + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
   $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
 }
-$('link').onclick = () => { $('home').hidden = true; $('relayScr').hidden = false; scrollTo(0, 0); loadRelay(); };
-$('bRelBack').onclick = () => { clearTimeout(relTimer); $('relayScr').hidden = true; $('home').hidden = false; scrollTo(0, 0); };
+$('link').onclick = () => { showScreen('relayScr'); loadRelay(); };
+$('bRelBack').onclick = () => { clearTimeout(relTimer); showScreen('home'); };
 // ---------- Mesure de performance (0.11.0) : bouton damier, page, confirmation ----------
 const FLAG_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
   + '<rect x="6" y="4" width="13" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/>'
@@ -3816,9 +3788,7 @@ $('bPerf').onclick = () => {
     notify(why, 'warn');
     return;
   }
-  $('home').hidden = true;
-  $('perfScr').hidden = false;
-  scrollTo(0, 0);
+  showScreen('perfScr');
   perfShow();
 };
 $('bPerfBack').onclick = () => goScreen('home');
@@ -3866,7 +3836,7 @@ function perfValBtn(v, cur, byRuns) {
 }
 function perfSetupShow() {
   $('perfTypes').replaceChildren(...PERF_TYPES.map(perfTypeBtn));
-  $('segPerfEnd').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === perfSel.end));
+  segOn('segPerfEnd', perfSel.end);
   const byRuns = perfSel.end === 'n', vals = byRuns ? [1, 3, 5, 10] : [5, 10, 20], cur = byRuns ? perfSel.n : perfSel.min;
   $('segPerfVal').replaceChildren(...vals.map((v) => perfValBtn(v, cur, byRuns)));
   $('perfEndTxt').textContent = byRuns ? tr(`La mesure s’arrête après le ${cur}e essai.`, `The measurement stops after run ${cur}.`)
@@ -3946,17 +3916,19 @@ $('bPerfStop').onclick = async () => {
 const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin', 'perfScr'];
 const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['jrnScr', 'jrn'], ['admin', 'admin']]);
 const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn(jrnTab)], ['admin', () => $('bAdmin').onclick()]]);
+// un seul écran visible, affiché depuis le haut (une seule logique, 0.11.10)
+function showScreen(id) {
+  SCREENS.forEach((x) => {
+    $(x).hidden = x !== id;
+  });
+  scrollTo(0, 0);
+}
 function goScreen(k) {
   clearTimeout(relTimer);
-  SCREENS.forEach((id) => {
-    $(id).hidden = true;
-  });
-  $('home').hidden = false;
+  showScreen('home');
   const go = TAB_GO.get(k);
   if (go) {
     go();
-  } else {
-    scrollTo(0, 0);
   }
 }
 function navSync() {
@@ -3973,10 +3945,10 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 });
 new MutationObserver(navSync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 navSync();
-$('segKeep').querySelectorAll('button').forEach(b => { b.onclick = async () => {
-  $('segKeep').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  try { await api('/api/setting', { navKeepalive: b.dataset.v }); } catch (e) { failNote(e); } poll(); }; });
-$('navMeasure').onchange = async () => { try { await api('/api/setting', { navMeasure: $('navMeasure').checked ? '1' : '0' }); } catch (e) { failNote(e); } poll(); };
+$('segKeep').querySelectorAll('button').forEach(b => { b.onclick = () => {
+  segOn('segKeep', b.dataset.v);
+  apiPoll('/api/setting', { navKeepalive: b.dataset.v }); }; });
+settingToggle('navMeasure', 'navMeasure', poll);
 
 
 if ('serviceWorker' in navigator && window.isSecureContext && !DEMO && !LOCAL) navigator.serviceWorker.register('/sw.js').catch(() => {});

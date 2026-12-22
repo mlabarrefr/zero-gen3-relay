@@ -79,11 +79,7 @@ public final class Access {
   public String newSecret() {
     byte[] b = new byte[24];
     rnd.nextBytes(b);
-    StringBuilder s = new StringBuilder();
-    for (byte x : b) {
-      s.append(String.format(Locale.ROOT, "%02x", x & 0xFF));
-    }
-    return s.toString();
+    return Hex.of(b);
   }
 
   /** Comparaison en temps constant. */

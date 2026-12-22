@@ -287,24 +287,29 @@ public final class BikeState {
     s.append(']');
   }
 
+  /** « "k":valeur, » : une seule écriture de la clé (0.11.10). */
+  private static void put(StringBuilder s, String k, String raw) {
+    s.append('"').append(k).append("\":").append(raw).append(',');
+  }
+
   public static void kv(StringBuilder s, String k, String v) {
-    s.append('"').append(k).append("\":").append(q(v)).append(',');
+    put(s, k, q(v));
   }
 
   public static void kv(StringBuilder s, String k, boolean v) {
-    s.append('"').append(k).append("\":").append(v).append(',');
+    put(s, k, String.valueOf(v));
   }
 
   public static void kv(StringBuilder s, String k, int v) {
-    s.append('"').append(k).append("\":").append(v).append(',');
+    put(s, k, String.valueOf(v));
   }
 
   public static void kv(StringBuilder s, String k, long v) {
-    s.append('"').append(k).append("\":").append(v).append(',');
+    put(s, k, String.valueOf(v));
   }
 
   public static void kv(StringBuilder s, String k, double v) {
-    s.append('"').append(k).append("\":").append(String.format(Locale.US, "%.6f", v)).append(',');
+    put(s, k, String.format(Locale.US, "%.6f", v));
   }
 
   public static String q(String v) {

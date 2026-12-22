@@ -109,12 +109,7 @@ final class WsCalls {
   /** Requête passée au routeur, comme en HTTP. */
   String call(int id, String target, String form) {
     Map<String, String> params = new HashMap<String, String>();
-    String path = target;
-    int qm = target.indexOf('?');
-    if (qm >= 0) {
-      path = target.substring(0, qm);
-      WebServer.parseForm(target.substring(qm + 1), params);
-    }
+    String path = WebServer.route(target, params);
     if (form != null) {
       WebServer.parseForm(form, params);
     }

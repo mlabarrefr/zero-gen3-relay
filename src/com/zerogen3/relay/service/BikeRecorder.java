@@ -184,6 +184,23 @@ public final class BikeRecorder {
     long before = st.lcAt;
     charges.update(
         st.plugged, st.charging, st.soc, now, st.chargePowerW, tariff(), TimeZone.getDefault());
+    charges.target(st.chargeTarget, st.soc, now);
+    chargeSeen(before);
+  }
+
+  /**
+   * Toutes les 5 s (Poller) : lien moto et USB du relais coupés pendant une charge, la charge est
+   * close sans attendre le débranchement (0.11.10).
+   */
+  public void chargeTick(boolean link, boolean usb) {
+    long before = st.lcAt;
+    if (charges.offline(link, usb, System.currentTimeMillis())) {
+      chargeSeen(before);
+    }
+  }
+
+  /** Après un relevé : affiche la dernière charge et la journalise si elle vient de se clore. */
+  private void chargeSeen(long before) {
     showLastCharge();
     if (st.lcAt != before) {
       chargeEnded();

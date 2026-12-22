@@ -1,13 +1,10 @@
 package com.zerogen3.relay.ui;
 
-import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -21,7 +18,7 @@ import java.util.Locale;
  * Simulateur du tableau de bord (relais seulement) : montre ce que le relais envoie, ou enverrait,
  * à la moto pendant un guidage — même sans moto connectée. Actualisé toutes les 500 ms.
  */
-public class SimActivity extends Activity {
+public class SimActivity extends RelayActivity {
   static final String[] MAN_FR = {
     "Indéfini",
     "Tout droit",
@@ -68,7 +65,6 @@ public class SimActivity extends Activity {
     "•", "↑", "↷", "↶", "↗", "↗", "↱", "↘", "↑", "↖", "↖", "↰", "↙", "↗", "↖", "↘", "↙", "↗", "↖"
   };
 
-  private final Handler h = new Handler();
   private TextView status, arrow, dist, man, lines, foot;
   private LinearLayout screen;
 
@@ -120,9 +116,7 @@ public class SimActivity extends Activity {
 
   @Override
   protected void onCreate(Bundle b) {
-    super.onCreate(b);
-    requestWindowFeature(Window.FEATURE_NO_TITLE);
-    Ui.apply(this);
+    super.onCreate(b); // relais démarré si besoin (RelayActivity)
     ScrollView sv = new ScrollView(this);
     sv.setBackgroundColor(Ui.BG);
     LinearLayout col = Ui.vbox(this);
@@ -205,27 +199,10 @@ public class SimActivity extends Activity {
     setContentView(sv);
   }
 
-  private final Runnable tick =
-      new Runnable() {
-        public void run() {
-          refresh();
-          h.postDelayed(this, 500);
-        }
-      };
-
   @Override
-  protected void onResume() {
-    super.onResume();
-    if (AppLock.guard(this)) {
-      return;
-    }
-    h.post(tick);
-  }
-
-  @Override
-  protected void onPause() {
-    super.onPause();
-    h.removeCallbacks(tick);
+  protected long tick() {
+    refresh();
+    return 500;
   }
 
   private void refresh() {

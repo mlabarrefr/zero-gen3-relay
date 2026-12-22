@@ -1,12 +1,10 @@
 package com.zerogen3.relay.ui;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,7 +17,7 @@ import com.zerogen3.relay.RelayService;
  * sans code). Les liens externes (Google Maps, carte, OpenStreetMap…) s'ouvrent dans les
  * applications du téléphone.
  */
-public class MotoActivity extends Activity {
+public class MotoActivity extends RelayActivity {
   private WebView web;
   private FrameLayout root;
   private TextView gear;
@@ -27,9 +25,6 @@ public class MotoActivity extends Activity {
   @Override
   protected void onCreate(Bundle b) {
     super.onCreate(b);
-    requestWindowFeature(Window.FEATURE_NO_TITLE);
-    Ui.apply(this);
-    startService(new Intent(this, RelayService.class));
 
     root = new FrameLayout(this);
     root.setBackgroundColor(Ui.BG);
@@ -104,11 +99,7 @@ public class MotoActivity extends Activity {
   private String loaded = "";
 
   @Override
-  protected void onResume() {
-    super.onResume();
-    if (AppLock.guard(this)) {
-      return; // iPhone associé absent : code d'accès
-    }
+  protected void shown() {
     Ui.apply(this); // retour des Réglages : réglages d'affichage peut-être changés
     String u = home();
     if (!u.equals(loaded)) {

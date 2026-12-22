@@ -84,14 +84,14 @@ public final class SpeedLimit {
         continue;
       }
       for (int i = 0; i + 3 < w.pts.length; i += 2) {
-        double d = segDist(lat, lon, w.pts[i], w.pts[i + 1], w.pts[i + 2], w.pts[i + 3]);
+        double d = Geo.segDist(lat, lon, w.pts[i], w.pts[i + 1], w.pts[i + 2], w.pts[i + 3]);
         if (d < best) {
           best = d;
           kmh = w.kmh;
         }
       }
       if (w.pts.length == 2) {
-        double d = segDist(lat, lon, w.pts[0], w.pts[1], w.pts[0], w.pts[1]);
+        double d = Geo.segDist(lat, lon, w.pts[0], w.pts[1], w.pts[0], w.pts[1]);
         if (d < best) {
           best = d;
           kmh = w.kmh;
@@ -99,22 +99,6 @@ public final class SpeedLimit {
       }
     }
     return kmh;
-  }
-
-  /** Distance approximative (m) d'un point à un segment, en projection locale équirectangulaire. */
-  public static double segDist(
-      double lat, double lon, double la1, double lo1, double la2, double lo2) {
-    double k = Math.cos(Math.toRadians(lat)) * 111320.0, m = 110540.0;
-    double px = (lon - lo1) * k, py = (lat - la1) * m, sx = (lo2 - lo1) * k, sy = (la2 - la1) * m;
-    double len2 = sx * sx + sy * sy;
-    double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, (px * sx + py * sy) / len2));
-    double dx = px - t * sx, dy = py - t * sy;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  /** Distance (m) entre deux points. */
-  public static double dist(double la1, double lo1, double la2, double lo2) {
-    return segDist(la1, lo1, la2, lo2, la2, lo2);
   }
 
   /**

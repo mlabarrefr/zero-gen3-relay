@@ -77,7 +77,7 @@ public final class Recovery {
     if (h == null) {
       return "empreinte impossible";
     }
-    store.put(SALT, hex(salt));
+    store.put(SALT, Hex.of(salt));
     store.put(HASH, h);
     store.put(AT, String.valueOf(now));
     return null;
@@ -98,18 +98,10 @@ public final class Recovery {
     try {
       PBEKeySpec spec = new PBEKeySpec(code.toCharArray(), salt, ITER, 256);
       SecretKeyFactory f = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
-      return hex(f.generateSecret(spec).getEncoded());
+      return Hex.of(f.generateSecret(spec).getEncoded());
     } catch (GeneralSecurityException e) {
       return null;
     }
-  }
-
-  private static String hex(byte[] b) {
-    StringBuilder s = new StringBuilder();
-    for (byte x : b) {
-      s.append(String.format("%02x", x & 0xff));
-    }
-    return s.toString();
   }
 
   private static byte[] unhex(String s) {

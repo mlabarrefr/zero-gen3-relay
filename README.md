@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.9
+# Zero Gen3 Relay (Android) – v0.11.10
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.10** (fin de charge, remaniement) :
+  - Fin de charge sans débranchement : lien moto et alimentation USB du relais coupés pendant une charge (la moto a arrêté la charge en restant branchée), la charge est close tout de suite si la charge cible est atteinte depuis 1 min au moins, sinon après 1 min de coupure (une coupure brève ne clôt rien). Débrancher demande le contact : ce cas reste lu sur la moto.
+  - Heure de fin et durée : arrêtées à la dernière trame « en charge », jamais à l'heure d'une reconnexion tardive (contact mis des heures après). Exemple du 21/12 : 107 min au lieu de 150.
+  - Une recharge après la clôture (charge programmée) ouvre une nouvelle charge.
+  - Remaniement sans changement visible : plus aucune logique dupliquée (page : stockage, réglages, envois de fichier, partage, délais d'appel, distances, heures, écrans, boutons segmentés ; relais : distances `Geo`, hexadécimal `Hex`, JSON, HTTP, écrans Android `RelayActivity`, lectures moto). Distances de la page et du relais : même calcul. Les cases de réglage reviennent toutes à leur état si le relais ne répond pas.
+  - Contrôle qualité : doublons bloquants (PMD CPD 40 jetons sur le Java, jscpd 25 jetons sur la page) ; référence 1 634 alertes (1 687 en 0.11.9).
 - **v0.11.9** (code de secours) :
   - Réglages → Diagnostic → « Code de secours » : choisi une seule fois depuis la page connectée, puis jamais modifiable ; 6 à 8 chiffres, refusés : un seul chiffre répété, suite entière qui monte ou descend. Gardé sur le relais sous forme d'empreinte salée (PBKDF2), jamais en clair ni sur l'iPhone.
   - Écran verrouillé de l'appli du relais : accepte le code d'accès ou le code de secours ; après 5 codes faux, attente de 30 s doublée à chaque série.

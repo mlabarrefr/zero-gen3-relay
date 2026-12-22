@@ -38,6 +38,7 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 ## Règles du projet
 
 - KISS : la solution la plus simple qui répond au besoin.
+- Pas de logique dupliquée (0.11.10) : un même traitement écrit à deux endroits devient une fonction, un objet ou une classe réutilisés (ex. : `Geo.dist`, `Hex.of`, `RelayActivity` ; dans la page `stored`, `setting`, `shareFile`, `upload`, `fetchWithin`, `geoKm`, `Dates.hhmm`, `showScreen`).
 - Aucune donnée personnelle réelle dans le code, les tests ou les documents (exemples génériques).
 - Aucun secret dans les sources : le mot de passe du keystore est dans `relay.jks.pass`, hors du zip sources.
 - Après chaque build : README, notes de version et backlog à jour.
@@ -45,7 +46,7 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 
 ## Contrôle qualité bloquant
 
-- `build.sh` lance `qa/qa.sh` après la compilation : Checkstyle, PMD, CPD (duplication), SpotBugs, ESLint, Prettier, ruff.
+- `build.sh` lance `qa/qa.sh` après la compilation : Checkstyle, PMD, SpotBugs, ESLint, Prettier, ruff, et deux détecteurs de doublons : PMD CPD sur le Java (40 jetons) et jscpd sur la page (25 jetons, 2 lignes). Aucun doublon admis : la référence en compte 0.
 - Les alertes sont comptées par outil, fichier et règle, et comparées à `qa/baseline.txt`.
 - Le build échoue si une alerte apparaît ou augmente. Quand des alertes sont corrigées, `./qa/qa.sh --update` resserre la référence. Elle ne doit jamais remonter.
 - Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17, 1 766 en 0.9.19, 1 761 en 0.9.23. Elle doit continuer à baisser.

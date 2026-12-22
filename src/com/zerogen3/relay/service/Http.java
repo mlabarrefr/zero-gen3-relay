@@ -57,33 +57,7 @@ public final class Http {
 
   /** GET en HTTPS seulement, redirections suivies (5 au plus), réponse de 4 Mo au plus. */
   public static byte[] get(String url) throws Exception {
-    String u = url;
-    for (int hop = 0; hop < MAX_HOPS; hop++) {
-      if (!u.toLowerCase(Locale.ROOT).startsWith("https://")) {
-        throw new Exception(I18n.t("adresse non sécurisée refusée", "insecure address refused"));
-      }
-      HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-      c.setConnectTimeout(CONNECT_MS);
-      c.setReadTimeout(READ_MS);
-      c.setInstanceFollowRedirects(false);
-      c.setRequestProperty("User-Agent", userAgent());
-      int code = c.getResponseCode();
-      String location = c.getHeaderField("Location");
-      if (code >= 300 && code < 400 && location != null) {
-        u = new URL(new URL(u), location).toString();
-        c.disconnect();
-        continue;
-      }
-      return body(c, code);
-    }
-    throw new Exception(I18n.t("trop de redirections", "too many redirects"));
-  }
-
-  private static byte[] body(HttpURLConnection c, int code) throws Exception {
-    if (code != 200) {
-      c.disconnect();
-      throw new Exception("HTTP " + code);
-    }
+    HttpURLConnection c = open(url, "GET"); // même ouverture que les téléchargements (0.11.10)
     if (c.getContentLength() > HTTP_MAX) {
       c.disconnect();
       throw new Exception(I18n.t("fichier trop gros", "file too large"));

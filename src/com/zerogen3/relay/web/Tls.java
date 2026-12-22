@@ -1,5 +1,6 @@
 package com.zerogen3.relay.web;
 
+import com.zerogen3.relay.model.Hex;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -130,7 +131,7 @@ public final class Tls {
     KeyPair kp = rsa();
     X500Name name =
         new X500Name(
-            "CN=Zero Gen3 Relay CA " + hex(rand(4)) + ",O=Zero Gen3 Relay (usage personnel)");
+            "CN=Zero Gen3 Relay CA " + Hex.of(rand(4)) + ",O=Zero Gen3 Relay (usage personnel)");
     JcaX509ExtensionUtils u = new JcaX509ExtensionUtils();
     X509v3CertificateBuilder b =
         new JcaX509v3CertificateBuilder(
@@ -256,7 +257,8 @@ public final class Tls {
   /** Profil iOS (.mobileconfig) contenant le certificat de l'autorité. */
   public synchronized String mobileconfig() throws Exception {
     String b64 = org.bouncycastle.util.encoders.Base64.toBase64String(ca.getEncoded());
-    String id = hex(MessageDigest.getInstance("SHA-256").digest(ca.getEncoded())).substring(0, 32);
+    String id =
+        Hex.of(MessageDigest.getInstance("SHA-256").digest(ca.getEncoded())).substring(0, 32);
     String u1 = uuid(id, 0), u2 = uuid(id, 1);
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         + "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\""
@@ -355,14 +357,6 @@ public final class Tls {
     } finally {
       in.close();
     }
-  }
-
-  static String hex(byte[] b) {
-    StringBuilder s = new StringBuilder();
-    for (byte x : b) {
-      s.append(String.format(Locale.ROOT, "%02x", x & 0xFF));
-    }
-    return s.toString();
   }
 
   private static String uuid(String h, int k) {

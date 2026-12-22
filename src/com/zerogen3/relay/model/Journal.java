@@ -117,21 +117,6 @@ public final class Journal {
     addCharge(at, from, to, durMin, exact, 0, 0, 0, false, "", ChargeExtra.NONE);
   }
 
-  /** Charge avec énergie, coût et prix appliqués, sans les mesures ajoutées en 0.11.1. */
-  public synchronized void addCharge(
-      long at,
-      int from,
-      int to,
-      int durMin,
-      boolean exact,
-      double kwhHp,
-      double kwhHc,
-      double cost,
-      boolean complete,
-      String tariff) {
-    addCharge(at, from, to, durMin, exact, kwhHp, kwhHc, cost, complete, tariff, ChargeExtra.NONE);
-  }
-
   /**
    * Charge avec énergie (kWh HP / HC), coût calculé pendant la charge (jamais recalculé) et prix
    * appliqués.

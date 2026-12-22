@@ -75,7 +75,7 @@ public final class Danger {
         continue;
       }
       int l = len[categoryOf(p, roadKmh)];
-      if (SpeedLimit.dist(lat, lon, p.lat, p.lon) <= l) {
+      if (Geo.dist(lat, lon, p.lat, p.lon) <= l) {
         return true;
       }
     }

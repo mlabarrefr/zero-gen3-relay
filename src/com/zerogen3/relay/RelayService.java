@@ -54,7 +54,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.9";
+  public static final String VERSION = "0.11.10";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -612,9 +612,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
       energy.reachable();
       // connexion : État en priorité, puis le guidage s'il est en cours ; version et modes usine en
       // dernier
-      ble.sendPrio(Proto.request(Proto.T_STATUS), "Status");
-      ble.send(Proto.request(Proto.T_LIVE), "LiveData");
-      ble.send(Proto.request(Proto.T_MODES), "ModeConfig");
+      ble.askState(true);
       ble.send(Proto.request(Proto.T_CHARGE_TARGET), "ChargeTarget");
       ble.send(Proto.request(Proto.T_PROTOCOL), "ProtocolVersion");
       ble.send(Proto.request(Proto.T_FACTORY_MODES), "FactoryModes");

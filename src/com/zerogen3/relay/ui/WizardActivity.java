@@ -3,17 +3,14 @@ package com.zerogen3.relay.ui;
 import static com.zerogen3.relay.ui.I18n.t;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -30,8 +27,7 @@ import java.util.List;
  * téléphone client (iPhone ou Android) et les étapes correspondantes, avec vérifications en direct
  * (✓ / !). Relançable depuis les Réglages.
  */
-public class WizardActivity extends Activity {
-  private final Handler h = new Handler();
+public class WizardActivity extends RelayActivity {
   private LinearLayout body;
   private TextView progress, bBack, bNext;
   private String mode = "", client = "";
@@ -73,9 +69,6 @@ public class WizardActivity extends Activity {
   @Override
   protected void onCreate(Bundle b) {
     super.onCreate(b);
-    requestWindowFeature(Window.FEATURE_NO_TITLE);
-    Ui.apply(this);
-    startService(new Intent(this, RelayService.class));
 
     LinearLayout root = Ui.vbox(this);
     root.setBackgroundColor(Ui.BG);
@@ -121,29 +114,12 @@ public class WizardActivity extends Activity {
   }
 
   @Override
-  protected void onResume() {
-    super.onResume();
-    if (AppLock.guard(this)) {
-      return;
+  protected long tick() {
+    for (Runnable r : live) {
+      r.run();
     }
-    h.post(tick);
+    return 1000;
   }
-
-  @Override
-  protected void onPause() {
-    super.onPause();
-    h.removeCallbacks(tick);
-  }
-
-  private final Runnable tick =
-      new Runnable() {
-        public void run() {
-          for (Runnable r : live) {
-            r.run();
-          }
-          h.postDelayed(this, 1000);
-        }
-      };
 
   private void next() {
     int n = flow().length;
@@ -449,16 +425,7 @@ public class WizardActivity extends Activity {
             "Choisir le réseau du téléphone client et saisir le mot de passe noté.",
             "Pick the client phone's network and enter the password you noted."));
     LinearLayout c = Ui.card(this, body);
-    c.addView(
-        Ui.button(
-            this,
-            t("Ouvrir les réglages Wi-Fi", "Open Wi-Fi settings"),
-            true,
-            new View.OnClickListener() {
-              public void onClick(View v) {
-                startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
-              }
-            }));
+    wifiButton(c, true);
     final TextView st = status(c);
     live.add(
         new Runnable() {
@@ -534,16 +501,7 @@ public class WizardActivity extends Activity {
             12,
             false,
             Ui.MUT));
-    c.addView(
-        Ui.button(
-            this,
-            t("Ouvrir les réglages Wi-Fi", "Open Wi-Fi settings"),
-            false,
-            new View.OnClickListener() {
-              public void onClick(View v) {
-                startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
-              }
-            }));
+    wifiButton(c, false);
     final TextView st = status(c);
     live.add(
         new Runnable() {
@@ -879,17 +837,38 @@ public class WizardActivity extends Activity {
     tv.setTextColor(ok ? Ui.OK : Ui.WARN);
   }
 
-  private void perm(
-      LinearLayout c, String title, String help, final Check check, final Runnable fix) {
+  /** Ligne d'étape : marque à gauche, titre et texte d'aide (une seule logique, 0.11.10). */
+  private LinearLayout stepRow(TextView m, String title, TextView sub) {
     LinearLayout row = Ui.hbox(this);
     row.setPadding(0, dp(10), 0, dp(10));
-    final TextView m = Ui.text(this, "!", 18, true, Ui.WARN);
     m.setGravity(Gravity.CENTER);
     row.addView(m, new LinearLayout.LayoutParams(dp(28), -2));
     LinearLayout tb = Ui.vbox(this);
     tb.addView(Ui.text(this, title, 15, true, Ui.TXT));
-    tb.addView(Ui.text(this, help, 12, false, Ui.MUT));
+    tb.addView(sub);
     row.addView(tb, new LinearLayout.LayoutParams(0, -2, 1));
+    return row;
+  }
+
+  /** Bouton « Ouvrir les réglages Wi-Fi ». */
+  private void wifiButton(LinearLayout c, boolean primary) {
+    c.addView(
+        Ui.button(
+            this,
+            t("Ouvrir les réglages Wi-Fi", "Open Wi-Fi settings"),
+            primary,
+            new View.OnClickListener() {
+              @Override
+              public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
+              }
+            }));
+  }
+
+  private void perm(
+      LinearLayout c, String title, String help, final Check check, final Runnable fix) {
+    final TextView m = Ui.text(this, "!", 18, true, Ui.WARN);
+    LinearLayout row = stepRow(m, title, Ui.text(this, help, 12, false, Ui.MUT));
     final TextView btn =
         Ui.pill(
             this,
@@ -914,16 +893,9 @@ public class WizardActivity extends Activity {
 
   /** Étape « Capteurs » (0.10.3) : facultative, n'empêche pas de continuer. */
   private void sensors(LinearLayout c) {
-    LinearLayout row = Ui.hbox(this);
-    row.setPadding(0, dp(10), 0, dp(10));
     final TextView m = Ui.text(this, "–", 18, true, Ui.MUT);
-    m.setGravity(Gravity.CENTER);
-    row.addView(m, new LinearLayout.LayoutParams(dp(28), -2));
-    LinearLayout tb = Ui.vbox(this);
-    tb.addView(Ui.text(this, t("Capteurs (facultatif)", "Sensors (optional)"), 15, true, Ui.TXT));
     final TextView sub = Ui.text(this, SensorSteps.help(), 12, false, Ui.MUT);
-    tb.addView(sub);
-    row.addView(tb, new LinearLayout.LayoutParams(0, -2, 1));
+    LinearLayout row = stepRow(m, t("Capteurs (facultatif)", "Sensors (optional)"), sub);
     final TextView btn =
         Ui.pill(
             this,

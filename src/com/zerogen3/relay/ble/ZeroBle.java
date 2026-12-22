@@ -590,13 +590,33 @@ public final class ZeroBle extends BluetoothGattCallback {
         100);
   }
 
+  /** Caractéristique de la moto, ou null (opération terminée) si absente (0.11.10). */
+  private BluetoothGattCharacteristic charOrDone(UUID u) {
+    BluetoothGattCharacteristic c = svc == null ? null : svc.getCharacteristic(u);
+    if (c == null || gatt == null) {
+      opDone();
+      return null;
+    }
+    return c;
+  }
+
+  /** Lectures sans corps : état (en tête si prio), données en direct, modes (0.11.10). */
+  public void askState(boolean prio) {
+    if (prio) {
+      sendPrio(Proto.request(Proto.T_STATUS), "Status");
+    } else {
+      send(Proto.request(Proto.T_STATUS), "Status");
+    }
+    send(Proto.request(Proto.T_LIVE), "LiveData");
+    send(Proto.request(Proto.T_MODES), "ModeConfig");
+  }
+
   private void subscribe(final UUID u, final boolean indicate) {
     op(
         new Runnable() {
           public void run() {
-            BluetoothGattCharacteristic c = svc == null ? null : svc.getCharacteristic(u);
-            if (c == null || gatt == null) {
-              opDone();
+            BluetoothGattCharacteristic c = charOrDone(u);
+            if (c == null) {
               return;
             }
             gatt.setCharacteristicNotification(c, true);
@@ -621,9 +641,8 @@ public final class ZeroBle extends BluetoothGattCallback {
     op(
         new Runnable() {
           public void run() {
-            BluetoothGattCharacteristic c = svc == null ? null : svc.getCharacteristic(u);
-            if (c == null || gatt == null) {
-              opDone();
+            BluetoothGattCharacteristic c = charOrDone(u);
+            if (c == null) {
               return;
             }
             c.setWriteType(

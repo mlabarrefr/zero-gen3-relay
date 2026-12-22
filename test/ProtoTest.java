@@ -8,13 +8,13 @@ public class ProtoTest {
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
   public static void main(String[] a) throws Exception {
     // 1. requête ProtocolVersion = exemple de référence ESPHome
-    ok(Proto.hex(Proto.request(1)).equals("f1f2f4f80000000001000000bd9067f9f8f4f2f1"), "requête type 1 = trame de référence");
+    ok(com.zerogen3.relay.model.Hex.of(Proto.request(1)).equals("f1f2f4f80000000001000000bd9067f9f8f4f2f1"), "requête type 1 = trame de référence");
     // 2. nav : comparer avec la trame produite par la page web validée sur la moto (zero-ble/index.html),
     //    pour une arrivée fixe (2025-12-10 10:00 UTC) ; référence enregistrée ici pour que le test soit autonome
     final String REF = "f1f2f4f8200000001f00000002fa0000000e4176656e75652064652074657374000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e52e0000e9070d0a0a000000a2bd63dcf8f4f2f1";
     long eta = 1765360800000L;
     byte[] f = Proto.frame(31, Proto.navPayload(2, 250, "Avenue de test", "Rue ignorée", 12000, eta));
-    ok(Proto.hex(f).equals(REF), "trame navigation identique à la page web (rue actuelle vide) ("+f.length+" octets)");
+    ok(com.zerogen3.relay.model.Hex.of(f).equals(REF), "trame navigation identique à la page web (rue actuelle vide) ("+f.length+" octets)");
     // 3. parser : ModeConfig réel de la moto, coupé en morceaux
     byte[] modes = hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04");
     byte[] fr = Proto.frame(18, modes);
@@ -72,7 +72,7 @@ public class ProtoTest {
     ways.add(new SpeedLimit.Way(50, new double[]{44.8400,-0.5800, 44.8400,-0.5700}));   // route est-ouest
     ways.add(new SpeedLimit.Way(90, new double[]{44.8410,-0.5800, 44.8410,-0.5700}));   // parallèle à ~110 m au nord
     ok(SpeedLimit.nearest(ways, 44.84005, -0.575)==50 && SpeedLimit.nearest(ways, 44.84095, -0.575)==90, "route la plus proche choisie");
-    ok(Math.abs(SpeedLimit.dist(44.84,-0.58,44.841,-0.58)-110.5)<1, "distance ~110 m pour 0,001° de latitude");
+    ok(Math.abs(com.zerogen3.relay.model.Geo.dist(44.84,-0.58,44.841,-0.58)-110.5)<1, "distance ~110 m pour 0,001° de latitude");
     String t = SpeedLimit.prefix(50, "Avenue de test");
     ok(t.equals("Avenue de test\n\nLimit. : 50 km/h"), "mise en page rue / vide / limite : « "+t.replace("\n","⏎")+" »");
     String t2 = SpeedLimit.layout(80, "Avenue du Maréchal de Lattre de Tassigny", "Radar 80 · 300 m");
