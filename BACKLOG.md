@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 22/12/2026, version 0.11.10.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 22/12/2026, version 0.11.11.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -107,6 +107,7 @@ Stockage de chaque essai :
 ### 8. Prévisions à l'arrivée : heure corrigée pour la moto et batterie
 - iPhone : après le calcul de Google Maps, ligne « Arrivée 4:32 · 18 km · batterie à l'arrivée 32 % » dans le suivi d'envoi et sur l'écran GPS. Tableau de bord : « Arr. 32 % » pendant 20 à 30 s au départ, puis retour à la limite de vitesse.
 - Prévision notée au départ, batterie réelle à l'arrivée, l'écart corrige les prévisions suivantes ; s'appuie sur l'analyse de la version 7 (type de trajet, température).
+- Livré en 0.11.11 : batterie estimée à l'arrivée sur l'écran GPS avant l'envoi (option, décochée par défaut), d'après l'itinéraire OpenStreetMap et la portée estimée ; « Recharge nécessaire » sous 0 %. Reste : la même prévision d'après le trajet de Google Maps, le tableau de bord et la correction par l'écart constaté.
 - Limite connue : batterie lue au pourcent près, consommation fiable seulement sur des tronçons de plusieurs pourcents.
 - Heure d'arrivée corrigée (idée du 12/12) : les durées de Google Maps sont calculées pour une voiture. Enregistrement par trajet guidé : durée prévue par Maps au départ, durée réelle jusqu'à l'arrivée détectée (0.9.31), distance, heure de départ, jour.
 - Calcul : médiane du rapport durée réelle ÷ durée Maps, par tranche (heures de pointe ou creuses, courte ou longue distance) ; pas de correction sous 5 trajets dans la tranche ; trajets écartés si arrivée non détectée ou durée anormale (arrêt en route).
@@ -134,7 +135,7 @@ Stockage de chaque essai :
 
 | Idée | Condition |
 |---|---|
-| Codes défaut de la moto affichés sur la page | Trame 12 (codes défaut) : lecture par une trame vide ; réponse = nombre de codes (0 à 256) sur 4 octets, puis un code sur 2 octets chacun (0 ignoré) ; nouvel essai à 250 puis 500 ms si pas de réponse (d'après ZeroLogs, 17/12). Avec la trame 23 (autonomie, 5 octets : ville, route, ville et route, voie rapide, ville et voie rapide) |
+| Codes défaut de la moto affichés sur la page (proposé pour la 0.11.12 le 22/12, pas encore validé) | Trame 12 (codes défaut) : lecture par une trame vide ; réponse = nombre de codes (0 à 256) sur 4 octets, puis un code sur 2 octets chacun (0 ignoré) ; nouvel essai à 250 puis 500 ms si pas de réponse (d'après ZeroLogs, 17/12). Avec la trame 23 (autonomie, 5 octets : ville, route, ville et route, voie rapide, ville et voie rapide) |
 | Zones de danger : infos de Waze (l'existant suffit sinon) | À tester (faisabilité) |
 | Bornes de recharge sur le trajet (Open Charge Map) | Internet |
 | Météo sur le trajet, bouton « Rentrer », pictogramme sur l'écran GPS | — |

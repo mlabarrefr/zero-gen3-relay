@@ -97,6 +97,10 @@ public final class BikeState {
 
   /** Pluie sur le trajet (0.9.28, Admin → Moto) : calcul fait par l'iPhone. */
   public boolean routeRain = true;
+
+  /** Batterie à l'arrivée sur l'écran GPS (0.11.11, décochée par défaut) : calcul de la page. */
+  public boolean arrBatt;
+
   // Relais et téléphone
   public String relayIps = "",
       powerMode = "",
@@ -217,6 +221,7 @@ public final class BikeState {
     kv(s, "avoidTolls", avoidTolls);
     kv(s, "avoidHighways", avoidHighways);
     kv(s, "routeRain", routeRain);
+    kv(s, "arrBatt", arrBatt);
     kv(s, "relayIps", relayIps);
     kv(s, "powerMode", powerMode);
     kv(s, "version", version);

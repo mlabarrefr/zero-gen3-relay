@@ -78,6 +78,7 @@ final class StateApi {
     st.avoidTolls = svc.maps().avoidTolls();
     st.avoidHighways = svc.maps().avoidHighways();
     st.routeRain = svc.maps().routeRain();
+    st.arrBatt = svc.prefs().getBoolean("arrBatt", false);
     st.version = RelayService.VERSION;
     st.appMode = Checks.mode(svc);
     st.client = Checks.client(svc);

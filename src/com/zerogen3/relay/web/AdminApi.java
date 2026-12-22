@@ -25,6 +25,7 @@ final class AdminApi {
     "avoidTolls",
     "avoidHighways",
     "routeRain",
+    "arrBatt",
     "navMeasure",
     "dzOn",
     "dzPn",

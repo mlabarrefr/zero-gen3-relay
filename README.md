@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.10
+# Zero Gen3 Relay (Android) – v0.11.11
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.11** (départ, météo et batterie de l'itinéraire) :
+  - Écran GPS, sous la carte : météo du trajet en ligne colorée qui reste affichée (vert sec, orange pluie, gris indisponible), au lieu du bandeau effacé après 6 s. Une seule demande de 8 h de prévisions à Open-Meteo, sur 5 points du trajet, chacun à son heure de passage.
+  - Pluie : « Partir à …, au sec » si un départ d'ici 3 h évite la pluie sur tout le trajet ; pluie au départ sans fin d'ici 3 h : « Pluie pendant encore au moins 3 h ».
+  - « Décaler le départ » : roue de « Maintenant » à + 3 h, par 15 min ; météo et heure d'arrivée recalculées sans nouvel appel. « Envoyer vers la moto » lance toujours le guidage tout de suite. Durée sans trafic (OpenStreetMap), la même à toute heure.
+  - Option « Batterie à l'arrivée » (Réglages → Moto → Itinéraire, décochée par défaut ; réglage `arrBatt`) : % actuel et portée estimée ; « Recharge nécessaire » sous 0 % ; « Pas encore estimable » sans trajet exploitable ; batterie datée si le relais est hors de portée.
+  - Bulles « i » : « Pluie sur le trajet » mise à jour ; « Trajets et charges » déplacée dans Journaux (sa carte des Réglages était masquée).
 - **v0.11.10** (fin de charge, remaniement) :
   - Fin de charge sans débranchement : lien moto et alimentation USB du relais coupés pendant une charge (la moto a arrêté la charge en restant branchée), la charge est close tout de suite si la charge cible est atteinte depuis 1 min au moins, sinon après 1 min de coupure (une coupure brève ne clôt rien). Débrancher demande le contact : ce cas reste lu sur la moto.
   - Heure de fin et durée : arrêtées à la dernière trame « en charge », jamais à l'heure d'une reconnexion tardive (contact mis des heures après). Exemple du 21/12 : 107 min au lieu de 150.

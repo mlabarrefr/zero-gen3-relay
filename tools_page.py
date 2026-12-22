@@ -25,6 +25,10 @@ NAMES = [
     "map-search",
     "wifi",
     "wifi-off",
+    "sun",
+    "cloud-rain",
+    "cloud-off",
+    "battery-charging",
 ]
 
 

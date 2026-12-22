@@ -65,6 +65,19 @@
   .tag.g { background:var(--okBg); color:var(--ok); } .tag.o { background:var(--warnBg); color:var(--warn); }
   .opt ul { font-size:13px; color:var(--mut); margin:0; padding-left:18px; }
   .warnb { background:var(--warnBg); color:var(--txt); border-radius:10px; padding:8px 10px; font-size:13px; }
+  /* lignes d'état du trajet (0.11.11) : vert, orange, gris, rouge */
+  .tl { display:flex; align-items:flex-start; gap:10px; border-radius:12px; padding:10px 12px; font-size:15px; font-weight:500; line-height:1.35; }
+  #navScr .tl svg:not(.chv) { flex:0 0 auto; color:inherit !important; } .tl > div { flex:1; min-width:0; }
+  .tl.g { background:var(--okBg); color:var(--ok); } .tl.o { background:var(--warnBg); color:var(--warn); }
+  .tl.n { background:var(--soft); color:var(--mut); } .tl.r { background:var(--koBg); color:var(--err); }
+  #bDry { width:100%; margin-top:10px; background:var(--warn); color:var(--bg); border-color:var(--warn); }
+  /* roue de départ (0.11.11) : 3 crans visibles, celui du milieu est choisi */
+  .wz { position:relative; height:132px; border-radius:12px; background:var(--soft); overflow:hidden; }
+  .wh { height:132px; overflow-y:scroll; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; padding:44px 0; }
+  .wh::-webkit-scrollbar { display:none; }
+  .wh div { height:44px; line-height:44px; text-align:center; scroll-snap-align:center; font-size:16px; color:var(--mut); }
+  .wh div.on { color:var(--txt); font-weight:600; }
+  .wz i { position:absolute; left:8px; right:8px; top:44px; height:44px; border:1.5px solid var(--ok); border-radius:10px; pointer-events:none; }
   .bar { height:8px; border-radius:4px; background:var(--track); overflow:hidden; } .bar > i { display:block; height:100%; width:0; background:var(--ok); }
   .row > a.btn { flex:1 1 140px; } .row.eq > a.btn, .row.eq > button { flex:1 1 0; min-width:0; }
   a.btn { display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; border-radius:14px; border:1px solid var(--line); color:var(--txt); padding:0 12px; }
@@ -298,6 +311,17 @@ __SPLASH__
     <div id="confirm" hidden style="display:flex; flex-direction:column; gap:10px">
       <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
       <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
+      <div id="wxLine" class="tl" hidden><span id="wxIc"><span data-icn="sun"></span><span data-icn="cloud-rain"></span><span data-icn="cloud-off"></span></span><div><span id="wxTxt" aria-live="polite"></span><button id="bDry" class="nv" type="button" hidden></button></div></div>
+      <div id="depRow" hidden style="display:flex; align-items:center; justify-content:space-between; gap:8px">
+        <div><div class="k" data-en="Departure">Départ</div><div id="depTxt" style="font-size:15px; font-weight:600" aria-live="polite"></div></div>
+        <button id="bDep" class="sec nv" type="button" style="flex:0 0 auto" aria-expanded="false" aria-controls="depBox"></button>
+      </div>
+      <div id="depBox" class="wz" hidden><div id="depWheel" class="wh" tabindex="0" role="listbox" aria-label="Heure de départ" data-en-aria="Departure time"></div><i></i></div>
+      <div id="arrRow" hidden style="display:flex; justify-content:space-between; gap:8px">
+        <div><div class="k" data-en="Arrival around">Arrivée vers</div><div id="arrTxt" style="font-size:15px; font-weight:600"></div></div>
+        <div id="arrBox" style="text-align:right" hidden><div class="k" data-en="Battery on arrival">Batterie à l’arrivée</div><div id="arrPct" style="font-size:15px; font-weight:600"></div><div id="arrOld" class="sub" hidden></div></div>
+      </div>
+      <div id="arrLow" class="tl r" hidden><span data-icn="battery-charging"></span><div data-en="Charging needed">Recharge nécessaire</div></div>
       <div id="routeInfo" class="sub" hidden></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
@@ -352,9 +376,9 @@ __SPLASH__
 
 <section id="jrnScr" class="wrap" style="margin:0; width:100%" hidden>
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span class="disp" style="font-size:22px" data-en="Logs">Journaux</span>
-    <button id="bJrnBack" class="nv sec" style="flex:0 0 auto" data-en="← Admin" hidden>← Admin</button>
+    <span style="display:inline-flex; align-items:center; gap:8px"><span class="disp" style="font-size:22px" data-en="Logs">Journaux</span><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></span>
   </div>
+  <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
   <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button><button data-v="perfs" class="nv" data-en="Performance">Performances</button></div>
   <div id="jrnCopy" class="sub" hidden></div>
   <div id="tripRec" class="card" style="display:flex; flex-direction:column; gap:8px" hidden><div id="tripRecTxt" class="sub" data-en="Trip recording turned off (Settings → Bike).">Enregistrement des trajets désactivé (Réglages → Moto).</div>
@@ -490,9 +514,11 @@ __SPLASH__
     <label class="sw" for="tripsOn"><span data-en="Record trips">Enregistrer les trajets</span><input id="tripsOn" type="checkbox"></label>
     <label class="sw" for="traceOn" id="traceRow" style="padding-left:16px"><span data-en="Record the GPS track">Enregistrer la trace GPS</span><input id="traceOn" type="checkbox"></label>
     <div class="sub" style="font-size:12px" data-en="The track (positions of each trip) stays on the relay, until you export it. It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) reste sur le relais, jusqu’à son export. Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Weather">Météo</div>
+  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Route">Itinéraire</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
-    <div id="tipRain" class="tipb" hidden data-en="In the top banner, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 6 h), fetched by this phone.">En bandeau en haut, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 6 h), demandée par ce téléphone.</div></div>
+    <div id="tipRain" class="tipb" hidden data-en="Below the map, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 8 h), fetched by this phone.">Sous la carte, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 8 h), demandée par ce téléphone.</div>
+    <label class="sw" for="arrBatt"><span data-en="Battery on arrival">Batterie à l’arrivée</span><button class="ib nv" type="button" data-tip="tipArr" aria-label="Info">i</button><input id="arrBatt" type="checkbox"></label>
+    <div id="tipArr" class="tipb" hidden data-en="Computed from the average consumption of your last trips (10 at most, of at least 5 km and 3 % of battery). Cold, wind and fast roads are not taken into account.">Valeur calculée d’après la consommation moyenne de vos derniers trajets (10 au plus, d’au moins 5 km et 3 % de batterie). Le froid, le vent et la voie rapide ne sont pas pris en compte.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
     <label class="sw" for="dzOn"><span data-en="Danger zones on the dashboard">Zones de danger sur le tableau de bord</span><input id="dzOn" type="checkbox"></label>
     <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div><button class="ib nv" type="button" data-tip="tipRad" aria-label="Info">i</button></div>
@@ -521,9 +547,6 @@ __SPLASH__
     <div id="tipKeep" class="tipb" hidden data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame).">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame).</div>
     <div class="seg" id="segKeep"><button data-v="5">5&nbsp;s</button><button data-v="8">8&nbsp;s</button><button data-v="10">10&nbsp;s</button></div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
-  <div class="card" hidden style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Trips and charges">Trajets et charges</div><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></div>
-    <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
-    <button id="bJrn" class="sec nv" data-en="Open the logs">Ouvrir les journaux</button></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
     <div style="display:flex; align-items:center; gap:8px"><code id="bkPw" style="flex:1; font-size:20px; letter-spacing:2px">–</code><button id="bkCopy" class="sec nv" style="flex:0 0 auto" data-en="Copy">Copier</button></div>
     <div id="tipBk" class="tipb" hidden data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
@@ -757,7 +780,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: true, charging: true, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: 66, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, energyKwh: 356, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 95, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
-  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
+  gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, arrBatt: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
@@ -1068,6 +1091,10 @@ function render(s) {
   if (document.activeElement !== $('routeRain')) {
     $('routeRain').checked = s.routeRain !== false;
   }
+  if (document.activeElement !== $('arrBatt')) {
+    $('arrBatt').checked = !!s.arrBatt;
+  }
+  tripShow();
   // mesure des envois (case cochée dans Admin) : compteurs sur l'écran GPS
   $('navMeas').hidden = !(s.measure && s.navActive);
   if (s.measure) $('navMeas').textContent = tr(`Mesure (dernière minute) : ${s.mFramesMin} trames · ${s.mBytesMin} octets · ${s.mCreditsMin} crédits rendus · ${s.mRepliesMin} réponses · total ${s.mFramesTotal} trames · maintien ${s.keepaliveSec} s`,
@@ -1629,9 +1656,9 @@ async function routeFetch(from, to) {
   const trip = (await r.json()).trip;
   return { pts: decodeShape(trip.legs[0].shape), km: trip.summary.length, min: trip.summary.time / 60 };
 }
-function routeText(rt) {
-  const est = tr('estimation OpenStreetMap, peut différer de Google Maps', 'OpenStreetMap estimate, may differ from Google Maps');
-  return `≈ ${Math.round(rt.km)} km · ${Math.round(rt.min)} min · ${est}`;
+function routeText(rt, relay) {
+  const est = tr('estimation OpenStreetMap, sans trafic', 'OpenStreetMap estimate, without traffic');
+  return `≈ ${Math.round(rt.km)} km · ${Math.round(rt.min)} min · ${est}` + (relay ? tr(' · depuis le relais', ' · from the relay') : '');
 }
 // Départ du tracé : position de l'iPhone (5 s au plus, valable 1 min), sinon celle du relais s'il répond
 function phonePos() {
@@ -1655,13 +1682,13 @@ function phonePos() {
 async function routeFrom() {
   const p = DEMO ? null : await phonePos();
   if (p) {
-    return { pos: p, who: tr('vous', 'you') };
+    return { pos: p, relay: false };
   }
   if (S && S.relayPos && !offline) {
-    return { pos: [S.relayLat, S.relayLon], who: tr('relais', 'relay') };
+    return { pos: [S.relayLat, S.relayLon], relay: true };
   }
   if (DEMO && S && S.gpsValid) {
-    return { pos: [S.lat, S.lon], who: tr('relais', 'relay') };
+    return { pos: [S.lat, S.lon], relay: true };
   }
   return null;
 }
@@ -1678,6 +1705,7 @@ async function routeShow(c, again) {
   }
   if (!from) {
     drawMap([to], null);
+    tripClear();
     info.textContent = tr('Position inconnue : tracé impossible', 'Position unknown: no route');
     return;
   }
@@ -1685,17 +1713,18 @@ async function routeShow(c, again) {
     const rt = await routeFetch(from.pos, to);
     if (seq === routeSeq && chosen === c) {
       drawMap([from.pos, to], rt.pts);
-      info.textContent = tr('Départ : ', 'From: ') + from.who + ' · ' + routeText(rt);
-      rainShow(rt, c, seq);
+      info.textContent = routeText(rt, from.relay);
+      tripLoad(rt);
     }
   } catch (e) {
     if (seq === routeSeq && chosen === c) {
       drawMap([to], null);
+      tripClear();
       info.textContent = tr('Tracé indisponible', 'Route unavailable');
     }
   }
 }
-// ---------- Pluie sur le trajet (0.9.28) : Open-Meteo demandé par l'iPhone, pas de 15 min sur 6 h ----------
+// ---------- Pluie sur le trajet (0.9.28) : Open-Meteo demandé par l'iPhone, pas de 15 min sur 8 h ----------
 // 5 points : départ, quart, moitié, trois quarts et arrivée du tracé, chacun à son heure de passage estimée.
 // Pluie = valeur supérieure à 0 (mm par quart d'heure).
 const RAIN_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -1712,15 +1741,14 @@ function along(pts, f) {
   const i = d.findIndex((x) => x >= f * total);
   return pts.at(i < 0 ? -1 : i);
 }
-function rainPoints(rt, now) {
-  return RAIN_F.map((f) => ({ p: along(rt.pts, f), t: now + f * rt.min * 60, f }));
-}
+const RAIN_H = 8;   // heures de prévisions : 3 h de départ décalé et 5 h de trajet
+const rainPoints = (rt) => RAIN_F.map((f) => ({ p: along(rt.pts, f), f }));
 function rainUrl(pp) {
   const la = pp.map((x) => x.p[0].toFixed(3)).join(',');
   const lo = pp.map((x) => x.p[1].toFixed(3)).join(',');
-  return `${RAIN_URL}?latitude=${la}&longitude=${lo}&minutely_15=precipitation&forecast_minutely_15=24&timeformat=unixtime`;
+  return `${RAIN_URL}?latitude=${la}&longitude=${lo}&minutely_15=precipitation&forecast_minutely_15=${RAIN_H * 4}&timeformat=unixtime`;
 }
-// quart d'heure de loc qui contient l'instant t (s) : { t: début, v: pluie en mm } ; null si hors des 6 h ou absent
+// quart d'heure de loc qui contient l'instant t (s) : { t: début, v: pluie en mm } ; null si hors des 8 h ou absent
 function rainSlot(loc, t) {
   const m = loc && loc.minutely_15;
   if (!m || !Array.isArray(m.time) || !Array.isArray(m.precipitation) || !m.time.length) {
@@ -1743,38 +1771,50 @@ function rainWhere(f) {
   }
   return f < 1 ? tr('en fin de trajet', 'late in the trip') : tr('à l’arrivée', 'at arrival');
 }
-// il pleut au départ : premier quart d'heure sec qui suit
-function rainEnd(loc, now) {
-  const m = loc.minutely_15;
-  const dry = m.time.find((t, i) => t > now && m.precipitation.at(i) === 0);
-  if (dry !== undefined) {
-    return tr(`Pluie en ce moment · fin prévue vers ${clock(dry)} : partir après pour rouler au sec`,
-      `Raining now · expected to stop around ${clock(dry)}: leave after that to ride dry`);
+// il pleut au départ choisi (cran n) : fin de la pluie à cet endroit si elle est prévue dans les 3 h
+function rainStart(n) {
+  const m = trip.locs.at(0).minutely_15, dep = depTime(n), max = depTime(DEP_MAX);
+  const end = m.time.find((t, i) => t > dep && t <= max && m.precipitation.at(i) === 0);
+  if (end !== undefined) {
+    return (n ? tr('Pluie au départ', 'Rain at departure') : tr('Pluie en ce moment', 'Raining now'))
+      + tr(' · fin prévue vers ', ' · expected to stop around ') + clock(end);
   }
-  return tr('Pluie en ce moment · pas de fin prévue avant au moins 6 h', 'Raining now · no end expected for at least 6 h');
+  return n ? tr('Pluie au départ · pas de fin prévue avant ', 'Rain at departure · no end expected before ') + clock(max)
+    : tr('Pluie pendant encore au moins 3 h', 'Rain for at least 3 more hours');
 }
-// locs : réponse d'Open-Meteo (un élément par point, dans l'ordre demandé)
-function rainText(locs, pp, now) {
-  const here = rainSlot(locs.at(0), now);
-  if (here === null) {
-    return [tr('Météo indisponible', 'Weather unavailable'), 'info'];
+// pluie pour un départ à l'instant dep : au départ, premier point mouillé, prévisions connues partout
+function rainAt(dep) {
+  const slots = trip.pp.map((x, k) => ({ s: rainSlot(trip.locs.at(k), dep + x.f * trip.rt.min * 60), f: x.f }));
+  return { here: slots.at(0).s, wet: slots.find((x) => x.s && x.s.v > 0), full: slots.every((x) => x.s) };
+}
+// premier cran après n dont tout le trajet est sec, 0 si aucun dans les 3 h
+function dryAfter(n) {
+  for (let j = n + 1; j <= DEP_MAX; j++) {
+    const r = rainAt(depTime(j));
+    if (r.full && !r.wet) {
+      return j;
+    }
   }
-  if (here.v > 0) {
-    return [rainEnd(locs.at(0), now), 'warn'];
+  return 0;
+}
+// ligne météo du cran n : { txt, tone, dry : cran sec proposé ou 0 }
+function rainLine(n) {
+  const r = trip.wx === 'ok' ? rainAt(depTime(n)) : {};
+  if (!r.here) {
+    return { txt: tr('Météo indisponible', 'Weather unavailable'), tone: 'n', dry: 0 };
   }
-  const slots = pp.slice(1).map((x, k) => ({ s: rainSlot(locs.at(k + 1), x.t), f: x.f }));
-  const wet = slots.find((x) => x.s && x.s.v > 0);
-  if (wet) {
-    return [tr(`Pluie prévue vers ${clock(wet.s.t)}, ${rainWhere(wet.f)}`, `Rain expected around ${clock(wet.s.t)}, ${rainWhere(wet.f)}`), 'warn'];
+  if (!r.wet) {
+    return { txt: r.full ? tr('Pas de pluie prévue avant l’arrivée', 'No rain expected before arrival')
+      : tr(`Pas de pluie prévue dans les ${RAIN_H} h`, `No rain expected within ${RAIN_H} h`), tone: 'g', dry: 0 };
   }
-  const txt = slots.some((x) => !x.s) ? tr('Pas de pluie prévue dans les 6 h', 'No rain expected within 6 h')
-    : tr('Pas de pluie prévue avant l’arrivée', 'No rain expected before arrival');
-  return [txt, 'info'];
+  const txt = r.wet.f === 0 ? rainStart(n)
+    : tr('Pluie prévue vers ', 'Rain expected around ') + clock(r.wet.s.t) + ', ' + rainWhere(r.wet.f);
+  return { txt, tone: 'o', dry: dryAfter(n) };
 }
 // démo : pluie au départ jusqu'à dans 30 min environ
 function demoRain(pp, now) {
   const t0 = Math.floor(now / Q15) * Q15;
-  const time = Array.from({ length: 24 }, (x, i) => t0 + i * Q15);
+  const time = Array.from({ length: RAIN_H * 4 }, (x, i) => t0 + i * Q15);
   return pp.map((x, k) => ({ minutely_15: { time, precipitation: time.map((t, i) => (k === 0 && i < 2 ? 0.4 : 0)) } }));
 }
 async function rainFetch(pp, now) {
@@ -1788,23 +1828,154 @@ async function rainFetch(pp, now) {
   const j = await r.json();
   return Array.isArray(j) ? j : [j];
 }
-// pluie sur le trajet (0.9.35) : en bandeau, avertissement s'il pleut ou s'il risque de pleuvoir
-async function rainShow(rt, c, seq) {
-  if (!S || S.routeRain === false || !rt.pts || rt.pts.length < 2) {
-    return;
-  }
-  const now = Date.now() / 1000;
-  const pp = rainPoints(rt, now);
-  let res;
-  try {
-    res = rainText(await rainFetch(pp, now), pp, now);
-  } catch (e) {
-    res = [tr('Météo indisponible', 'Weather unavailable'), 'info'];
-  }
-  if (seq === routeSeq && chosen === c) {
-    notify(res[0], res[1]);
+// ---------- Départ, météo et batterie à l'arrivée (0.11.11), sous la carte de l'itinéraire ----------
+// trip : { rt : itinéraire, pp : 5 points, locs : prévisions, wx : 'off' | 'wait' | 'ok' | 'ko' }, null sans itinéraire
+const DEP_MAX = 12;   // crans de 15 min : 3 h au plus
+let trip = null;
+let depN = 0;         // cran choisi, 0 : maintenant
+let depBase = 0;      // heure (s) de l'ouverture de la roue : une heure choisie ne glisse pas
+const nowS = () => Date.now() / 1000;
+const depShut = () => $('depBox').hidden;
+function depTime(n) {
+  const now = nowS();
+  return n ? Math.max(now, (depShut() ? now : depBase) + n * Q15) : now;
+}
+function depText(n) {
+  return n ? `${clock(depTime(n))} (+ ${hm(Math.round((depTime(n) - nowS()) / 60))})` : tr('Maintenant', 'Now');
+}
+// texte réécrit seulement s'il change (lecteur d'écran, défilement)
+function putTxt(el, txt) {
+  if (el.textContent !== txt) {
+    el.textContent = txt;
   }
 }
+async function tripLoad(rt) {
+  const rain = !!S && S.routeRain !== false && !!rt.pts && rt.pts.length > 1;
+  const t = { rt, pp: rain ? rainPoints(rt) : [], locs: [], wx: rain ? 'wait' : 'off' };
+  trip = t;
+  tripShow();
+  if (rain) {
+    try {
+      t.locs = await rainFetch(t.pp, nowS());
+      t.wx = 'ok';
+    } catch (e) {
+      t.wx = 'ko';
+    }
+    tripShow();
+  }
+}
+function tripClear() {
+  trip = null;
+  tripShow();
+}
+function tripShow() {
+  $('depRow').hidden = !trip;
+  $('arrRow').hidden = !trip;
+  $('wxLine').hidden = !trip || trip.wx === 'off';
+  if (!trip) {
+    $('depBox').hidden = true;
+    $('arrLow').hidden = true;
+    return;
+  }
+  putTxt($('depTxt'), depText(depN));
+  putTxt($('bDep'), depShut() ? tr('Décaler le départ', 'Leave later') : tr('Partir maintenant', 'Leave now'));
+  [...$('depWheel').children].forEach((e, i) => {
+    putTxt(e, depText(i));
+    e.classList.toggle('on', i === depN);
+    e.setAttribute('aria-selected', String(i === depN));
+  });
+  putTxt($('arrTxt'), clock(depTime(depN) + trip.rt.min * 60));
+  arrShow();
+  if (trip.wx !== 'off') {
+    wxShow();
+  }
+}
+// icône : soleil, pluie ou météo indisponible ; -1 : aucune
+function wxIcon(k) {
+  [...$('wxIc').children].forEach((e, i) => e.toggleAttribute('hidden', i !== k));
+}
+function wxShow() {
+  const el = $('wxLine');
+  if (trip.wx === 'wait') {
+    el.className = 'tl n';
+    wxIcon(-1);
+    $('wxTxt').replaceChildren(skBar('70%'));
+    $('bDry').hidden = true;
+    return;
+  }
+  const w = rainLine(depN);
+  el.className = 'tl ' + w.tone;
+  wxIcon(['g', 'o', 'n'].indexOf(w.tone));
+  putTxt($('wxTxt'), w.txt);
+  $('bDry').hidden = !w.dry;
+  $('bDry').dataset.n = w.dry;
+  if (w.dry) {
+    putTxt($('bDry'), tr(`Partir à ${clock(depTime(w.dry))}, au sec`, `Leave at ${clock(depTime(w.dry))}, dry ride`));
+  }
+}
+// % de batterie à l'arrivée d'après la portée estimée ; null si inconnu, négatif si la batterie ne suffit pas
+function arrCalc(km) {
+  if (!(S.soc >= 0) || !(S.rangeKm >= 0)) {
+    return null;
+  }
+  return S.rangeKm > 0 ? S.soc * (1 - km / S.rangeKm) : -1;
+}
+function arrText(pct) {
+  if (pct === null) {
+    return tr('Pas encore estimable', 'No estimate yet');
+  }
+  return pct < 0 ? tr('Insuffisante', 'Not enough') : `≈ ${Math.round(pct)} %`;
+}
+function arrShow() {
+  const on = !!S && !!S.arrBatt;
+  const pct = on ? arrCalc(trip.rt.km) : null;
+  const low = pct !== null && pct < 0;
+  $('arrBox').hidden = !on;
+  $('arrLow').hidden = !low;
+  putTxt($('arrPct'), arrText(pct));
+  $('arrPct').style.color = low ? 'var(--err)' : '';
+  const old = pct !== null && S._kt;   // relais hors de portée ou moto pas relue : batterie datée
+  $('arrOld').hidden = !old;
+  if (old) {
+    putTxt($('arrOld'), tr(`d’après ${S.soc} % le `, `from ${S.soc} % on `) + Dates.dayTime(S._kt));
+  }
+}
+// roue ouverte sur le cran n, ou refermée : départ maintenant
+function depOpen(on, n) {
+  if (on && depShut()) {
+    depBase = nowS();
+  }
+  $('depBox').hidden = !on;
+  $('bDep').setAttribute('aria-expanded', String(on));
+  depN = on ? n : 0;
+  if (on) {
+    $('depWheel').scrollTop = depN * DEP_PX;
+  }
+  tripShow();
+}
+const DEP_PX = 44;
+for (let i = 0; i <= DEP_MAX; i++) {
+  const e = document.createElement('div');
+  e.setAttribute('role', 'option');
+  $('depWheel').append(e);
+}
+$('bDep').onclick = () => depOpen(depShut(), 0);
+$('bDry').onclick = () => depOpen(true, Number($('bDry').dataset.n));
+$('depWheel').addEventListener('scroll', () => {
+  const n = Math.max(0, Math.min(DEP_MAX, Math.round($('depWheel').scrollTop / DEP_PX)));
+  if (!depShut() && n !== depN) {
+    depN = n;
+    tripShow();
+  }
+});
+$('depWheel').addEventListener('keydown', (e) => {
+  const d = (e.key === 'ArrowDown') - (e.key === 'ArrowUp');
+  if (d) {
+    e.preventDefault();
+    $('depWheel').scrollTop = (depN + d) * DEP_PX;
+  }
+});
+setInterval(tripShow, 30000);
 // case Admin → Moto (0.9.28) : remise en place si le relais ne répond pas
 // réglages des trajets (0.11.1) : trace GPS seulement si les trajets sont enregistrés
 function tripsShow(s) {
@@ -1849,6 +2020,7 @@ $('bTripRec').onclick = async () => {
   poll();
 };
 settingToggle('routeRain');
+settingToggle('arrBatt', 'arrBatt', poll);
 // ---------- Interrupteurs et bulles « i » (0.9.34) ----------
 document.querySelectorAll('label input[type=checkbox]').forEach((c) => {
   c.classList.add('tg');
@@ -2262,6 +2434,8 @@ function choose(c) {
   chosen = c; $('cands').innerHTML = ''; $('check').hidden = true;
   $('confirmTxt').textContent = c.label; confirmShow(true);
   drawMap([[+c.lat, +c.lon]], null);
+  tripClear();
+  depOpen(false);
   routeShow(c, false);
 }
 const hhmm = (min) => Dates.hhmm(Date.now() + min * 60000);
@@ -3190,10 +3364,7 @@ function showJrnTc() {
     L.innerHTML = c.length ? c.slice().reverse().map(chgCard).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
-$('bJrn').onclick = () => { jrnFromHome = false; $('bJrnBack').textContent = tr('← Admin', '← Admin'); showScreen('jrnScr'); showJrn(); loadJrn(); };
-let jrnFromHome = false;
-$('bJrnBack').onclick = () => showScreen(jrnFromHome ? 'home' : 'admin');
-function openJrn(tab) { jrnTab = tab; jrnFromHome = true; $('bJrnBack').textContent = tr('← Accueil', '← Home'); showScreen('jrnScr'); showJrn(); loadJrn(); }
+function openJrn(tab) { jrnTab = tab; showScreen('jrnScr'); showJrn(); loadJrn(); }
 $('cOdo').onclick = () => openJrn('trips');
 $('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
