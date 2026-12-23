@@ -1,0 +1,15 @@
+# Clé de signature Android et son mot de passe : jamais dans le dépôt
+*.jks
+*.keystore
+*.pass
+
+# Produits du build
+build/
+out/
+*.apk
+*.class
+__pycache__/
+.ruff_cache/
+
+# Extraits OpenStreetMap
+*.osm.pbf
