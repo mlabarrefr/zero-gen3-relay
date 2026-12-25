@@ -18,6 +18,10 @@
   :root[data-theme="light"] { --bg:#F3F5F6; --card:#FFFFFF; --line:#D5DBE0; --txt:#14191C; --mut:#5B6670; --err:#C62828;
           --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
           --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
+  /* Échelle (0.11.14) : t = taille de texte, r = arrondi, s = espace ; toute nouvelle règle prend une de ces valeurs */
+  :root { --t10:10px; --t11:11px; --t12:12px; --t13:13px; --t14:14px; --t15:15px; --t16:16px; --t18:18px; --t19:19px; --t20:20px; --t22:22px; --t28:28px; --t30:30px; --t64:64px;
+          --r4:4px; --r6:6px; --r10:10px; --r12:12px; --r13:13px; --r14:14px; --r15:15px; --r16:16px; --r20:20px; --r999:999px;
+          --s2:2px; --s4:4px; --s6:6px; --s8:8px; --s10:10px; --s12:12px; --s14:14px; --s16:16px; --s20:20px; }
   * { box-sizing:border-box; }
   /* zone de l'heure (0.11.13) : page ouverte depuis l'icône, iOS 26 floute ce qui défile dessous sauf si un bloc fixe et opaque,
      sur toute la largeur, touche le haut de la page ; il peint alors la zone de sa couleur (hauteur donnée par l'iPhone : 0) */
@@ -25,66 +29,63 @@
   /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
   html { -webkit-text-size-adjust:100%; }
   button, a, input, select, label { touch-action:manipulation; }
-  body { margin:0; padding:20px; padding-top:max(24px, calc(env(safe-area-inset-top) + 16px)); padding-bottom:calc(max(20px, env(safe-area-inset-bottom)) + 64px);
-         font:16px -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  body { margin:0; padding:var(--s20); padding-top:max(24px, calc(env(safe-area-inset-top) + 16px)); padding-bottom:calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+         font:var(--t16) -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--txt); }
   .disp { font-weight:700; letter-spacing:-0.01em; }
-  .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
-  .card { background:var(--card); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); }
+  .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:var(--s16); }
+  .card { background:var(--card); border-radius:var(--r16); padding:var(--s14) var(--s16); box-shadow:var(--shadow); }
   .card.go { position:relative; padding-right:28px; cursor:pointer; }
-  .card.go::after { content:'›'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:22px; color:var(--mut); }
-  .card.go .v { font-size:19px; white-space:nowrap; }
-  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
-  .k { color:var(--mut); font-size:12px; }
-  .v { font-size:20px; font-weight:600; }
-  .sub { font-size:12px; color:var(--mut); }
-  button { font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; padding:0 16px; border-radius:14px; border:0; background:var(--mode); color:var(--onAcc); }
+  .card.go::after { content:'›'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:var(--t22); color:var(--mut); }
+  .card.go .v { font-size:var(--t19); white-space:nowrap; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s12); }
+  .k { color:var(--mut); font-size:var(--t12); }
+  .v { font-size:var(--t20); font-weight:600; }
+  .sub { font-size:var(--t12); color:var(--mut); }
+  button { font:600 var(--t15) -apple-system, system-ui, sans-serif; min-height:48px; padding:0 var(--s16); border-radius:var(--r14); border:0; background:var(--mode); color:var(--onAcc); }
   button.sec { background:transparent; color:var(--txt); border:1px solid var(--line); }
   #bTest:disabled { opacity:.4; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row { display:flex; gap:var(--s10); flex-wrap:wrap; }
   .row > button { flex:1 1 140px; }
-  .pill { display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:8px 12px; border-radius:999px; background:var(--pill); color:var(--mut); min-height:44px; border:0; }
+  .pill { display:inline-flex; align-items:center; gap:var(--s6); font-size:var(--t13); padding:var(--s8) var(--s12); border-radius:var(--r999); background:var(--pill); color:var(--mut); min-height:44px; border:0; }
   .pill.on { background:var(--okBg); color:var(--ok); }
-  .seg { display:flex; gap:6px; }
-  .seg > button { flex:1 1 0; min-width:0; white-space:normal; line-height:1.15; min-height:44px; padding:0 4px; background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:12px; font-size:14px; }
-  .seg > button.on { background:var(--acc); color:var(--onAcc); border-color:var(--acc); }
-  input, select { font:inherit; background:var(--field); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px; width:100%; }
-  #log { font:12px ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; color:var(--mut); }
+  .seg { display:flex; gap:var(--s6); }
+  .seg > button { flex:1 1 0; min-width:0; white-space:normal; line-height:1.15; min-height:44px; padding:0 var(--s4); border-radius:var(--r12); font-size:var(--t14); }
+  input, select { font:inherit; background:var(--field); color:var(--txt); border:1px solid var(--line); border-radius:var(--r10); padding:var(--s12); width:100%; }
+  #log { font:var(--t12) ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; color:var(--mut); }
   .err { color:var(--err); }
   /* Bandeau de retour (0.9.35) : un seul à la fois, en haut, sous l'encoche */
-  .ban { position:fixed; z-index:50; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 24px); display:flex; align-items:flex-start; gap:10px;
-         padding:12px 8px 12px 14px; border-radius:14px; font-size:14px; line-height:1.35; background:var(--pill); color:var(--txt);
+  .ban { position:fixed; z-index:50; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 24px); display:flex; align-items:flex-start; gap:var(--s10);
+         padding:var(--s12) var(--s8) var(--s12) var(--s14); border-radius:var(--r14); font-size:var(--t14); line-height:1.35; background:var(--pill); color:var(--txt);
          border:1px solid var(--line); box-shadow:0 6px 20px rgba(0,0,0,.25); max-width:560px; margin:0 auto; }
   .ban.ok { background:var(--okBg); border-color:var(--ok); } .ban.warn { background:var(--warnBg); border-color:var(--warn); }
   .ban.err { background:var(--koBg); border-color:var(--err); }
   .ban .bi { flex:0 0 auto; font-weight:700; width:20px; text-align:center; } .ban.ok .bi { color:var(--ok); } .ban.warn .bi { color:var(--warn); } .ban.err .bi { color:var(--err); }
   .ban #banTxt { flex:1 1 auto; white-space:pre-line; padding-top:1px; }
-  .ban #banX { flex:0 0 auto; min-height:32px; width:32px; padding:0; background:transparent; color:var(--mut); font-size:16px; }
+  .ban #banX { flex:0 0 auto; min-height:32px; width:32px; padding:0; background:transparent; color:var(--mut); font-size:var(--t16); }
   /* zones Geofabrik (0.9.37) */
-  .opt { border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:6px; }
-  button.opt { width:100%; background:transparent; color:var(--txt); text-align:left; min-height:auto; font-weight:400; font-size:14px; }
+  .opt { border:1px solid var(--line); border-radius:var(--r14); padding:var(--s12); display:flex; flex-direction:column; gap:var(--s6); }
+  button.opt { width:100%; background:transparent; color:var(--txt); text-align:left; min-height:auto; font-weight:400; font-size:var(--t14); }
   button.opt[aria-pressed="true"] { border:2px solid var(--acc); }
-  .opt .oh { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px; font-weight:600; }
-  .tag { font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .opt .oh { display:flex; justify-content:space-between; align-items:center; gap:var(--s8); font-size:var(--t15); font-weight:600; }
+  .tag { font-size:var(--t12); font-weight:600; padding:3px var(--s8); border-radius:var(--r999); white-space:nowrap; }
   .tag.g { background:var(--okBg); color:var(--ok); } .tag.o { background:var(--warnBg); color:var(--warn); }
-  .opt ul { font-size:13px; color:var(--mut); margin:0; padding-left:18px; }
-  .warnb { background:var(--warnBg); color:var(--txt); border-radius:10px; padding:8px 10px; font-size:13px; }
+  .opt ul { font-size:var(--t13); color:var(--mut); margin:0; padding-left:18px; }
+  .warnb { background:var(--warnBg); color:var(--txt); border-radius:var(--r10); padding:var(--s8) var(--s10); font-size:var(--t13); }
   /* lignes d'état du trajet (0.11.11) : vert, orange, gris, rouge */
-  .tl { display:flex; align-items:flex-start; gap:10px; border-radius:12px; padding:10px 12px; font-size:15px; font-weight:500; line-height:1.35; }
+  .tl { display:flex; align-items:flex-start; gap:var(--s10); border-radius:var(--r12); padding:var(--s10) var(--s12); font-size:var(--t15); font-weight:500; line-height:1.35; }
   #navScr .tl svg:not(.chv) { flex:0 0 auto; color:inherit !important; } .tl > div { flex:1; min-width:0; }
   .tl.g { background:var(--okBg); color:var(--ok); } .tl.o { background:var(--warnBg); color:var(--warn); }
   .tl.n { background:var(--soft); color:var(--mut); } .tl.r { background:var(--koBg); color:var(--err); }
-  #bDry { width:100%; margin-top:10px; background:var(--warn); color:var(--bg); border-color:var(--warn); }
+  #bDry { width:100%; margin-top:var(--s10); background:var(--warn); color:var(--bg); border-color:var(--warn); }
   /* roue de départ (0.11.11) : 3 crans visibles, celui du milieu est choisi */
-  .wz { position:relative; height:132px; border-radius:12px; background:var(--soft); overflow:hidden; }
+  .wz { position:relative; height:132px; border-radius:var(--r12); background:var(--soft); overflow:hidden; }
   .wh { height:132px; overflow-y:scroll; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; padding:44px 0; }
   .wh::-webkit-scrollbar { display:none; }
-  .wh div { height:44px; line-height:44px; text-align:center; scroll-snap-align:center; font-size:16px; color:var(--mut); }
+  .wh div { height:44px; line-height:44px; text-align:center; scroll-snap-align:center; font-size:var(--t16); color:var(--mut); }
   .wh div.on { color:var(--txt); font-weight:600; }
-  .wz i { position:absolute; left:8px; right:8px; top:44px; height:44px; border:1.5px solid var(--ok); border-radius:10px; pointer-events:none; }
-  .bar { height:8px; border-radius:4px; background:var(--track); overflow:hidden; } .bar > i { display:block; height:100%; width:0; background:var(--ok); }
-  .row > a.btn { flex:1 1 140px; } .row.eq > a.btn, .row.eq > button { flex:1 1 0; min-width:0; }
-  a.btn { display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font:600 15px -apple-system, system-ui, sans-serif; min-height:48px; border-radius:14px; border:1px solid var(--line); color:var(--txt); padding:0 12px; }
-  .zsrc { font-size:11px; font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 5px; margin-left:6px; }
+  .wz i { position:absolute; left:8px; right:8px; top:44px; height:44px; border:1.5px solid var(--ok); border-radius:var(--r10); pointer-events:none; }
+  .bar { height:8px; border-radius:var(--r4); background:var(--track); overflow:hidden; } .bar > i { display:block; height:100%; width:0; background:var(--ok); }
+  .zsrc { font-size:var(--t11); font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:var(--r6); padding:1px 5px; margin-left:var(--s6); }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
   /* Boutons et icônes (0.10.5) : gris partout, couleurs du mode seulement sur l'accueil ; vert seulement pour les interrupteurs */
   #relayScr svg:not(.chv), #navScr svg:not(.chv), #admin svg:not(.chv), #jrnScr svg:not(.chv) { color:var(--txt) !important; }
@@ -96,12 +97,12 @@
   /* Performance (0.11.0) : bouton damier, page, confirmation */
   #bPerfStop, #bPerfOk { border-color:var(--err) !important; }
   #bPerf { top:4px; bottom:auto; right:0; }
-  #perfTypes button.opt { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border-radius:12px; border:1.5px solid transparent; background:var(--pill); }
+  #perfTypes button.opt { display:flex; flex-direction:column; align-items:flex-start; gap:var(--s2); padding:var(--s10) var(--s12); border-radius:var(--r12); border:1.5px solid transparent; background:var(--pill); }
   #perfTypes button.opt[aria-pressed="true"] { background:var(--card); border:1.5px solid var(--txt); }
   #perfTypes button.opt:disabled { opacity:.45; }
   #perfScr svg:not(.chv) { color:var(--txt) !important; }
   .sheetBg { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:60; }
-  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:20px 20px calc(env(safe-area-inset-bottom) + 20px); display:flex; flex-direction:column; gap:12px; box-sizing:border-box; }
+  .sheet { background:var(--card); width:100%; border-radius:var(--r20) var(--r20) 0 0; padding:20px 20px calc(env(safe-area-inset-bottom) + 20px); display:flex; flex-direction:column; gap:var(--s12); box-sizing:border-box; }
   #admin .acc.open > .accH { border-color:var(--txt); }
   .srchBtn { width:52px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
   .srchBtn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
@@ -110,93 +111,156 @@
   /* Barre du bas (0.10.4) */
   .tabs { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around; background:var(--card);
           border-top:1px solid var(--line); padding:4px 0 max(8px, env(safe-area-inset-bottom)); }
-  .tabs[hidden] { display:none; }
-  .tabs button { background:transparent; border:0; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:2px;
-                 font:500 12px -apple-system, system-ui, sans-serif; min-height:52px; flex:1 1 0; min-width:0; padding:4px 0; }
+  .tabs button { background:transparent; border:0; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:var(--s2);
+                 font:500 var(--t12) -apple-system, system-ui, sans-serif; min-height:52px; flex:1 1 0; min-width:0; padding:var(--s4) 0; }
   .tabs button.on { color:var(--txt); font-weight:700; }
   .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:15px;
-             background:var(--pill); color:var(--mut); border:1px solid var(--line); font-size:13px; }
-  .cand.km { display:flex; justify-content:space-between; align-items:center; gap:10px; } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
-  .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:14px; padding:10px 14px; min-height:44px; }
-  .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:8px; background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
+  .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:var(--r15);
+             background:var(--pill); color:var(--mut); border:1px solid var(--line); font-size:var(--t13); }
+  .cand.km { display:flex; justify-content:space-between; align-items:center; gap:var(--s10); } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
+  .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:var(--t14); padding:var(--s10) var(--s14); min-height:44px; }
+  .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:var(--s8); background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
   .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
   .round svg { margin:0 !important; vertical-align:0 !important; color:currentColor !important; }
   .round.ok { background:var(--okBg); color:var(--ok); }
   /* réglage à choix multiple (0.11.13) : libellé, « i » éventuel, liste de largeur fixe alignée à droite */
-  .dsp { display:flex; align-items:center; gap:8px; font-size:14px; min-height:60px; border-bottom:1px solid var(--line); } .dsp:last-child { border-bottom:0; } .dsp label { font-weight:600; min-width:0; overflow-wrap:anywhere; } .dsp .ib { order:0; }
-  .dsp select { flex:0 0 148px; margin-left:auto; min-height:44px; } .narrow .dsp select { flex-basis:124px; min-width:0; padding:8px; font-size:14px; }
+  .dsp { display:flex; align-items:center; gap:var(--s8); font-size:var(--t14); min-height:60px; border-bottom:1px solid var(--line); } .dsp:last-child { border-bottom:0; } .dsp label { font-weight:600; min-width:0; overflow-wrap:anywhere; } .dsp .ib { order:0; }
+  .dsp select { flex:0 0 148px; margin-left:auto; min-height:44px; } .narrow .dsp select { flex-basis:124px; min-width:0; padding:var(--s8); font-size:var(--t14); }
   .dsp.wide select { flex:0 1 62%; min-width:0; }
-  #dispPrefs > .tipb, #scaleDiag { margin:8px 0; }
-  .pgUpd { display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; background:var(--okBg); color:var(--ok); font-size:14px; } .pgUpd div { flex:1; }
-  .pgUpd button { flex:0 0 auto; background:var(--ok); color:var(--bg); border:0; font-size:14px; font-weight:700; }
-  #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
+  #dispPrefs > .tipb, #scaleDiag { margin:var(--s8) 0; }
+  .pgUpd { display:flex; align-items:center; gap:var(--s12); padding:var(--s12); border-radius:var(--r14); background:var(--okBg); color:var(--ok); font-size:var(--t14); } .pgUpd div { flex:1; }
+  .pgUpd button { flex:0 0 auto; background:var(--ok); color:var(--bg); border:0; font-size:var(--t14); font-weight:700; }
+  #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:var(--s2); width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:var(--r16); padding:var(--s12) var(--s16); font:inherit; font-weight:700; min-height:auto; }
   #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
   .legacy { display:none !important; }
-  .flL { display:flex; gap:12px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--pill); } .flL.g { background:var(--okBg); color:var(--ok); } .flL.w { background:var(--warnBg); color:var(--warn); } .flL b { flex:0 0 28px; }
-  .acc { display:flex; flex-direction:column; gap:10px; scroll-margin-top:calc(env(safe-area-inset-top) + 20px); }
-  .accH { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:16px; padding:14px 16px; font:inherit; font-size:16px; font-weight:600; min-height:52px; box-shadow:var(--shadow); }
+  .flL { display:flex; gap:var(--s12); padding:var(--s10) var(--s12); border-radius:var(--r10); font-size:var(--t14); background:var(--pill); } .flL.g { background:var(--okBg); color:var(--ok); } .flL.w { background:var(--warnBg); color:var(--warn); } .flL b { flex:0 0 28px; }
+  .acc { display:flex; flex-direction:column; gap:var(--s10); scroll-margin-top:calc(env(safe-area-inset-top) + 20px); }
+  .accH { display:flex; align-items:center; gap:var(--s10); width:100%; text-align:left; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:var(--r16); padding:var(--s14) var(--s16); font:inherit; font-size:var(--t16); font-weight:600; min-height:52px; box-shadow:var(--shadow); }
   .accH svg { width:20px; height:20px; flex:0 0 auto; }
   .accH .t { flex:1 1 auto; }
   .accH .chev { transition:transform .15s; color:var(--mut); }
   .acc.open > .accH { border-color:var(--mode); }
   .acc.open > .accH .chev { transform:rotate(180deg); }
-  .histH { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:0; border:0; background:none; box-shadow:none; font:inherit; font-size:13px; color:var(--mut); }
+  .histH { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:0; border:0; background:none; box-shadow:none; font:inherit; font-size:var(--t13); color:var(--mut); }
   .histH svg { width:18px; height:18px; transition:transform .15s; transform:rotate(180deg); }
   .histH[aria-expanded="false"] svg { transform:none; }
-  .accB { display:flex; flex-direction:column; gap:10px; }
-  #pills { display:flex; flex-wrap:wrap; gap:6px; position:relative; }
+  .accB { display:flex; flex-direction:column; gap:var(--s10); }
+  #pills { display:flex; flex-wrap:wrap; gap:var(--s6); position:relative; }
   #pills:empty { display:none; }
-  .pl { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 12px; border-radius:999px; font:inherit; font-size:14px; font-weight:600; border:1.5px solid transparent; cursor:pointer; }
+  .pl { display:inline-flex; align-items:center; gap:var(--s6); min-height:34px; padding:5px var(--s12); border-radius:var(--r999); font:inherit; font-size:var(--t14); font-weight:600; border:1.5px solid transparent; cursor:pointer; }
   .pl svg { width:16px; height:16px; flex:0 0 auto; }
   .pl.r { background:var(--koBg); color:var(--err); border-color:var(--err); }
   .pl.o { background:var(--warnBg); color:var(--warn); border-color:var(--warn); }
   .pl.g { background:var(--okBg); color:var(--ok); border-color:var(--ok); }
   .pl .chev { transition:transform .15s; }
   .pl[aria-expanded="true"] .chev { transform:rotate(180deg); }
-  #pillPop { position:absolute; left:0; right:0; z-index:20; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.25); }
-  #pendBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--soft); color:var(--txt); border:2px dashed var(--mode); border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
+  #pillPop { position:absolute; left:0; right:0; z-index:20; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:var(--r14); padding:var(--s12) var(--s14); font-size:var(--t14); font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  #pendBan { display:flex; flex-direction:column; align-items:flex-start; gap:var(--s2); width:100%; text-align:left; background:var(--soft); color:var(--txt); border:2px dashed var(--mode); border-radius:var(--r16); padding:var(--s12) var(--s16); font:inherit; font-weight:700; min-height:auto; }
   #pendBan .sub { font-weight:500; }
   /* relais hors de portée : seules la navigation entre écrans reste possible */
   body.offline button:not(.nv), body.offline input:not(.nv), body.offline select:not(.nv), body.offline textarea { pointer-events:none; opacity:.45; }
-  .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
-  .rl > div { display:flex; justify-content:space-between; gap:12px; }
+  .rl { display:flex; flex-direction:column; gap:var(--s4); margin-top:var(--s6); font-size:var(--t14); }
+  .rl > div { display:flex; justify-content:space-between; gap:var(--s12); }
   .rl > div > span:first-child { color:var(--mut); }
   .rl > div > span:last-child { text-align:right; }
   .round.ko { background:var(--koBg); color:var(--err); }
   .round.pulse { animation:rPulse 1.6s ease-in-out infinite; }
-  .sk { display:block; height:12px; margin:8px 0; border-radius:6px; background:linear-gradient(90deg, var(--pill) 0%, color-mix(in srgb, var(--pill) 55%, var(--card)) 50%, var(--pill) 100%); background-size:200% 100%; animation:skMove 1.2s linear infinite; }
+  .sk { display:block; height:12px; margin:var(--s8) 0; border-radius:var(--r6); background:linear-gradient(90deg, var(--pill) 0%, color-mix(in srgb, var(--pill) 55%, var(--card)) 50%, var(--pill) 100%); background-size:200% 100%; animation:skMove 1.2s linear infinite; }
   .sk.inl { display:inline-block; vertical-align:middle; margin:0; }
   @keyframes skMove { from { background-position:200% 0; } to { background-position:0 0; } }
-  @media (prefers-reduced-motion: reduce) { .sk { animation:none; } }
   @keyframes rPulse { 0%, 100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 50% { box-shadow:0 0 0 8px transparent; } }
-  @media (prefers-reduced-motion: reduce) { .round.pulse { animation:none; } }
-  .lnk { flex:1 1 140px; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:14px; color:var(--txt); text-decoration:none; font-weight:600; font-size:15px; }
+  @media (prefers-reduced-motion: reduce) { .sk, .round.pulse { animation:none; } }
   [hidden] { display:none !important; }
   /* interrupteurs et bulles « i » (0.9.34) */
-  input.tg { appearance:none; -webkit-appearance:none; width:44px !important; height:26px; min-height:26px; flex:0 0 44px; margin:0 0 0 auto; padding:0; border:none; border-radius:13px; background:var(--line); position:relative; order:9; cursor:pointer; transition:background .15s; }
+  input.tg { appearance:none; -webkit-appearance:none; width:44px !important; height:26px; min-height:26px; flex:0 0 44px; margin:0 0 0 auto; padding:0; border:none; border-radius:var(--r13); background:var(--line); position:relative; order:9; cursor:pointer; transition:background .15s; }
   input.tg::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
   input.tg:checked { background:var(--ok); }
   input.tg:checked::after { left:21px; }
   label > input.tg ~ span:first-of-type, label.sw > span:first-child { flex:1; }
-  label.sw { display:flex; align-items:center; gap:10px; font-size:15px; min-height:36px; }
-  .rowk { display:flex; align-items:center; gap:8px; } .rowk .k { flex:1; }
-  .ib { width:22px; height:22px; min-height:22px; flex:0 0 22px; padding:0; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--mut); font-size:12px; font-weight:600; line-height:20px; position:relative; order:8; }
+  label.sw { display:flex; align-items:center; gap:var(--s10); font-size:var(--t15); min-height:36px; }
+  .rowk { display:flex; align-items:center; gap:var(--s8); } .rowk .k { flex:1; }
+  .ib { width:22px; height:22px; min-height:22px; flex:0 0 22px; padding:0; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--mut); font-size:var(--t12); font-weight:600; line-height:20px; position:relative; order:8; }
   .ib::after { content:""; position:absolute; inset:-11px; }
-  .tipb { font-size:13px; color:var(--mut); background:var(--line); border-radius:10px; padding:8px 10px; }
-  .zr { display:flex; align-items:center; gap:8px; font-size:15px; padding:6px 0; border-top:1px solid var(--line); }
+  .tipb { font-size:var(--t13); color:var(--mut); background:var(--line); border-radius:var(--r10); padding:var(--s8) var(--s10); }
+  .zr { display:flex; align-items:center; gap:var(--s8); font-size:var(--t15); padding:var(--s6) 0; border-top:1px solid var(--line); }
   .zr > span { flex:1; }
   .zr > button { width:40px; min-height:36px; padding:0; flex:0 0 40px; }
   /* Jauge : pastilles « Relais » et « GPS » en bas des coins ; si l'écran (ou la taille choisie) laisse moins de 345 px, elles passent sous la jauge */
   #gaugeBox { position:relative; display:flex; justify-content:center; align-items:center; height:250px; }
   #ring { position:relative; display:flex; justify-content:center; align-items:center; }
-  #ringTxt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-  .narrow #gaugeBox { height:auto; flex-wrap:wrap; justify-content:space-between; row-gap:10px; }
+  #ringTxt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--s2); }
+  .narrow #gaugeBox { height:auto; flex-wrap:wrap; justify-content:space-between; row-gap:var(--s10); }
   .narrow #ring { flex:0 0 100%; }
   .narrow #homeHead { flex-wrap:wrap; }
   #ring svg { max-width:100%; height:auto; }
   .narrow #gaugeBox .corner { position:static; }
-  .narrow .seg > button { font-size:13px; }
+  .narrow .seg > button { font-size:var(--t13); }
+  /* Éléments uniques */
+  #pinIn { margin-top:var(--s8); font-size:var(--t22); letter-spacing:6px; }
+  #bAdmin { font-size:var(--t18); letter-spacing:2px; }
+  #offBan { border:1px solid var(--err); font-size:var(--t14); }
+  #stale { font-size:var(--t11); white-space:pre-line; text-align:center; }
+  #link { left:0; text-align:left; }
+  #bNavScr { right:0; flex-direction:row-reverse; text-align:right; }
+  #bMode { display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; font:inherit; color:inherit; background:transparent; min-height:auto; padding:var(--s14) var(--s16); border-radius:var(--r16); }
+  #chev { display:inline-block; transition:transform .3s; }
+  #modeInfo { font-size:var(--t13); color:var(--info); text-align:right; line-height:1.6; }
+  #acc { display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s ease; }
+  #navDash { margin:0; padding:var(--s10); background:var(--soft); color:var(--txt); border-radius:var(--r10); font:var(--t13) ui-monospace, Menlo, monospace; white-space:pre-wrap; }
+  #miniMap { position:relative; height:180px; overflow:hidden; border-radius:var(--r12); background:var(--track); }
+  #check { display:flex; flex-direction:column; gap:var(--s8); background:var(--soft); border:1px solid var(--line); box-shadow:none; }
+  #bGps { width:100%; background:transparent; color:var(--txt); border:0; min-height:44px; padding:0; display:flex; align-items:center; gap:var(--s8); font-weight:500; text-align:left; }
+  #gpsLink { display:none; text-align:center; padding:var(--s12); border:1px solid var(--line); border-radius:var(--r14); text-decoration:none; color:var(--txt); font-weight:500; }
+  #updFile { overflow-wrap:anywhere; text-align:right; }
+  #updBar { height:8px; border-radius:var(--r4); background:var(--pill); overflow:hidden; }
+  #updBarIn { width:0; height:100%; background:var(--ok); }
+  #perfDash { white-space:pre-line; font-family:ui-monospace, monospace; font-size:var(--t14); }
+  #admLink { margin:var(--s6) 0 var(--s2); }
+  #lockCode { font-size:var(--t30); font-weight:700; letter-spacing:4px; margin:var(--s6) 0; }
+  #limDot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut); }
+  #limSub { margin-left:var(--s14); }
+  #limVerbCard { padding:var(--s10) var(--s16); }
+  #traceRow { padding-left:var(--s16); }
+  #bkPw { flex:1; font-size:var(--t20); letter-spacing:2px; }
+  #capHead { cursor:pointer; }
+  /* Composants (0.11.14) */
+  .scr { margin:0; width:100%; }
+  .alertC { border:1px solid var(--err); color:var(--err); font-size:var(--t14); font-weight:600; }
+  .sTrack { stroke:var(--track); }
+  .sTxt { stroke:var(--txt); }
+  .socT { font-size:var(--t64); line-height:1; }
+  .p0 { padding:0; }
+  .caps { text-transform:uppercase; letter-spacing:.08em; }
+  .clip { overflow:hidden; }
+  .accIn { padding:0 var(--s16) var(--s16); display:flex; flex-direction:column; gap:var(--s12); }
+  .hr1 { height:1px; background:var(--sep); }
+  button.main { border:1.5px solid var(--txt); font-weight:700; }
+  .code22 { font-size:var(--t22); letter-spacing:4px; text-align:center; }
+  .okB { background:var(--okBg); }
+  .num { width:96px; text-align:right; }
+  .my8 { margin:var(--s8) 0; }
+  .gauge { height:8px; background:var(--track); border-radius:var(--r999); margin-top:var(--s6); }
+  .mk16 { width:16px; text-align:center; }
+  .ml26 { margin-left:26px; }
+  .dash { border-top:1px dashed var(--line); margin:var(--s6) 0; }
+  .fold { padding:var(--s12) 46px var(--s12) var(--s16); position:relative; cursor:pointer; }
+  .top14 { top:14px; }
+  .ic { color:var(--mode); vertical-align:-4px; margin-right:var(--s6); flex:0 0 auto; }
+  .icT { color:var(--mode); display:block; margin-bottom:var(--s6); flex:0 0 auto; }
+  .mapLn { position:absolute; left:0; top:0; }
+  .mapLn polyline { fill:none; stroke-width:4; stroke-linejoin:round; stroke-linecap:round; }
+  .mapBy { position:absolute; right:4px; bottom:2px; font-size:var(--t10); color:#333; background:rgba(255,255,255,.7); padding:0 var(--s4); border-radius:var(--r4); }
+  .mapMsg { height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:var(--s16); color:var(--mut); font-size:var(--t14); box-sizing:border-box; }
+  .trMap { position:relative; border-radius:var(--r10); overflow:hidden; background:var(--pill); }
+  .gaugeIn { height:8px; border-radius:var(--r999); }
+  .perfC { padding:var(--s12) var(--s16); }
+  .f1a { flex:1 1 auto; }
+  .sq44 { flex:0 0 44px; padding:0; min-height:44px; }
+  .zr > .zrW { width:auto; flex:0 0 auto; padding:0 var(--s10); }
+  /* Classes communes (0.11.14) : une valeur, un nom ; g = écart, t = taille de texte, w = graisse, mt et mb = marges */
+  .ab { align-items:baseline; } .ac { align-items:center; } .auto { width:auto; } .blk, .rl > .blk { display:block; } .btw { display:flex; justify-content:space-between; } .col { display:flex; flex-direction:column; } .f0 { flex:0 0 auto; } .f1 { flex:1; } .full { width:100%; } .fx { display:flex; } .ilin { display:inline-flex; align-items:center; } .lin { display:flex; align-items:center; } .mw0 { min-width:0; } .wrp { flex-wrap:wrap; }
+  .cErr { color:var(--err); } .cMut { color:var(--mut); } .cTxt { color:var(--txt); } .lh15 { line-height:1.5; } .lh125 { line-height:1.25; } .t12 { font-size:var(--t12); } .t13 { font-size:var(--t13); } .t14, label.t14 { font-size:var(--t14); } .t15 { font-size:var(--t15); } .t16 { font-size:var(--t16); } .t18 { font-size:var(--t18); } .t19 { font-size:var(--t19); } .t20 { font-size:var(--t20); } .t22 { font-size:var(--t22); } .t28 { font-size:var(--t28); } .tc { text-align:center; } .tr { text-align:right; } .w4 { font-weight:400; } .w5 { font-weight:500; } .w6 { font-weight:600; } .w7 { font-weight:700; }
+  .g2 { gap:var(--s2); } .g4 { gap:var(--s4); } .g6 { gap:var(--s6); } .g8 { gap:var(--s8); } .g10 { gap:var(--s10); } .g12 { gap:var(--s12); } .gLeg { gap:var(--s4) var(--s12); } .m0 { margin:0; } .mb10 { margin-bottom:var(--s10); } .mla { margin-left:auto; } .mt4 { margin-top:var(--s4); } .mt6 { margin-top:var(--s6); } .mt8 { margin-top:var(--s8); } .mt10 { margin-top:var(--s10); } .mt12 { margin-top:var(--s12); }
 </style>
 </head>
 <body>
@@ -206,80 +270,80 @@
 <div class="wrap">
 
 <!-- ===== Code d'accès ===== -->
-<section id="gate" class="wrap" style="margin:0; width:100%" hidden>
-  <span class="disp" style="font-size:22px">Zero Gen3 Relay</span>
+<section id="gate" class="wrap scr" hidden>
+  <span class="disp t22">Zero Gen3 Relay</span>
   <div class="card">
     <div class="rowk"><label class="k" for="pinIn" data-en="Code shown on the relay phone (notification or Settings screen)">Code affiché sur le téléphone relais (notification ou écran Réglages)</label><button class="ib nv" type="button" data-tip="tipGate" aria-label="Info">i</button></div>
-    <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code" style="margin-top:8px; font-size:22px; letter-spacing:6px">
-    <div id="pinErr" class="sub err" style="margin-top:6px"></div>
-    <button id="bPin" style="margin-top:12px; width:100%" data-en="Pair this phone">Associer ce téléphone</button>
+    <input id="pinIn" inputmode="numeric" maxlength="4" autocomplete="one-time-code">
+    <div id="pinErr" class="sub err mt6"></div>
+    <button class="mt12 full" id="bPin" data-en="Pair this phone">Associer ce téléphone</button>
     <div id="tipGate" class="tipb" hidden data-en="The code is asked only once: this phone then keeps its own access key. Only one phone can be paired.">Le code n'est demandé qu'une fois : ce téléphone garde ensuite sa propre clé d'accès. Un seul téléphone peut être associé.</div>
   </div>
 </section>
 
 <!-- ===== Accueil ===== -->
-<section id="home" class="wrap" style="margin:0; width:100%" hidden>
-  <div id="homeHead" style="display:flex; justify-content:space-between; align-items:center; gap:8px">
-    <div style="display:flex; flex-direction:column; gap:2px; min-width:0">
+<section id="home" class="wrap scr" hidden>
+  <div class="btw ac g8" id="homeHead">
+    <div class="col g2 mw0">
       <span class="sub" id="appKind">Zero Gen3 Relay</span>
-      <span id="bikeName" class="disp" style="font-size:22px">—</span>
+      <span id="bikeName" class="disp t22">—</span>
     </div>
-    <div style="display:flex; gap:8px; align-items:center; flex:0 0 auto">
+    <div class="lin g8 f0">
       <button id="bState" class="pill">● <span id="state">…</span></button>
-      <button id="bAdmin" class="nv pill" aria-label="Admin" style="font-size:18px; letter-spacing:2px" hidden>…</button>
+      <button id="bAdmin" class="nv pill" aria-label="Admin" hidden>…</button>
     </div>
   </div>
 
   <div class="pgUpd" role="status" hidden><div><b data-en="New version of the page">Nouvelle version de la page</b><br><span></span></div><button class="nv" type="button" data-en="Update">Mettre à jour</button></div>
   <div id="pills" role="list"></div>
-  <div id="offBan" hidden class="card legacy" style="border:1px solid var(--err); font-size:14px"></div>
-  <div id="radWarn" hidden class="card legacy" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
-  <div id="stuck" hidden class="card legacy" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
+  <div id="offBan" hidden class="card legacy"></div>
+  <div id="radWarn" hidden class="card legacy alertC"></div>
+  <div id="stuck" hidden class="card legacy alertC" data-en="The bike no longer answers requests. Switch the ignition off and on: the relay reconnects by itself.">La moto ne répond plus aux demandes. Couper puis remettre le contact : le relais se reconnecte tout seul.</div>
   <button id="navBan" class="nv legacy" hidden></button>
   <button id="pendBan" class="nv legacy" hidden></button>
   <div id="gaugeBox">
     <div id="ring"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 200 200">
-      <circle cx="100" cy="100" r="90" fill="none" style="stroke:var(--track)" stroke-width="12"></circle>
+      <circle class="sTrack" cx="100" cy="100" r="90" fill="none" stroke-width="12"></circle>
       <circle id="gaugeArc" cx="100" cy="100" r="90" fill="none" stroke="#9BE564" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 566" stroke-opacity="0" transform="rotate(-90 100 100)"></circle>
       <g id="gaugeBolt" opacity="0"><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><circle class="bulge" cx="100" cy="100" r="90" fill="none" stroke-linecap="round" stroke-opacity="0" transform="rotate(-90 100 100)"></circle><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path><path class="boltSeg" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round"></path></g>
-      <g id="tgtMark" transform="rotate(0 100 100)" opacity="0"><line x1="100" y1="2" x2="100" y2="22" style="stroke:var(--txt)" stroke-width="3" stroke-linecap="round"></line></g>
+      <g id="tgtMark" transform="rotate(0 100 100)" opacity="0"><line class="sTxt" x1="100" y1="2" x2="100" y2="22" stroke-width="3" stroke-linecap="round"></line></g>
     </svg>
     <div id="ringTxt">
-      <span class="disp" style="font-size:64px; line-height:1"><span id="soc">–</span><span style="font-size:28px">%</span></span>
-      <span class="sub" style="font-size:14px"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
-      <span id="range" class="sub" style="font-size:14px; font-weight:600" hidden></span>
-      <span id="stale" class="sub" style="font-size:11px; white-space:pre-line; text-align:center" hidden></span>
+      <span class="disp socT"><span id="soc">–</span><span class="t28">%</span></span>
+      <span class="sub t14"><span data-en="Battery · max">Batterie · max</span> <span id="tgt">–</span> %</span>
+      <span id="range" class="sub t14 w6" hidden></span>
+      <span id="stale" class="sub" hidden></span>
     </div></div>
     <!-- haut droite : mesure de performance (0.11.0) ; gris = désactivée, vert = en cours, atténué = indisponible -->
     <button id="bPerf" class="corner" aria-label="Performance"><span id="perfIc" class="round"></span></button>
     <!-- bas gauche : liaison téléphone client ↔ relais (masquée seulement sur le téléphone relais lui-même) ; ouvre l'écran Relais -->
-    <button id="link" class="corner nv" style="left:0; text-align:left" aria-label="Relais">
+    <button id="link" class="corner nv" aria-label="Relais">
       <span id="linkIc" class="round"></span>
-      <span style="display:flex; flex-direction:column; line-height:1.25"><span id="linkName" style="font-size:12px; font-weight:600">Relais</span><span id="linkTxt" class="sub">…</span></span>
+      <span class="col lh125"><span class="t12 w6" id="linkName">Relais</span><span id="linkTxt" class="sub">…</span></span>
     </button>
     <!-- bas droite : écran GPS / guidage -->
-    <button id="bNavScr" class="corner nv" style="right:0; flex-direction:row-reverse; text-align:right" aria-label="GPS">
+    <button id="bNavScr" class="corner nv" aria-label="GPS">
       <span id="navIc" class="round ok"></span>
-      <span style="display:flex; flex-direction:column; line-height:1.25"><span style="font-size:12px; font-weight:600">GPS</span><span id="navTxt" class="sub">Guidage</span></span>
+      <span class="col lh125"><span class="t12 w6">GPS</span><span id="navTxt" class="sub">Guidage</span></span>
     </button>
   </div>
 
-  <div class="card" style="padding:0">
-    <button id="bMode" class="nv" aria-expanded="false" aria-controls="acc" style="display:flex; align-items:center; justify-content:space-between; width:100%; text-align:left; font:inherit; color:inherit; background:transparent; min-height:auto; padding:14px 16px; border-radius:16px">
-      <span style="display:flex; flex-direction:column; gap:4px">
-        <span class="k" style="text-transform:uppercase; letter-spacing:.08em"><span data-en="Active mode">Mode actif</span> <span id="chev" style="display:inline-block; transition:transform .3s">▾</span></span>
-        <span id="modeName" class="disp" style="font-size:28px">–</span>
+  <div class="card p0">
+    <button id="bMode" class="nv" aria-expanded="false" aria-controls="acc">
+      <span class="col g4">
+        <span class="k caps"><span data-en="Active mode">Mode actif</span> <span id="chev">▾</span></span>
+        <span id="modeName" class="disp t28">–</span>
       </span>
-      <span id="modeInfo" style="font-size:13px; color:var(--info); text-align:right; line-height:1.6">–</span>
+      <span id="modeInfo">–</span>
     </button>
-    <div id="acc" style="display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s ease">
-      <div style="overflow:hidden">
-        <div style="padding:0 16px 16px; display:flex; flex-direction:column; gap:12px">
-          <div style="height:1px; background:var(--sep)"></div>
+    <div id="acc">
+      <div class="clip">
+        <div class="accIn">
+          <div class="hr1"></div>
           <div id="shTag" class="sub"></div>
-          <div id="shBody" style="display:flex; flex-direction:column; gap:12px"></div>
-          <div class="rowk"><div class="k" style="margin-top:4px" data-en="Other modes">Autres modes</div><button class="ib nv" type="button" data-tip="tipModes" aria-label="Info">i</button></div>
-          <div id="shChips" style="display:flex; flex-wrap:wrap; gap:8px"></div>
+          <div class="col g12" id="shBody"></div>
+          <div class="rowk"><div class="k mt4" data-en="Other modes">Autres modes</div><button class="ib nv" type="button" data-tip="tipModes" aria-label="Info">i</button></div>
+          <div class="fx wrp g8" id="shChips"></div>
           <div id="tipModes" class="tipb" hidden data-en="Raw values read from the bike (0–100). In brackets: factory setting for the same slot. Read only.">Valeurs brutes lues sur la moto (0–100). Entre parenthèses : réglage d'usine du même emplacement. Lecture seule.</div>
         </div>
       </div>
@@ -294,76 +358,76 @@
 </section>
 
 <!-- ===== GPS / guidage ===== -->
-<section id="navScr" class="wrap" style="margin:0; width:100%" hidden>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span class="disp" style="font-size:22px">GPS</span>
-    <button id="bNavBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
+<section id="navScr" class="wrap scr" hidden>
+  <div class="btw ac wrp g8">
+    <span class="disp t22">GPS</span>
+    <button id="bNavBack" class="nv sec f0" data-en="← Home" hidden>← Accueil</button>
   </div>
-  <div class="card" id="navCur" style="display:flex; flex-direction:column; gap:6px">
+  <div class="card col g6" id="navCur">
     <div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
-    <div id="navNowBig" style="font-size:15px">–</div>
-    <pre id="navDash" hidden style="margin:0; padding:10px; background:var(--soft); color:var(--txt); border-radius:10px; font:13px ui-monospace, Menlo, monospace; white-space:pre-wrap"></pre>
+    <div class="t15" id="navNowBig">–</div>
+    <pre id="navDash" hidden></pre>
     <button id="bNavStop" class="sec" hidden data-en="Stop guidance">Arrêter le guidage</button>
     <div id="navMeas" class="sub" hidden></div>
   </div>
   <!-- Navigation -->
-  <div class="card" style="display:flex; flex-direction:column; gap:10px">
-    <div style="display:flex; align-items:center; gap:8px; font-weight:500"><span data-icn="map-search"></span><span data-en="Destination">Destination</span></div>
-    <form id="fAddr" style="display:flex; gap:8px">
+  <div class="card col g10">
+    <div class="lin g8 w5"><span data-icn="map-search"></span><span data-en="Destination">Destination</span></div>
+    <form class="fx g8" id="fAddr">
       <input id="addr" class="nv" type="text" placeholder="Adresse de destination" data-en-ph="Destination address" autocomplete="street-address" enterkeyhint="search">
-      <button type="submit" class="nv srchBtn" style="flex:0 0 auto" aria-label="Chercher" data-en-aria="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button type="submit" class="nv srchBtn f0" aria-label="Chercher" data-en-aria="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </form>
     <div id="srchLine" class="sub" aria-live="polite"></div>
-    <div id="cands" style="display:flex; flex-direction:column; gap:8px"></div>
-    <div id="hist" hidden style="display:flex; flex-direction:column; gap:6px">
+    <div class="col g8" id="cands"></div>
+    <div class="col g6" id="hist" hidden>
       <button id="histH" class="histH nv" aria-expanded="true"><span><span data-en="Recent destinations">Destinations récentes</span> <span id="histN"></span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div id="histList" style="display:flex; flex-direction:column; gap:6px"></div>
+      <div class="col g6" id="histList"></div>
     </div>
-    <div id="confirm" hidden style="display:flex; flex-direction:column; gap:10px">
-      <div id="confirmTxt" style="font-size:15px; font-weight:500"></div>
-      <div id="miniMap" style="position:relative; height:180px; overflow:hidden; border-radius:12px; background:var(--track)"></div>
+    <div class="col g10" id="confirm" hidden>
+      <div class="t15 w5" id="confirmTxt"></div>
+      <div id="miniMap"></div>
       <div id="wxLine" class="tl" hidden><span id="wxIc"><span data-icn="sun"></span><span data-icn="cloud-rain"></span><span data-icn="cloud-off"></span></span><div><span id="wxTxt" aria-live="polite"></span><button id="bDry" class="nv" type="button" hidden></button></div></div>
-      <div id="depRow" hidden style="display:flex; align-items:center; justify-content:space-between; gap:8px">
-        <div><div class="k" data-en="Departure">Départ</div><div id="depTxt" style="font-size:15px; font-weight:600" aria-live="polite"></div></div>
-        <button id="bDep" class="sec nv" type="button" style="flex:0 0 auto" aria-expanded="false" aria-controls="depBox"></button>
+      <div class="btw ac g8" id="depRow" hidden>
+        <div><div class="k" data-en="Departure">Départ</div><div class="t15 w6" id="depTxt" aria-live="polite"></div></div>
+        <button id="bDep" class="sec nv f0" type="button" aria-expanded="false" aria-controls="depBox"></button>
       </div>
       <div id="depBox" class="wz" hidden><div id="depWheel" class="wh" tabindex="0" role="listbox" aria-label="Heure de départ" data-en-aria="Departure time"></div><i></i></div>
-      <div id="arrRow" hidden style="display:flex; justify-content:space-between; gap:8px">
-        <div><div class="k" data-en="Arrival around">Arrivée vers</div><div id="arrTxt" style="font-size:15px; font-weight:600"></div></div>
-        <div id="arrBox" style="text-align:right" hidden><div class="k" data-en="Battery on arrival">Batterie à l’arrivée</div><div id="arrPct" style="font-size:15px; font-weight:600"></div><div id="arrOld" class="sub" hidden></div></div>
+      <div class="btw g8" id="arrRow" hidden>
+        <div><div class="k" data-en="Arrival around">Arrivée vers</div><div class="t15 w6" id="arrTxt"></div></div>
+        <div class="tr" id="arrBox" hidden><div class="k" data-en="Battery on arrival">Batterie à l’arrivée</div><div class="t15 w6" id="arrPct"></div><div id="arrOld" class="sub" hidden></div></div>
       </div>
       <div id="arrLow" class="tl r" hidden><span data-icn="battery-charging"></span><div data-en="Charging needed">Recharge nécessaire</div></div>
       <div id="routeInfo" class="sub" hidden></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px">
-      <label style="display:flex; align-items:center; gap:8px"><input id="avT" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid tolls">Éviter les péages</span></label>
-      <label style="display:flex; align-items:center; gap:8px"><input id="avH" class="nv" type="checkbox" style="width:auto"> <span data-en="Avoid motorways and expressways">Éviter les autoroutes et voies rapides</span></label>
+    <div class="col g6 t14">
+      <label class="lin g8"><input id="avT" class="nv auto" type="checkbox"> <span data-en="Avoid tolls">Éviter les péages</span></label>
+      <label class="lin g8"><input id="avH" class="nv auto" type="checkbox"> <span data-en="Avoid motorways and expressways">Éviter les autoroutes et voies rapides</span></label>
     </div>
       <div class="row" id="goRow" hidden><button id="bGo" class="nv" data-en="Send to the bike">Envoyer vers la moto</button><button id="bCancel" class="sec nv" data-en="Cancel">Annuler</button></div>
-    <div id="check" hidden class="card" style="display:flex; flex-direction:column; gap:8px; background:var(--soft); border:1px solid var(--line); box-shadow:none">
-      <div id="steps" style="display:flex; flex-direction:column; gap:6px; font-size:14px"></div>
-      <div id="checkTxt" style="font-size:16px; font-weight:600"></div>
+    <div id="check" hidden class="card">
+      <div class="col g6 t14" id="steps"></div>
+      <div class="t16 w6" id="checkTxt"></div>
       <div id="checkSub" class="sub"></div>
       <button id="bPendCancel" class="sec nv" hidden data-en="Cancel the pending send">Annuler l'envoi en attente</button>
     </div>
   </div>
 
   <div class="card">
-    <button id="bGps" class="nv" style="width:100%; background:transparent; color:var(--txt); border:0; min-height:44px; padding:0; display:flex; align-items:center; gap:8px; font-weight:500; text-align:left">
-      <span data-icn="map-pin"></span><span data-en="Where is my bike?">Où est ma moto ?</span><span class="sub" style="margin-left:auto">›</span>
+    <button id="bGps" class="nv">
+      <span data-icn="map-pin"></span><span data-en="Where is my bike?">Où est ma moto ?</span><span class="sub mla">›</span>
     </button>
-    <div id="gpsBox" hidden style="margin-top:10px; display:flex; flex-direction:column; gap:8px">
-      <div id="gpsTxt" style="font-size:14px"></div>
-      <a id="gpsLink" href="#" target="_blank" rel="noopener" style="display:none; text-align:center; padding:12px; border:1px solid var(--line); border-radius:14px; text-decoration:none; color:var(--txt); font-weight:500">–</a>
+    <div class="col mt10 g8" id="gpsBox" hidden>
+      <div class="t14" id="gpsTxt"></div>
+      <a id="gpsLink" href="#" target="_blank" rel="noopener">–</a>
     </div>
   </div>
 </section>
 
 <!-- ===== Admin ===== -->
-<section id="relayScr" class="wrap" style="margin:0; width:100%" hidden>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span class="disp" style="font-size:22px" data-en="Relay">Relais</span>
-    <button id="bRelBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
+<section id="relayScr" class="wrap scr" hidden>
+  <div class="btw ac wrp g8">
+    <span class="disp t22" data-en="Relay">Relais</span>
+    <button id="bRelBack" class="nv sec f0" data-en="← Home" hidden>← Accueil</button>
   </div>
   <div class="pgUpd" role="status" hidden><div><b data-en="New version of the page">Nouvelle version de la page</b><br><span></span></div><button class="nv" type="button" data-en="Update">Mettre à jour</button></div>
   <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
@@ -371,64 +435,64 @@
   <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Setup">Installation</div><div id="rSetup" class="rl"></div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="App update">Mise à jour de l’appli</div>
-    <div class="rl" style="margin:0"><div><span data-en="Installed version">Version installée</span><span id="updVer">–</span></div>
-      <div id="updFileRow" hidden><span data-en="File">Fichier</span><span id="updFile" style="overflow-wrap:anywhere; text-align:right"></span></div>
+  <div class="card col g8"><div class="k" data-en="App update">Mise à jour de l’appli</div>
+    <div class="rl m0"><div><span data-en="Installed version">Version installée</span><span id="updVer">–</span></div>
+      <div id="updFileRow" hidden><span data-en="File">Fichier</span><span id="updFile"></span></div>
       <div id="updPctRow" hidden><span data-en="Sending to the relay">Envoi au relais</span><span id="updPct"></span></div>
       <div id="updChkRow" hidden><span data-en="Checks">Contrôles</span><b id="updChk"></b></div>
       <div id="updToRow" hidden><span data-en="Version">Version</span><span id="updTo"></span></div>
       <div id="updSigRow" hidden><span data-en="Signature">Signature</span><span data-en="identical">identique</span></div></div>
-    <div id="updBar" style="height:8px; border-radius:4px; background:var(--pill); overflow:hidden" hidden><div id="updBarIn" style="width:0; height:100%; background:var(--ok)"></div></div>
-    <div id="updBig" class="disp" style="font-size:18px" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
-    <div id="updTxt" class="sub" style="font-size:12px"></div>
+    <div id="updBar" hidden><div id="updBarIn"></div></div>
+    <div id="updBig" class="disp t18" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
+    <div id="updTxt" class="sub t12"></div>
     <input id="updIn" type="file" hidden><!-- sans filtre : Safari (iPhone) grise les .apk sinon ; extension contrôlée par la page (0.11.5) -->
-    <button id="bUpd" class="sec" style="border:1.5px solid var(--txt); font-weight:700"></button></div>
+    <button id="bUpd" class="sec main"></button></div>
   <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
 </section>
 
-<section id="jrnScr" class="wrap" style="margin:0; width:100%" hidden>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span style="display:inline-flex; align-items:center; gap:8px"><span class="disp" style="font-size:22px" data-en="Logs">Journaux</span><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></span>
+<section id="jrnScr" class="wrap scr" hidden>
+  <div class="btw ac wrp g8">
+    <span class="ilin g8"><span class="disp t22" data-en="Logs">Journaux</span><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></span>
   </div>
   <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
   <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button><button data-v="perfs" class="nv" data-en="Performance">Performances</button></div>
   <div id="jrnCopy" class="sub" hidden></div>
-  <div id="tripRec" class="card" style="display:flex; flex-direction:column; gap:8px" hidden><div id="tripRecTxt" class="sub" data-en="Trip recording turned off (Settings → Bike).">Enregistrement des trajets désactivé (Réglages → Moto).</div>
-    <button id="bTripRec" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Record this trip">Enregistrer ce trajet</button></div>
+  <div id="tripRec" class="card col g8" hidden><div id="tripRecTxt" class="sub" data-en="Trip recording turned off (Settings → Bike).">Enregistrement des trajets désactivé (Réglages → Moto).</div>
+    <button id="bTripRec" class="sec main" data-en="Record this trip">Enregistrer ce trajet</button></div>
   <div class="card"><div id="jrnSum" class="rl"></div></div>
   <div class="row"><button id="bJrnExp" class="sec nv" data-en="Export (CSV)">Exporter (CSV)</button><button id="bJrnClr" class="sec" data-en="Clear">Effacer</button></div>
-  <div id="jrnList" style="display:flex; flex-direction:column; gap:8px"></div>
+  <div class="col g8" id="jrnList"></div>
 </section>
 
-<section id="perfScr" class="wrap" style="margin:0; width:100%; display:flex; flex-direction:column; gap:12px" hidden>
-  <div style="display:flex; justify-content:space-between; align-items:center"><button id="bPerfBack" class="nv sec" style="flex:0 0 auto" data-en="← Home">← Accueil</button><span></span></div>
-  <span class="disp" style="font-size:22px">Performance</span>
-  <div id="perfSetup" style="display:flex; flex-direction:column; gap:12px">
-    <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Test type">Type de test</div><div id="perfTypes" style="display:flex; flex-direction:column; gap:8px"></div></div>
-    <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="End of the measurement">Fin de la mesure</div>
+<section id="perfScr" class="wrap scr g12" hidden>
+  <div class="btw ac"><button id="bPerfBack" class="nv sec f0" data-en="← Home">← Accueil</button><span></span></div>
+  <span class="disp t22">Performance</span>
+  <div class="col g12" id="perfSetup">
+    <div class="card col g8"><div class="k" data-en="Test type">Type de test</div><div class="col g8" id="perfTypes"></div></div>
+    <div class="card col g8"><div class="k" data-en="End of the measurement">Fin de la mesure</div>
       <div class="seg" id="segPerfEnd"><button data-v="n" data-en="Number of runs">Nombre d'essais</button><button data-v="t" data-en="Duration">Durée</button></div>
       <div class="seg" id="segPerfVal"></div>
       <div id="perfEndTxt" class="sub"></div></div>
-    <div class="card sub" style="font-size:13px; line-height:1.5" data-en="Before starting: relay phone held firmly in the top box (if it moves, the measurements are wrong), bike still for 3 s for the calibration. Guidance is unavailable during the measurement.">Avant de démarrer : téléphone relais bloqué dans le coffre (s’il bouge, les mesures sont fausses), moto immobile 3 s pour le calibrage. Le guidage est indisponible pendant la mesure.</div>
-    <button id="bPerfGo" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Start">Démarrer</button>
+    <div class="card sub t13 lh15" data-en="Before starting: relay phone held firmly in the top box (if it moves, the measurements are wrong), bike still for 3 s for the calibration. Guidance is unavailable during the measurement.">Avant de démarrer : téléphone relais bloqué dans le coffre (s’il bouge, les mesures sont fausses), moto immobile 3 s pour le calibrage. Le guidage est indisponible pendant la mesure.</div>
+    <button id="bPerfGo" class="sec main" data-en="Start">Démarrer</button>
   </div>
-  <div id="perfRunV" style="display:flex; flex-direction:column; gap:12px" hidden>
-    <div class="card" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="Measurement running">Mesure en cours</div><div id="perfTitle" class="disp" style="font-size:20px"></div><div id="perfStep" class="sub"></div></div>
-    <div class="card" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="Results">Résultats</div><div id="perfRes" class="rl" style="margin:0"></div></div>
-    <div class="card" style="display:flex; flex-direction:column; gap:4px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div><div id="perfDash" style="white-space:pre-line; font-family:ui-monospace, monospace; font-size:14px"></div></div>
-    <button id="bPerfStop" class="sec" style="font-weight:700" data-en="Stop the measurement">Arrêter la mesure</button>
+  <div class="col g12" id="perfRunV" hidden>
+    <div class="card col g6"><div class="k" data-en="Measurement running">Mesure en cours</div><div id="perfTitle" class="disp t20"></div><div id="perfStep" class="sub"></div></div>
+    <div class="card col g6"><div class="k" data-en="Results">Résultats</div><div id="perfRes" class="rl m0"></div></div>
+    <div class="card col g4"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div><div id="perfDash"></div></div>
+    <button id="bPerfStop" class="sec w7" data-en="Stop the measurement">Arrêter la mesure</button>
   </div>
 </section>
 
-<section id="admin" class="wrap" style="margin:0; width:100%" hidden>
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
-    <span class="disp" style="font-size:22px" data-en="Settings">Réglages</span>
-    <button id="bBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
+<section id="admin" class="wrap scr" hidden>
+  <div class="btw ac wrp g8">
+    <span class="disp t22" data-en="Settings">Réglages</span>
+    <button id="bBack" class="nv sec f0" data-en="← Home" hidden>← Accueil</button>
   </div>
   <!-- Affichage : réglages propres à ce téléphone -->
-  <div class="card" style="display:flex; flex-direction:column; gap:8px">
+  <div class="card col g8">
     <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
-    <div id="dispPrefs" style="display:flex; flex-direction:column">
+    <div class="col" id="dispPrefs">
       <div class="dsp"><label for="dspLang" data-en="Language">Langue</label><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button><select id="dspLang" class="nv"><option value="auto">Auto</option><option value="fr">Français</option><option value="en">English</option></select></div>
       <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
       <div class="dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
@@ -437,7 +501,7 @@
       <div class="dsp"><label for="dspUnit" data-en="Units">Unités</label><select id="dspUnit" class="nv"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
       <div class="dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
       <div id="scaleDiag" class="sub"></div>
-      <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
+      <label class="lin g8 mt6"><input id="demoOn" class="nv auto" type="checkbox"> <span class="t14 w6" data-en="Demo mode">Mode démo</span></label>
       <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div>
     </div>
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
@@ -445,89 +509,89 @@
   <div class="card">
     <div class="rowk"><div class="k" data-en="Bike link">Liaison moto</div><button class="ib nv" type="button" data-tip="tipLink" aria-label="Info">i</button></div>
     <div id="tipLink" class="tipb" hidden data-en="“Release” drops the link so the official Zero app can connect (it is no longer paired while the relay is).">« Libérer » coupe la liaison pour laisser l'app Zero officielle se connecter (elle n'est plus appairée tant que le relais l'est).</div>
-    <div id="admLink" style="margin:6px 0 2px"></div>
-    <div class="sub" style="margin-bottom:10px"><span data-en="Plugged in:">Prise branchée :</span> <span id="plug">–</span> · <span data-en="protocol">protocole</span> <span id="ver">–</span></div>
+    <div id="admLink"></div>
+    <div class="sub mb10"><span data-en="Plugged in:">Prise branchée :</span> <span id="plug">–</span> · <span data-en="protocol">protocole</span> <span id="ver">–</span></div>
     <div class="row">
       <button id="bRelease" class="sec" data-en="Release the bike">Libérer la moto</button>
       <button id="bResume" class="sec" data-en="Resume">Reprendre</button>
     </div>
   </div>
-  <div class="card" id="flCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Bike fault codes">Codes défaut de la moto</div>
-    <div id="flOut" role="status" style="display:flex; flex-direction:column; gap:6px"></div><div id="flAt" class="sub"></div>
+  <div class="card col g8" id="flCard"><div class="k" data-en="Bike fault codes">Codes défaut de la moto</div>
+    <div class="col g6" id="flOut" role="status"></div><div id="flAt" class="sub"></div>
     <button id="bFl" class="sec" data-en="Read the codes">Lire les codes</button>
     <div class="sub" data-en="Read only. Codes are cleared on the bike: Data menu → Errors. Meanings from the Zero SR, SR/F and SR/S 2022 manual, to be checked on your bike.">Lecture seule. Les codes s'effacent sur la moto : menu Données → Erreurs. Textes d'après le manuel Zero SR, SR/F et SR/S 2022, à vérifier sur votre moto.</div></div>
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
-    <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
+    <div id="lockCode">–</div>
     <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
-  <div class="card" id="rcCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Recovery code">Code de secours</div>
-    <div class="rl" style="margin:0"><div><span data-en="State">État</span><b id="rcState">–</b></div></div>
-    <div id="rcTxt" class="sub" style="font-size:12px"></div>
-    <div id="rcForm" style="display:flex; flex-direction:column; gap:8px" hidden>
-      <input id="rcIn1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" style="font-size:22px; letter-spacing:4px; text-align:center" placeholder="6 à 8 chiffres" data-en-ph="6 to 8 digits">
-      <input id="rcIn2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" style="font-size:22px; letter-spacing:4px; text-align:center" placeholder="Confirmer le code" data-en-ph="Confirm the code">
-      <div class="sub" style="font-size:12px"><span data-en="Refused: a single repeated digit (000000), a run going up or down (123456).">Refusés : un seul chiffre répété (000000), une suite qui monte ou descend (123456).</span> <b data-en="Final: it can never be changed.">Définitif : il ne pourra plus être changé.</b></div>
-      <div id="rcErr" class="sub" style="color:var(--err); font-size:13px" hidden></div>
-      <button id="bRcOk" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Confirm for good">Valider définitivement</button>
+  <div class="card col g8" id="rcCard"><div class="k" data-en="Recovery code">Code de secours</div>
+    <div class="rl m0"><div><span data-en="State">État</span><b id="rcState">–</b></div></div>
+    <div id="rcTxt" class="sub t12"></div>
+    <div class="col g8" id="rcForm" hidden>
+      <input class="code22" id="rcIn1" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" placeholder="6 à 8 chiffres" data-en-ph="6 to 8 digits">
+      <input class="code22" id="rcIn2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" placeholder="Confirmer le code" data-en-ph="Confirm the code">
+      <div class="sub t12"><span data-en="Refused: a single repeated digit (000000), a run going up or down (123456).">Refusés : un seul chiffre répété (000000), une suite qui monte ou descend (123456).</span> <b data-en="Final: it can never be changed.">Définitif : il ne pourra plus être changé.</b></div>
+      <div id="rcErr" class="sub cErr t13" hidden></div>
+      <button id="bRcOk" class="sec main" data-en="Confirm for good">Valider définitivement</button>
       <button id="bRcCancel" class="sec" data-en="Cancel">Annuler</button>
     </div>
-    <button id="bRc" class="sec" style="border:1.5px solid var(--txt); font-weight:700" data-en="Choose the recovery code" hidden>Choisir le code de secours</button>
+    <button id="bRc" class="sec main" data-en="Choose the recovery code" hidden>Choisir le code de secours</button>
     <button id="bRcSave" class="sec" hidden></button></div>
-  <div class="card" id="dashCard" style="display:flex; flex-direction:column; gap:6px"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
+  <div class="card col g6" id="dashCard"><div class="k" data-en="On the dashboard">Sur le tableau de bord</div>
     <label class="sw"><span data-en="Speed limit">Limite de vitesse</span><input id="limDash" type="checkbox"></label>
-    <div style="font-size:13px; display:flex; align-items:center; gap:6px"><span id="limDot" style="width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut)"></span><span id="limTxt">–</span></div>
-    <div id="limSub" class="sub" style="margin-left:14px" hidden></div>
-    <label class="sw" for="speedDash" style="margin-top:6px"><span data-en="GPS speed">Vitesse GPS</span><button class="ib nv" type="button" data-tip="tipGps" aria-label="Info">i</button><input id="speedDash" type="checkbox"></label>
+    <div class="lin t13 g6"><span id="limDot"></span><span id="limTxt">–</span></div>
+    <div id="limSub" class="sub" hidden></div>
+    <label class="sw mt6" for="speedDash"><span data-en="GPS speed">Vitesse GPS</span><button class="ib nv" type="button" data-tip="tipGps" aria-label="Info">i</button><input id="speedDash" type="checkbox"></label>
     <div id="tipGps" class="tipb" hidden data-en="Shown next to the limit: “Limit. 50 · GPS 47”. Relay phone GPS, accurate to 25 m; updated every 2 s at most.">Affichée à côté de la limite : « Limit. 50 · GPS 47 ». GPS du téléphone relais, précis à 25 m ; mise à jour toutes les 2 s au plus.</div></div>
-  <div class="card" id="zonesCard" style="display:flex; flex-direction:column; gap:6px">
+  <div class="card col g6" id="zonesCard">
     <div class="rowk"><div class="k" data-en="Offline speed limits">Limites hors ligne</div><button class="ib nv" type="button" data-tip="tipZones" aria-label="Info">i</button></div>
     <div id="tipZones" class="tipb" hidden><span data-en="Zones kept on the relay: the limit is then found without internet, live Overpass as a fallback. Sources: Geofabrik (whole region, reliable) or Overpass (county, unreliable).">Zones gardées sur le relais : la limite est ensuite trouvée sans internet, Overpass en direct en secours. Sources : Geofabrik (région entière, fiable) ou Overpass (département, peu fiable).</span><span id="zoneWays"></span><br><span data-en="Data © OpenStreetMap contributors (ODbL).">Données © contributeurs OpenStreetMap (ODbL).</span></div>
     <div id="zoneList"></div>
-    <button id="bZoneAdd" class="sec" style="margin-top:4px" data-en="Add a zone">Ajouter une zone</button>
-    <div id="zoneSrc" hidden style="display:flex; flex-direction:column; gap:8px">
+    <button id="bZoneAdd" class="sec mt4" data-en="Add a zone">Ajouter une zone</button>
+    <div class="col g8" id="zoneSrc" hidden>
       <div class="sub" data-en="Add a zone: choose the source">Ajouter une zone : choisissez la source</div>
       <button type="button" class="opt nv" id="srcGf" aria-pressed="true"><span class="oh"><span>Geofabrik</span><span class="tag g" data-en="Reliable">Fiable</span></span><ul><li data-en="Whole region (several hundred MB)">Région entière (plusieurs centaines de Mo)</li><li data-en="Long processing on the relay (preferably powered)">Traitement long sur le relais (de préférence alimenté)</li><li data-en="Data updated every day">Données mises à jour chaque jour</li></ul></button>
       <button type="button" class="opt nv" id="srcOp" aria-pressed="false"><span class="oh"><span>Overpass</span><span class="tag o" data-en="Unreliable">Peu fiable</span></span><ul><li data-en="One county, a few MB, fast">Un département, quelques Mo, rapide</li><li data-en="Servers often down">Serveurs souvent en panne</li></ul></button>
       <div class="row"><button id="bSrcGo" class="nv" data-en="Continue">Continuer</button><button id="bSrcNo" class="sec nv" data-en="Cancel">Annuler</button></div>
     </div>
-    <div id="gfBox" hidden style="display:flex; flex-direction:column; gap:8px">
-      <div style="font-size:15px; font-weight:600">Geofabrik</div>
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px"><label class="sub" for="gfUrl" data-en="Link to the .osm.pbf file">Lien du fichier .osm.pbf</label><a id="gfOpen" class="nv" href="https://download.geofabrik.de/" target="_blank" rel="noopener" style="font-size:13px; color:var(--txt)" data-en="Open Geofabrik ↗">Ouvrir Geofabrik ↗</a></div>
-      <input id="gfUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://download.geofabrik.de/…-latest.osm.pbf" style="font-size:14px">
+    <div class="col g8" id="gfBox" hidden>
+      <div class="t15 w6">Geofabrik</div>
+      <div class="btw ab g8"><label class="sub" for="gfUrl" data-en="Link to the .osm.pbf file">Lien du fichier .osm.pbf</label><a id="gfOpen" class="nv t13 cTxt" href="https://download.geofabrik.de/" target="_blank" rel="noopener" data-en="Open Geofabrik ↗">Ouvrir Geofabrik ↗</a></div>
+      <input class="t14" id="gfUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://download.geofabrik.de/…-latest.osm.pbf">
       <div id="gfWarn" class="sub"></div>
       <button id="bGfDl" class="sec nv" data-en="Download">Télécharger</button>
-      <div class="sub" style="text-align:center" data-en="or">ou</div>
+      <div class="sub tc" data-en="or">ou</div>
       <button id="bGfUp" class="sec nv" data-en="Choose a file">Choisir un fichier</button>
       <input id="gfFile" type="file" hidden>
-      <div class="warnb" style="background:var(--okBg)" data-en="No data plan: on Wi-Fi, open Geofabrik, download the file onto this phone, then “Choose a file”. Sending it to the relay is local.">Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L’envoi au relais est local.</div>
+      <div class="warnb okB" data-en="No data plan: on Wi-Fi, open Geofabrik, download the file onto this phone, then “Choose a file”. Sending it to the relay is local.">Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L’envoi au relais est local.</div>
       <div id="gfBatt" class="sub" hidden data-en="Relay on battery: processing will use battery.">Relais sur batterie : le traitement consommera de la batterie.</div>
       <button id="bGfNo" class="sec nv" data-en="Cancel">Annuler</button>
     </div>
     <div id="gfJob" class="opt" hidden><div class="oh"><span id="gfJobName"></span><span class="sub">Geofabrik</span></div>
-      <div id="gfJobTxt" style="font-size:14px"></div><div class="bar"><i id="gfBar"></i></div>
+      <div class="t14" id="gfJobTxt"></div><div class="bar"><i id="gfBar"></i></div>
       <div id="gfJobSub" class="sub"></div><button id="bGfStop" class="sec nv" data-en="Cancel">Annuler</button></div>
-    <div id="zonePick" hidden style="display:flex; flex-direction:column; gap:6px"></div>
+    <div class="col g6" id="zonePick" hidden></div>
 </div>
-  <div class="card" id="limVerbCard" style="padding:10px 16px">
-    <label class="sw" for="limVerb" style="font-size:14px; color:var(--mut)"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
-    <div id="tipVerb" class="tipb" hidden style="margin-top:8px" data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:10px">
+  <div class="card" id="limVerbCard">
+    <label class="sw t14 cMut" for="limVerb"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
+    <div id="tipVerb" class="tipb mt8" hidden data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
+  <div class="card col g10">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
     <div><div class="dsp wide"><label for="tMan" data-en="Icon">Pictogramme</label><select id="tMan"></select></div></div>
     <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
     <div id="testWhy" class="sub" hidden></div>
   </div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Trips">Trajets</div>
+  <div class="card col g8"><div class="k" data-en="Trips">Trajets</div>
     <label class="sw" for="tripsOn"><span data-en="Record trips">Enregistrer les trajets</span><input id="tripsOn" type="checkbox"></label>
-    <label class="sw" for="traceOn" id="traceRow" style="padding-left:16px"><span data-en="Record the GPS track">Enregistrer la trace GPS</span><input id="traceOn" type="checkbox"></label>
-    <div class="sub" style="font-size:12px" data-en="The track (positions of each trip) stays on the relay, until you export it. It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) reste sur le relais, jusqu’à son export. Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Route">Itinéraire</div>
+    <label class="sw" for="traceOn" id="traceRow"><span data-en="Record the GPS track">Enregistrer la trace GPS</span><input id="traceOn" type="checkbox"></label>
+    <div class="sub t12" data-en="The track (positions of each trip) stays on the relay, until you export it. It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) reste sur le relais, jusqu’à son export. Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
+  <div class="card col g8"><div class="k" data-en="Route">Itinéraire</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
     <div id="tipRain" class="tipb" hidden data-en="Below the map, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 8 h), fetched by this phone.">Sous la carte, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 8 h), demandée par ce téléphone.</div>
     <label class="sw" for="arrBatt"><span data-en="Battery on arrival">Batterie à l’arrivée</span><button class="ib nv" type="button" data-tip="tipArr" aria-label="Info">i</button><input id="arrBatt" type="checkbox"></label>
     <div id="tipArr" class="tipb" hidden data-en="Computed from the average consumption of your last trips (10 at most, of at least 5 km and 3 % of battery). Cold, wind and fast roads are not taken into account.">Valeur calculée d’après la consommation moyenne de vos derniers trajets (10 au plus, d’au moins 5 km et 3 % de batterie). Le froid, le vent et la voie rapide ne sont pas pris en compte.</div></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Danger zones">Zones de danger</div>
+  <div class="card col g8"><div class="k" data-en="Danger zones">Zones de danger</div>
     <label class="sw" for="dzOn"><span data-en="Danger zones on the dashboard">Zones de danger sur le tableau de bord</span><input id="dzOn" type="checkbox"></label>
-    <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div><button class="ib nv" type="button" data-tip="tipRad" aria-label="Info">i</button></div>
+    <div class="rowk"><div class="t14 w6 f1" data-en="France speed camera data (data.gouv.fr)">Données Radars France (data.gouv.fr)</div><button class="ib nv" type="button" data-tip="tipRad" aria-label="Info">i</button></div>
       <div id="tipRad" class="tipb" hidden data-en="Keeping the data up to date is your responsibility: a warning appears after 6 months. Speed cameras are never shown: only a zone around them.">Vous restez responsable de la mise à jour : un avertissement apparaît au-delà de 6 mois. Les radars ne sont jamais affichés : seulement une zone autour.</div>
     <div id="radStat" class="sub"></div>
     <div class="row">
@@ -535,11 +599,11 @@
       <button id="bRadImp" class="sec" data-en="Import a file">Importer un fichier</button>
     </div>
     <input id="radFile" type="file" accept=".csv,text/csv,text/plain" hidden>
-    <div style="font-size:14px; font-weight:600" data-en="OpenStreetMap data">Données OpenStreetMap</div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzPn" type="checkbox" style="width:auto"> <span data-en="Level crossings">Passages à niveau</span></label>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzHaz" type="checkbox" style="width:auto"> <span data-en="Reported hazards (bends, junctions…)">Dangers signalés (virages, carrefours…)</span></label>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzCam" type="checkbox" style="width:auto"> <span data-en="OpenStreetMap speed cameras, as zones (complements the national file)">Radars OpenStreetMap, en zones (complète le fichier national)</span></label>
-    <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div><button class="ib nv" type="button" data-tip="tipDzLen" aria-label="Info">i</button></div>
+    <div class="t14 w6" data-en="OpenStreetMap data">Données OpenStreetMap</div>
+    <label class="lin g8 t14"><input class="auto" id="dzPn" type="checkbox"> <span data-en="Level crossings">Passages à niveau</span></label>
+    <label class="lin g8 t14"><input class="auto" id="dzHaz" type="checkbox"> <span data-en="Reported hazards (bends, junctions…)">Dangers signalés (virages, carrefours…)</span></label>
+    <label class="lin g8 t14"><input class="auto" id="dzCam" type="checkbox"> <span data-en="OpenStreetMap speed cameras, as zones (complements the national file)">Radars OpenStreetMap, en zones (complète le fichier national)</span></label>
+    <div class="rowk"><div class="t14 w6 f1" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div><button class="ib nv" type="button" data-tip="tipDzLen" aria-label="Info">i</button></div>
     <div>
       <div class="dsp"><label for="dzLen0">130 / 110</label><select id="dzLen0"></select></div>
       <div class="dsp"><label for="dzLen1">90 / 80</label><select id="dzLen1"></select></div>
@@ -548,47 +612,47 @@
     </div>
     <div id="tipDzLen" class="tipb" hidden data-en="Speed camera without a speed in the file (red lights, level crossings…) and OpenStreetMap data: length of the current road (from its speed limit), otherwise 70 / 50. Zones apply in both directions.">Radar sans vitesse dans le fichier (feux rouges, passages à niveau…) et données OpenStreetMap : longueur de la route actuelle (selon sa limite), sinon 70 / 50. Les zones valent dans les deux sens.</div>
   </div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div><button class="ib nv" type="button" data-tip="tipDiag" aria-label="Info">i</button></div>
+  <div class="card col g8"><div class="rowk"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div><button class="ib nv" type="button" data-tip="tipDiag" aria-label="Info">i</button></div>
     <div id="tipDiag" class="tipb" hidden data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
     <button id="bCapture" class="sec" data-en="Capture the Maps notification">Capturer la notification Maps</button>
     <div><div class="dsp"><label for="keepSel" data-en="Repeat every">Répéter toutes les</label><button class="ib nv" type="button" data-tip="tipKeep" aria-label="Info">i</button><select id="keepSel"><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option></select></div></div>
     <div id="tipKeep" class="tipb" hidden data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame).">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame).</div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
-    <div style="display:flex; align-items:center; gap:8px"><code id="bkPw" style="flex:1; font-size:20px; letter-spacing:2px">–</code><button id="bkCopy" class="sec nv" style="flex:0 0 auto" data-en="Copy">Copier</button></div>
+    <label class="lin g8 t14"><input class="auto" id="navMeasure" type="checkbox"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
+  <div class="card col g8"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
+    <div class="lin g8"><code id="bkPw">–</code><button id="bkCopy" class="sec nv f0" data-en="Copy">Copier</button></div>
     <div id="tipBk" class="tipb" hidden data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
     <div id="bkSt" class="sub"></div>
     <button id="bkGet" class="sec" data-en="Get the backup">Récupérer la sauvegarde</button></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
+  <div class="card col g8"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
     <div id="tipTar" class="tipb" hidden data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
     <div id="tarCopy" class="sub" hidden></div>
     <div><div class="dsp"><label for="tarSel" data-en="Tariff">Tarif</label><select id="tarSel"><option value="base" data-en="Single price">Prix unique</option><option value="hphc" data-en="Peak / off-peak">HP / HC</option></select></div></div>
-    <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input id="tBase" inputmode="decimal" style="width:96px; text-align:right"></span></div></div>
+    <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input class="num" id="tBase" inputmode="decimal"></span></div></div>
     <div id="tarHphc" class="rl" hidden>
-      <div><span data-en="Peak hours (€/kWh)">Heures pleines (€/kWh)</span><span><input id="tHp" inputmode="decimal" style="width:96px; text-align:right"></span></div>
-      <div><span data-en="Off-peak hours (€/kWh)">Heures creuses (€/kWh)</span><span><input id="tHc" inputmode="decimal" style="width:96px; text-align:right"></span></div>
-      <div style="display:block"><span data-en="Off-peak slot 1">Heures creuses, plage 1</span><div style="display:flex; gap:8px; align-items:center; margin-top:6px"><input id="tR1s" type="time" style="flex:1; min-width:0"><span>–</span><input id="tR1e" type="time" style="flex:1; min-width:0"></div></div>
-      <div style="display:block"><span data-en="Off-peak slot 2 (optional)">Plage 2 (facultative)</span><div style="display:flex; gap:8px; align-items:center; margin-top:6px"><input id="tR2s" type="time" style="flex:1; min-width:0"><span>–</span><input id="tR2e" type="time" style="flex:1; min-width:0"></div></div>
+      <div><span data-en="Peak hours (€/kWh)">Heures pleines (€/kWh)</span><span><input class="num" id="tHp" inputmode="decimal"></span></div>
+      <div><span data-en="Off-peak hours (€/kWh)">Heures creuses (€/kWh)</span><span><input class="num" id="tHc" inputmode="decimal"></span></div>
+      <div class="blk"><span data-en="Off-peak slot 1">Heures creuses, plage 1</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR1s" type="time"><span>–</span><input class="f1 mw0" id="tR1e" type="time"></div></div>
+      <div class="blk"><span data-en="Off-peak slot 2 (optional)">Plage 2 (facultative)</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR2s" type="time"><span>–</span><input class="f1 mw0" id="tR2e" type="time"></div></div>
     </div>
     <div class="rl">
-      <div><span data-en="Charger losses (%)">Pertes du chargeur (%)</span><span><input id="tLoss" inputmode="decimal" style="width:96px; text-align:right"></span></div>
-      <div><span style="display:inline-flex; align-items:center; gap:6px"><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><button class="ib nv" type="button" data-tip="tipTarDef" aria-label="Info">i</button></span><span><input id="tCap" inputmode="decimal" style="width:96px; text-align:right"></span></div>
+      <div><span data-en="Charger losses (%)">Pertes du chargeur (%)</span><span><input class="num" id="tLoss" inputmode="decimal"></span></div>
+      <div><span class="ilin g6"><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><button class="ib nv" type="button" data-tip="tipTarDef" aria-label="Info">i</button></span><span><input class="num" id="tCap" inputmode="decimal"></span></div>
     </div>
     <div id="tipTarDef" class="tipb" hidden data-en="Defaults: regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut : tarif réglementé TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
     <button id="bTarSave" class="sec" data-en="Save">Enregistrer</button></div>
-  <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div><button class="ib nv" type="button" data-tip="tipCap" aria-label="Info">i</button></div>
+  <div class="card col g8"><div class="rowk"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div><button class="ib nv" type="button" data-tip="tipCap" aria-label="Info">i</button></div>
     <div id="tipCap" class="tipb" hidden data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
-    <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="capOn" type="checkbox" style="width:auto"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
+    <label class="lin g8 t14"><input class="auto" id="capOn" type="checkbox"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
     <div class="row"><button id="bCapExp" class="sec" data-en="Export (CSV)">Exporter (CSV)</button><button id="bCapClr" class="sec" data-en="Clear">Effacer</button></div></div>
-  <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row" style="margin:8px 0"><button id="bLog" class="sec nv" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec nv" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
+  <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row my8"><button id="bLog" class="sec nv" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec nv" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
 </section>
 </div>
 
 <div id="perfSheet" class="sheetBg" hidden>
   <div class="sheet" role="dialog" aria-labelledby="perfWarnT">
-    <div id="perfWarnT" class="disp" style="font-size:19px; color:var(--err)" data-en="Warning">Attention</div>
-    <div style="font-size:15px; line-height:1.5"><span data-en="These measurements must only be made on a track or ground closed to traffic, following safety rules.">Ces mesures se font uniquement sur un circuit ou un terrain fermé à la circulation, dans le respect des règles de sécurité.</span><br><br><b data-en="You alone are responsible">Vous en êtes seul responsable</b><span data-en=": the relay measures, it guarantees neither safety nor accuracy of the results."> : le relais mesure, il ne garantit ni la sécurité ni l’exactitude des résultats.</span></div>
-    <button id="bPerfOk" class="sec" style="font-weight:700" data-en="I understand, start">J’ai compris, démarrer</button>
+    <div id="perfWarnT" class="disp t19 cErr" data-en="Warning">Attention</div>
+    <div class="t15 lh15"><span data-en="These measurements must only be made on a track or ground closed to traffic, following safety rules.">Ces mesures se font uniquement sur un circuit ou un terrain fermé à la circulation, dans le respect des règles de sécurité.</span><br><br><b data-en="You alone are responsible">Vous en êtes seul responsable</b><span data-en=": the relay measures, it guarantees neither safety nor accuracy of the results."> : le relais mesure, il ne garantit ni la sécurité ni l’exactitude des résultats.</span></div>
+    <button id="bPerfOk" class="sec w7" data-en="I understand, start">J’ai compris, démarrer</button>
     <button id="bPerfCancel" class="sec nv" data-en="Cancel">Annuler</button>
   </div>
 </div>
@@ -604,7 +668,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const ICONS = {"gauge": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M13.41 10.59l2.59 -2.59\"/><path d=\"M7 12a5 5 0 0 1 5 -5\"/>", "engine": "<path d=\"M3 10v6\"/><path d=\"M12 5v3\"/><path d=\"M10 5h4\"/><path d=\"M5 13h-2\"/><path d=\"M6 10h2l2 -2h3.382a1 1 0 0 1 .894 .553l1.448 2.894a1 1 0 0 0 .894 .553h1.382v-2h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2v-2h-3v2a1 1 0 0 1 -1 1h-3.465a1 1 0 0 1 -.832 -.445l-1.703 -2.555h-2v-6\"/>", "bolt": "<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\"/>", "recycle": "<path d=\"M12 17l-2 2l2 2\"/><path d=\"M10 19h9a2 2 0 0 0 1.75 -2.75l-.55 -1\"/><path d=\"M8.536 11l-.732 -2.732l-2.732 .732\"/><path d=\"M7.804 8.268l-4.5 7.794a2 2 0 0 0 1.506 2.89l1.141 .024\"/><path d=\"M15.464 11l2.732 .732l.732 -2.732\"/><path d=\"M18.196 11.732l-4.5 -7.794a2 2 0 0 0 -3.256 -.14l-.591 .976\"/>", "hand-stop": "<path d=\"M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5\"/><path d=\"M14 5.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\"/>", "road": "<path d=\"M4 19l4 -14\"/><path d=\"M16 5l4 14\"/><path d=\"M12 8v-2\"/><path d=\"M12 13v-2\"/><path d=\"M12 18v-2\"/>", "shield-check": "<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\"/><path d=\"M15 19l2 2l4 -4\"/>", "plug": "<path d=\"M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054\"/><path d=\"M4 20l3.5 -3.5\"/><path d=\"M15 4l-3.5 3.5\"/><path d=\"M20 9l-3.5 3.5\"/>", "clock": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>", "route": "<path d=\"M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4\"/><path d=\"M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5\"/>", "key": "<path d=\"M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0\"/><path d=\"M15 9h.01\"/>", "map-pin": "<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>", "navigation": "<path d=\"M12 18.5l7.265 2.463c.196 .077 .42 .032 .57 -.116a.548 .548 0 0 0 .134 -.572l-7.969 -17.275l-7.97 17.275c-.07 .2 -.017 .424 .135 .572c.15 .148 .374 .193 .57 .116l7.265 -2.463\"/>", "map-search": "<path d=\"M11 18l-2 -1l-6 3v-13l6 -3l6 3l6 -3v7.5\"/><path d=\"M9 4v13\"/><path d=\"M15 7v5\"/><path d=\"M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M20.2 20.2l1.8 1.8\"/>", "wifi": "<path d=\"M12 18l.01 0\"/><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\"/><path d=\"M6.343 12.343a8 8 0 0 1 11.314 0\"/><path d=\"M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0\"/>", "wifi-off": "<path d=\"M12 18l.01 0\"/><path d=\"M9.172 15.172a4 4 0 0 1 5.656 0\"/><path d=\"M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2\"/><path d=\"M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374\"/><path d=\"M3 3l18 18\"/>", "sun": "<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>", "cloud-rain": "<path d=\"M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7\"/><path d=\"M11 13v2m0 3v2m4 -5v2m0 3v2\"/>", "cloud-off": "<path d=\"M9.58 5.548c.24 -.11 .492 -.207 .752 -.286c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 .957 -.383 1.824 -1.003 2.454m-2.997 1.033h-11.343c-2.572 -.004 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.13 -.582 .37 -1.128 .7 -1.62\"/><path d=\"M3 3l18 18\"/>", "battery-charging": "<path d=\"M16 7h1a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-2\"/><path d=\"M8 7h-2a2 2 0 0 0 -2 2v6a2 2 0 0 0 2 2h1\"/><path d=\"M12 8l-2 4h3l-2 4\"/>"};
-function ic(n, size) { return `<svg aria-hidden="true" width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--mode); vertical-align:-4px; margin-right:6px; flex:0 0 auto">${ICONS[n] || ''}</svg>`; }
+function ic(n, size, cls) { return `<svg class="${cls || 'ic'}" aria-hidden="true" width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`; }
 const MODE_COLORS = { 0: '#9BE564', 1: '#43B05C', 2: '#4D7CFF', 3: '#FFB547', 4: '#4FC3F7', 5: '#FF7A1A' };
 const ETC = ['Off', 'Street', 'Sport', 'Rain', 'OffRoad'];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -614,7 +678,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.13';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.14';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -1193,8 +1257,8 @@ function boltZig(f0, f1) {
 
 function bar(label, v, f, col, icon) {
   const fx = (f !== undefined && f !== v) ? ` <span class="sub">(${tr('usine', 'factory')} ${f})</span>` : '';
-  return `<div><div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic(icon)}${label}</span><span><b>${v}</b>${fx}</span></div>
-    <div style="height:8px; background:var(--track); border-radius:999px; margin-top:6px"><div style="width:${Math.min(100, v)}%; height:8px; background:${col}; border-radius:999px"></div></div></div>`;
+  return `<div><div class="btw t14"><span>${ic(icon)}${label}</span><span><b>${v}</b>${fx}</span></div>
+    <div class="gauge"><div class="gaugeIn" style="width:${Math.min(100, v)}%; background:${col}"></div></div></div>`;
 }
 function openMode(i, quiet) {
   const m = S && S.modes[i]; if (!m) return;
@@ -1207,11 +1271,11 @@ function openMode(i, quiet) {
   $('acc').style.setProperty('--mode', col);
   const vmax = MPH ? m.mph + ' mph' : Math.round(m.mph * 1.609) + ' km/h';   // la moto donne la vitesse max en mph
   $('shBody').innerHTML =
-    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('gauge')}${tr('Vitesse max', 'Top speed')}</span><span><b>${vmax}</b></span></div>` +
+    `<div class="btw t14"><span>${ic('gauge')}${tr('Vitesse max', 'Top speed')}</span><span><b>${vmax}</b></span></div>` +
     bar(tr('Couple', 'Torque'), m.torque, f.torque, col, 'engine') + bar(tr('Puissance', 'Power'), m.power, f.power, col, 'bolt') +
     bar(tr('Régénération au lâcher', 'Coast regen'), m.regen, f.regen, col, 'recycle') + bar(tr('Régénération au freinage', 'Brake regen'), m.regenBrake, f.regenBrake, col, 'hand-stop') +
-    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('road')}${tr('Contrôle de traction', 'Traction control')}</span><b>${ETC[m.etc] || m.etc}</b></div>` +
-    `<div style="display:flex; justify-content:space-between; font-size:14px"><span>${ic('shield-check')}ABS</span><b>${m.abs ? tr('Activé', 'On') : tr('Désactivé', 'Off')}</b></div>`;
+    `<div class="btw t14"><span>${ic('road')}${tr('Contrôle de traction', 'Traction control')}</span><b>${ETC[m.etc] || m.etc}</b></div>` +
+    `<div class="btw t14"><span>${ic('shield-check')}ABS</span><b>${m.abs ? tr('Activé', 'On') : tr('Désactivé', 'Off')}</b></div>`;
   $('shChips').innerHTML = '';
   S.modes.forEach((o, j) => { if (j === i) return; const b = document.createElement('button'); b.className = 'pill';
     b.style.color = MODE_COLORS[o.color] || MODE_COLORS[0]; b.textContent = o.name; b.onclick = () => openMode(j); $('shChips').append(b); });
@@ -1572,11 +1636,11 @@ function mapSvg(v, w, runs) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('width', w);
   svg.setAttribute('height', MAP_H);
-  svg.style.cssText = 'position:absolute; left:0; top:0';
+  svg.setAttribute('class', 'mapLn');
   runs.forEach((run) => {
     const line = document.createElementNS(ns, 'polyline');
     line.setAttribute('points', run.pts.map((q) => mapPx(v, q).join(',')).join(' '));
-    line.style.cssText = `fill:none; stroke:${run.col}; stroke-width:4; stroke-linejoin:round; stroke-linecap:round`;
+    line.style.stroke = run.col;
     svg.appendChild(line);
   });
   return svg;
@@ -1591,7 +1655,7 @@ function mapDot(v, q, size, color) {
 function mapCredit() {
   const d = document.createElement('div');
   d.textContent = mapStyle().credit;
-  d.style.cssText = 'position:absolute; right:4px; bottom:2px; font-size:10px; color:#333; background:rgba(255,255,255,.7); padding:0 4px; border-radius:4px';
+  d.className = 'mapBy';
   return d;
 }
 // pts : [[lat, lon]…] (le dernier point est la destination) ; line : tracé estimé, ou null
@@ -2143,7 +2207,7 @@ function zoneBtn(label, title, fn) {
   b.textContent = label;
   b.setAttribute('aria-label', title);
   if (label.length > 1) {
-    b.style.cssText = 'width:auto; flex:0 0 auto; padding:0 10px';
+    b.classList.add('zrW');
   }
   b.onclick = fn;
   return b;
@@ -2235,10 +2299,10 @@ function zonePickShow(p) {
   box.append(head);
   p.items.forEach((x) => {
     const l = document.createElement('label');
-    l.style.cssText = 'display:flex; align-items:center; gap:8px; font-size:15px';
+    l.className = 'lin g8 t15';
     const c = document.createElement('input');
     c.type = 'checkbox';
-    c.style.width = 'auto';
+    c.classList.add('auto');
     c.checked = x.code === p.here && !x.have;
     c.dataset.code = x.code;
     c.dataset.name = x.name;
@@ -2470,8 +2534,8 @@ function drawSteps(err) {
   $('steps').innerHTML = STEP_NAMES().map((n, i) => {
     const st = stepState[i] || '', mark = st === 'ok' ? '✓' : st === 'ko' ? '✗' : st === 'wait' ? '…' : '·';
     const col = st === 'ok' ? 'var(--ok)' : st === 'ko' ? 'var(--err)' : 'var(--mut)';
-    return `<div style="display:flex; gap:10px; color:${col}; font-weight:${st ? 600 : 400}"><span style="width:16px; text-align:center">${mark}</span><span>${n}</span></div>` +
-      (st === 'ko' && err ? `<div class="sub err" style="margin-left:26px">${esc(err)}</div>` : '');
+    return `<div class="fx g10 ${st ? 'w6' : 'w4'}" style="color:${col}"><span class="mk16">${mark}</span><span>${n}</span></div>` +
+      (st === 'ko' && err ? `<div class="sub err ml26">${esc(err)}</div>` : '');
   }).join('');
 }
 function setSteps(states, err) { stepState = states; drawSteps(err); }
@@ -2577,12 +2641,12 @@ function histDate(t) {
 function histShow(list) {
   $('hist').hidden = !list.length; $('histList').innerHTML = ''; $('histN').textContent = list.length ? '(' + list.length + ')' : '';
   list.forEach((h, i) => {
-    const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:6px';
-    const b = document.createElement('button'); b.className = 'cand nv'; b.style.flex = '1 1 auto';
+    const row = document.createElement('div'); row.className = 'fx g6';
+    const b = document.createElement('button'); b.className = 'cand nv f1a';
     b.innerHTML = `${esc(h.label)}<br><span class="sub">${histDate(h.t)}</span>`;
     b.onclick = () => { $('cands').innerHTML = ''; choose({ label: h.label, lat: h.lat, lon: h.lon }); };
     const x = document.createElement('button'); x.className = 'sec'; x.textContent = '✕'; x.setAttribute('aria-label', tr('Effacer', 'Delete'));
-    x.style.cssText = 'flex:0 0 44px; padding:0; min-height:44px';
+    x.classList.add('sq44');
     x.onclick = async () => { try { await api('/api/history/delete', { i: String(i) }); } catch (e) { failNote(e); } loadHist(); };
     row.append(b, x); $('histList').append(row);
   });
@@ -2733,7 +2797,7 @@ applyTheme(); applyLang(); applySize(); resetViewport();
 addEventListener('pageshow', resetViewport);
 addEventListener('orientationchange', () => setTimeout(resetViewport, 300));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { resetViewport(); awakeAt = Date.now(); if (!DEMO) poll(); } });   // retour dans l'app : état relu tout de suite
-document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22).replace('vertical-align:-4px; margin-right:6px', 'display:block; margin-bottom:6px')));
+document.querySelectorAll('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, 22, 'icT')));
 document.querySelectorAll('[data-icn]').forEach(e => { e.outerHTML = ic(e.dataset.icn, 20); });
 $('navIc').innerHTML = ic('navigation', 22); showLink();
 $('appKind').textContent = LOCAL ? 'Zero Gen3 Relay Standalone' : 'Zero Gen3 Relay';
@@ -3157,7 +3221,7 @@ function consTxt(x) {
   return x.whKm == null ? '' : '≈ ' + whTxt(x.whKm) + ' · ' + tr('d’après le %', 'from the %');
 }
 function tripMore(x) {
-  const sep = '<div style="border-top:1px dashed var(--line); margin:6px 0"></div>';
+  const sep = '<div class="dash"></div>';
   if (x.vmax == null) {
     return sep + `<div class="sub">${tr('Détail non enregistré : trajet antérieur à la 0.10.4.', 'No detail: trip recorded before 0.10.4.')}</div>`;
   }
@@ -3208,7 +3272,7 @@ function headTxt(h) {
 }
 // énergie consommée et récupérée, puissance et couple max (trajets depuis la 0.11.1), trace GPS
 function tripPower(x) {
-  const gpx = x.trace ? tripMapBox(x) + `<button class="sec nv trGpx" data-start="${x.start}" style="margin-top:6px">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
+  const gpx = x.trace ? tripMapBox(x) + `<button class="sec nv trGpx mt6" data-start="${x.start}">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
   if (x.kwhOut == null) {
     return jrow(tr('Énergie et puissance', 'Energy and power'), tr('non enregistrées', 'not recorded')) + gpx;
   }
@@ -3236,7 +3300,7 @@ function capCounterTxt(J) {
 // capacité utilisée pour les calculs ; appui : capacité mesurée par les charges et par le compteur de la moto
 function capRows(J, cap) {
   const used = J.capUsed > 0 ? nf(J.capUsed, 1) + ' kWh' + (J.capMeasured > 0 ? '' : tr(' (nominale)', ' (nominal)')) : cap;
-  const head = `<div id="capHead" style="cursor:pointer"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${isOpen('cap') ? CHEV_U : CHEV_D}</span><span>${used}</span></div>`;
+  const head = `<div id="capHead"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${isOpen('cap') ? CHEV_U : CHEV_D}</span><span>${used}</span></div>`;
   if (!isOpen('cap')) {
     return head;
   }
@@ -3250,10 +3314,10 @@ const SPEED_COLS = [[50, '#43B05C'], [90, '#FFB547'], [Infinity, '#FF6B6B']];
 const TRACE_MAX_PTS = 800;
 function tripMapBox(x) {
   const dot = (c) => `<b style="color:${c}">●</b>`;
-  const leg = `<div class="sub" style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:6px">`
+  const leg = `<div class="sub fx wrp gLeg t12 mt6">`
     + `<span>${dot(SPEED_COLS[0][1])} ≤ ${speed(50)}</span><span>${dot(SPEED_COLS[1][1])} ${speed(50)} ${tr('à', 'to')} ${speed(90)}</span>`
     + `<span>${dot(SPEED_COLS[2][1])} &gt; ${speed(90)}</span><span>○ ${tr('départ', 'start')}</span></div>`;
-  return `<div style="display:block; margin-top:6px"><div class="trMap" data-start="${x.start}" style="position:relative; height:${MAP_H}px; border-radius:10px; overflow:hidden; background:var(--pill)"></div>${leg}</div>`;
+  return `<div class="blk mt6"><div class="trMap" data-start="${x.start}" style="height:${MAP_H}px"></div>${leg}</div>`;
 }
 function tripMapsLoad() {
   document.querySelectorAll('#jrnList .trMap').forEach((box) => tripMapLoad(box, Number(box.dataset.start)));
@@ -3291,7 +3355,7 @@ function tripMapNote(box, txt) {
   box.textContent = '';
   const d = document.createElement('div');
   d.textContent = txt;
-  d.style.cssText = 'height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; color:var(--mut); font-size:14px; box-sizing:border-box';
+  d.className = 'mapMsg';
   box.appendChild(d);
 }
 // GPX du relais → [[lat, lon, t ms]…]
@@ -3349,13 +3413,13 @@ function traceRuns(pts) {
 // une charge : résumé, puis détail sur appui (0.11.1) ; prix appliqués dans le détail
 function chgCard(x) {
   const kw = (x.kwhHp || 0) + (x.kwhHc || 0), k = 'c:' + x.at, open = isOpen(k);
-  return `<div class="card chg" data-k="${k}" style="padding:12px 46px 12px 16px; position:relative; cursor:pointer"><div class="rl" style="margin:0">`
+  return `<div class="card chg fold" data-k="${k}"><div class="rl m0">`
     + row(dtf(x.at), `<b>+${Math.max(0, x.to - x.from)} %</b>`)
     + row(`${x.from} → ${x.to} %`, x.min > 0 ? hm(x.min) : '–')
     + (kw > 0 ? row((x.kwhHc > 0 ? `HP ${nf(x.kwhHp, 2)} + HC ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${eur(x.cost)}</b>`) : '')
     + row(chgHow(x, kw), '')
     + (open ? chgMore(x, kw) : '')
-    + `</div><span class="tripChev" style="top:14px">${open ? CHEV_U : CHEV_D}</span></div>`;
+    + `</div><span class="tripChev top14">${open ? CHEV_U : CHEV_D}</span></div>`;
 }
 function chgHow(x, kw) {
   if (!x.exact) {
@@ -3365,8 +3429,8 @@ function chgHow(x, kw) {
 }
 // détail d'une charge : puissance, énergie par %, durées, température, prix
 function chgMore(x, kw) {
-  const sep = '<div style="border-top:1px dashed var(--line); margin:6px 0"></div>';
-  const tail = x.tariff ? jrow(tr('Prix', 'Prices'), `<span style="font-size:13px">${esc(priceTxt(x.tariff))}</span>`) : '';
+  const sep = '<div class="dash"></div>';
+  const tail = x.tariff ? jrow(tr('Prix', 'Prices'), `<span class="t13">${esc(priceTxt(x.tariff))}</span>`) : '';
   if (x.powerMaxW == null || x.powerMaxW < 0) {
     return sep + jrow(tr('Puissance et durées', 'Power and durations'), tr('non enregistrées', 'not recorded')) + tail;
   }
@@ -3457,10 +3521,8 @@ function perfCard(x) {
   const c = document.createElement('div');
   const r = document.createElement('div');
   const vmax = x.unit === 'mph' ? Math.round(x.vmax / 1.609344) + ' mph' : Math.round(x.vmax) + ' km/h';
-  c.className = 'card';
-  c.style.padding = '12px 16px';
-  r.className = 'rl';
-  r.style.margin = '0';
+  c.className = 'card perfC';
+  r.className = 'rl m0';
   r.append(rowEl(dtf(x.at), PERF_TYPES[0][1]()), rowEl(perfTimes(x.t, perfLabels(x.unit)), ''),
     rowEl(tr('Vitesse max', 'Top speed'), x.vmax == null ? '–' : vmax),
     rowEl(tr('Accélération max', 'Max acceleration'), x.g == null ? '–' : nf(x.g, 2) + ' G'),
@@ -3498,7 +3560,7 @@ function showJrnTc() {
         return row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), Math.round(MPH ? v * 1.609344 : v) + ' ' + nTrips(w.length)); })()
       + lifeRows();
     $('tripRec').hidden = !(S && S.tripsOn === false);
-    L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip" data-k="t:${x.start}" data-start="${x.start}" style="padding:12px 46px 12px 16px; position:relative; cursor:pointer"><div class="rl" style="margin:0">`
+    L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip fold" data-k="t:${x.start}" data-start="${x.start}"><div class="rl m0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
       + (consTxt(x) ? row(tr('Consommation', 'Consumption'), consTxt(x)) : '')
@@ -3840,7 +3902,7 @@ document.querySelectorAll('.pgUpd button').forEach((b) =>
 
 // ---------- Écran Relais ----------
 let relTimer = null;
-const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' style="color:var(--err)"' : ''}>${v}</span></div>`;
+const row = (k, v, err) => `<div><span>${k}</span><span${err ? ' class="cErr"' : ''}>${v}</span></div>`;
 const dur = m => m >= 1440 ? `${Math.floor(m / 1440)} ${tr('j', 'd')} ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 let relLast = null;   // dernières informations du relais (poussées par le WebSocket, 0.10.2)
 // mise à jour de l'appli depuis la page (0.11.3) : envoi du fichier APK, contrôles puis confirmation sur l'écran du relais
@@ -4164,7 +4226,7 @@ function perfTypeBtn([k, name, sub, ok]) {
   b.className = 'opt nv';
   b.setAttribute('aria-pressed', String(k === perfSel.type));
   b.disabled = !ok;
-  t.style.fontWeight = '600';
+  t.className = 'w6';
   t.textContent = name();
   u.className = 'sub';
   u.textContent = ok ? sub() : sub() + tr(' · version suivante', ' · next version');
@@ -4221,7 +4283,7 @@ function rowEl(k, v, mut) {
   b.textContent = v;
   d.append(a, b);
   if (mut) {
-    d.style.color = 'var(--mut)';
+    d.className = 'cMut';
   }
   return d;
 }

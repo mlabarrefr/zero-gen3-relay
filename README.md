@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.13
+# Zero Gen3 Relay (Android) – v0.11.14
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,11 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.14** (nettoyage des styles de la page, aucun changement visible) :
+  - Les styles écrits au cas par cas dans le HTML et le script deviennent des classes ; restent seulement les valeurs calculées (couleur du mode, largeur d'une barre, position sur la carte).
+  - Échelle nommée en tête de feuille : `--t…` (tailles de texte), `--r…` (arrondis), `--s…` (espaces), valeurs inchangées. Règles en double fusionnées, règles sans emploi supprimées.
+  - `qa/page_css.py`, bloquant : style écrit au cas par cas, valeur hors échelle ou règle sans emploi arrêtent la construction.
+  - Comparaison avec la 0.11.13 : images au pixel près et style calculé de chaque élément, y compris cachés.
 - **v0.11.13** (listes alignées, mise à jour de la page) :
   - Réglages à choix multiple : une seule présentation (`.dsp` dans la page, `Ui.choice` dans l'appli), listes de même largeur alignées à droite. Page : Affichage, longueur des zones, répétition du guidage, pictogramme de test (plus large), tarif. Appli Android : langue, thème, unités, taille, délai d'arrêt automatique. Règle : une liste pour un réglage, des boutons pour changer de vue ou lancer une action.
   - « Mettre à jour » (accueil et onglet Relais) quand la version de la page diffère de celle du relais : recharge la page, garde association et réglages ; masqué hors ligne, en démo, pendant un guidage ou une mesure. Si la version n'a pas changé après l'appui : conseil de fermer puis rouvrir.

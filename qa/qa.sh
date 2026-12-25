@@ -37,6 +37,8 @@ cp qa/eslint.config.mjs qa/.prettierrc.json $O/js/; ln -s "$NM" $O/js/node_modul
 (cd $O/js && ./node_modules/.bin/prettier --list-different page.js sw.js >prettier.txt 2>/dev/null || true)
 # logique dupliquée dans la page (0.11.10) : 25 jetons sur 2 lignes suffisent à la signaler
 (cd $O/js && ./node_modules/.bin/jscpd --min-tokens 25 --min-lines 2 --reporters json --output jscpd --silent page.js sw.js >/dev/null 2>&1 || true)
-ruff check --config qa/ruff.toml --output-format json tools_page.py >$O/ruff.json 2>/dev/null || true
-ruff format --config qa/ruff.toml --check tools_page.py >/dev/null 2>&1 || echo "tools_page.py" >$O/ruff-format.txt
+# styles de la page (0.11.14) : aucun style écrit au cas par cas, valeurs de l'échelle, aucune règle sans emploi
+python3 qa/page_css.py || { echo "Contrôle qualité en échec : styles de la page ci-dessus."; exit 1; }
+ruff check --config qa/ruff.toml --output-format json tools_page.py qa/page_css.py >$O/ruff.json 2>/dev/null || true
+ruff format --config qa/ruff.toml --check tools_page.py qa/page_css.py >/dev/null 2>&1 || echo "tools_page.py" >$O/ruff-format.txt
 python3 qa/qa_report.py $O qa/baseline.txt "$1"

@@ -51,3 +51,9 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 - Le build échoue si une alerte apparaît ou augmente. Quand des alertes sont corrigées, `./qa/qa.sh --update` resserre la référence. Elle ne doit jamais remonter.
 - Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17, 1 766 en 0.9.19, 1 761 en 0.9.23. Elle doit continuer à baisser.
 - Outils attendus dans `$QA_HOME` (défaut `/opt/qa`). `SKIP_QA=1 ./build.sh` saute le contrôle (déconseillé, à signaler).
+
+## Styles de la page (0.11.14)
+- Aucun `style="…"` ni `cssText` fixe : une classe existante d'abord, sinon une nouvelle. Seule une valeur calculée par le script reste en ligne.
+- Tailles de texte, arrondis et espaces : uniquement les variables `--t…`, `--r…`, `--s…`.
+- Aucune règle sans emploi. Contrôle bloquant : `qa/page_css.py`.
+- Changement de style sans changement visible demandé : comparer images et styles calculés avant et après.
