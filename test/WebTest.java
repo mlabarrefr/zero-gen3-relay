@@ -126,6 +126,7 @@ public class WebTest {
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
             for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
             if (p.containsKey("speedOnDash")) st.speedOnDash="1".equals(p.get("speedOnDash")); if (p.containsKey("routeRain")) st.routeRain="1".equals(p.get("routeRain")); if (p.containsKey("arrBatt")) st.arrBatt="1".equals(p.get("arrBatt")); if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/x/ver")) { synchronized(st){ st.version=p.get("v"); st.navActive="1".equals(p.get("nav")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }   // 0.11.13
         if (path.equals("/api/x/jx")) { JX[0]=p.get("v"); synchronized(st){ st.jrnVer++; } return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/x/faults")) { FL[0]=p.get("phase"); FL[1]=p.get("codes"); FL[2]=p.get("at"); FL[3]=p.get("conn"); return WebServer.Resp.json(200,"{\"ok\":true}"); }   // 0.11.12
         if (path.equals("/api/faults")) { if (p.containsKey("_post") || "POST".equals(m)) FLN[0]++; return WebServer.Resp.json(200,"{\"phase\":\""+FL[0]+"\",\"at\":"+FL[2]+",\"codes\":["+FL[1]+"],\"connected\":"+FL[3]+"}"); }

@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.12
+# Zero Gen3 Relay (Android) – v0.11.13
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,10 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.13** (listes alignées, mise à jour de la page) :
+  - Réglages à choix multiple : une seule présentation (`.dsp` dans la page, `Ui.choice` dans l'appli), listes de même largeur alignées à droite. Page : Affichage, longueur des zones, répétition du guidage, pictogramme de test (plus large), tarif. Appli Android : langue, thème, unités, taille, délai d'arrêt automatique. Règle : une liste pour un réglage, des boutons pour changer de vue ou lancer une action.
+  - « Mettre à jour » (accueil et onglet Relais) quand la version de la page diffère de celle du relais : recharge la page, garde association et réglages ; masqué hors ligne, en démo, pendant un guidage ou une mesure. Si la version n'a pas changé après l'appui : conseil de fermer puis rouvrir.
+  - Zone de l'heure (page ouverte depuis l'icône, iOS 26) : bande opaque fixe de 12 px en haut de la page, `env(safe-area-inset-top)` y valant 0 ; iOS peint alors la zone de sa couleur au lieu de flouter le contenu.
 - **v0.11.12** (consommation, codes défaut, affichage) :
   - Journaux → Trajets : la consommation dit d'où elle vient. « 71 Wh/km · mesurée » = (énergie consommée − récupérée) ÷ distance, à partir de 50 km/h de moyenne arrêts compris et si au moins 90 % du trajet a été relevé ; sinon « ≈ 53 Wh/km · d'après le % ». Durée relevée enregistrée en fin de ligne du trajet ; absente des trajets plus anciens, qui restent estimés. Pendant un guidage, un seul relevé par minute : toujours estimé, et le détail affiche « Relevé pendant N % du trajet ». Énergies avec deux décimales. Portée et batterie à l'arrivée : toujours d'après le %.
   - Réglages → Diagnostic → « Codes défaut de la moto » : lecture sur appui seulement (trame 12 vide, 3 essais au plus), rien n'est écrit ni effacé sur la moto ; dernière lecture gardée ; réponse brute au journal du relais. Textes reformulés d'après le manuel Zero SR, SR/F, SR/S 2022. Format de la trame d'après ZeroLogs, pas encore vérifié sur la moto. API : `/api/faults` (GET : dernière lecture ; POST : nouvelle lecture).

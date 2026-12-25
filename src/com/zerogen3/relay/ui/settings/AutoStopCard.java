@@ -24,8 +24,9 @@ final class AutoStopCard extends Card {
                     + " client phone hotspot, Google Maps guidance is stopped after the chosen"
                     + " delay.")));
     root.addView(
-        Ui.segmented(
+        Ui.choice(
             a,
+            t("Délai", "Delay"),
             new String[] {"15 s", "30 s", "45 s", "60 s"},
             new String[] {"15", "30", "45", "60"},
             String.valueOf(Checks.prefs(a).getInt("autoStopSec", 60)),
@@ -34,6 +35,7 @@ final class AutoStopCard extends Card {
               public void on(String v) {
                 Checks.prefs(a).edit().putInt("autoStopSec", Integer.parseInt(v)).apply();
                 log("Arrêt automatique du guidage : délai " + v + " s");
+                a.recreate();
               }
             }));
   }

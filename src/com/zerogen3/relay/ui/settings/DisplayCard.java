@@ -57,8 +57,7 @@ final class DisplayCard extends Card {
   }
 
   private void choice(String title, String[] labels, String[] values, String current, String key) {
-    root.addView(text(title, 14, true, Ui.TXT));
-    root.addView(Ui.segmented(activity, labels, values, current, setter(key)));
+    root.addView(Ui.choice(activity, title, labels, values, current, setter(key)));
   }
 
   private void dim() {

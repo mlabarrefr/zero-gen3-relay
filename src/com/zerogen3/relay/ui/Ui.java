@@ -1,7 +1,9 @@
 package com.zerogen3.relay.ui;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,6 +13,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.Arrays;
 
 /** Petite boîte à outils d'écran (même style que la page client), thème clair ou sombre. */
 public final class Ui {
@@ -23,6 +26,9 @@ public final class Ui {
   static final int ACC = Color.rgb(155, 229, 100),
       ON_ACC = Color.rgb(14, 17, 19),
       PILL = Color.rgb(255, 181, 71);
+
+  /** Largeur commune des listes de choix (dp). */
+  private static final int CHOICE_DP = 148;
 
   static boolean dark = true;
 
@@ -164,34 +170,61 @@ public final class Ui {
     return t;
   }
 
-  /** Choix segmenté (ex. Auto / Clair / Sombre) ; l'option active est surlignée. */
-  public static LinearLayout segmented(
-      final Context c, String[] labels, final String[] values, String current, final Pick pick) {
+  /**
+   * Réglage à choix multiple (0.11.13, même aspect que la page) : libellé à gauche, choix actuel à
+   * droite ; un appui ouvre la liste.
+   */
+  public static LinearLayout choice(
+      final Context c,
+      final String title,
+      final String[] labels,
+      final String[] values,
+      String current,
+      final Pick pick) {
+    final int at = Math.max(0, Arrays.asList(values).indexOf(current));
     LinearLayout row = hbox(c);
-    for (int i = 0; i < labels.length; i++) {
-      final String v = values[i];
-      boolean on = v.equals(current);
-      TextView b = text(c, labels[i], 14, true, on ? ON_ACC : TXT);
-      b.setGravity(Gravity.CENTER);
-      b.setMinHeight(dp(c, 44));
-      b.setBackground(on ? round(c, ACC, 12, 0) : round(c, Color.TRANSPARENT, 12, LINE));
-      b.setOnClickListener(
-          new View.OnClickListener() {
-            public void onClick(View x) {
-              Banner.clear(x.getContext());
-              pick.on(v);
-            }
-          });
-      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-      if (i < labels.length - 1) {
-        lp.setMargins(0, 0, dp(c, 6), 0);
-      }
-      row.addView(b, lp);
-    }
-    LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
-    rp.setMargins(0, dp(c, 4), 0, dp(c, 8));
-    row.setLayoutParams(rp);
+    row.addView(text(c, title, 14, true, TXT), new LinearLayout.LayoutParams(0, -2, 1));
+    TextView box = text(c, labels[at] + "  ▾", 14, false, TXT);
+    box.setGravity(Gravity.CENTER_VERTICAL);
+    box.setPadding(dp(c, 12), 0, dp(c, 12), 0);
+    box.setMinHeight(dp(c, 44));
+    box.setBackground(round(c, BG, 12, LINE));
+    LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(c, CHOICE_DP), -2);
+    bp.setMargins(dp(c, 8), 0, 0, 0);
+    row.addView(box, bp);
+    row.setMinimumHeight(dp(c, 60));
+    row.setOnClickListener(
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View x) {
+            Banner.clear(c);
+            openChoice(c, title, labels, values, at, pick);
+          }
+        });
     return row;
+  }
+
+  /** Liste des choix : un appui choisit et referme. */
+  private static void openChoice(
+      Context c, String title, String[] labels, final String[] values, int at, final Pick pick) {
+    int theme =
+        dark
+            ? android.R.style.Theme_Material_Dialog_Alert
+            : android.R.style.Theme_Material_Light_Dialog_Alert;
+    new AlertDialog.Builder(c, theme)
+        .setTitle(title)
+        .setSingleChoiceItems(
+            labels,
+            at,
+            new DialogInterface.OnClickListener() {
+              @Override
+              public void onClick(DialogInterface d, int i) {
+                d.dismiss();
+                pick.on(values[i]);
+              }
+            })
+        .setNegativeButton(I18n.t("Annuler", "Cancel"), null)
+        .show();
   }
 
   /**

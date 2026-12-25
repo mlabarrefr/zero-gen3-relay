@@ -19,8 +19,9 @@
           --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
           --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
   * { box-sizing:border-box; }
-  /* zone de l'heure et de l'encoche : fond plein, le contenu qui défile n'y passe plus (0.11.12) */
-  html::before { content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); z-index:45; }
+  /* zone de l'heure (0.11.13) : page ouverte depuis l'icône, iOS 26 floute ce qui défile dessous sauf si un bloc fixe et opaque,
+     sur toute la largeur, touche le haut de la page ; il peint alors la zone de sa couleur (hauteur donnée par l'iPhone : 0) */
+  #topEdge { position:fixed; top:0; left:0; right:0; height:calc(env(safe-area-inset-top) + 12px); background:var(--bg); z-index:45; }
   /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
   html { -webkit-text-size-adjust:100%; }
   button, a, input, select, label { touch-action:manipulation; }
@@ -122,14 +123,18 @@
   .round { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--pill); color:var(--mut); flex:0 0 auto; }
   .round svg { margin:0 !important; vertical-align:0 !important; color:currentColor !important; }
   .round.ok { background:var(--okBg); color:var(--ok); }
-  .dzRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
-  .dzRow select { width:auto; min-width:96px; }
-  .dsp { min-height:52px; border-bottom:1px solid var(--line); } .dsp label { flex:1 1 auto; font-weight:600; } .dsp select { order:9; flex:0 1 auto; min-width:0; max-width:62%; min-height:44px; }
+  /* réglage à choix multiple (0.11.13) : libellé, « i » éventuel, liste de largeur fixe alignée à droite */
+  .dsp { display:flex; align-items:center; gap:8px; font-size:14px; min-height:60px; border-bottom:1px solid var(--line); } .dsp:last-child { border-bottom:0; } .dsp label { font-weight:600; min-width:0; overflow-wrap:anywhere; } .dsp .ib { order:0; }
+  .dsp select { flex:0 0 148px; margin-left:auto; min-height:44px; } .narrow .dsp select { flex-basis:124px; min-width:0; padding:8px; font-size:14px; }
+  .dsp.wide select { flex:0 1 62%; min-width:0; }
+  #dispPrefs > .tipb, #scaleDiag { margin:8px 0; }
+  .pgUpd { display:flex; align-items:center; gap:12px; padding:12px; border-radius:14px; background:var(--okBg); color:var(--ok); font-size:14px; } .pgUpd div { flex:1; }
+  .pgUpd button { flex:0 0 auto; background:var(--ok); color:var(--bg); border:0; font-size:14px; font-weight:700; }
   #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
   .legacy { display:none !important; }
   .flL { display:flex; gap:12px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--pill); } .flL.g { background:var(--okBg); color:var(--ok); } .flL.w { background:var(--warnBg); color:var(--warn); } .flL b { flex:0 0 28px; }
-  .acc { display:flex; flex-direction:column; gap:10px; scroll-margin-top:calc(env(safe-area-inset-top) + 8px); }
+  .acc { display:flex; flex-direction:column; gap:10px; scroll-margin-top:calc(env(safe-area-inset-top) + 20px); }
   .accH { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:16px; padding:14px 16px; font:inherit; font-size:16px; font-weight:600; min-height:52px; box-shadow:var(--shadow); }
   .accH svg { width:20px; height:20px; flex:0 0 auto; }
   .accH .t { flex:1 1 auto; }
@@ -196,6 +201,7 @@
 </head>
 <body>
 __SPLASH__
+<div id="topEdge" aria-hidden="true" hidden></div>
 <div id="ban" class="ban" role="status" aria-live="polite" hidden><span class="bi" id="banIco"></span><span id="banTxt"></span><button id="banX" type="button" aria-label="Fermer" data-en-aria="Close">✕</button></div>
 <div class="wrap">
 
@@ -224,6 +230,7 @@ __SPLASH__
     </div>
   </div>
 
+  <div class="pgUpd" role="status" hidden><div><b data-en="New version of the page">Nouvelle version de la page</b><br><span></span></div><button class="nv" type="button" data-en="Update">Mettre à jour</button></div>
   <div id="pills" role="list"></div>
   <div id="offBan" hidden class="card legacy" style="border:1px solid var(--err); font-size:14px"></div>
   <div id="radWarn" hidden class="card legacy" style="border:1px solid var(--err); color:var(--err); font-size:14px; font-weight:600"></div>
@@ -358,6 +365,7 @@ __SPLASH__
     <span class="disp" style="font-size:22px" data-en="Relay">Relais</span>
     <button id="bRelBack" class="nv sec" style="flex:0 0 auto" data-en="← Home" hidden>← Accueil</button>
   </div>
+  <div class="pgUpd" role="status" hidden><div><b data-en="New version of the page">Nouvelle version de la page</b><br><span></span></div><button class="nv" type="button" data-en="Update">Mettre à jour</button></div>
   <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
   <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
   <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
@@ -420,14 +428,14 @@ __SPLASH__
   <!-- Affichage : réglages propres à ce téléphone -->
   <div class="card" style="display:flex; flex-direction:column; gap:8px">
     <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
-    <div id="dispPrefs" style="display:flex; flex-direction:column; gap:8px">
-      <div class="dzRow dsp"><label for="dspLang" data-en="Language">Langue</label><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button><select id="dspLang" class="nv"><option value="auto">Auto</option><option value="fr">Français</option><option value="en">English</option></select></div>
+    <div id="dispPrefs" style="display:flex; flex-direction:column">
+      <div class="dsp"><label for="dspLang" data-en="Language">Langue</label><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button><select id="dspLang" class="nv"><option value="auto">Auto</option><option value="fr">Français</option><option value="en">English</option></select></div>
       <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
-      <div class="dzRow dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
-      <div class="dzRow dsp"><label for="dspMap" data-en="Map background">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
-      <div class="dzRow dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
-      <div class="dzRow dsp"><label for="dspUnit" data-en="Units">Unités</label><select id="dspUnit" class="nv"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
-      <div class="dzRow dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
+      <div class="dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
+      <div class="dsp"><label for="dspMap" data-en="Map style">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
+      <div class="dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
+      <div class="dsp"><label for="dspUnit" data-en="Units">Unités</label><select id="dspUnit" class="nv"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
+      <div class="dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
       <div id="scaleDiag" class="sub"></div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
       <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div>
@@ -504,7 +512,7 @@ __SPLASH__
     <div id="tipVerb" class="tipb" hidden style="margin-top:8px" data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
   <div class="card" style="display:flex; flex-direction:column; gap:10px">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
-    <select id="tMan"></select>
+    <div><div class="dsp wide"><label for="tMan" data-en="Icon">Pictogramme</label><select id="tMan"></select></div></div>
     <button id="bTest" class="sec" data-en="Show the test">Afficher le test</button>
     <div id="testWhy" class="sub" hidden></div>
   </div>
@@ -532,18 +540,19 @@ __SPLASH__
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzHaz" type="checkbox" style="width:auto"> <span data-en="Reported hazards (bends, junctions…)">Dangers signalés (virages, carrefours…)</span></label>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="dzCam" type="checkbox" style="width:auto"> <span data-en="OpenStreetMap speed cameras, as zones (complements the national file)">Radars OpenStreetMap, en zones (complète le fichier national)</span></label>
     <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="Zone length by road speed">Longueur des zones selon la vitesse de la voie</div><button class="ib nv" type="button" data-tip="tipDzLen" aria-label="Info">i</button></div>
-    <div class="dzRow"><span>130 / 110</span><select id="dzLen0"></select></div>
-    <div class="dzRow"><span>90 / 80</span><select id="dzLen1"></select></div>
-    <div class="dzRow"><span>70 / 50</span><select id="dzLen2"></select></div>
-    <div class="dzRow"><span data-en="Below 50">Moins de 50</span><select id="dzLen3"></select></div>
+    <div>
+      <div class="dsp"><label for="dzLen0">130 / 110</label><select id="dzLen0"></select></div>
+      <div class="dsp"><label for="dzLen1">90 / 80</label><select id="dzLen1"></select></div>
+      <div class="dsp"><label for="dzLen2">70 / 50</label><select id="dzLen2"></select></div>
+      <div class="dsp"><label for="dzLen3" data-en="Below 50">Moins de 50</label><select id="dzLen3"></select></div>
+    </div>
     <div id="tipDzLen" class="tipb" hidden data-en="Speed camera without a speed in the file (red lights, level crossings…) and OpenStreetMap data: length of the current road (from its speed limit), otherwise 70 / 50. Zones apply in both directions.">Radar sans vitesse dans le fichier (feux rouges, passages à niveau…) et données OpenStreetMap : longueur de la route actuelle (selon sa limite), sinon 70 / 50. Les zones valent dans les deux sens.</div>
   </div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Guidance diagnostic">Diagnostic guidage</div><button class="ib nv" type="button" data-tip="tipDiag" aria-label="Info">i</button></div>
     <div id="tipDiag" class="tipb" hidden data-en="During a Google Maps guidance on the relay: copies the full content of the Maps notification into the relay log (including street names). Then export the log.">Pendant un guidage Google Maps sur le relais : copie tout le contenu de la notification Maps dans le journal du relais (noms de rues compris). Exporter ensuite le journal.</div>
     <button id="bCapture" class="sec" data-en="Capture the Maps notification">Capturer la notification Maps</button>
-    <div class="rowk"><div style="font-size:14px; flex:1" data-en="Repeat every">Répéter toutes les</div><button class="ib nv" type="button" data-tip="tipKeep" aria-label="Info">i</button></div>
+    <div><div class="dsp"><label for="keepSel" data-en="Repeat every">Répéter toutes les</label><button class="ib nv" type="button" data-tip="tipKeep" aria-label="Info">i</button><select id="keepSel"><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option></select></div></div>
     <div id="tipKeep" class="tipb" hidden data-en="Guidance is sent to the bike only when it changes; otherwise it is repeated to keep the dashboard screen (it disappears about 15 s after the last frame).">Le guidage n'est envoyé à la moto que s'il change ; sinon il est répété pour garder l'écran du tableau de bord (il disparaît environ 15 s après la dernière trame).</div>
-    <div class="seg" id="segKeep"><button data-v="5">5&nbsp;s</button><button data-v="8">8&nbsp;s</button><button data-v="10">10&nbsp;s</button></div>
     <label style="display:flex; align-items:center; gap:8px; font-size:14px"><input id="navMeasure" type="checkbox" style="width:auto"> <span data-en="Measure the sends (summary each minute in the log, counters on the GPS screen)">Mesurer les envois (résumé chaque minute dans le journal, compteurs sur l'écran GPS)</span></label></div>
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
     <div style="display:flex; align-items:center; gap:8px"><code id="bkPw" style="flex:1; font-size:20px; letter-spacing:2px">–</code><button id="bkCopy" class="sec nv" style="flex:0 0 auto" data-en="Copy">Copier</button></div>
@@ -553,7 +562,7 @@ __SPLASH__
   <div class="card" style="display:flex; flex-direction:column; gap:8px"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
     <div id="tipTar" class="tipb" hidden data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
     <div id="tarCopy" class="sub" hidden></div>
-    <div class="seg" id="segTar"><button data-v="base" data-en="Single price">Prix unique</button><button data-v="hphc" data-en="Peak / off-peak">HP / HC</button></div>
+    <div><div class="dsp"><label for="tarSel" data-en="Tariff">Tarif</label><select id="tarSel"><option value="base" data-en="Single price">Prix unique</option><option value="hphc" data-en="Peak / off-peak">HP / HC</option></select></div></div>
     <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input id="tBase" inputmode="decimal" style="width:96px; text-align:right"></span></div></div>
     <div id="tarHphc" class="rl" hidden>
       <div><span data-en="Peak hours (€/kWh)">Heures pleines (€/kWh)</span><span><input id="tHp" inputmode="decimal" style="width:96px; text-align:right"></span></div>
@@ -634,6 +643,7 @@ function showScale() {
     : tr('Affichage à l’échelle normale', 'Normal display scale');
 }
 addEventListener('resize', applySize);
+$('topEdge').hidden = !navigator.standalone;   // seulement ouverte depuis l'icône (0.11.13)
 // Remise à l'échelle 1 du navigateur (raccourci iPhone ouvert à une mauvaise échelle) : on réapplique la balise viewport
 function resetViewport() {
   const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
@@ -653,7 +663,7 @@ const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
   ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['tripsOn', 'admLink', 'dashCard', 'zonesCard', 'limVerbCard', 'routeRain']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
-  ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
+  ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['tarSel']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
   ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['flCard', 'lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
@@ -1015,6 +1025,7 @@ function render(s) {
   $('stuck').hidden = !s.bikeStuck;
   renderDz(s);
   perfBtn(s);
+  pageUpdShow();
   showPend();
   setTimeout(updPills, 0);
   // bandeau « Guidage en cours » au-dessus de la batterie
@@ -1110,7 +1121,7 @@ function render(s) {
   if (s.measure) $('navMeas').textContent = tr(`Mesure (dernière minute) : ${s.mFramesMin} trames · ${s.mBytesMin} octets · ${s.mCreditsMin} crédits rendus · ${s.mRepliesMin} réponses · total ${s.mFramesTotal} trames · maintien ${s.keepaliveSec} s`,
     `Measurement (last minute): ${s.mFramesMin} frames · ${s.mBytesMin} bytes · ${s.mCreditsMin} credits returned · ${s.mRepliesMin} replies · total ${s.mFramesTotal} frames · keep-alive ${s.keepaliveSec} s`);
   if (document.activeElement !== $('navMeasure')) $('navMeasure').checked = !!s.measure;
-  segOn('segKeep', s.keepaliveSec || 8);
+  $('keepSel').value = String(s.keepaliveSec || 8);
 }
 
 // Charge (0.11.7) : un éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine ; la barre se dilate à sa pointe
@@ -1274,6 +1285,7 @@ function setOffline(on) {
     $('navBan').hidden = true;
   }
   showPend(); updPills(); perfBtn(S);
+  pageUpdShow();
 }
 let polling = false;
 async function poll() {
@@ -3721,14 +3733,14 @@ async function loadTar() {
     // relais hors de portée : la copie datée reste affichée
   }
 }
-// prix unique ou HP / HC : bouton et champs affichés
+// prix unique ou HP / HC : liste et champs affichés
 function tarSeg(mode) {
   tarMode = mode;
-  segOn('segTar', mode);
+  $('tarSel').value = mode;
   $('tarBase').hidden = mode !== 'base';
   $('tarHphc').hidden = mode !== 'hphc';
 }
-document.querySelectorAll('#segTar button').forEach(b => b.onclick = () => tarSeg(b.dataset.v));
+$('tarSel').addEventListener('change', (e) => tarSeg(e.target.value));
 $('bTarSave').onclick = async () => {
   const f = { mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
   if (DEMO) { notify(tr('Démo : non enregistré.', 'Demo: not saved.'), 'info'); return; }
@@ -3796,6 +3808,35 @@ $('radFile').onchange = async () => {
   } catch (e) { failMsg(e); }
   $('radFile').value = ''; poll();
 };
+
+// ---------- Mise à jour de la page (0.11.13) : relais d'une autre version → bouton, jamais de rechargement tout seul ----------
+const PG_TRIED = 'zgPageUpd';
+const session = (f) => {
+  try {
+    return f(sessionStorage);
+  } catch (e) {
+    return null;
+  }
+};
+// relais joignable et d'une autre version, hors guidage et hors mesure de performance
+function pageOld() {
+  return !DEMO && !LOCAL && !offline && !!(S && S.version) && S.version !== PAGE_VER && !S.navActive && !S.navWaiting && !perfOn(S);
+}
+function pageUpdShow() {
+  const old = pageOld();
+  document.querySelectorAll('.pgUpd').forEach((e) => (e.hidden = !old));
+  if (!old) {
+    return;
+  }
+  const tried = session((x) => x.getItem(PG_TRIED)) === S.version;
+  const txt = tried ? tr('Pas encore changée : fermer complètement cette page, puis la rouvrir', 'Not changed yet: close this page completely, then reopen it') : `${PAGE_VER} → ${S.version}`;
+  document.querySelectorAll('.pgUpd span').forEach((e) => (e.textContent = txt));
+}
+document.querySelectorAll('.pgUpd button').forEach((b) =>
+  b.addEventListener('click', () => {
+    session((x) => x.setItem(PG_TRIED, S.version));
+    location.reload();
+  }));
 
 // ---------- Écran Relais ----------
 let relTimer = null;
@@ -4259,9 +4300,7 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 });
 new MutationObserver(navSync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 navSync();
-$('segKeep').querySelectorAll('button').forEach(b => { b.onclick = () => {
-  segOn('segKeep', b.dataset.v);
-  apiPoll('/api/setting', { navKeepalive: b.dataset.v }); }; });
+$('keepSel').addEventListener('change', (e) => apiPoll('/api/setting', { navKeepalive: e.target.value }));
 settingToggle('navMeasure', 'navMeasure', poll);
 
 
