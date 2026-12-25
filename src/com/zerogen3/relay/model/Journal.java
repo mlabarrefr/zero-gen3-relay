@@ -55,6 +55,8 @@ public final class Journal {
     /** Énergie consommée, récupérée (kWh, NaN), puissance (kW), couple (N·m) max (0.11.1). */
     public double kwhOut = Double.NaN;
     public double kwhIn = Double.NaN;
+    /** Durée relevée (s) pour l'énergie, -1 si inconnue (avant la 0.11.12). */
+    public int coveredS = -1;
     public int powerMax = -1;
     public int torqueMax = -1;
     /** Pluie (mm, NaN), pluie max (mm/h), vent (km/h, -1), direction (°), vent de face (0.11.7). */
@@ -412,9 +414,9 @@ public final class Journal {
             + tail());
   }
 
-  /** Champs de fin de ligne : statistiques (0.10.4), énergie (0.11.1), météo (0.11.7). */
+  /** Champs de fin de ligne : statistiques (0.10.4), énergie (0.11.1), météo, durée relevée. */
   private String tail() {
-    return stats.line() + power.line() + weather.line();
+    return stats.line() + power.line() + weather.line() + power.covered();
   }
 
   /** Dernier trajet enregistré, ou null. */
@@ -441,6 +443,7 @@ public final class Journal {
         TripStats.read(t, p, 9);
         TripPower.read(t, p, 20);
         TripWeather.read(t, p, 24);
+        TripPower.readCovered(t, p, 29);
         out.add(t);
       } catch (Exception ignored) {
       }

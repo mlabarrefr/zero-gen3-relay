@@ -373,6 +373,9 @@ final class LogsApi {
         .append(t.powerMax)
         .append(",\"torqueMax\":")
         .append(t.torqueMax);
+    if (t.coveredS >= 0) {
+      s.append(",\"coveredS\":").append(t.coveredS);
+    }
   }
 
   /** Pluie (mm, mm/h), vent (km/h, °), vent de face ou de dos (km/h) ; trajets depuis la 0.11.7. */

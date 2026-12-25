@@ -1,11 +1,16 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 22/12/2026, version 0.11.11.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 24/12/2026, version 0.11.11.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
 
 ## Retouches à inclure dans la prochaine version
+- 0.11.12 livrée le 25/12 : consommation mesurée ou estimée, énergie avec deux décimales, codes défaut, écran Affichage en listes, barre du bas et zone de l'heure corrigées.
+- 0.11.13 (demandée le 25/12, maquette à valider avant de coder) : homogénéiser tous les écrans. Relevé du 25/12 (page 0.11.11) : 212 styles écrits au cas par cas dont 104 différents, 9 tailles de texte et 11 arrondis dans la feuille de style, 23 marges intérieures, 115 boutons dont 29 sans classe, aucun repère visuel au clavier. Un seul fichier, sans framework ; captures avant et après ; contrôle qualité bloquant contre les styles hors échelle.
+- À vérifier en réel : la moto répond-elle à la trame 12 (codes défaut), et ses numéros sont-ils ceux du manuel Zero SR, SR/F, SR/S 2022 ? À comparer avec le menu Données → Erreurs de la moto.
+- Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
+- À vérifier en réel : fin de charge (règle de la 0.11.10). Charge du 21/12 rejouée avec les trames de la capture : close à 17:53:01, environ 106 min au lieu de 150. La moto avait signalé l'arrêt à 17:52:08, puis sans doute repris brièvement avant de couper le lien (cas non capturé).
 - À vérifier : écran vide et destinations perdues après une sortie de la démo, relais hors de portée (20/12) : non reproduit ; captures Accueil et GPS à faire si cela revient.
 
 ## 1. Prochaines versions (dans l'ordre)
@@ -85,12 +90,14 @@ Stockage de chaque essai :
 - Reste : quand la capacité d'après le compteur passe sous ±5 %, décider laquelle utiliser pour la portée et les Wh/km (aujourd'hui : capacité mesurée sur les charges, sinon nominale 14,4 kWh).
 - Limites : compteur côté batterie ou côté moteur inconnu ; % de batterie estimé par la moto.
 
-### 5. Trajets : énergie et puissance (après confirmation des octets)
-- Livré en 0.11.1 : par trajet, énergie consommée et récupérée (somme de la puissance, octets 16-17, en kW), puissance max, couple max (octets 18-21) ; par charge, puissance max, durée jusqu'à 80 %, température extérieure. Reste : unités à confirmer par un second relevé, puis Wh/km par la puissance.
-- Prérequis : hypothèses du relevé du 14/12 confirmées par un second relevé (trajet compteur remis à zéro à l'arrêt, photo du tableau de bord à l'arrivée), et rythme réel des trames live vérifié (≈ 25 % manquantes le 14/12).
-- Énergie du trajet en kWh (octets 16-17, puissance supposée en kW) et Wh/km plus précis que par pas de 1 % ; puissance maximale ; énergie récupérée (octets 22-25) en kWh et en % ; accélérateur maximal (octet 18) si son échelle se confirme.
+### 5. Trajets : énergie et puissance
+- Livré en 0.11.1 : par trajet, énergie consommée et récupérée (somme de la puissance, octets 16-17, en kW), puissance max, couple max (octets 18-21) ; par charge, puissance max, durée jusqu'à 80 %, température extérieure. Livré en 0.11.12 : consommation « mesurée » par la puissance (50 km/h de moyenne ou plus, arrêts compris, 90 % du trajet relevé), sinon « d'après le % ».
+- Unités confirmées par le relevé des 21 et 23/12 (1 286 lignes : une charge, 36 km) : puissance (16-17) en kW, sans décimale, oscille entre −1 et −2 pendant une charge à 2,0-2,1 kW et suit couple × vitesse en roulant (corrélation 0,99) ; couple (18-21) en N·m, 132 au plus, comme le 14/12 ; récupération en lâchant les gaz (22-25, −18 au plus) et au freinage (26-29, −33 au plus) en N·m, et non en kWh ; compteur d'énergie (4-7) en kWh : 372 → 376, immobile pendant la charge.
+- Énergie récupérée : somme des puissances négatives (16-17), en kWh ; les octets 22-29 sont des couples et ne s'additionnent pas en énergie.
+- Limite : la puissance sans décimale sous-estime la ville (0,9 kW lu 0). Trajets du 23/12 : route 20 km, 71 Wh/km par la puissance et environ 72 par le % ; ville 16 km, 40 et environ 53 (batterie supposée de 14,4 kWh, à confirmer). Récupéré : 0,12 et 0,21 kWh. Trames toutes les 5 s : un pic peut être manqué.
+- Charge du 21/12 : 90 % affichés dès 17:34, mais 2 kW encore pendant environ 15 min ; en fin de charge, le % ne suit pas l'énergie reçue.
 - Format de la trame live d'après l'appli ZeroLogs 0.40.0 (décompilée le 17/12, aucun code repris) : 0-3 compteur (÷10 = km) ; 4-7 énergie en kWh sur 4 octets (le relais lit 2 octets) ; 8-9 « efficacité » brute ; 10-11 vitesse (÷100 = km/h) ; 12-15 angle d'inclinaison (÷10 = degrés) ; 16-17 puissance brute ; 18-21 couple en N·m ; 22-25 régénération au lever de gaz ; 26-29 régénération au freinage ; 30-33 longitude et 34-37 latitude (radians × 10⁸, déjà lues par le relais pour la position de la moto (météo, recherche d'adresse, zones de danger), jamais écrites dans le journal ni dans la capture) ; 38 % de batterie.
-- Vérifié sur la capture du 14/12 (450 lignes en roulant) : puissance signée jusqu'à 19 kW, négative au lever de gaz ; couple cohérent avec puissance ÷ vitesse ; régénérations non nulles seulement au lever de gaz (−2 à −18) et au freinage (−13) ; efficacité et angle toujours à 0 sur cette moto. À confirmer : unité de la puissance et des régénérations.
+- Vérifié sur la capture du 14/12 (450 lignes en roulant) : puissance signée jusqu'à 19 kW, négative au lever de gaz ; couple cohérent avec puissance ÷ vitesse ; régénérations non nulles seulement au lever de gaz (−2 à −18) et au freinage (−13) ; efficacité et angle toujours à 0 sur cette moto.
 - Possible avec ce format : énergie par trajet par la somme des puissances (consommée et récupérée séparées), couple et puissance maximum par trajet et par essai de performance (relevé toutes les 5 s : un pic peut être manqué), part de régénération.
 
 ### 6. Trajets, étape 2 : tracé et météo
@@ -135,7 +142,7 @@ Stockage de chaque essai :
 
 | Idée | Condition |
 |---|---|
-| Codes défaut de la moto affichés sur la page (proposé pour la 0.11.12 le 22/12, pas encore validé) | Trame 12 (codes défaut) : lecture par une trame vide ; réponse = nombre de codes (0 à 256) sur 4 octets, puis un code sur 2 octets chacun (0 ignoré) ; nouvel essai à 250 puis 500 ms si pas de réponse (d'après ZeroLogs, 17/12). Avec la trame 23 (autonomie, 5 octets : ville, route, ville et route, voie rapide, ville et voie rapide) |
+| Codes défaut de la moto affichés sur la page (livré en 0.11.12, réponse de la moto à vérifier) | Trame 12 (codes défaut) : lecture par une trame vide ; réponse = nombre de codes (0 à 256) sur 4 octets, puis un code sur 2 octets chacun (0 ignoré) ; 3 essais au plus (d'après ZeroLogs, 17/12). Avec la trame 23 (autonomie, 5 octets : ville, route, ville et route, voie rapide, ville et voie rapide) |
 | Zones de danger : infos de Waze (l'existant suffit sinon) | À tester (faisabilité) |
 | Bornes de recharge sur le trajet (Open Charge Map) | Internet |
 | Météo sur le trajet, bouton « Rentrer », pictogramme sur l'écran GPS | — |
@@ -147,7 +154,6 @@ Stockage de chaque essai :
 | Alerte 90 jours avant l'expiration de l'autorité HTTPS (10 ans) | — |
 | Renouvellement de l'autorité HTTPS sans coupure | iOS accepte plusieurs autorités ; à tester le moment venu |
 | Déplacement de la moto, détection de mouvement | Peu probable : le relais seul sert peu |
-| Décodage des octets inconnus (capture du 12/12) : Live 4 (109 → 110, température ?), Live 16 et 18 (non nuls en roulant : effort ?), Live 26 à 29 (entier signé, −1 et −6 en ralentissant : récupération ?) | Captures toutes les 5 s (0.9.31) en trajet guidé et en charge ; valeurs de référence de l'appli Zero avec l'heure |
 
 ## 3. Décisions prises et pistes écartées
 

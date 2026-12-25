@@ -21,6 +21,7 @@ public final class Proto {
   public static final int T_PROTOCOL = 1,
       T_RESEND = 2,
       T_STATUS = 3,
+      T_FAULTS = 12,
       T_FACTORY_MODES = 13,
       T_MODES = 18,
       T_CHARGE_TARGET = 21,

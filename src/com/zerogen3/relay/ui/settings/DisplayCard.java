@@ -34,17 +34,12 @@ final class DisplayCard extends Card {
         "unit");
     choice(
         t("Taille d'affichage (écran moto)", "Display size (bike screen)"),
-        new String[] {"85 %", "100 %", "115 %"},
-        new String[] {"85", "100", "115"},
+        new String[] {
+          t("Normale", "Normal"), t("Grande", "Large"), t("Très grande", "Extra large")
+        },
+        new String[] {"100", "115", "130"},
         I18n.size(a),
         "size");
-    root.addView(
-        Ui.segmented(
-            a,
-            new String[] {"130 %", "150 %", "175 %"},
-            new String[] {"130", "150", "175"},
-            I18n.size(a),
-            setter("size")));
     dim();
   }
 

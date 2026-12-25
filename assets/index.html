@@ -19,6 +19,8 @@
           --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
           --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
   * { box-sizing:border-box; }
+  /* zone de l'heure et de l'encoche : fond plein, le contenu qui défile n'y passe plus (0.11.12) */
+  html::before { content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); z-index:45; }
   /* Zoom du navigateur bloqué sans piéger la page : pas de zoom au double-tap sur les commandes ; la taille se règle dans Admin → Affichage */
   html { -webkit-text-size-adjust:100%; }
   button, a, input, select, label { touch-action:manipulation; }
@@ -109,7 +111,7 @@
           border-top:1px solid var(--line); padding:4px 0 max(8px, env(safe-area-inset-bottom)); }
   .tabs[hidden] { display:none; }
   .tabs button { background:transparent; border:0; color:var(--mut); display:flex; flex-direction:column; align-items:center; gap:2px;
-                 font:500 12px -apple-system, system-ui, sans-serif; min-height:52px; min-width:64px; padding:4px 8px; }
+                 font:500 12px -apple-system, system-ui, sans-serif; min-height:52px; flex:1 1 0; min-width:0; padding:4px 0; }
   .tabs button.on { color:var(--txt); font-weight:700; }
   .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:15px;
@@ -122,10 +124,12 @@
   .round.ok { background:var(--okBg); color:var(--ok); }
   .dzRow { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; }
   .dzRow select { width:auto; min-width:96px; }
+  .dsp { min-height:52px; border-bottom:1px solid var(--line); } .dsp label { flex:1 1 auto; font-weight:600; } .dsp select { order:9; flex:0 1 auto; min-width:0; max-width:62%; min-height:44px; }
   #navBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--mode); color:#0e1113; border:0; border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #navBan .sub { color:#0e1113; opacity:.75; font-weight:500; }
   .legacy { display:none !important; }
-  .acc { display:flex; flex-direction:column; gap:10px; }
+  .flL { display:flex; gap:12px; padding:10px 12px; border-radius:10px; font-size:14px; background:var(--pill); } .flL.g { background:var(--okBg); color:var(--ok); } .flL.w { background:var(--warnBg); color:var(--warn); } .flL b { flex:0 0 28px; }
+  .acc { display:flex; flex-direction:column; gap:10px; scroll-margin-top:calc(env(safe-area-inset-top) + 8px); }
   .accH { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:16px; padding:14px 16px; font:inherit; font-size:16px; font-weight:600; min-height:52px; box-shadow:var(--shadow); }
   .accH svg { width:20px; height:20px; flex:0 0 auto; }
   .accH .t { flex:1 1 auto; }
@@ -149,7 +153,7 @@
   #pendBan { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left; background:var(--soft); color:var(--txt); border:2px dashed var(--mode); border-radius:16px; padding:12px 16px; font:inherit; font-weight:700; min-height:auto; }
   #pendBan .sub { font-weight:500; }
   /* relais hors de portée : seules la navigation entre écrans reste possible */
-  body.offline button:not(.nv), body.offline input:not(.nv), body.offline select, body.offline textarea { pointer-events:none; opacity:.45; }
+  body.offline button:not(.nv), body.offline input:not(.nv), body.offline select:not(.nv), body.offline textarea { pointer-events:none; opacity:.45; }
   .rl { display:flex; flex-direction:column; gap:4px; margin-top:6px; font-size:14px; }
   .rl > div { display:flex; justify-content:space-between; gap:12px; }
   .rl > div > span:first-child { color:var(--mut); }
@@ -417,24 +421,14 @@
   <div class="card" style="display:flex; flex-direction:column; gap:8px">
     <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
     <div id="dispPrefs" style="display:flex; flex-direction:column; gap:8px">
-      <div class="rowk"><div style="font-size:14px; font-weight:600; flex:1" data-en="Language">Langue</div><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button></div>
+      <div class="dzRow dsp"><label for="dspLang" data-en="Language">Langue</label><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button><select id="dspLang" class="nv"><option value="auto">Auto</option><option value="fr">Français</option><option value="en">English</option></select></div>
       <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
-      <div class="seg" id="segLang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">English</button></div>
-      <div style="font-size:14px; font-weight:600" data-en="Theme">Thème</div>
-      <div class="seg" id="segTheme"><button data-v="auto">Auto</button><button data-v="light" data-en="Light">Clair</button><button data-v="dark" data-en="Dark">Sombre</button></div>
-      <div id="mapPref" style="display:flex; flex-direction:column; gap:8px">
-        <div style="font-size:14px; font-weight:600" data-en="Map background">Fond de carte</div>
-        <div class="seg" id="segMap"><button data-v="std">Standard</button><button data-v="hot" data-en="Humanitarian">Humanitaire</button><button data-v="topo" data-en="Relief">Relief</button></div>
-        <div id="toneRow" style="display:flex; flex-direction:column; gap:8px">
-          <div style="font-size:14px; font-weight:600" data-en="Map shade">Teinte de la carte</div>
-          <div class="seg" id="segTone"><button data-v="auto">Auto</button><button data-v="light" data-en="Light">Clair</button><button data-v="dark" data-en="Dark">Sombre</button></div>
-        </div>
-      </div>
-      <div style="font-size:14px; font-weight:600" data-en="Units">Unités</div>
-      <div class="seg" id="segUnit"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
-      <div style="font-size:14px; font-weight:600" data-en="Display size">Taille d'affichage</div>
-      <div class="seg" id="segSize" style="flex-wrap:wrap"><button data-v="85">85&nbsp;%</button><button data-v="100">100&nbsp;%</button><button data-v="115">115&nbsp;%</button><button data-v="130">130&nbsp;%</button><button data-v="150">150&nbsp;%</button><button data-v="175">175&nbsp;%</button></div>
-      <div id="scaleDiag" class="sub" style="font-size:11px"></div>
+      <div class="dzRow dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
+      <div class="dzRow dsp"><label for="dspMap" data-en="Map background">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
+      <div class="dzRow dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
+      <div class="dzRow dsp"><label for="dspUnit" data-en="Units">Unités</label><select id="dspUnit" class="nv"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
+      <div class="dzRow dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
+      <div id="scaleDiag" class="sub"></div>
       <label style="display:flex; align-items:center; gap:8px; margin-top:6px"><input id="demoOn" class="nv" type="checkbox" style="width:auto"> <span style="font-size:14px; font-weight:600" data-en="Demo mode">Mode démo</span></label>
       <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div>
     </div>
@@ -450,6 +444,10 @@
       <button id="bResume" class="sec" data-en="Resume">Reprendre</button>
     </div>
   </div>
+  <div class="card" id="flCard" style="display:flex; flex-direction:column; gap:8px"><div class="k" data-en="Bike fault codes">Codes défaut de la moto</div>
+    <div id="flOut" role="status" style="display:flex; flex-direction:column; gap:6px"></div><div id="flAt" class="sub"></div>
+    <button id="bFl" class="sec" data-en="Read the codes">Lire les codes</button>
+    <div class="sub" data-en="Read only. Codes are cleared on the bike: Data menu → Errors. Meanings from the Zero SR, SR/F and SR/S 2022 manual, to be checked on your bike.">Lecture seule. Les codes s'effacent sur la moto : menu Données → Erreurs. Textes d'après le manuel Zero SR, SR/F et SR/S 2022, à vérifier sur votre moto.</div></div>
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
     <div id="lockCode" style="font-size:30px; font-weight:700; letter-spacing:4px; margin:6px 0">–</div>
     <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
@@ -607,7 +605,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.11';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.12';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -615,20 +613,25 @@ const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du re
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
 // stockage du téléphone ; en démo, aucune écriture (0.11.8) : seul l'interrupteur du mode démo écrit, directement
 const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { if (DEMO) { return; } try { localStorage.setItem(k, v); } catch (e) {} } };
-const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: Q.get('size') || store.get('zgSize', '100'), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
-const SIZES = ['85', '100', '115', '130', '150', '175'];
+// tailles gardées (0.11.12) : 85 % devient 100 %, 150 et 175 % deviennent 130 %
+const SIZES = ['100', '115', '130'];
+const sizeOf = (v) => (SIZES.includes(v) ? v : +v > 130 ? '130' : '100');
+const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: sizeOf(Q.get('size') || store.get('zgSize', '100')), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
 // Taille d'affichage : toute la page est mise à l'échelle (textes, boutons, jauge), sans dépasser sur les côtés
 function applySize() {
-  const z = SIZES.includes(pref.size) ? +pref.size / 100 : 1;
+  const z = +pref.size / 100;
   document.body.style.zoom = z;
   document.body.classList.toggle('narrow', document.documentElement.clientWidth / z < 345);
   showScale();
 }
-// Diagnostic d'échelle (raccourci iPhone affiché trop petit) : largeur vue par la page, écran, échelle du navigateur
+// Zoom de page du navigateur (0.11.12) : signalé avec le chemin pour le corriger, jamais compensé
 function showScale() {
-  const vv = window.visualViewport, mode = navigator.standalone ? tr('raccourci', 'home-screen icon') : 'Safari / ' + tr('navigateur', 'browser');
-  $('scaleDiag').textContent = tr('Diagnostic : page ', 'Diagnostic: page ') + innerWidth + ' px · ' + tr('écran ', 'screen ') + screen.width + ' px · ' +
-    tr('échelle ', 'scale ') + (vv ? vv.scale.toFixed(2) : '?') + ' · ' + mode;
+  const pc = Math.round((window.visualViewport ? visualViewport.scale : 1) * 100);
+  const off = Math.abs(pc - 100) > 2;
+  $('scaleDiag').classList.toggle('err', off);
+  $('scaleDiag').textContent = off ? tr(`Le navigateur affiche cette page à ${pc} %. Pour la taille normale : réglages du téléphone → Apps → Safari → Zoom de la page → 100 %, puis rouvrir la page.`,
+    `The browser shows this page at ${pc}%. For the normal size: phone settings → Apps → Safari → Page Zoom → 100%, then reopen the page.`)
+    : tr('Affichage à l’échelle normale', 'Normal display scale');
 }
 addEventListener('resize', applySize);
 // Remise à l'échelle 1 du navigateur (raccourci iPhone ouvert à une mauvaise échelle) : on réapplique la balise viewport
@@ -652,7 +655,7 @@ const ACC = [
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['segTar']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['flCard', 'lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
 let accOpenId = null;
 function buildAcc() {
@@ -675,7 +678,9 @@ function openAcc(id) {
   accOpenId = id;
   document.querySelectorAll('#admin .acc').forEach(g => { const on = g.id === 'acc-' + id;
     g.classList.toggle('open', on); g.querySelector('.accB').hidden = !on; g.querySelector('.accH').setAttribute('aria-expanded', on); });
-  if (id) { const h = $('acc-' + id); const y = h.getBoundingClientRect().top + scrollY - 8; scrollTo({ top: y }); }
+  if (id) {
+    $('acc-' + id).scrollIntoView();
+  }
   if (id === 'moto') {
     loadZones();
   }
@@ -696,14 +701,14 @@ function themeChanged() {
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeChanged);
 function setPref(k, v) {
   pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
-  applyTheme(); applyLang(); showSegs(); showLink(); if (S) render(S); mapRedraw();
+  applyTheme(); applyLang(); showDisp(); showLink(); if (S) render(S); mapRedraw();
 }
-// réglages d'affichage : bouton → préférence (une seule liste, 0.11.10)
-const DISP_SEGS = [['segLang', 'lang'], ['segTheme', 'theme'], ['segUnit', 'unit'], ['segSize', 'size'], ['segMap', 'map'], ['segTone', 'tone']];
+// réglages d'affichage : liste → préférence (0.11.12)
+const DISP_SELS = [['dspLang', 'lang'], ['dspTheme', 'theme'], ['dspUnit', 'unit'], ['dspSize', 'size'], ['dspMap', 'map'], ['dspTone', 'tone']];
 // boutons segmentés : seul celui de valeur v est allumé (une seule logique, 0.11.10)
 const segOn = (id, v) => $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
-function showSegs() {
-  DISP_SEGS.forEach(([id, k]) => segOn(id, pref[k]));
+function showDisp() {
+  DISP_SELS.forEach(([id, k]) => ($(id).value = pref[k]));
   $('toneRow').hidden = pref.map === 'topo';
 }
 
@@ -787,19 +792,19 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41,
   sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh', tripsOn: true, traceOn: true, tripActive: false };
 const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
-  [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 47, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
+  [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 36, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
   t.forEach(x => x.whKm = x.from > x.to ? Math.round((x.from - x.to) / 100 * 14.4 * 1000 / x.km) : null);
   // valeurs ajoutées en 0.10.4 sur les deux derniers trajets
-  Object.assign(t[3], { vmax: 104, movingS: 2340, stopS: 480, mode: 'Street', modeChanges: 0, temp0: 6, temp1: 8.5, kwh0: 350, kwh1: 353, odo0: 5176.3, odo1: 5208.1 });
+  Object.assign(t[3], { vmax: 104, movingS: 2040, stopS: 120, kwhOut: 3.62, kwhIn: 0.24, powerMax: 38, torqueMax: 112, coveredS: 2150, mode: 'Street', modeChanges: 0, temp0: 6, temp1: 8.5, kwh0: 350, kwh1: 353, odo0: 5176.3, odo1: 5208.1 });
   Object.assign(t[4], { vmax: 88, movingS: 1680, stopS: 420, mode: 'ML', modeChanges: 1, temp0: null, temp1: null, kwh0: 353, kwh1: 356, odo0: 5208.1, odo1: 5226.6 });
   // valeurs ajoutées en 0.11.1 sur le dernier trajet
-  Object.assign(t[4], { kwhOut: 2.9, kwhIn: 0.3, powerMax: 31, torqueMax: 106, trace: false, rainMm: 0.6, rainMax: 2.0, windKmh: 18, windDir: 315, windHead: 11 });
+  Object.assign(t[4], { kwhOut: 2.94, kwhIn: 0.31, coveredS: 2090, powerMax: 31, torqueMax: 106, trace: false, rainMm: 0.6, rainMax: 2.0, windKmh: 18, windDir: 315, windHead: 11 });
   // 0.11.2 : trajet fictif Bordeaux centre → Pessac centre, avec sa trace (carte dans le détail)
   const e5 = now - 2 * H;
   t.push({ start: e5 - 19 * 60000, end: e5, km: 7.6, from: 72, to: 66, min: 19, temp: 8, ok: true, used: true, whKm: 114,
     vmax: 71, movingS: 960, stopS: 180, mode: 'ML', modeChanges: 0, temp0: 8, temp1: 8.5, kwh0: 356, kwh1: 357, odo0: 5226.6, odo1: 5234.2,
-    kwhOut: 1.1, kwhIn: 0.2, powerMax: 24, torqueMax: 98, trace: true, rainMm: 0, rainMax: 0, windKmh: 7, windDir: 180, windHead: 2 });
+    kwhOut: 1.07, kwhIn: 0.18, coveredS: 1130, powerMax: 24, torqueMax: 98, trace: true, rainMm: 0, rainMax: 0, windKmh: 7, windDir: 180, windHead: 2 });
   const T1 = 'HP 0.2142 HC 0.1589 (23:00-07:00)';
   c.push({ at: now - 70 * H, from: 51, to: 90, min: 252, exact: true, kwhHp: 0.9, kwhHc: 4.7, cost: 0.94, complete: true, tariff: T1, powerMaxW: 2600, dur80: 190, tempC: 9 },
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1, powerMaxW: 2300, dur80: -1, tempC: 7.5 },
@@ -814,6 +819,7 @@ const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerM
   maps: '11.150.0101', setupOk: 8, setupTotal: 9, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupMissing: ['Accès aux données d\u2019utilisation'] };
 const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
   { label: 'Plage de test, 00000 Bourg-exemple', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
+const demoFaults = { phase: '', at: Date.now() - 2 * 86400000, codes: [25, 41], connected: true };
 async function demoApi(path, form) {
   await new Promise(r => setTimeout(r, 300));
   if (path === '/api/state') return demo;
@@ -834,6 +840,10 @@ async function demoApi(path, form) {
   }
   if (path === '/api/nav/stop') { demo.navActive = false; return { ok: true, result: 'stopped', action: 'clicked' }; }
   if (path === '/api/relay') return demoRelay;
+  if (path === '/api/faults') {
+    demoFaults.at = form ? Date.now() : demoFaults.at;
+    return demoFaults;
+  }
   if (path.startsWith('/api/perf/')) {
     return demoPerf(path, form);
   }
@@ -2721,18 +2731,138 @@ $('navTxt').textContent = tr('Guidage', 'Guidance');
 // réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
 $('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
 // réglages d'affichage : gardés sur ce téléphone seulement, donc actifs hors ligne (classe nv, 0.11.1)
-DISP_SEGS.forEach(([id, k]) =>
-  $(id).querySelectorAll('button').forEach(b => {
-    b.classList.add('nv');
-    b.onclick = () => setPref(k, b.dataset.v);
-  }));
-showSegs();
+DISP_SELS.forEach(([id, k]) => $(id).addEventListener('change', (e) => setPref(k, e.target.value)));
+showDisp();
 $('bMode').onclick = () => { if (accOpen) return setAcc(false); if (S && S.modes.length) openMode(S.activeMode >= 0 ? S.activeMode : 0); };
 $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden = !open; if (open) showGps(); };
 // action simple sur le relais, puis état relu (une seule logique, 0.11.10)
 async function apiPoll(path, form) { try { await api(path, form || {}); } catch (e) { failNote(e); } poll(); }
 $('bState').onclick = () => apiPoll(S && S.released ? '/api/resume' : '/api/refresh');
-$('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); loadBk(); rcLoad(); };
+$('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); loadBk(); rcLoad(); flLoad(); };
+// ---------- Codes défaut de la moto (0.11.12) : lus seulement sur appui, rien n'est écrit sur la moto ----------
+// sens des codes, reformulé d'après le manuel Zero SR, SR/F, SR/S 2022 (18 et 19 absents ; 65 à 99 : concessionnaire)
+const FAULTS = [
+  [[1], 'Accélérateur : signal trop élevé', 'Throttle: signal too high'],
+  [[2], 'Couple : pas de valeur valide', 'Torque: no valid value'],
+  [[3], 'Défaut de couple', 'Torque fault'],
+  [[4], 'Défaut d’accélérateur', 'Throttle fault'],
+  [[5], 'Problème de communication interne (CAN)', 'Internal communication problem (CAN)'],
+  [[6, 7], 'Modes de conduite défaillants : à réinstaller avec l’app Zero', 'Ride modes faulty: reinstall with the Zero app'],
+  [[8], 'Échec de la mise à jour de la moto', 'Bike update failed'],
+  [[9], 'Défaut du contrôleur moteur', 'Motor controller fault'],
+  [[10], 'Mise à jour échouée : réseau mobile insuffisant', 'Update failed: weak cellular signal'],
+  [[11], 'Clignotant droit en court-circuit', 'Right turn signal shorted'],
+  [[12], 'Défaut du contrôle de traction', 'Traction control fault'],
+  [[13], 'Contrôle de traction : erreur de communication', 'Traction control: communication error'],
+  [[14], 'Clignotant droit : circuit ouvert', 'Right turn signal: open circuit'],
+  [[15], 'Défaut du contrôle de stabilité', 'Stability control fault'],
+  [[16], 'Feu avant en court-circuit', 'Headlight shorted'],
+  [[17], 'Feu avant : circuit ouvert', 'Headlight: open circuit'],
+  [[20], 'Feu stop en court-circuit', 'Brake light shorted'],
+  [[21], 'Feu stop : circuit ouvert', 'Brake light: open circuit'],
+  [[22], 'Chauffage de la batterie 12 V en court-circuit', '12 V battery heater shorted'],
+  [[23], 'Chauffage de la batterie 12 V : circuit ouvert', '12 V battery heater: open circuit'],
+  [[24], 'Batterie 12 V montée à l’envers', '12 V battery fitted backwards'],
+  [[25], 'Batterie 12 V faible', '12 V battery low'],
+  [[26], 'Convertisseur 12 V : tension faible', '12 V converter: low voltage'],
+  [[27, 28], 'Circuit 12 V : tension trop faible', '12 V system: voltage too low'],
+  [[29], 'Faisceau de batterie : connexion desserrée', 'Battery harness: loose connection'],
+  [[30], 'Échec de l’autotest de la batterie', 'Battery self-test failed'],
+  [[31], 'Module de batterie non admissible', 'Battery module not eligible'],
+  [[32], 'Contacteur ouvert', 'Contactor open'],
+  [[33], 'Module de batterie en attente de connexion', 'Battery module waiting to connect'],
+  [[34], 'Module de batterie : connexion impossible', 'Battery module: could not connect'],
+  [[35], 'Borne de charge : signal non valide', 'Charging station: invalid signal'],
+  [[36], 'Chargeur : région non initialisée', 'Charger: region not set'],
+  [[37], 'Chargeur non détecté', 'Charger not detected'],
+  [[38], 'Défaut du chargeur', 'Charger fault'],
+  [[39], 'Antidémarrage déconnecté', 'Immobilizer disconnected'],
+  [[40], 'Défaut de l’antidémarrage', 'Immobilizer fault'],
+  [[41], 'Température du moteur élevée', 'Motor temperature high'],
+  [[42], 'Défaut des poignées chauffantes', 'Heated grips fault'],
+  [[43], 'Défaut d’isolation électrique', 'Electrical isolation fault'],
+  [[44, 45, 46, 47, 48], 'Défaut de mémoire', 'Memory fault'],
+  [[49], 'Batterie incompatible avec la moto', 'Battery not compatible with the bike'],
+  [[50], 'Module de batterie : version non prise en charge', 'Battery module: version not supported'],
+  [[51], 'Tension de batterie trop élevée', 'Battery voltage too high'],
+  [[52], 'Tension de batterie trop faible', 'Battery voltage too low'],
+  [[53, 54], 'Tension de batterie faible', 'Battery voltage low'],
+  [[55], 'Température de batterie élevée', 'Battery temperature high'],
+  [[56], 'Température de batterie basse', 'Battery temperature low'],
+  [[57], 'Température du contrôleur élevée', 'Controller temperature high'],
+  [[58], 'Défaut de batterie', 'Battery fault'],
+  [[59], 'Poignées chauffantes déconnectées', 'Heated grips disconnected'],
+  [[60], 'Charge rapide : convertisseur absent ou défaillant', 'Fast charging: converter missing or faulty'],
+  [[61], 'Charge rapide : interface absente ou défaillante', 'Fast charging: interface missing or faulty'],
+  [[62], 'Charge rapide : erreur de communication avec la borne', 'Fast charging: station communication error'],
+  [[63], 'Clignotant gauche en court-circuit', 'Left turn signal shorted'],
+  [[64], 'Clignotant gauche : circuit ouvert', 'Left turn signal: open circuit'],
+];
+function faultTxt(c) {
+  const f = FAULTS.find((x) => x[0].includes(c));
+  if (f) {
+    return tr(f[1], f[2]);
+  }
+  return c >= 65 && c <= 99 ? tr('Défaut de la moto : voir un concessionnaire', 'Bike fault: see a dealer') : tr('Code absent du manuel : voir un concessionnaire', 'Code not in the manual: see a dealer');
+}
+function flLine(cls, code, txt) {
+  const e = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span');
+  e.className = 'flL ' + cls;
+  b.textContent = code;
+  b.hidden = !code;
+  t.textContent = txt;
+  e.append(b, t);
+  return e;
+}
+const FL_PHASES = new Map([
+  ['wait', () => tr('Lecture en cours…', 'Reading…')],
+  ['mute', () => tr('La moto n’a pas répondu à cette demande (3 essais)', 'The bike did not answer this request (3 tries)')],
+  ['bad', () => tr('Réponse de la moto non comprise : elle est notée dans le journal du relais', 'Answer not understood: it is in the relay log')],
+]);
+// lignes à afficher : message, puis codes de la dernière lecture
+function flLines(j) {
+  const msg = FL_PHASES.get(j.phase);
+  if (msg) {
+    return [flLine('', '', msg())];
+  }
+  const out = j.connected ? [] : [flLine('', '', tr('Moto non connectée : mettre le contact', 'Bike not connected: turn the key on'))];
+  if (!j.at) {
+    return out.length ? out : [flLine('', '', tr('Jamais lus', 'Never read'))];
+  }
+  if (!j.codes.length) {
+    return [...out, flLine('g', '', tr('Aucun code défaut', 'No fault code'))];
+  }
+  return [...out, ...j.codes.map((c) => flLine('w', String(c), faultTxt(c)))];
+}
+function flShow(j) {
+  const last = !j.phase && j.connected ? tr('Lus le ', 'Read on ') : tr('Dernière lecture : ', 'Last reading: ');
+  $('flOut').replaceChildren(...flLines(j));
+  $('flAt').textContent = j.at ? last + Dates.dayTime(j.at) : '';
+  $('bFl').disabled = j.phase === 'wait' || !j.connected;
+  return j.phase;
+}
+async function flLoad() {
+  try {
+    return flShow(await api('/api/faults'));
+  } catch (e) {
+    return '';
+  }
+}
+const FL_POLL_MS = 700, FL_POLLS = 20;
+$('bFl').onclick = async () => {
+  $('bFl').disabled = true;
+  try {
+    flShow(await api('/api/faults', {}));
+  } catch (e) {
+    failNote(e);
+  }
+  for (let i = 0; i < FL_POLLS; i++) {
+    if ((await flLoad()) !== 'wait') {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, FL_POLL_MS));
+  }
+};
 // code de secours (0.11.9) : choisi une seule fois, gardé sur le relais (empreinte) ; ouvre l'appli verrouillée du relais
 let rcInfo = null, rcFresh = '';   // rcFresh : code tout juste choisi, en mémoire le temps de l'enregistrer
 function rcRefusal(c) {
@@ -3002,6 +3132,18 @@ function tripMode(x) {
   const ch = x.modeChanges > 0 ? tr(` (+${x.modeChanges} changement${x.modeChanges > 1 ? 's' : ''})`, ` (+${x.modeChanges} change${x.modeChanges > 1 ? 's' : ''})`) : '';
   return esc(x.mode) + ch;
 }
+// consommation (0.11.12) : mesurée par la moto à partir de 50 km/h de moyenne, arrêts compris, si au moins 90 % du
+// trajet a été relevé ; sinon estimée d'après le % de batterie (la puissance, sans décimale, sous-estime la ville)
+const MEAS_KMH = 50, MEAS_SHARE = 0.9;
+const whTxt = (v) => (MPH ? Math.round(v * 1.609344) + ' Wh/mi' : Math.round(v) + ' Wh/km');
+const covered = (x) => (x.coveredS >= 0 && x.min > 0 ? Math.min(1, x.coveredS / (x.min * 60)) : null);
+const measured = (x) => x.kwhOut > 0 && covered(x) >= MEAS_SHARE && x.km * 60 / x.min >= MEAS_KMH;
+function consTxt(x) {
+  if (measured(x)) {
+    return whTxt((x.kwhOut - x.kwhIn) * 1000 / x.km) + ' · ' + tr('mesurée', 'measured');
+  }
+  return x.whKm == null ? '' : '≈ ' + whTxt(x.whKm) + ' · ' + tr('d’après le %', 'from the %');
+}
 function tripMore(x) {
   const sep = '<div style="border-top:1px dashed var(--line); margin:6px 0"></div>';
   if (x.vmax == null) {
@@ -3058,9 +3200,10 @@ function tripPower(x) {
   if (x.kwhOut == null) {
     return jrow(tr('Énergie et puissance', 'Energy and power'), tr('non enregistrées', 'not recorded')) + gpx;
   }
-  const share = x.kwhOut > 0 ? ` (${Math.round(x.kwhIn * 100 / x.kwhOut)} %)` : '';
-  return jrow(tr('Énergie consommée', 'Energy used'), nf(x.kwhOut, 1) + ' kWh')
-    + jrow(tr('Énergie récupérée', 'Energy recovered'), nf(x.kwhIn, 1) + ' kWh' + share)
+  const cov = covered(x), share = x.kwhOut > 0 ? ` (${Math.round(x.kwhIn * 100 / x.kwhOut)} %)` : '';
+  return jrow(tr('Énergie consommée', 'Energy used'), nf(x.kwhOut, 2) + ' kWh')
+    + jrow(tr('Énergie récupérée', 'Energy recovered'), nf(x.kwhIn, 2) + ' kWh' + share)
+    + (cov != null && cov < MEAS_SHARE ? jrow(tr('Relevé pendant', 'Sampled during'), Math.round(cov * 100) + ' % ' + tr('du trajet', 'of the trip')) : '')
     + jrow(tr('Puissance max', 'Max power'), x.powerMax + ' kW')
     + jrow(tr('Couple max', 'Max torque'), x.torqueMax + ' N·m') + gpx;
 }
@@ -3346,7 +3489,7 @@ function showJrnTc() {
     L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip" data-k="t:${x.start}" data-start="${x.start}" style="padding:12px 46px 12px 16px; position:relative; cursor:pointer"><div class="rl" style="margin:0">`
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
-      + (x.whKm != null ? row(tr('Consommation', 'Consumption'), MPH ? Math.round(x.whKm * 1.609344) + ' Wh/mi' : x.whKm + ' Wh/km') : '')
+      + (consTxt(x) ? row(tr('Consommation', 'Consumption'), consTxt(x)) : '')
       + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + (isOpen('t:' + x.start) ? tripMore(x) : '')
       + `</div><button class="tripDel" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${isOpen('t:' + x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;

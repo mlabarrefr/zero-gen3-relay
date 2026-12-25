@@ -33,6 +33,23 @@ public class TripMetricsTest {
     t("énergie récupérée ≈ 5 kW × 2 min = 0,17 kWh", Math.abs(x.kwhIn - 0.1667) < 0.02, x.kwhIn);
     t("puissance max 20 kW, couple max 86 N·m", x.powerMax == 20 && x.torqueMax == 86, x.powerMax + " " + x.torqueMax);
     t("ancien trajet relu (sans mesures)", true, "");
+    t("durée relevée : 12 min (0.11.12)", x.coveredS == 715, x.coveredS);
+    // guidage : un relevé par minute, rien n'est cumulé
+    Journal g1 = new Journal(store());
+    g1.power(true, 0);
+    for (int i = 0; i <= 20; i++) { g1.bike(false, 90 - i, 100 + i, i * M + 1, 60, "", -1); g1.drive(i * M + 1, 20, 50); }
+    g1.power(false, 20 * M + S);
+    t("guidage : durée relevée 0", g1.trips().get(0).coveredS == 0, g1.trips().get(0).coveredS);
+    final Map<String, String> old = new HashMap<String, String>();
+    Access.Store os = new Access.Store() { public String get(String q) { return old.get(q); } public void put(String q, String v) { old.put(q, v); } };
+    Journal jo = new Journal(os);
+    jo.power(true, 0);
+    for (int i = 0; i <= 120; i++) { jo.bike(false, 90 - i / 10, 100 + i * 0.1, i * 5 * S + 1, 60, "", -1); jo.drive(i * 5 * S + 1, 20, 50); }
+    jo.power(false, 600 * S + 2);
+    t("durée relevée enregistrée", jo.trips().get(0).coveredS == 600, jo.trips().get(0).coveredS);
+    old.put("jr.t", old.get("jr.t").trim().replaceAll("\\|600$", ""));
+    Journal.Trip o1 = new Journal(os).trips().get(0);
+    t("ligne d'avant la 0.11.12 : durée inconnue, énergie relue", o1.coveredS == -1 && o1.kwhOut > 3, o1.coveredS);
     // enregistrement coupé : aucun trajet ; puis « Enregistrer ce trajet »
     Journal k = new Journal(store());
     k.setRecording(false);

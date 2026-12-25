@@ -41,6 +41,7 @@ public final class Router implements WebServer.Handler {
     new TripsApi(svc).register(this);
     update = new UpdateApi(svc);
     new RecoveryApi(svc).register(this);
+    new FaultsApi(svc).register(this);
     update.register(this);
   }
 

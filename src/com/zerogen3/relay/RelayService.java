@@ -23,6 +23,7 @@ import com.zerogen3.relay.service.BikeRecorder;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.DangerZones;
 import com.zerogen3.relay.service.Energy;
+import com.zerogen3.relay.service.FaultReader;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.History;
 import com.zerogen3.relay.service.HttpsServers;
@@ -54,7 +55,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.11";
+  public static final String VERSION = "0.11.12";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -81,6 +82,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   private PhoneLocation location;
   private PhoneControl phone;
   private BikeRecorder recorder;
+  private FaultReader faults;
   private Guidance guidance;
   private PerfMode perf;
   private com.zerogen3.relay.service.AppUpdate update;
@@ -129,6 +131,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     recorder =
         new BikeRecorder(
             st, prefs, prefsStore(this), new File(files, "capture.csv"), ble, net, this, location);
+    faults = new FaultReader(prefs, handler, FaultReader.over(ble), this);
     phone = new PhoneControl(this, st, handler, this);
     energy = new Energy(this, st, handler, ble, this, energyListener);
     guidance = new Guidance(st, prefs, handler, ble, this, location);
@@ -576,6 +579,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     maps.inspectWaze(sbn);
   }
 
+  /** Lecture des codes défaut de la moto. */
+  public FaultReader faults() {
+    return faults;
+  }
+
   // ---------- ZeroBle.Listener ----------
 
   @Override
@@ -592,6 +600,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
 
   @Override
   public void onFrame(Proto.Frame f) {
+    faults.frame(f);
     synchronized (st) {
       if (Proto.apply(st, f)) {
         recorder.frame(f);

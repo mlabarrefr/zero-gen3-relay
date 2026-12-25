@@ -1,4 +1,4 @@
-# Zero Gen3 Relay (Android) – v0.11.11
+# Zero Gen3 Relay (Android) – v0.11.12
 
 Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il tient la liaison Bluetooth avec une Zero Gen3, sert une page web à l'iPhone et transmet le guidage Google Maps au tableau de bord.
 
@@ -63,6 +63,12 @@ Relais Android, à poser dans le coffre de la moto et à alimenter en USB. Il ti
   - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
   - Historique des destinations : corrigé (la lecture était refusée).
   - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
+- **v0.11.12** (consommation, codes défaut, affichage) :
+  - Journaux → Trajets : la consommation dit d'où elle vient. « 71 Wh/km · mesurée » = (énergie consommée − récupérée) ÷ distance, à partir de 50 km/h de moyenne arrêts compris et si au moins 90 % du trajet a été relevé ; sinon « ≈ 53 Wh/km · d'après le % ». Durée relevée enregistrée en fin de ligne du trajet ; absente des trajets plus anciens, qui restent estimés. Pendant un guidage, un seul relevé par minute : toujours estimé, et le détail affiche « Relevé pendant N % du trajet ». Énergies avec deux décimales. Portée et batterie à l'arrivée : toujours d'après le %.
+  - Réglages → Diagnostic → « Codes défaut de la moto » : lecture sur appui seulement (trame 12 vide, 3 essais au plus), rien n'est écrit ni effacé sur la moto ; dernière lecture gardée ; réponse brute au journal du relais. Textes reformulés d'après le manuel Zero SR, SR/F, SR/S 2022. Format de la trame d'après ZeroLogs, pas encore vérifié sur la moto. API : `/api/faults` (GET : dernière lecture ; POST : nouvelle lecture).
+  - Réglages → Affichage : six listes déroulantes, actives hors ligne. Tailles Normale (100 %), Grande (115 %), Très grande (130 %) ; anciens choix : 85 → 100, 150 et 175 → 130. Même choix dans l'appli Android.
+  - Zoom de page du navigateur différent de 100 % : signalé dans Affichage avec le chemin pour le corriger (remplace la ligne de diagnostic).
+  - Barre du bas : les cinq onglets tiennent à toutes les tailles, de 375 à 440 points de large. Zone de l'heure : fond plein, le titre ne passe plus dessous.
 - **v0.11.11** (départ, météo et batterie de l'itinéraire) :
   - Écran GPS, sous la carte : météo du trajet en ligne colorée qui reste affichée (vert sec, orange pluie, gris indisponible), au lieu du bandeau effacé après 6 s. Une seule demande de 8 h de prévisions à Open-Meteo, sur 5 points du trajet, chacun à son heure de passage.
   - Pluie : « Partir à …, au sec » si un départ d'ici 3 h évite la pluie sur tout le trajet ; pluie au départ sans fin d'ici 3 h : « Pluie pendant encore au moins 3 h ».

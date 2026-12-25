@@ -11,6 +11,8 @@ import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static final java.util.Map<String, String> RCM = new java.util.HashMap<String, String>();
   static final com.zerogen3.relay.model.Access.Store RC = new com.zerogen3.relay.model.Access.Store() { public String get(String k) { return RCM.get(k); } public void put(String k, String v) { if (v == null) RCM.remove(k); else RCM.put(k, v); } };
+  static final String[] JX = {""};   // champs ajoutés aux trajets de test (0.11.12)
+  static final String[] FL = {"", "", "0", "true"}; static final int[] FLN = {0};
   static final String[] UPD = {"idle", "", ""};   // mise à jour (0.11.3) : étape, message, version reçue
   static final Router RULES = new Router(null);
   static final Map<String,String> ZS = new java.util.LinkedHashMap<String,String>(), ZJ = new java.util.LinkedHashMap<String,String>();
@@ -113,7 +115,7 @@ public class WebTest {
         if (path.equals("/api/zones/add")) { synchronized (ZJ) { ZJ.put(p.get("code"), p.get("name")); ZT[0] = System.currentTimeMillis(); } System.out.println("ZONE ADD " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"" + p.get("name") + " : téléchargement demandé\"}"); }
         if (path.equals("/api/zones/delete")) { ZS.remove(p.get("code")); System.out.println("ZONE DEL " + p.get("code")); return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":\"supprimée\"}"); }
         if (path.equals("/api/x/addtrip")) { synchronized(st){ st.jrnVer++; } JN[0]++; return WebServer.Resp.json(200,"{\"ok\":true}"); }
-        if (path.equals("/api/journal")) { JCALLS[0]++; StringBuilder t=new StringBuilder(); for(int i=0;i<JN[0];i++){ if(i>0)t.append(','); t.append("{\"start\":"+(1765000000000L+i*3600000L)+",\"end\":"+(1765001800000L+i*3600000L)+",\"km\":20.0,\"from\":80,\"to\":65,\"min\":30,\"temp\":8.0,\"ok\":true,\"used\":true,\"whKm\":"+(100+i*10)+",\"vmax\":80,\"movingS\":1500,\"stopS\":300,\"trace\":true}"); }
+        if (path.equals("/api/journal")) { JCALLS[0]++; StringBuilder t=new StringBuilder(); for(int i=0;i<JN[0];i++){ if(i>0)t.append(','); t.append("{\"start\":"+(1765000000000L+i*3600000L)+",\"end\":"+(1765001800000L+i*3600000L)+",\"km\":20.0,\"from\":80,\"to\":65,\"min\":30,\"temp\":8.0,\"ok\":true,\"used\":true,\"whKm\":"+(100+i*10)+",\"vmax\":80,\"movingS\":1500,\"stopS\":300,\"trace\":true"+JX[0]+"}"); }
           return WebServer.Resp.json(200,"{\"trips\":["+t+"],\"charges\":[],\"capMeasured\":0,\"capN\":0,\"capNominal\":14.4}"); }
         if (path.equals("/api/x/jcalls")) return WebServer.Resp.json(200,"{\"n\":"+JCALLS[0]+"}");
         if (path.equals("/api/backup")) return WebServer.Resp.json(200, "{\"pw\":\"K7mP4xQ9rT\",\"dir\":" + st.bkDir + ",\"at\":" + st.bkAt + ",\"file\":\"\",\"err\":" + BikeState.q(st.bkErr) + "}");
@@ -124,6 +126,9 @@ public class WebTest {
         if (path.equals("/api/setting")) { System.out.println("SETTING " + p); synchronized(st){ if (p.containsKey("navMeasure")) st.measure="1".equals(p.get("navMeasure")); if (p.containsKey("navKeepalive")) st.keepaliveSec=Integer.parseInt(p.get("navKeepalive"));
             for (int i=0;i<4;i++) if (p.containsKey("dzLen"+i)) st.dzLen[i]=Integer.parseInt(p.get("dzLen"+i));
             if (p.containsKey("speedOnDash")) st.speedOnDash="1".equals(p.get("speedOnDash")); if (p.containsKey("routeRain")) st.routeRain="1".equals(p.get("routeRain")); if (p.containsKey("arrBatt")) st.arrBatt="1".equals(p.get("arrBatt")); if (p.containsKey("dzOn")) st.dzOn="1".equals(p.get("dzOn")); if (p.containsKey("dzCam")) st.dzCam="1".equals(p.get("dzCam")); } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/x/jx")) { JX[0]=p.get("v"); synchronized(st){ st.jrnVer++; } return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/x/faults")) { FL[0]=p.get("phase"); FL[1]=p.get("codes"); FL[2]=p.get("at"); FL[3]=p.get("conn"); return WebServer.Resp.json(200,"{\"ok\":true}"); }   // 0.11.12
+        if (path.equals("/api/faults")) { if (p.containsKey("_post") || "POST".equals(m)) FLN[0]++; return WebServer.Resp.json(200,"{\"phase\":\""+FL[0]+"\",\"at\":"+FL[2]+",\"codes\":["+FL[1]+"],\"connected\":"+FL[3]+"}"); }
         if (path.equals("/api/recovery")) {   // 0.11.9 : vrai code de secours, mémoire du serveur de test
           if (p.containsKey("code")) { String no = com.zerogen3.relay.model.Recovery.set(RC, p.get("code"), System.currentTimeMillis()); return no == null ? WebServer.Resp.json(200, "{\"ok\":true}") : WebServer.Resp.json(409, "{\"error\":\"" + no + "\"}"); }
           return WebServer.Resp.json(200, "{\"set\":" + com.zerogen3.relay.model.Recovery.isSet(RC) + ",\"at\":" + com.zerogen3.relay.model.Recovery.setAt(RC) + "}");

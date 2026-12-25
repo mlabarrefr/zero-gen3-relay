@@ -19,6 +19,7 @@ public final class TripPower {
   private long lastAt;
   private int lastKw;
   private boolean seen;
+  private long coveredMs;
 
   void reset() {
     kwhOut = 0;
@@ -28,11 +29,13 @@ public final class TripPower {
     lastAt = 0;
     lastKw = 0;
     seen = false;
+    coveredMs = 0;
   }
 
   /** Relevé : puissance (kW) et couple (N·m) à l'instant now (ms). */
   void sample(long now, int kw, int nm) {
     if (lastAt > 0 && now > lastAt && now - lastAt <= MAX_GAP_MS) {
+      coveredMs += now - lastAt;
       double kwh = lastKw * (now - lastAt) / 3600000.0;
       if (kwh >= 0) {
         kwhOut += kwh;
@@ -54,6 +57,21 @@ public final class TripPower {
     }
     return String.format(
         Locale.ROOT, "|%.3f|%.3f|%d|%d|", kwhOut, kwhIn, powerMax, Math.max(0, torqueMax));
+  }
+
+  /**
+   * Durée réellement relevée (s), en fin de ligne (0.11.12) : pendant un guidage, un seul relevé
+   * par minute, donc une énergie très incomplète.
+   */
+  String covered() {
+    return seen ? "|" + coveredMs / 1000 : "|";
+  }
+
+  /** Lit la durée relevée (trajets à partir de la 0.11.12) ; sinon -1. */
+  static void readCovered(Journal.Trip t, String[] p, int at) {
+    if (p.length > at && p[at].length() > 0) {
+      t.coveredS = Integer.parseInt(p[at]);
+    }
   }
 
   /** Lit les champs ajoutés (trajets enregistrés à partir de la 0.11.1) ; sinon rien. */

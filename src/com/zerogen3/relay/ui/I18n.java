@@ -45,9 +45,10 @@ public final class I18n {
     return p(c).getString("unit", KMH);
   }
 
-  /** Taille d'affichage de l'écran moto (page) : 85, 100, 115 ou 130 %. */
+  /** Taille de la page : 100, 115 ou 130 % ; anciens choix 85, 150 et 175 ramenés à ces valeurs. */
   public static String size(Context c) {
-    return p(c).getString("size", "100");
+    String v = p(c).getString("size", "100");
+    return "85".equals(v) ? "100" : "150".equals(v) || "175".equals(v) ? "130" : v;
   }
 
   public static void set(Context c, String key, String v) {
