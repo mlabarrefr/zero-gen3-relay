@@ -152,12 +152,14 @@ Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md).
 
 ## Credits / Crédits
 
-- Bike protocol / Protocole de la moto : [ToBeHH/esphome-zero-srf](https://github.com/ToBeHH/esphome-zero-srf), [Belkaar/ZeroBLE](https://github.com/Belkaar/ZeroBLE)
-- Google Maps decoding and icon table / Décodage de Google Maps et table d'icônes : [Belkaar/ZeroNavBridge](https://github.com/Belkaar/ZeroNavBridge)
-- Icons / Icônes : Tabler Icons
-- Maps, addresses and speed limits / Cartes, adresses et limites : © OpenStreetMap contributors (ODbL)
-- Weather / Météo : Open-Meteo
-- French speed camera list / Liste des radars en France : data.gouv.fr
-- Libraries / Bibliothèques : Bouncy Castle ; ProGuard (build only / compilation seulement)
+- Bike protocol / Protocole de la moto : [ToBeHH/esphome-zero-srf](https://github.com/ToBeHH/esphome-zero-srf), [Belkaar/ZeroBLE](https://github.com/Belkaar/ZeroBLE) (MIT). Format of some frames checked against / Format de certaines trames d'après [ZeroLogs](https://zerologs.bike) (no code reused / aucun code repris)
+- Google Maps decoding and icon table / Décodage de Google Maps et table d'icônes : [Belkaar/ZeroNavBridge](https://github.com/Belkaar/ZeroNavBridge) (MIT)
+- Icons / Icônes : [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT)
+- Map data, addresses and speed limits / Données de carte, adresses et limites : © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), through / via [Nominatim](https://nominatim.org), [Overpass API](https://overpass-api.de), overpass.private.coffee, [Geofabrik](https://download.geofabrik.de)
+- Map backgrounds / Fonds de carte : OpenStreetMap ; HOT style, tiles by / tuiles [OSM France](https://www.openstreetmap.fr) ; OpenTopoMap, tiles by / tuiles [openmaps.fr](https://openmaps.fr/tile-usage-policy.html) (non-commercial use / usage non commercial)
+- Route / Itinéraire : [Valhalla](https://github.com/valhalla/valhalla), server / serveur [FOSSGIS](https://www.fossgis.de)
+- Weather / Météo : [Open-Meteo.com](https://open-meteo.com), data under / données sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; rain totals and headwind are computed from them / cumuls de pluie et vent de face calculés à partir de ces données. Non-commercial use only / Usage non commercial seulement
+- French speed camera list / Liste des radars en France : [Ministère de l'Intérieur, data.gouv.fr](https://www.data.gouv.fr/datasets/liste-des-radars-fixes-en-france/), Licence Ouverte 2.0
+- Libraries / Bibliothèques : [Bouncy Castle](https://www.bouncycastle.org) ; ProGuard 6.2.2 (GPL v2, build only / compilation seulement)
 
 Third-party licences / Licences des projets repris : [NOTICE.txt](NOTICE.txt)
