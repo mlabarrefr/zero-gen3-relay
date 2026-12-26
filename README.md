@@ -14,14 +14,16 @@ Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top 
 
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/home-en.png" width="230" alt="Home"><br><sub>Home</sub></td>
-<td align="center"><img src="docs/screenshots/relay-en.png" width="230" alt="Relay"><br><sub>Relay</sub></td>
-<td align="center"><img src="docs/screenshots/gps-weather-en.png" width="230" alt="Destination, weather"><br><sub>Destination, weather</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/home-en.png" width="260" alt="Home"><br><sub>Home</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/relay-en.png" width="260" alt="Relay"><br><sub>Relay</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/gps-departure-en.png" width="230" alt="Delayed departure"><br><sub>Delayed departure</sub></td>
-<td align="center"><img src="docs/screenshots/logs-en.png" width="230" alt="Logs"><br><sub>Logs</sub></td>
-<td align="center"><img src="docs/screenshots/settings-en.png" width="230" alt="Settings"><br><sub>Settings</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/gps-weather-en.png" width="260" alt="Destination, weather"><br><sub>Destination, weather</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/gps-departure-en.png" width="260" alt="Delayed departure"><br><sub>Delayed departure</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/logs-en.png" width="260" alt="Logs"><br><sub>Logs</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/settings-en.png" width="260" alt="Settings"><br><sub>Settings</sub></td>
 </tr>
 </table>
 
@@ -88,14 +90,16 @@ Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le
 
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/home-fr.png" width="230" alt="Accueil"><br><sub>Accueil</sub></td>
-<td align="center"><img src="docs/screenshots/relay-fr.png" width="230" alt="Relais"><br><sub>Relais</sub></td>
-<td align="center"><img src="docs/screenshots/gps-weather-fr.png" width="230" alt="Destination, météo"><br><sub>Destination, météo</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/home-fr.png" width="260" alt="Accueil"><br><sub>Accueil</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/relay-fr.png" width="260" alt="Relais"><br><sub>Relais</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/gps-departure-fr.png" width="230" alt="Départ décalé"><br><sub>Départ décalé</sub></td>
-<td align="center"><img src="docs/screenshots/logs-fr.png" width="230" alt="Journaux"><br><sub>Journaux</sub></td>
-<td align="center"><img src="docs/screenshots/settings-fr.png" width="230" alt="Réglages"><br><sub>Réglages</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/gps-weather-fr.png" width="260" alt="Destination, météo"><br><sub>Destination, météo</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/gps-departure-fr.png" width="260" alt="Départ décalé"><br><sub>Départ décalé</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/logs-fr.png" width="260" alt="Journaux"><br><sub>Journaux</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/settings-fr.png" width="260" alt="Réglages"><br><sub>Réglages</sub></td>
 </tr>
 </table>
 
