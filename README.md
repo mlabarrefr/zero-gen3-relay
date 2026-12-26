@@ -8,6 +8,25 @@ Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top 
 
 > Personal project, not affiliated with or endorsed by Zero Motorcycles. Provided as is. Use it at your own risk, and set your destination before you ride.
 
+### Screenshots
+
+<p align="center"><img src="docs/screenshots/bike-dash.jpg" width="600" alt="Guidance on the bike dash"><br><sub>Guidance on the bike dash</sub></p>
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/home-en.png" width="230" alt="Home"><br><sub>Home</sub></td>
+<td align="center"><img src="docs/screenshots/relay-en.png" width="230" alt="Relay"><br><sub>Relay</sub></td>
+<td align="center"><img src="docs/screenshots/gps-weather-en.png" width="230" alt="Destination, weather"><br><sub>Destination, weather</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/gps-departure-en.png" width="230" alt="Delayed departure"><br><sub>Delayed departure</sub></td>
+<td align="center"><img src="docs/screenshots/logs-en.png" width="230" alt="Logs"><br><sub>Logs</sub></td>
+<td align="center"><img src="docs/screenshots/settings-en.png" width="230" alt="Settings"><br><sub>Settings</sub></td>
+</tr>
+</table>
+
+<sub>Page screenshots use simulated data (demo mode). Map drawn from OpenStreetMap data (© OpenStreetMap contributors), so the background differs slightly from the app. Dash: early test screen, one line that is no longer shown was removed from the photo.</sub>
+
 ### How it works
 
 ```
@@ -62,6 +81,25 @@ Technical details and version history: [DETAILS.md](DETAILS.md). Coding rules (i
 Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le top case, dialogue avec la moto en Bluetooth basse consommation et envoie le guidage Google Maps sur le tableau de bord d'origine. Tout se pilote depuis le navigateur de votre téléphone : rien à installer depuis un magasin d'applications.
 
 > Projet personnel, sans lien avec Zero Motorcycles ni approbation de sa part. Fourni tel quel, à utiliser sous votre responsabilité. Saisissez votre destination avant de rouler.
+
+### Captures d’écran
+
+<p align="center"><img src="docs/screenshots/bike-dash.jpg" width="600" alt="Guidage sur le tableau de bord de la moto"><br><sub>Guidage sur le tableau de bord de la moto</sub></p>
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/home-fr.png" width="230" alt="Accueil"><br><sub>Accueil</sub></td>
+<td align="center"><img src="docs/screenshots/relay-fr.png" width="230" alt="Relais"><br><sub>Relais</sub></td>
+<td align="center"><img src="docs/screenshots/gps-weather-fr.png" width="230" alt="Destination, météo"><br><sub>Destination, météo</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/gps-departure-fr.png" width="230" alt="Départ décalé"><br><sub>Départ décalé</sub></td>
+<td align="center"><img src="docs/screenshots/logs-fr.png" width="230" alt="Journaux"><br><sub>Journaux</sub></td>
+<td align="center"><img src="docs/screenshots/settings-fr.png" width="230" alt="Réglages"><br><sub>Réglages</sub></td>
+</tr>
+</table>
+
+<sub>Les captures de la page utilisent des données simulées (mode démo). Carte dessinée à partir des données OpenStreetMap (© contributeurs OpenStreetMap) : le fond diffère un peu de celui de l’application. Tableau de bord : ancien écran de test, une ligne qui n’est plus affichée a été retirée de la photo.</sub>
 
 ### Principe
 
