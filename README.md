@@ -30,7 +30,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 - A **Zero Gen3** motorcycle. Tested on a single Zero S Gen3.
 - An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike.
-- A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. The app can also run alone on a single Android phone.
+- A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. Tested on an iPhone 17 Pro. The app can also run alone on a single Android phone.
 
 ### Installation
 
@@ -83,7 +83,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 - Une moto **Zero Gen3**. Testé sur une seule Zero S Gen3.
 - Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto.
-- Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
+- Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. Testé sur un iPhone 17 Pro. L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
 
 ### Installation
 
