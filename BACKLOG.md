@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 25/12/2026, version 0.11.14.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 26/12/2026, version 0.11.14.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -9,6 +9,7 @@ garde que ce qui reste à faire.
 - 0.11.12 livrée le 25/12 : consommation mesurée ou estimée, énergie avec deux décimales, codes défaut, écran Affichage en listes, barre du bas et zone de l'heure corrigées.
 - 0.11.13 livrée le 25/12 : listes de même largeur pour tous les réglages à choix multiple (page et appli Android), titre qui passait sous l'heure, bouton « Mettre à jour » de la page. Règle : une liste pour un réglage, des boutons pour changer de vue ou lancer une action.
 - 0.11.14 livrée le 25/12 : styles de la page rangés en classes et en échelle nommée, sans aucun changement visible (contrainte du 25/12). Les tailles, arrondis et marges différents restent, avec un nom ; les réduire se verrait : à décider un jour, écran par écran.
+- 0.11.15 (à valider avant de coder) : Android 8 minimum (minSdk 26 au lieu de 21), retrait de l'avertissement Android 7 et du code réservé aux versions plus anciennes. `NavListener.java` ne change pas.
 - À vérifier en réel : la moto répond-elle à la trame 12 (codes défaut), et ses numéros sont-ils ceux du manuel Zero SR, SR/F, SR/S 2022 ? À comparer avec le menu Données → Erreurs de la moto.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
 - À vérifier en réel : fin de charge (règle de la 0.11.10). Charge du 21/12 rejouée avec les trames de la capture : close à 17:53:01, environ 106 min au lieu de 150. La moto avait signalé l'arrêt à 17:52:08, puis sans doute repris brièvement avant de couper le lien (cas non capturé).

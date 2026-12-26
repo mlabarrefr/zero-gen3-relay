@@ -29,7 +29,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 ### Requirements
 
 - A **Zero Gen3** motorcycle. Tested on a single Zero S Gen3.
-- An **Android phone, 5.0 or later**, with Bluetooth Low Energy, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14).
+- An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike.
 - A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. The app can also run alone on a single Android phone.
 
 ### Installation
@@ -46,6 +46,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - Speed limits depend on OpenStreetMap, which is incomplete.
 - Turn arrows depend on Google Maps notification icons, which Google can change.
 - Heat and constant charging wear the relay phone's battery: limit its charge to 80% if it allows it.
+- Google Maps no longer gets updates on Android 8 and 9: guidance may stop working there. Never tested on these versions.
 - Installation on Android 15 or later has not been checked.
 
 ### Build
@@ -81,7 +82,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 ### Prérequis
 
 - Une moto **Zero Gen3**. Testé sur une seule Zero S Gen3.
-- Un **téléphone Android 5.0 ou plus récent**, avec Bluetooth basse consommation, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14).
+- Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto.
 - Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
 
 ### Installation
@@ -98,6 +99,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - Les limites de vitesse dépendent d'OpenStreetMap, qui est incomplet.
 - Les flèches dépendent des icônes des notifications de Google Maps, que Google peut changer.
 - La chaleur et la charge permanente usent la batterie du téléphone relais : limiter sa charge à 80 % s'il le permet.
+- Google Maps n'est plus mis à jour sur Android 8 et 9 : le guidage peut cesser d'y fonctionner. Jamais testé sur ces versions.
 - Installation non vérifiée sur Android 15 et plus récents.
 
 ### Compilation
