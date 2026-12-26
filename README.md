@@ -55,7 +55,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 No Gradle: Debian/Ubuntu Android tools (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`), then `./build.sh`. The page generator also needs the [Tabler](https://github.com/tabler/tabler-icons) outline icons: set their folder at the top of `tools_page.py`. The build runs a blocking quality check (`qa/qa.sh`); `SKIP_QA=1 ./build.sh` skips it. A signing key is created on the first build: keep `relay.jks` and `relay.jks.pass` safe and never commit them. Without that key, updates cannot be installed over an existing app.
 
-Technical details and version history (in French): [DETAILS.md](DETAILS.md). Coding rules: [CONVENTIONS.md](CONVENTIONS.md).
+Technical details and version history: [DETAILS.md](DETAILS.md). Coding rules (in French): [CONVENTIONS.md](CONVENTIONS.md).
 
 ## Français
 
@@ -110,7 +110,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 Sans Gradle : outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`), puis `./build.sh`. Le générateur de la page a aussi besoin des icônes [Tabler](https://github.com/tabler/tabler-icons) (série « outline ») : indiquer leur dossier en haut de `tools_page.py`. La compilation lance un contrôle qualité bloquant (`qa/qa.sh`) ; `SKIP_QA=1 ./build.sh` le saute. Une clé de signature est créée à la première compilation : garder `relay.jks` et `relay.jks.pass` en lieu sûr et ne jamais les mettre dans le dépôt. Sans cette clé, aucune mise à jour ne s'installe sur une appli existante.
 
-Détails techniques et historique des versions : [DETAILS.md](DETAILS.md). Règles de code : [CONVENTIONS.md](CONVENTIONS.md).
+Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md). Règles de code : [CONVENTIONS.md](CONVENTIONS.md).
 
 ## Credits / Crédits
 

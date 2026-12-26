@@ -1,392 +1,392 @@
-# Zero Gen3 Relay – fonctionnement détaillé et historique des versions
+# Zero Gen3 Relay – detailed behaviour and version history
 
-Détail technique et changements de chaque version, en français. Une fonction ancienne a pu changer ensuite : la version la plus récente fait foi. Présentation, installation et compilation : voir `README.md`.
+Technical details and changes in each version. An older feature may have changed since: the most recent version is the reference. Overview, installation and build: see [README.md](README.md). **[Version française](DETAILS.fr.md)**
 
-## Ce qu'il fait
+## What it does
 
-- **Liaison moto** : connexion BLE permanente, avec reconnexion automatique. Il interroge l'état (Status + LiveData) **toutes les 5 s** sur alimentation hors guidage (60 s sur batterie ou pendant le guidage), le mode de conduite et la charge max à la connexion puis toutes les 5 min hors guidage (charge max : moto à l'arrêt seulement).
-- **Page pour l'iPhone** : `http://<IP de l'Android>:8080`, à ouvrir dans Safari (pas besoin de Bluefy). Accès protégé par un code à 4 chiffres, affiché sur l'Android et dans sa notification.
-- **Guidage** : sur l'iPhone, on saisit une adresse, on choisit le bon résultat et on valide. L'Android lance Google Maps, puis traduit ses notifications de guidage en pictogrammes sur le tableau de bord (trame type 31).
-- **Libérer la moto** : coupe la liaison à la demande.
-- **Limite de vitesse** (v0.2) : le relais lit la limite de la route actuelle dans OpenStreetMap (étiquette `maxspeed`, via Overpass), à partir du GPS du téléphone, ou de celui de la moto à défaut. Il la relit tous les 150 m, seulement relais alimenté. Pendant un guidage, elle s'affiche en fin de texte du tableau de bord (`Limit. : 50 km/h`), et peut être désactivée depuis la page. Elle demande internet (partage de connexion de l'iPhone). La couverture d'OpenStreetMap est incomplète : sans limite connue, le tableau de bord affiche `Limit. : – km/h` (v0.9.25). Serveurs, position et ligne d'état : voir v0.9.23 et v0.9.24.
-- **Énergie** (v0.2) : comme les prises USB de la moto ne sont alimentées que contact mis, le relais fonctionne selon quatre modes :
-  - *plein régime* (alimenté) : lecture toutes les 5 s ;
-  - *éco* (sur batterie, moto joignable, par exemple en charge) : lecture toutes les 60 s ;
-  - *veille* (moto injoignable depuis 2 min) : une tentative de 90 s toutes les 5 min, téléphone endormi entre deux ;
-  - *arrêt* (batterie du téléphone sous 20 %) : plus rien jusqu'au prochain contact.
+- **Bike link**: permanent BLE connection, with automatic reconnection. It reads the status (Status + LiveData) **every 5 s** when powered and not guiding (60 s on battery or during guidance), and the riding mode and maximum charge on connection, then every 5 min outside guidance (maximum charge: only when the bike is stationary).
+- **Page for the iPhone**: `http://<Android IP>:8080`, to open in Safari (no need for Bluefy). Access protected by a 4-digit code, shown on the Android phone and in its notification.
+- **Guidance**: on the iPhone, type an address, pick the right result and confirm. The Android phone starts Google Maps, then turns its guidance notifications into icons on the dash (frame type 31).
+- **Release the bike**: drops the link on request.
+- **Speed limit** (v0.2): the relay reads the limit of the current road from OpenStreetMap (`maxspeed` tag, through Overpass), using the phone's GPS, or the bike's as a fallback. It reads it again every 150 m, only when the relay is powered. During guidance it is shown at the end of the dash text (`Limit. : 50 km/h`), and can be turned off from the page. It needs internet (iPhone hotspot). OpenStreetMap coverage is incomplete: with no known limit, the dash shows `Limit. : – km/h` (v0.9.25). Servers, position and status line: see v0.9.23 and v0.9.24.
+- **Power** (v0.2): the bike's USB sockets are only powered with the ignition on, so the relay works in four modes:
+  - *full* (powered): reads every 5 s;
+  - *eco* (on battery, bike reachable, for example while charging): reads every 60 s;
+  - *standby* (bike unreachable for 2 min): one 90 s attempt every 5 min, phone asleep in between;
+  - *off* (phone battery below 20%): nothing until the next time the ignition is turned on.
 
-  La page affiche le niveau et la température de la batterie du téléphone, en rouge au-delà de 45 °C.
-- **Inspection de Waze** (v0.2) : le contenu brut des notifications Waze (textes, présence d'icône) est enregistré dans le journal, sans doublon, pour évaluer une future prise en charge de Waze. Lancer un guidage Waze sur l'Android, puis envoyer le journal (page → « … » → Journal du relais).
-- **Texte du tableau de bord** (v0.3) : réglé d'après les essais sur la moto. Mise en page sur plusieurs lignes : rue (ramenée à une ligne d'environ 19 caractères) / ligne vide / alerte éventuelle / limite (« Limit. : 50 km/h »). Sans limite connue : « Limit. : – km/h » (v0.9.25) ; case de la limite décochée : la rue seule. Accents, « · », « – » et « ! » sont gardés ; les autres symboles sont retirés (⚠ en tête faisait disparaître tout le texte). Mots coupés à 16 caractères, 53 caractères au total ; sans alerte, la rue peut occuper 2 lignes. La rue actuelle, jamais affichée, est envoyée vide.
-- **Page iPhone** (v0.3) : accueil avec, sous le cercle de batterie, l'état de la liaison iPhone ↔ relais (à gauche) et un bouton GPS (à droite) qui ouvre l'écran de recherche d'adresse et d'envoi vers la moto. Ouverte ailleurs que sur le relais (port 8080), la page passe en mode démo avec des données simulées, pour juger de la forme.
-- **Restrictions d'itinéraire** (v0.3) : deux cases dans l'écran GPS, « Éviter les péages » et « Éviter les autoroutes et voies rapides », cochées par défaut et mémorisées sur l'Android. Elles sont transmises à Google Maps au lancement du guidage (paramètre `avoid=t` / `avoid=h`). Google décide lui-même de ce qu'il considère comme une autoroute : les voies rapides non autoroutières ne sont peut-être pas évitées (à vérifier sur un trajet réel).
-- **Écran Android** (v0.3) : même style que la page iPhone. De haut en bas : état de la moto (pastille de couleur, batterie, mode du relais) ; « Sur l'iPhone » avec l'adresse à ouvrir (toucher pour copier) et le code en grand ; carte du guidage en cours ; « Préparation » en 5 étapes cochées automatiquement, avec un bouton « Autoriser » sur chaque étape manquante (repliée quand tout est prêt) ; actions moto (Libérer / Reprendre selon l'état, Oublier avec confirmation) ; journal replié avec Partager / Copier et les 15 dernières lignes. Le journal s'exporte aussi depuis l'iPhone (« … » → Exporter le journal). La destination saisie n'est pas écrite dans le journal.
-- **Vérifications avant et après l'envoi** (v0.3) : 1) adresse complète et mini-carte OpenStreetMap (chargée par l'iPhone) + lien « Voir sur Plans » ; 2) lien « Voir l'itinéraire dans Google Maps » sur l'iPhone, avec la même destination et les mêmes restrictions (le trajet peut différer selon la circulation) ; 3) dès la première notification Google Maps sur l'Android, l'iPhone affiche durée, distance et heure d'arrivée retenues, avec « C'est bon » ou « Annuler le guidage » (arrête l'affichage sur la moto ; Google Maps continue sur l'Android). Sans notification après 45 s, un message invite à vérifier l'Android.
-- **Deux usages** (v0.4) : au premier lancement, un assistant propose « Sur ce téléphone » ou « Relais pour iPhone ».
-  - *Sur ce téléphone* : l'appli affiche directement la même page que l'iPhone (sans code), au guidon ou dans la poche, avec la connexion internet du téléphone. Le bouton ⚙ ouvre les Réglages. Les liens carte et Google Maps s'ouvrent dans les applis du téléphone.
-  - *Relais pour iPhone* : étapes guidées avec vérification en direct (partage de connexion de l'iPhone, connexion Wi-Fi, adresse fixe 172.20.10.14, autorisations, conseils Xiaomi), puis adresse et code à saisir dans Safari.
-  - L'assistant se relance depuis les Réglages (« Relancer l'assistant »). Le code n'est jamais demandé à la page affichée dans l'appli elle-même (127.0.0.1) ; il reste obligatoire pour tout autre appareil.
-- **Moto muette** (v0.3) : après 6 demandes de lecture consécutives sans réponse (≈ 2 s chacune), le relais se reconnecte en Bluetooth et affiche « La moto ne répond plus : couper puis remettre le contact » sur l'iPhone, sur l'écran Android et dans la notification, jusqu'à la prochaine réponse de la moto. Les envois de l'écran de navigation ne comptent pas (ils n'appellent pas forcément de réponse).
-- **Priorité Bluetooth** (v0.3) : haute pendant un guidage (indications plus réactives), équilibrée le reste du temps (économie de batterie). Le changement est noté dans le journal.
-- **Adresse fixe** (conseillée) : le partage de connexion de l'iPhone utilise des adresses 172.20.10.x. Pour que l'adresse du relais ne change pas, régler sur l'Android une IP statique pour ce réseau : IP 172.20.10.14, passerelle 172.20.10.1, longueur de préfixe 28, DNS 172.20.10.1 (détail sur l'écran Android, carte « Sur l'iPhone » → « Toujours la même adresse »). Puis enregistrer http://172.20.10.14:8080 en favori sur l'iPhone.
+  The page shows the level and temperature of the phone's battery, in red above 45 °C.
+- **Waze inspection** (v0.2): the raw content of Waze notifications (texts, whether there is an icon) is written to the log, without duplicates, to assess possible Waze support. Start Waze guidance on the Android phone, then send the log (page → “…” → Relay log).
+- **Dash text** (v0.3): tuned from tests on the bike. Laid out on several lines: street (cut to one line of about 19 characters) / blank line / alert if any / limit (“Limit. : 50 km/h”). With no known limit: “Limit. : – km/h” (v0.9.25); limit box unticked: the street only. Accents, “·”, “–” and “!” are kept; other symbols are removed (a leading ⚠ made the whole text disappear). Words cut at 16 characters, 53 characters in total; with no alert, the street can take 2 lines. The current street, never displayed, is sent empty.
+- **iPhone page** (v0.3): home screen with, under the battery ring, the state of the iPhone ↔ relay link (left) and a GPS button (right) that opens the screen for searching an address and sending it to the bike. Opened anywhere other than on the relay (port 8080), the page switches to demo mode with simulated data, to judge its look.
+- **Route restrictions** (v0.3): two boxes on the GPS screen, “Avoid tolls” and “Avoid motorways and expressways”, ticked by default and stored on the Android phone. They are passed to Google Maps when guidance starts (parameter `avoid=t` / `avoid=h`). Google decides what counts as a motorway: expressways that are not motorways may not be avoided (to be checked on a real trip).
+- **Android screen** (v0.3): same style as the iPhone page. From top to bottom: bike state (coloured dot, battery, relay mode); “On the iPhone” with the address to open (tap to copy) and the code in large type; card for the current guidance; “Setup” in 5 steps ticked automatically, with an “Allow” button on each missing step (folded when everything is ready); bike actions (Release / Resume depending on the state, Forget with confirmation); folded log with Share / Copy and the last 15 lines. The log can also be exported from the iPhone (“…” → Export the log). The destination entered is not written to the log.
+- **Checks before and after sending** (v0.3): 1) full address and OpenStreetMap mini-map (loaded by the iPhone) + “View in Apple Maps” link; 2) “View the route in Google Maps” link on the iPhone, with the same destination and restrictions (the route may differ with traffic); 3) from the first Google Maps notification on the Android phone, the iPhone shows the duration, distance and arrival time chosen, with “OK” or “Cancel guidance” (stops the display on the bike; Google Maps carries on on the Android phone). With no notification after 45 s, a message asks you to check the Android phone.
+- **Two uses** (v0.4): on first launch, an assistant offers “On this phone” or “Relay for iPhone”.
+  - *On this phone*: the app shows the same page as the iPhone directly (no code), on the handlebar or in your pocket, using the phone's own internet connection. The ⚙ button opens the Settings. Map and Google Maps links open in the phone's apps.
+  - *Relay for iPhone*: guided steps with live checks (iPhone hotspot, Wi-Fi connection, fixed address 172.20.10.14, permissions, Xiaomi advice), then the address and code to enter in Safari.
+  - The assistant can be run again from the Settings (“Run the assistant again”). The code is never asked for by the page shown inside the app itself (127.0.0.1); it remains mandatory for any other device.
+- **Silent bike** (v0.3): after 6 read requests in a row without a reply (≈ 2 s each), the relay reconnects over Bluetooth and shows “The bike no longer answers: turn the ignition off and on again” on the iPhone, on the Android screen and in the notification, until the bike's next reply. Navigation screen frames do not count (they do not necessarily call for a reply).
+- **Bluetooth priority** (v0.3): high during guidance (more responsive directions), balanced the rest of the time (saves battery). The change is written to the log.
+- **Fixed address** (recommended): the iPhone hotspot uses 172.20.10.x addresses. To keep the relay's address from changing, set a static IP for that network on the Android phone: IP 172.20.10.14, gateway 172.20.10.1, prefix length 28, DNS 172.20.10.1 (details on the Android screen, “On the iPhone” card → “Always the same address”). Then save http://172.20.10.14:8080 as a favourite on the iPhone.
 
-- **v0.5** :
-  - Français / anglais et thème clair / sombre, sur l'appli Android (⚙ → Affichage) et sur la page client (« … » → Affichage). « Auto » suit le téléphone ; choix enregistré sur chaque téléphone.
-  - Unités km/h ou mph, réglées à part de la langue. Sur le tableau de bord, la langue et l'unité sont celles du relais : « Limit. : 50 km/h » ou « Limit: 31 mph ».
-  - Relais pour **iPhone ou Android** : l'assistant demande quel téléphone pilote le relais (Safari ou Chrome) et adapte les étapes. Pas d'étape d'adresse fixe pour un client Android (plage d'adresses non confirmée).
-  - Usage autonome : le statut de liaison est masqué, sous-titre « autonome ». Bouton GPS au même vert que le statut de liaison.
-  - Le journal reste en français.
+- **v0.5**:
+  - French / English and light / dark theme, in the Android app (⚙ → Display) and on the client page (“…” → Display). “Auto” follows the phone; the choice is stored on each phone.
+  - Units km/h or mph, set separately from the language. On the dash, the language and unit are those of the relay: “Limit. : 50 km/h” or “Limit: 31 mph”.
+  - Relay for **iPhone or Android**: the assistant asks which phone controls the relay (Safari or Chrome) and adapts the steps. No fixed address step for an Android client (address range not confirmed).
+  - Standalone use: the link status is hidden, subtitle “standalone”. GPS button in the same green as the link status.
+  - The log stays in French.
 
-- **v0.5.6** :
-  - **« Rester activé » indispensable** (Options de développement) : écran éteint, le guidage ne marche pas (constaté sur Galaxy J5). Étape ajoutée à l'assistant et à ⚙ → Préparation.
-  - Au démarrage du téléphone, Google Maps est ouvert 15 s après, puis retour au relais (Maps déjà lancé au premier guidage).
-  - Luminosité au minimum (⚙ → Affichage, oui par défaut ; autorisation « Modifier les paramètres système »). Désactiver remet les valeurs d'avant.
-  - Page : bouton « C'est bon » retiré, le bloc « Envoi et guidage » se ferme seul à l'arrêt du guidage ou à une nouvelle recherche.
+- **v0.5.6**:
+  - **“Stay awake” is essential** (Developer options): with the screen off, guidance does not work (seen on a Galaxy J5). Step added to the assistant and to ⚙ → Setup.
+  - When the phone starts, Google Maps is opened after 15 s, then back to the relay (Maps is already running for the first guidance).
+  - Minimum brightness (⚙ → Display, on by default; “Modify system settings” permission). Turning it off restores the previous values.
+  - Page: “OK” button removed, the “Sending and guidance” block closes by itself when guidance stops or a new search starts.
 
-- **v0.6.0** :
-  - Démarrage du téléphone : Maps ouvert après 15 s ; avec « Accès aux données d'utilisation », le relais vérifie 5 s après que Maps est au premier plan et le rouvre sinon (3 essais), puis revient à son écran.
-  - Premier guidage sans notification Maps après 8 s : Maps rouvert, puis destination renvoyée 4 s après.
-  - Historique des 10 dernières destinations, stocké sur le relais (jamais dans le journal) : écran GPS → « Destinations récentes », ✕ par ligne, « Tout effacer ».
+- **v0.6.0**:
+  - Phone start-up: Maps opened after 15 s; with “Usage data access”, the relay checks 5 s later that Maps is in the foreground and reopens it if not (3 tries), then returns to its own screen.
+  - First guidance with no Maps notification after 8 s: Maps reopened, then the destination sent again 4 s later.
+  - History of the last 10 destinations, stored on the relay (never in the log): GPS screen → “Recent destinations”, ✕ on each line, “Clear all”.
 
-- **v0.6.1** (liaison Bluetooth) :
-  - Téléphone déjà appairé mais abonnement refusé : 3 nouveaux essais espacés de 1,5 s, puis appairage effacé et redemandé (boucle « Délai de connexion dépassé » corrigée).
-  - Après « Appairage réussi » : 1 s d'attente avant la configuration ; nouveau refus → reconnexion propre.
-  - Erreur 133 : message « Connexion refusée par la moto » ; contact mis, après 10 échecs d'affilée le Bluetooth du téléphone est coupé puis rallumé.
-  - Journal : code de chaque refus d'abonnement.
-- **v0.6.2** :
-  - Guidage : trame envoyée seulement si l'affichage change (1 s minimum entre deux trames), sinon répétée toutes les 8 s (5, 8 ou 10 s dans Admin → Diagnostic guidage).
-  - Pendant le guidage, lectures de la moto (état, données, modes, charge) au plus une fois par minute.
-  - Moto muette pendant le guidage : détectée si 2 trames de guidage d'affilée ne sont suivies d'aucun crédit Bluetooth rendu en 5 s ; reconnexion.
-  - Case « Mesurer les envois » (décochée par défaut) : résumé chaque minute dans le journal (trames, octets, crédits rendus, réponses) et compteurs sur l'écran GPS.
-  - « Oublier la moto » supprime aussi l'appairage dans Android.
-  - Refus d'abonnement (statut 5) : appairage effacé une seule fois ; si la moto refuse encore, arrêt des essais et marche à suivre dans le journal.
-  - Assistant : avertissement sur les téléphones Android 7 ou plus anciens.
-  - Historique des destinations : corrigé (la lecture était refusée).
-  - Icône « Relais » toujours visible depuis un autre téléphone ; elle ouvre l'écran Relais (liaison, version, mode, énergie, téléphone, batterie, température, Wi-Fi, durées, Bluetooth moto, préparation x/8, version de Google Maps). La carte « Téléphone relais » d'Admin est supprimée.
-- **v0.11.14** (nettoyage des styles de la page, aucun changement visible) :
-  - Les styles écrits au cas par cas dans le HTML et le script deviennent des classes ; restent seulement les valeurs calculées (couleur du mode, largeur d'une barre, position sur la carte).
-  - Échelle nommée en tête de feuille : `--t…` (tailles de texte), `--r…` (arrondis), `--s…` (espaces), valeurs inchangées. Règles en double fusionnées, règles sans emploi supprimées.
-  - `qa/page_css.py`, bloquant : style écrit au cas par cas, valeur hors échelle ou règle sans emploi arrêtent la construction.
-  - Comparaison avec la 0.11.13 : images au pixel près et style calculé de chaque élément, y compris cachés.
-- **v0.11.13** (listes alignées, mise à jour de la page) :
-  - Réglages à choix multiple : une seule présentation (`.dsp` dans la page, `Ui.choice` dans l'appli), listes de même largeur alignées à droite. Page : Affichage, longueur des zones, répétition du guidage, pictogramme de test (plus large), tarif. Appli Android : langue, thème, unités, taille, délai d'arrêt automatique. Règle : une liste pour un réglage, des boutons pour changer de vue ou lancer une action.
-  - « Mettre à jour » (accueil et onglet Relais) quand la version de la page diffère de celle du relais : recharge la page, garde association et réglages ; masqué hors ligne, en démo, pendant un guidage ou une mesure. Si la version n'a pas changé après l'appui : conseil de fermer puis rouvrir.
-  - Zone de l'heure (page ouverte depuis l'icône, iOS 26) : bande opaque fixe de 12 px en haut de la page, `env(safe-area-inset-top)` y valant 0 ; iOS peint alors la zone de sa couleur au lieu de flouter le contenu.
-- **v0.11.12** (consommation, codes défaut, affichage) :
-  - Journaux → Trajets : la consommation dit d'où elle vient. « 71 Wh/km · mesurée » = (énergie consommée − récupérée) ÷ distance, à partir de 50 km/h de moyenne arrêts compris et si au moins 90 % du trajet a été relevé ; sinon « ≈ 53 Wh/km · d'après le % ». Durée relevée enregistrée en fin de ligne du trajet ; absente des trajets plus anciens, qui restent estimés. Pendant un guidage, un seul relevé par minute : toujours estimé, et le détail affiche « Relevé pendant N % du trajet ». Énergies avec deux décimales. Portée et batterie à l'arrivée : toujours d'après le %.
-  - Réglages → Diagnostic → « Codes défaut de la moto » : lecture sur appui seulement (trame 12 vide, 3 essais au plus), rien n'est écrit ni effacé sur la moto ; dernière lecture gardée ; réponse brute au journal du relais. Textes reformulés d'après le manuel Zero SR, SR/F, SR/S 2022. Format de la trame d'après ZeroLogs, pas encore vérifié sur la moto. API : `/api/faults` (GET : dernière lecture ; POST : nouvelle lecture).
-  - Réglages → Affichage : six listes déroulantes, actives hors ligne. Tailles Normale (100 %), Grande (115 %), Très grande (130 %) ; anciens choix : 85 → 100, 150 et 175 → 130. Même choix dans l'appli Android.
-  - Zoom de page du navigateur différent de 100 % : signalé dans Affichage avec le chemin pour le corriger (remplace la ligne de diagnostic).
-  - Barre du bas : les cinq onglets tiennent à toutes les tailles, de 375 à 440 points de large. Zone de l'heure : fond plein, le titre ne passe plus dessous.
-- **v0.11.11** (départ, météo et batterie de l'itinéraire) :
-  - Écran GPS, sous la carte : météo du trajet en ligne colorée qui reste affichée (vert sec, orange pluie, gris indisponible), au lieu du bandeau effacé après 6 s. Une seule demande de 8 h de prévisions à Open-Meteo, sur 5 points du trajet, chacun à son heure de passage.
-  - Pluie : « Partir à …, au sec » si un départ d'ici 3 h évite la pluie sur tout le trajet ; pluie au départ sans fin d'ici 3 h : « Pluie pendant encore au moins 3 h ».
-  - « Décaler le départ » : roue de « Maintenant » à + 3 h, par 15 min ; météo et heure d'arrivée recalculées sans nouvel appel. « Envoyer vers la moto » lance toujours le guidage tout de suite. Durée sans trafic (OpenStreetMap), la même à toute heure.
-  - Option « Batterie à l'arrivée » (Réglages → Moto → Itinéraire, décochée par défaut ; réglage `arrBatt`) : % actuel et portée estimée ; « Recharge nécessaire » sous 0 % ; « Pas encore estimable » sans trajet exploitable ; batterie datée si le relais est hors de portée.
-  - Bulles « i » : « Pluie sur le trajet » mise à jour ; « Trajets et charges » déplacée dans Journaux (sa carte des Réglages était masquée).
-- **v0.11.10** (fin de charge, remaniement) :
-  - Fin de charge sans débranchement : lien moto et alimentation USB du relais coupés pendant une charge (la moto a arrêté la charge en restant branchée), la charge est close tout de suite si la charge cible est atteinte depuis 1 min au moins, sinon après 1 min de coupure (une coupure brève ne clôt rien). Débrancher demande le contact : ce cas reste lu sur la moto.
-  - Heure de fin et durée : arrêtées à la dernière trame « en charge », jamais à l'heure d'une reconnexion tardive (contact mis des heures après). Exemple du 21/12 : 107 min au lieu de 150.
-  - Une recharge après la clôture (charge programmée) ouvre une nouvelle charge.
-  - Remaniement sans changement visible : plus aucune logique dupliquée (page : stockage, réglages, envois de fichier, partage, délais d'appel, distances, heures, écrans, boutons segmentés ; relais : distances `Geo`, hexadécimal `Hex`, JSON, HTTP, écrans Android `RelayActivity`, lectures moto). Distances de la page et du relais : même calcul. Les cases de réglage reviennent toutes à leur état si le relais ne répond pas.
-  - Contrôle qualité : doublons bloquants (PMD CPD 40 jetons sur le Java, jscpd 25 jetons sur la page) ; référence 1 634 alertes (1 687 en 0.11.9).
-- **v0.11.9** (code de secours) :
-  - Réglages → Diagnostic → « Code de secours » : choisi une seule fois depuis la page connectée, puis jamais modifiable ; 6 à 8 chiffres, refusés : un seul chiffre répété, suite entière qui monte ou descend. Gardé sur le relais sous forme d'empreinte salée (PBKDF2), jamais en clair ni sur l'iPhone.
-  - Écran verrouillé de l'appli du relais : accepte le code d'accès ou le code de secours ; après 5 codes faux, attente de 30 s doublée à chaque série.
-  - Juste après le choix : « Enregistrer le code et le mot de passe de sauvegarde » (menu Partager) ; ensuite, seul le mot de passe de sauvegarde.
-  - Démo : plus de faux code d'accès (« – »).
-- **v0.11.8** (démo, squelettes, mise à jour) :
-  - Mode démo : plus aucune écriture dans le stockage du téléphone (seul l'interrupteur du mode démo écrit) ; avant, ouvrir les Journaux en démo remplaçait la copie du vrai journal par celle de la démo.
-  - Squelettes de chargement (barres grises animées) quand rien n'est encore connu, ni en direct ni en copie : écran Relais, version de la mise à jour, Journaux, Sauvegarde, Énergie (prix), Limites hors ligne, Accueil au premier lancement. Hors ligne sans copie : « Relais hors de portée : aucune copie sur ce téléphone ».
-  - Mise à jour depuis la page : bouton « Renvoyer le fichier » dans l'état « Confirmez sur l'écran du relais » ; sans réponse d'Android en 3 min, l'état passe en échec (« Pas de réponse d'Android sur le relais : renvoyez le fichier »).
-- **v0.11.7** (éclair, installation, météo, trajets guidés) :
-  - Accueil, moto en charge : l'éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine (8 morceaux, 0,8 à 4 px), crépitement 14 fois par seconde ; dilatation de la barre à sa pointe.
-  - Installation : « Accès aux données d'utilisation » facultative (hors du total et des « Manque ») ; 8/8 sur Android 14.
-  - Météo par trajet (Open-Meteo, toutes les 15 min) : pluie (sec / faible ≤ 2,5 mm/h / modérée ≤ 7,5 / forte, cumul en mm), vent moyen et direction, vent sur le trajet (de face, de dos, de côté sous 5 km/h) d'après le cap suivi ; aucune position gardée. Colonnes CSV pluie_mm, pluie_max_mm_h, vent_kmh, vent_dir_deg, vent_face_kmh.
-  - Trajets guidés : durée prévue par Maps à la première notification, distance, durée réelle jusqu'à l'arrivée (ou fin du guidage, « arrivée non détectée ») ; gardés dans le journal (champ guided de /api/journal) et notés dans le journal du relais. Rien d'affiché.
-- **v0.11.6** : version de test de la mise à jour depuis la page (à installer depuis la page sur une 0.11.5) ; seul le numéro change.
-- **v0.11.5** : correctif, mise à jour depuis la page : le sélecteur de fichier n'est plus filtré (Safari sur iPhone grisait les .apk) ; la page refuse toujours un fichier qui ne finit pas par .apk.
-- **v0.11.4** : version de test de la mise à jour depuis la page ; aucun autre changement que le numéro de version.
-- **v0.11.3** (mise à jour de l'appli depuis la page) :
-  - Onglet Relais → « Mise à jour de l'appli » : fichier APK choisi sur le téléphone client, envoyé au relais avec progression (annulable).
-  - Conditions : moto non connectée ou pas prête à rouler, sans guidage ni mesure de performance en cours ; sinon refus avant envoi.
-  - Contrôles sur le relais : même paquet, même signature, version supérieure ; sinon refus avec la raison, rien n'est installé.
-  - Installation par le système (PackageInstaller) : confirmation toujours demandée sur l'écran du relais ; la première fois, Android demande « Autoriser depuis cette source ». Le relais redémarre seul après la mise à jour (MY_PACKAGE_REPLACED) ; la page signale la nouvelle version.
-  - Autorisation ajoutée : REQUEST_INSTALL_PACKAGES.
-- **v0.11.2** (icône, animations, carte des trajets) :
-  - Icône de l'appli et de la page : selle arrondie, éclair en vert dégradé.
-  - Accueil, moto en charge : un éclair parcourt l'anneau jusqu'au niveau de charge et dilate la barre à son passage (remplace le reflet blanc) ; arrêté hors ligne et si « réduire les animations » est activé.
-  - Damier et GPS : vert si disponible, vert pulsé en cours (mesure, guidage), gris atténué si impossible (hors ligne ; GPS aussi pendant une mesure). Relais : vert ou rouge, inchangé.
-  - Journaux → Trajets, détail ouvert d'un trajet avec trace : carte 180 px, tracé coloré selon la vitesse (vert ≤ 50 km/h, orange 50 à 90, rouge au-delà), départ et arrivée, légende. Trace lue sur le relais à l'ouverture, gardée en mémoire seulement ; hors ligne : « Carte disponible quand le relais est à portée ».
-  - Démo : moto en charge, trajet fictif Bordeaux centre → Pessac centre avec trace (export GPX possible), charge complète, trace GPS activée.
-- **v0.11.1** (hors ligne, métriques des trajets et des charges) :
-  - Hors ligne : réglages d'affichage (thème, taille, langue) modifiables ; sauvegarde (mot de passe compris) et prix de l'énergie gardés en copie datée ; liaison moto « Inconnue (relais hors de portée) » ; appels au relais coupés quand il est hors de portée (5 s maximum sinon).
-  - Journaux : un seul détail ouvert à la fois (trajets et charges).
-  - Trajet (depuis la 0.11.1) : énergie consommée, énergie récupérée (part en %), puissance max (kW), couple max (N·m), lus dans la trame live 22 ; « non enregistrées » pour les trajets plus anciens.
-  - Charge : détail ouvrable avec puissance moyenne · max, énergie par %, durée jusqu'à 80 % · 80 → 100 %, température extérieure, prix appliqués (déplacés du résumé).
-  - Essais de performance : % de batterie au départ.
-  - Réglages → Moto → Trajets : « Enregistrer les trajets » (activé par défaut) ; « Enregistrer la trace GPS » (désactivé par défaut, grisé si les trajets sont coupés). Trajets coupés : Journaux → Trajets propose « Enregistrer ce trajet » (contact mis). Trace exportable en GPX depuis le détail du trajet.
-  - Exports CSV : nouvelles colonnes (kwh_consommes, kwh_recuperes, puissance_max_kw, couple_max_nm ; puissance_max_w, duree_80_min, temp_ext_C ; batterie_depart_pct).
-  - Relais : « Écran toujours allumé » demandé seulement avant Android 14 ; mesure des capteurs faite avant la 0.11.0 ou sans GPS signalée « À refaire ».
-- **v0.11.0** (mesure de performance, départ arrêté) :
-  - Accueil : bouton damier en haut à droite de l'anneau (gris = désactivée, vert = en cours) ; inactif et raison au toucher si la mesure des capteurs n'a pas été faite (ou faite avant la 0.11.0), si le GPS met plus de 2 s entre deux positions, pendant un guidage ou moto non connectée.
-  - Page « Performance » (« ← Accueil ») : type de test (départ arrêté 0-50 et 0-100 km/h, ou 0-30 et 0-60 mph ; les autres pour la 0.11.1), fin après 1, 3, 5 ou 10 essais ou après 5, 10 ou 20 min ; confirmation de sécurité à chaque démarrage ; pendant la mesure : essai, résultats, texte du tableau de bord, « Arrêter la mesure ».
-  - Relais : calibrage 3 s à l'arrêt (pesanteur), départ détecté par l'accéléromètre (axe avant = direction de la première accélération), vitesse par l'accéléromètre recalée à chaque position GPS, passages des seuils interpolés ; faux départ (choc, moto poussée) non compté ; réarmement à l'arrêt.
-  - Tableau de bord comme le guidage : « Restez arrêté 3 s / Calibrage en cours », « Départ arrêté / Prêt · essai 1/3 », « Mesure en cours », résultats, « Arrêtez-vous / pour l'essai 2/3 », fin « Meilleur 0-100 / 6,1 s · moy. 6,3 s » 30 s (picto « Arrivée ») ; distances à 0, heure d'arrivée 00:00. Guidage refusé pendant une mesure ; mesure arrêtée si un guidage démarre.
-  - Journaux → Performances : meilleurs temps, un essai par carte (temps, vitesse max, accélération max en G, mode, température), export CSV, effacement.
-  - Mesure des capteurs : plus long intervalle GPS gardé et envoyé à la page (à refaire une fois).
-  - Hors ligne : carte de charge d'après un état ancien sans heure de fin estimée (« Charge (dernier état connu) », date de l'état) ; ✕ des trajets inactif hors ligne.
-  - Version affichée par le relais corrigée (restée à 0.10.5 en 0.10.6).
-- **v0.10.6** (hors ligne) :
-  - Écran Relais : état et âge de la dernière réponse mis à jour pendant une coupure, même règle des 15 s que l'accueil ; plus de bandeau « Relais injoignable » toutes les 5 s ; plus d'interrogation du relais hors ligne.
-  - WebSocket rouvert dès que le relais répond de nouveau (il restait fermé après 3 échecs jusqu'au rechargement).
-  - Hors ligne : bandeau « Dernier contact avec le relais le … » ; la ligne « Dernières valeurs connues » donne la date des valeurs de la moto, sur deux lignes dans l'anneau.
-  - Délai de 5 s sur les journaux, le journal du relais et l'écran Relais ; copie des journaux affichée tout de suite.
-  - Page de secours (relais sans réponse, aucune copie) lisible sur fond sombre, avec « Réessayer » (avant : texte clair sur fond blanc).
-  - Modes, mode actif, modes d'usine et compteur d'énergie gardés quand le relais ne les connaît pas encore (redémarrage sans moto).
-  - Copies datées sur le téléphone : journal du relais (à la connexion, toutes les 5 min, à chaque affichage ; export possible hors ligne), écran Relais, liste des zones.
-- **v0.10.5** (cohérence des écrans) :
-  - Nom « Zero Gen3 Relay » partout (« Zero Gen3 Relay Standalone » en mode autonome) : en-tête, onglet, raccourci iPhone, écran du code.
-  - Barre du bas à 5 boutons : Accueil · Relais · GPS · Journaux · Réglages ; « Admin » devient « Réglages » ; boutons « ← Accueil » / « ← Admin » supprimés ; rubrique Journaux retirée des Réglages (6 rubriques).
-  - Style : icônes et boutons en gris partout (couleurs du mode seulement sur l'accueil) ; actions en gris clair à contour fin ; choix sélectionné à contour foncé ; actions risquées (Effacer, Annuler, Arrêter le guidage, ✕) en rouge ; vert réservé aux interrupteurs ; loupe à la place de « Chercher ».
-  - Journaux : libellés du résumé (« km par % de batterie », « Wh/km estimé (batterie) », « Wh/km mesuré (compteur) », nombre de trajets), chevron d'ouverture sur chaque trajet et sur la capacité, vitesse max et mode sur deux lignes, « Selon les charges » / « Selon le compteur moto », prix des charges avec virgule.
-  - Relais : « Téléphone associé : le … ».
-- **v0.10.4** (barre du bas, trajets détaillés, batterie) :
-  - Barre du bas sur tous les écrans (Accueil · Relais · GPS · Réglages), « … » du haut supprimé ; haut de l'écran 16 px plus bas sous la Dynamic Island ou l'encoche.
-  - Trajets : suppression (✕, second appui pour confirmer, `POST /api/journal/trip/delete start=…`) ; détail sur appui : vitesse maximale, mode et changements, kilométrage moto, temps en mouvement et à l'arrêt, moyenne en roulant, températures au départ et à l'arrivée. Ligne du journal prolongée (anciennes lignes toujours lues).
-  - Compteur d'énergie de la moto (octets 4-5 de la trame Live, `energyKwh` dans l'état) : consommation depuis la mise en service ; capacité d'après le compteur (somme des kWh ÷ somme des % des trajets, marge ±1 kWh et ±0,82 × √n %), affichée dans Charges sur appui avec la capacité mesurée sur les charges. Calculs de portée et de Wh/km inchangés.
-  - Exports CSV et noms de fichiers exportés en heure locale (plus en UTC).
-- **v0.10.3** (étape « Capteurs ») :
-  - Nouvelle étape facultative dans l'assistant (page Autorisations, après Localisation) et dans la carte Installation des Réglages : « Mesurer » lance la mesure de la fréquence du GPS seul (10 s à partir de la première position, attendue 60 s au plus), puis de l'accéléromètre et du gyroscope (5 s chacun, rythme le plus rapide, fréquence maximale annoncée par le capteur). Refusée pendant un guidage, arrêtée au-delà de 5 km/h. Résultat court gardé (« Mesuré le 14/12/2026 : GPS 1,0 Hz · accéléromètre 200 Hz · gyroscope 200 Hz »), détail dans le journal (intervalles, précision, satellites ; sans coordonnées). Rien côté page.
-- **v0.10.2** (WebSocket complet, avancement Geofabrik) :
-  - Toutes les requêtes de la page passent par le WebSocket (`{i, p, f}` → `{i, s, b}`), traitées par le même routeur que le HTTP, accès vérifié à chaque requête ; délai 15 s au plus ; 2 requêtes en parallèle, 16 en attente, sans bloquer l'état poussé. HTTP seulement pour les fichiers (Geofabrik, sauvegarde, radars) et en secours quand le WebSocket est fermé.
-  - Poussés sans demande : état ; écran Relais quand il est ouvert ; zones quand Admin est ouvert (`{"w":"relay,zones"}`). Messages du relais : `{"k":"state"|"relay"|"zones","b":…}`.
-  - Avancement Geofabrik dans l'état (`gf`) : pastille verte sur l'accueil (« Zones : téléchargement », « envoi », « lecture 1/2 », « lecture 2/2 », sans pourcentage), un appui ouvre Admin → Zones ; bandeau du résultat à la fin, où que l'on soit dans la page.
-- **v0.10.1** (dates unifiées, bandeau) :
-  - Dates au même format partout (page et relais) : français et anglais UK 13/12/2026 (« à 14:20 » / « at 14:20 »), anglais US 12/13/2026 (« at 2:20 PM »), mois « décembre 2026 » / « December 2026 ». Le format UK ou US suit la langue du téléphone ; English choisi sur un téléphone en français : format UK. Journal du relais en français, dates au même format. Noms de fichiers inchangés (2026-12-13).
-  - Bandeau de notification 16 px plus bas (hors de la partie floue de l'iPhone) ; info et réussite affichées 6 s.
-- **v0.10.0** (WebSocket, liaison sans clignotement, dernières valeurs connues) :
-  - WebSocket de l'état (`/api/ws`, ports 8443 et 8080) : une seule connexion ouverte, état poussé par le relais dès qu'il change (vérifié chaque seconde, renvoyé au moins toutes les 10 s) ; plus de demande toutes les 2 s. Commandes inchangées (HTTP). Accès : mêmes règles que l'API ; jeton dans le premier message (Safari n'envoie pas d'en-tête sur un WebSocket), fermeture 4401 s'il est faux, 5 s pour l'envoyer. Repli automatique sur les demandes toutes les 2 s si le WebSocket échoue 3 fois.
-  - Liaison sans clignotement : une coupure de moins de 15 s ne change rien à l'écran (ni « Hors ligne », ni pastille, ni « Perdu », ni « Moto : ? ») ; au-delà, « Hors ligne » et la pastille « Relais hors de portée ». Au retour dans l'app ou à l'ouverture de la page, le dernier état connu s'affiche tout de suite, puis la page se reconnecte en silence.
-  - Dernières valeurs connues : quand le relais ne connaît pas encore la moto (après un redémarrage), batterie, objectif, compteur, dernier trajet et portée gardent leurs dernières valeurs, avec « Dernières valeurs connues : 13/12/2026 à 14:20 ». Le dernier état gardé sur le téléphone n'est plus écrasé par des valeurs inconnues.
-  - Essais de connexion à la moto (erreur 133…) : rien ne change sur l'accueil (état « Non connectée » stable) ; seul le texte de liaison d'Admin → Moto suit les essais.
-- **v0.9.38** (écran Geofabrik simplifié) :
-  - Un seul écran : champ « Lien du fichier .osm.pbf » (avec « Ouvrir Geofabrik ↗ » pour copier l'adresse) puis « Télécharger » ; ou « Choisir un fichier ». Encadré « Sans forfait : en Wi-Fi, ouvrez Geofabrik, téléchargez le fichier sur ce téléphone, puis « Choisir un fichier ». L'envoi au relais est local. » Une seule barre de progression, puis le traitement sur le relais.
-  - Lien vérifié sur la page et par le relais : https://download.geofabrik.de/…osm.pbf seulement (fichiers datés acceptés) ; nom de la zone lu dans le fichier.
-  - Retiré : recherche automatique de la région (index Geofabrik) et refus relais sur batterie, remplacé par l'information « Relais sur batterie : le traitement consommera de la batterie. »
-- **v0.9.37** (limites hors ligne depuis Geofabrik) :
-  - Admin → Moto → Limites hors ligne → « Ajouter une zone » : choix de la source avec mises en garde. Geofabrik (« Fiable » : région entière, plusieurs centaines de Mo, traitement long sur le relais, relais alimenté, données mises à jour chaque jour) ou Overpass (« Peu fiable » : un département, quelques Mo, serveurs souvent en panne ; écran de choix inchangé).
-  - Geofabrik, deux façons : le relais télécharge la région (index Geofabrik gardé 30 jours, plus petite région contenant la position, taille affichée avant ; mise en garde « forfait mobile » selon le téléphone client choisi à l'installation) ; ou envoi d'un fichier .osm.pbf choisi sur le téléphone client (lien « Ouvrir Geofabrik », transfert local par le partage de connexion, barre de progression, annulable).
-  - Relais : réception au fil de l'eau sur le disque (route `/api/zones/gf/upload`, jamais en mémoire, 4 Go au plus, place libre vérifiée, code d'accès vérifié avant lecture) ; adresses de téléchargement limitées à download.geofabrik.de ; lecture du fichier en deux passages (voies routières avec limite chiffrée, puis seulement leurs points), environ 70 Mo de mémoire ; gros fichier supprimé ensuite ; un seul travail à la fois ; refus relais sur batterie.
-  - Mesure sur l'extrait Aquitaine (298 Mo) : 70 584 tronçons, identique à osmium ; 5 à 6 s ici, durée sur le XCover à mesurer ; fichier de zone 4,4 Mo. Nom de la région lu dans le fichier (adresse de mise à jour Geofabrik), date de la zone = date des données.
-  - Liste des zones : source (Geofabrik / Overpass), « données du » pour Geofabrik ; ↻ d'une zone Geofabrik rouvre l'écran Geofabrik. Fin de traitement : bandeau réussite ou échec, même hors de l'écran.
-  - Textes : « iPhone » écrit en dur remplacé par « ce téléphone » sur la page et « téléphone client » sur les écrans Android et dans le journal, hors parcours iPhone de l'assistant.
-  - Journal : « (éviter : péages, autoroutes) » corrigé.
-- **v0.9.36** (correctif limites hors ligne) :
-  - Lecture des réponses Overpass corrigée : le JSON indenté renvoyé par les serveurs (retours à la ligne avant « , », « } », « ] ») était refusé (« JSON : « , » ou « } » attendu »). Depuis la 0.9.33, ni la proposition de zones ni le téléchargement d'une zone ne pouvaient aboutir avec une vraie réponse ; les tests utilisaient du JSON compact. Tests ajoutés avec des réponses indentées (zones, tronçons, Nominatim).
-  - « Zone autour de moi » en échec : bandeau court « Overpass indisponible : réessayez plus tard (détail dans le journal du relais) » ; détail serveur par serveur dans le journal (« Zones autour de moi : échec Overpass (…) »), sans coordonnées.
-- **v0.9.35** (recherche d'adresse, bandeau de retour, cohérence page et écrans Android) :
-  - Recherche d'adresse : à moins de 100 km de la position, de la plus proche à la plus lointaine, distance affichée (« à 6 km »), 5 adresses au plus, sans restriction de pays. Ligne sous le champ : nombre d'adresses, rayon, source (« 3 adresses à moins de 100 km · Google »).
-  - Rien à moins de 100 km : bandeau « Rien à moins de 100 km. Ajoutez le code postal (et le pays si besoin), puis relancez la recherche. » ; la recherche suivante (même bouton) est sans limite. Retour à 100 km dès qu'une adresse est choisie ou que le champ est vidé. Position inconnue : recherche sans limite directement.
-  - Relais : Geocoder d'Android (Google) puis Nominatim, 8 s au plus chacun (/api/geocode : `wide`, réponse `{source, nearKm, items[{label, lat, lon, km}]}`, adresse de 200 caractères au plus). Relais hors de portée : Nominatim depuis l'iPhone, autour de sa position (`viewbox` + `bounded=1`). Pas de recherche pendant la saisie (règles Nominatim).
-  - Bandeau de retour en haut de l'écran, sous l'encoche, un seul à la fois, 4 tons : info et réussite partent après 6 s ; avertissement et erreur restent jusqu'à ✕ ou l'action suivante. Utilisé pour tous les messages de retour (recherche, pluie sur le trajet, arrêt du guidage, zones, radars, sauvegarde, tarif, capture, code d'accès, réglage refusé) et pour les événements (envoi abandonné après 15 min). Les états permanents (liaison moto, limite, GPS, suivi de l'envoi) restent dans la page.
-  - Réglage refusé par le relais (ou relais injoignable) : bandeau d'erreur « Non enregistré : … » au lieu d'un échec silencieux.
-  - Les deux `confirm()` (effacer le journal, effacer la capture), non affichés par la vue web de l'appli relais, deviennent un second appui dans les 5 s, comme « Arrêter le guidage ».
-  - Page : 13 textes longs passent dans des bulles « i » ; « Zones de danger » devient un interrupteur ; tutoiement remplacé par le vouvoiement.
-  - Écrans Android : même bandeau à la place des messages éphémères (toasts) des réglages et de la restauration ; « Luminosité minimale » et « Ancienne page HTTP » deviennent des interrupteurs ; bulles « i » sur les cartes Moto, Affichage, Accès, Téléphone associé, Zones de danger, Arrêt automatique et Sauvegarde. L'assistant d'installation et la liste de préparation gardent leurs explications visibles. Le message affiché avant d'ouvrir les réglages Android (options de développement) reste un toast, seul message visible par-dessus une autre appli.
-  - Téléphone associé : texte corrigé (saisir le code sur le nouveau téléphone suffit, depuis la 0.9.32).
-- **v0.9.34** (page iPhone allégée) :
-  - Toutes les cases de réglage deviennent des interrupteurs (vert = activé), placés en bout de ligne ; les cases de sélection (zones à télécharger) restent des cases.
-  - Admin → Moto réorganisé : Liaison moto (prise et protocole sur une ligne), « Sur le tableau de bord » (limite de vitesse et son état, vitesse GPS), Limites hors ligne (nom, taille, date ; tronçons et mention OpenStreetMap dans la bulle), Journal détaillé des limites à part, Météo.
-  - Les textes longs passent dans des bulles « i » (bouton rond, zone tactile élargie), fermées par défaut.
-- **v0.9.33** (limites de vitesse hors ligne) :
-  - Admin → Moto → « Limites de vitesse hors ligne » : « Zone autour de moi » demande à Overpass les zones administratives codées (ISO 3166-2) qui contiennent la position de l'iPhone (sinon celle du relais), puis les subdivisions de la région ; cases à cocher, la zone actuelle pré-cochée. Fonctionne hors de France si les contours OSM sont codés.
-  - Le relais télécharge chaque zone cochée, une à la fois (routes carrossables avec une limite chiffrée, `out tags geom`), lit la réponse au fil de l'eau et écrit un fichier compact par zone (`limits/FR-33.zgl`, index par cases de 0,01°). Échec : ancienne version gardée, 3 essais automatiques toutes les 30 min relais alimenté, bouton « Réessayer ». Liste : nom, code, tronçons, taille, date, ↻ (mettre à jour), ✕ (supprimer). Zones incluses dans la sauvegarde.
-  - Recherche : tronçon le plus proche à 30 m ou moins dans les zones ; sans limite à cet endroit ou hors zone, Overpass en secours. Aucune limite déduite.
-  - Tableau de bord : le tiret long « – », non affiché par la moto, devient « - » (« Limit. : - km/h », « GPS - »).
-  - Journal : source de la limite (« Limite de vitesse : 50 km/h (zone hors ligne) »), une ligne par import (tronçons, taille, durée, serveur) ou échec ; aucune coordonnée.
-  - Mesures sur l'extrait Geofabrik du 11/12/2026 : Aquitaine 70 604 tronçons avec limite (17 % des km de routes carrossables ; autoroutes 99 %, routes principales 66 %, rues 22 %) ; recherche identique à une recherche exhaustive sur 600 points.
-- **v0.9.32** (accès de l'iPhone simplifié) :
-  - Relais sur le partage de connexion de l'iPhone (adresse en 172.20.10.x) : l'iPhone, toujours à l'adresse 172.20.10.1 sur son propre partage, est admis sans code ni jeton (icône, Safari, navigation privée). Les autres appareils du partage gardent le code.
-  - Un nouveau code juste remplace l'ancienne association au lieu d'être refusé (« déjà associé » supprimé) ; l'ancien jeton devient invalide. Protections inchangées (délai après 5 échecs, blocage 15 min après 20).
-  - La page essaie le relais même sans jeton et ne demande le code que si le relais le réclame.
-  - Journal : adresse de l'iPhone à la première requête (« accès sans code » ou « accès par jeton »). Verrou de l'appli sur le relais inchangé : code demandé si l'iPhone n'a rien envoyé depuis 60 s.
-- **v0.9.31** (arrivée, vitesse GPS, moto muette, capture) :
-  - Arrivée : position GPS du relais (précise à 25 m, de moins de 5 s) à 50 m ou moins de la destination envoyée par l'iPhone ; sans position précise ou sans destination connue, Maps à 50 m ou moins. Tableau de bord : pictogramme 44, « Vous êtes arrivé » et la destination, 30 s, puis plus de trame jusqu'à la fin du guidage Maps ou une nouvelle destination. Journal : « Guidage : arrivée (GPS 35 m, précision 12 m) » ou « (Maps 40 m) ».
-  - Admin → Moto : case « Vitesse GPS sur le tableau de bord » (décochée par défaut) : « Limit. 50 · GPS 47 » (« Lim. » au-delà de 19 caractères), vitesse seule « GPS : 47 km/h », « – » sans position précise à 25 m ; mise à jour toutes les 2 s au plus, si l'écart dépasse 1 km/h.
-  - Moto muette pendant le guidage : une réponse de la moto compte comme un crédit rendu ; alerte seulement si 2 trames d'affilée n'ont ni crédit ni réponse en 5 s (trajet du 12/12 : 8 fausses alertes avec les crédits seuls).
-  - Capture des octets inconnus : moto lue toutes les 5 s pendant la capture, guidage compris (sinon 1 fois par minute en guidage) ; octets 58 à 65 et 70 de l'état (texte lisible) plus enregistrés.
-- **v0.9.30** (tuiles de carte gardées sur l'iPhone) :
-  - Service worker : chaque tuile affichée (OSM standard, OSM France HOT, OpenTopoMap) est gardée dans un cache à part (`zgr-tiles`, conservé d'une version à l'autre), réutilisée 7 jours sans nouvelle demande, puis redemandée ; réseau absent, la copie plus ancienne est affichée.
-  - 1 500 tuiles au plus, les plus anciennes effacées. Jamais de préchargement ni de téléchargement de zone (règles d'usage d'OSM et d'openmaps.fr).
-  - Serveur qui ne répond pas en CORS : ses tuiles sont servies normalement et non gardées pendant la session.
-- **v0.9.29** (destinations récentes hors ligne) :
-  - Écran GPS : la copie des destinations récentes gardée par l'iPhone s'affiche tout de suite, puis la liste du relais la remplace s'il répond en 3 s ; relais hors de portée, la copie reste affichée (auparavant rien si l'écran était ouvert avant le passage hors ligne).
-  - Hors ligne, une destination récente part en envoi en attente (15 min) comme une adresse cherchée ; ✕ (effacer) reste grisé.
-- **v0.9.28** (pluie sur le trajet) :
-  - Écran GPS de l'iPhone : une ligne sous le tracé, avant l'envoi. Il pleut au départ : heure de fin prévue (« partir après pour rouler au sec ») ou « pas de fin prévue avant au moins 6 h ». Il ne pleut pas : « pas de pluie prévue avant l'arrivée », ou heure et endroit de la pluie prévue (début, mi-parcours, fin de trajet, arrivée).
-  - Une requête Open-Meteo par tracé, faite par l'iPhone : 5 points (départ, quart, moitié, trois quarts, arrivée) à leur heure de passage estimée, pas de 15 min sur 6 h (modèle AROME de Météo-France). Pluie = valeur supérieure à 0. Pas de réponse : « Météo indisponible », l'envoi n'est pas bloqué.
-  - Admin → Moto → Météo : case « Pluie sur le trajet », activée par défaut, enregistrée sur le relais (sauvegarde comprise).
-- **v0.9.27** (limite de vitesse : serveurs et journal) :
-  - Overpass : overpass-api.de en premier, overpass.private.coffee en secours (en panne par moments le 10 et le 11/12) ; en-tête `Accept: */*` ajouté (overpass-api.de répond 406 à certains clients).
-  - Journal : une ligne à chaque changement d'état de la limite (valeur, pas de limite renseignée, attente de position après 60 s, suspendue sur batterie) ; les échecs restent journalisés au premier de la série.
-  - Admin → Moto : case « Journal détaillé (chaque requête) » : serveurs essayés avec leur résultat et leur durée, nombre de voies, limite ; chaque échec. Jamais de coordonnées.
-  - Build : la page iPhone est régénérée à chaque build, son numéro de version suit celui du relais.
-- **v0.9.26** (position à l'arrêt, Bluetooth au contact) :
-  - Position du téléphone : plus de distance minimale (position toutes les 3 s, même immobile) ; au démarrage, reprise de la dernière position connue de moins de 20 s ; une position plus ancienne que celle en place est ignorée.
-  - Journal : première position gardée (source, précision) et premier refus de chaque source (précision trop faible ou inconnue).
-  - Bluetooth : à la mise du contact, le compteur d'erreurs 133 de la veille repart à zéro (plus de relance du Bluetooth 5 s après le contact).
-- **v0.9.25** (limite inconnue affichée) :
-  - Option « Limite de vitesse sur le tableau de bord » cochée et aucune valeur (serveurs en panne, position en attente, route sans limite renseignée, recherche en cours, relais sur batterie) : le tableau de bord affiche « Limit. : – km/h » (« Limit: – mph » en anglais) au lieu de rien. Option décochée : pas de ligne.
-- **v0.9.24** (limite de vitesse : position et réponses serveur) :
-  - Constat (journal 0.9.23) : un serveur Overpass a répondu « OK » avec un message d'erreur XML au lieu de JSON ; pas de passage au serveur de secours. Ensuite « En attente du GPS » en intérieur (puce GPS seule), alors que Google Maps avait une position.
-  - Overpass : une réponse qui n'est pas du JSON compte comme un échec, serveur suivant. Le journal et la ligne d'état citent chaque serveur et le début de son message (ex. « Error: runtime error: Query timed out… »). Si le secours répond, le journal donne aussi le motif du premier.
-  - Position du relais : puce GPS, position réseau (Wi-Fi, antennes) et source passive (positions demandées par les autres applis, dont Google Maps) ; la plus récente précise à 50 m ou mieux. Ligne d'état : « position : GPS / réseau / via Google Maps / moto ».
-- **v0.9.23** (limite de vitesse fiabilisée) :
-  - Serveurs Overpass : overpass.private.coffee en premier (sans limite de requêtes), overpass-api.de en secours (réservé à la communauté OSM), pour la limite de vitesse et les zones de danger. Le journal indique le serveur qui a répondu.
-  - Limite gardée à l'arrêt : tant que le téléphone reste à moins de 150 m du lieu de la dernière recherche réussie (avant : effacée au bout de 90 s sans 150 m parcourus).
-  - Admin → Moto : ligne d'état avec pastille. Limite actuelle (vert, serveur et âge), recherche suspendue relais sur batterie (gris), en attente du GPS (orange), serveurs injoignables avec la cause et le délai du nouvel essai (rouge), pas de limite renseignée pour la route (gris), recherche en cours (gris). /api/state : limStatus, limServer, limAgeS, limError, limRetryS.
-  - Test unitaire SpeedLimitsTest (20 contrôles).
-- **v0.9.22** (teinte de la carte) :
-  - Admin → Affichage (iPhone), sous « Fond de carte » : « Teinte de la carte » Auto (défaut, suit le thème de la page), Clair (rendu d'origine) ou Sombre (couleurs inversées, teintes rétablies, assombri de 15 %). Pour Standard et Humanitaire ; ligne masquée en Relief.
-  - Le filtre ne touche que les images de carte (pas le tracé, les points ni la mention de source). Carte affichée redessinée au changement de teinte ou de thème, y compris thème Auto quand l'iPhone change de mode.
-- **v0.9.21** (fond de carte) :
-  - Admin → Affichage (iPhone) : « Fond de carte » Standard (tile.openstreetmap.org), Humanitaire (OSM France, style HOT) ou Relief (OpenTopoMap, tile.openmaps.fr). Gratuits, sans clé ; choix gardé sur l'iPhone, mention de source propre à chaque fond sur la mini-carte. Appli Android : Standard.
-  - Une tuile qui ne se charge pas est reprise du fond Standard. La carte affichée est redessinée au changement de fond.
-  - Réglage regroupé (#mapPref) pour pouvoir le masquer si un fond Google est ajouté plus tard.
-- **v0.9.20** (départ du tracé estimé) :
-  - Correctif 0.9.19 : le tracé partait de la position GPS de la moto, absente moto éteinte ou non connectée ; la carte ne montrait alors que la destination, sans message.
-  - Départ du tracé : position de l'iPhone (demandée au choix de la destination, 5 s au plus, valable 1 min) ; sinon position du relais (GPS Android, sinon moto), transmise à la page par /api/state (relayPos, relayLat, relayLon) et ignorée relais hors de portée.
-  - Sous la carte : « Départ : vous » ou « Départ : relais » ; sans position : « Position inconnue : tracé impossible ».
-  - iOS demande l'autorisation de localisation à la page ; selon la version d'iOS, la demande peut revenir à chaque ouverture.
-- **v0.9.19** (tracé estimé sur l'iPhone) :
-  - Écran GPS, après le choix d'une destination : la mini-carte montre un tracé estimé de la position de la moto jusqu'à la destination, cadré sur tout le trajet, avec « ≈ km · min · estimation OpenStreetMap, peut différer de Google Maps ». Calcul par Valhalla (serveur OpenStreetMap de FOSSGIS, valhalla1.openstreetmap.de), profil voiture comme Google Maps, péages et autoroutes évités selon les cases. Demande faite par la connexion de l'iPhone ; le relais n'est pas sollicité.
-  - Cases « Éviter… » modifiées : « Recalcul… », nouveau tracé 1 s après le dernier changement (une seule demande, limite FOSSGIS d'une par seconde). L'ancien tracé reste affiché pendant le calcul.
-  - Sans position GPS de la moto : carte centrée sur la destination, comme avant. Serveur injoignable : « Tracé indisponible ». Mode démo : tracé fictif.
-  - Lien « Voir l'itinéraire dans Google Maps » retiré (il ouvrait une page web sans retour possible vers l'appli).
-  - Relais Android inchangé.
-- **v0.9.18** (correctif sauvegarde) :
-  - Le mot de passe de sauvegarde n'apparaissait pas sur l'iPhone et « Récupérer la sauvegarde » échouait (depuis la 0.9.16) : la page lit ces données en GET, le relais ne les acceptait qu'en POST. Le relais les accepte maintenant en GET.
-  - Le relais de test applique les mêmes règles de méthode que le vrai (table des routes partagée) ; nouveau test `ApiMethodsTest` : chaque appel de la page doit correspondre à une route du relais avec la bonne méthode.
-- **v0.9.17** (code réorganisé, sans changement de fonctionnement) :
-  - Organisation MVC : `model/` (données et règles), `ble/` (moto), `web/` (serveur et API, une classe par sujet), `service/` (énergie, guidage, Maps, zones de danger, limite de vitesse, enregistrement, serveurs HTTPS…), `ui/` et `ui/settings/` (écrans). Détection Maps (`NavListener`, `MapsDecoder`) inchangée.
-  - `RelayService` passe de 1 346 lignes à l'assemblage des composants ; l'écran Réglages est découpé en cartes. Page d'installation HTTP en fichiers (`assets/install-fr.html`, `install-en.html`).
-  - Style Google appliqué à tout le code Java (accolades, une instruction par ligne) ; contrôle qualité bloquant au build (`CONVENTIONS.md`, `qa/`) : 9 478 → 1 768 alertes.
-  - Vérifié : code compilé identique à la 0.9.16 pour toutes les classes simplement déplacées ou reformatées ; textes affichés et du journal identiques ; tests unitaires et scénarios iPhone repassés.
-- **v0.9.16** (sauvegarde sur carte SD, audit qualité) :
-  - Sauvegarde chiffrée (AES-256-GCM, clé PBKDF2-SHA256) des réglages, du tarif, des journaux, des destinations récentes, des radars et du certificat HTTPS, dans un dossier choisi sur la carte SD (gardé si l'appli est désinstallée). Automatique après chaque charge ou trajet et une fois par jour ; les 5 plus récentes sont gardées.
-  - Mot de passe aléatoire de 10 caractères, affiché sur l'iPhone (Admin → Sauvegarde, bouton Copier). Bouton « Récupérer la sauvegarde » (partage iOS, sinon téléchargement).
-  - Restauration depuis l'appli Android (Réglages → Sauvegarde → Restaurer…) ou au premier lancement (« Restaurer une sauvegarde ? »), puis les étapes propres au téléphone (autorisations…). Le certificat et l'association de l'iPhone sont repris : rien à réinstaller sur l'iPhone si l'adresse IP est la même (sinon seul le certificat serveur est refait, signé par la même autorité).
-  - Pastille orange si aucun dossier n'est choisi, si la dernière sauvegarde a échoué ou si elle date de plus de 7 jours. Tuile « Dernière charge » toujours affichée (« – » sans charge enregistrée).
-  - Bouncy Castle 1.77 → 1.85 (corrections de sécurité). Certificats existants inchangés.
-  - Audit qualité : code mort retiré, fichiers de capture fermés en cas d'erreur (UTF-8 explicite), accès au certificat sous verrou, tools_page.py nettoyé (ruff, pylint 10/10), mot de passe du keystore sorti de build.sh (fichier local relay.jks.pass), ProtoTest autonome.
-- **v0.9.15** (écran Relais, Diagnostic) :
-  - Écran Relais, carte Appli : « Version du relais », « Version de la page iPhone », « Dernière ouverture » (page du relais en N ms ou copie gardée).
-  - Admin → Diagnostic : tuiles « Versions » et « Relais (IP) » retirées (déjà sur l'écran Relais).
-  - « Préparation » renommé « Installation » (écran Relais de l'iPhone et appli Android).
-- **v0.9.14** (écran GPS allégé) :
-  - Carte Destination : recherche, destinations récentes en accordéon (ouvert au repos, replié pendant la confirmation, rouvrable), puis adresse trouvée, mini-carte et lien Google Maps, puis cases « Éviter » toujours visibles juste au-dessus de « Envoyer vers la moto » / « Annuler ».
-  - Retirés : ligne de limite de vitesse, textes « 1 · », « 2 · », « 3 · » et paragraphe Google Maps, bouton « Tout effacer » (suppression ligne par ligne avec ✕).
-  - Admin → Moto : « Prise branchée » et « Protocole » côte à côte, case « Limite de vitesse sur le tableau de bord » en pleine largeur avec la limite actuelle ; carte Vitesse retirée.
-  - Destinations récentes : 5 au lieu de 10 (les anciennes listes sont ramenées aux 5 plus récentes).
-- **v0.9.13** (écran de chargement, mesures) :
-  - À l'ouverture, le service worker envoie aussitôt l'écran de chargement (éclair qui se charge avec l'anneau), puis la page dans la même réponse : celle du relais (jusqu'à 4 s), sinon la copie gardée. L'écran est retiré quand la page est prête. Nouvelle version affichée dès la première ouverture.
-  - Mesures : Admin → Diagnostic → Versions indique d'où vient la page à la dernière ouverture et en combien de temps ; le journal du relais note « Page envoyée à l'iPhone : connexion sécurisée N ms, total N ms ».
-  - Source du service worker : sw.src.js (assets/sw.js est généré par tools_page.py, comme index.html).
-- **v0.9.12** (essai icône iOS) :
-  - Icône de l'écran d'accueil iOS intégrée à la page (apple-touch-icon en data:image/png), plus aucun téléchargement. Essai : si iOS ne l'accepte pas, retour à la 0.9.11.
-- **v0.9.11** (correctif) :
-  - Admin → Diagnostic : carte « Versions » (version de la page sur l'iPhone et version du relais).
-  - Le service worker (mode hors ligne) ne prend plus en charge que la page (/ et /index.html). Avant, toute adresse tapée dans Safari sur le relais (ex. /icon-180.png) renvoyait la page de la moto.
-- **v0.9.10** (journaux hors ligne, totaux) :
-  - Journaux copiés sur l'iPhone dès que leur version change sur le relais (ajout ou effacement), y compris à la reconnexion ; consultables relais hors de portée, avec « copie du JJ/MM HH:MM ».
-  - Trajets : « Consommation moyenne » en Wh/km, pondérée par la distance, sur les 10 derniers trajets retenus.
-  - Charges : ligne « Total chargé » (somme des %) supprimée ; « Énergie mesurée » devient « Énergie totale chargée ».
-- **v0.9.9** (mode démo sur l'iPhone) :
-  - Admin → Affichage : interrupteur « Mode démo ». Données simulées sur l'iPhone seulement, aucune requête vers le relais ; choix gardé sur l'iPhone. Pastille orange « Mode démo » sur l'accueil, qui ramène à l'interrupteur. Relais inchangé.
-- **v0.9.8** (cartes de l'accueil iPhone) :
-  - Deux cartes sous le mode actif, avec chevron. Compteur : kilométrage, puis « dernier trajet » et km · % consommés ; un appui ouvre Journaux → Trajets.
-  - Moto débranchée : Dernière charge « départ → arrivée % », puis durée · coût (ou « constatée ») ; moto branchée : Charge en cours « départ → cible % », puis « fin estimée HH:MM », « en pause » ou « terminée » ; « (incomplète) » si le début de charge n'a pas été vu. Un appui ouvre Journaux → Charges (retour vers l'accueil).
-  - Cartes « Prête à rouler », « Charge » et « Fin de charge » supprimées. Pastille orange « Moto pas prête » : contact mis, moto non branchée, moto qui ne se déclare pas prête.
-- **v0.9.7** (test d'affichage simplifié) :
-  - Admin → Diagnostic : « Test affichage sur le tableau de bord (15 s) ». Une seule trame, valeurs fixes : pictogramme choisi, 250 m, « Rue du Centre », limite 50 km/h, arrivée à 3 km dans 10 min. Le tableau de bord masque l'écran seul (~15 s).
-  - Bouton grisé si la moto n'est pas connectée ou si un guidage est en cours (raison affichée dessous) ; le relais refuse aussi la demande dans ces deux cas.
-- **v0.9.6** (icône, code d'accès, certificat) :
-  - Nouvelle icône (moto électrique avec éclair) pour l'appli Android et pour l'icône de l'écran d'accueil iPhone (servie par le relais : /icon-180.png, /apple-touch-icon.png).
-  - Code d'accès à l'appli du relais : demandé à l'ouverture si l'iPhone associé n'a pas fait de requête valide depuis 60 s. Code à 6 chiffres calculé depuis le jeton d'association (HMAC-SHA256), affiché sur l'iPhone dans Admin → Diagnostic. Libre si aucun iPhone n'est associé. Reste ouvert jusqu'à 2 min sans utilisation. 5 erreurs → blocage 30 s. Ouverture automatique si l'iPhone revient. iPhone perdu : effacer les données de l'appli.
-  - Le code d'association n'apparaît plus dans la notification.
-  - Certificat du serveur : sa date de fin ne dépasse plus celle de l'autorité.
-- **v0.9.5** (Admin en accordéon) :
-  - Écran Admin de l'iPhone en 6 rubriques repliables, une seule ouverte à la fois, toutes fermées à l'arrivée : Affichage ; Moto (liaison, prise branchée, vitesse, protocole) ; Zones de danger ; Énergie et coûts (prix du kWh) ; Journaux ; Diagnostic (IP du relais, test d'affichage sur le tableau de bord, diagnostic guidage, octets inconnus, journal du relais).
-  - À l'ouverture, le titre de la rubrique passe en haut de l'écran. La pastille Radars de l'accueil ouvre la rubrique Zones de danger.
-- **v0.9.4** (pastilles sur l'accueil iPhone) :
-  - Les bandeaux de l'accueil deviennent des pastilles sous l'en-tête : rouge = bloquant (relais hors de portée, moto muette, envoi abandonné), orange = à surveiller (envoi en attente avec minutes restantes, radars à importer ou à mettre à jour), vert = en cours (guidage avec heure d'arrivée).
-  - Pastille avec lien : un appui ouvre la bonne partie de l'appli (guidage et envoi en attente → écran GPS, radars → Admin → Zones de danger, moto muette → écran Relais).
-  - Pastille sans lien : chevron ; un appui ouvre une bulle de détail par-dessus l'accueil, sous les pastilles ; fermée par un nouvel appui ou en touchant ailleurs.
-- **v0.9.3** (destination préparée sans le relais) :
-  - Recherche d'adresse : par le relais (géocodeur Google, puis Nominatim) s'il répond, sinon directement depuis l'iPhone par OpenStreetMap (Nominatim) ; à moins de 100 km, puis sans limite à la relance (v0.9.35). Destinations récentes utilisables hors ligne.
-  - Envoi en attente : relais hors de portée, la destination et les options (péages, autoroutes) restent sur l'iPhone ; bandeau « Envoi en attente vers … · encore N min » ; une seule à la fois (la plus récente) ; Annuler.
-  - Reprise automatique dès que le relais répond : options, puis destination, puis suivi habituel. Abandon après 15 min (« Envoi abandonné »).
-  - Limite iOS : la page doit être ouverte pour la reprise (pas d'exécution en arrière-plan).
-- **v0.9.2** (énergie et coût des charges) :
-  - Énergie de chaque charge : puissance lue sur la moto toutes les 5 s, additionnée (trou de plus de 30 s ou début de charge non vu : « mesure incomplète »), classée HP ou HC.
-  - Coût calculé pendant la charge avec les prix du moment, pertes du chargeur comprises, puis enregistré avec les prix appliqués ; jamais recalculé.
-  - Admin → Prix du kWh : prix unique ou HP/HC (2 plages d'heures creuses au plus), pertes (%), capacité nominale (kWh). Défauts : tarif réglementé TTC décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh ; 23:00–07:00), 0 %, 14,4 kWh.
-  - Capacité mesurée : kWh ÷ % gagnés × 100 sur les charges complètes d'au moins 30 % ; la capacité nominale sert tant qu'il n'y en a pas.
-  - Trajets : Wh/km calculé en fin de trajet avec la capacité du moment.
-  - Journal des charges : kWh HP/HC, coût, totaux et bilan par mois ; export CSV avec virgule décimale (kWh, coût, prix appliqués). « Dernière charge » sur l'accueil : kWh et coût.
-- **v0.9.1** (priorités Bluetooth) :
-  - Deux piles : prioritaire (État à la connexion, puis guidage, une seule trame en file, la plus récente) et secondaire (une demande par type) ; une trame secondaire après chaque trame prioritaire ; pendant le guidage, pas de demande secondaire à moins de 2,5 s de la répétition.
-  - Version du protocole et modes usine : à la connexion seulement. Mode de conduite : connexion, Actualiser, toutes les 5 min hors guidage. Charge max : connexion, Actualiser, branchement du chargeur, toutes les 5 min moto à l'arrêt hors guidage ; jamais moto en mouvement.
-  - Actualiser : un appui toutes les 10 s au plus. Journal : « Trame reçue sans demande : type N » (une fois par minute et par type).
-- **v0.9.0** :
-  - Journal des trajets (contact mis → coupé, alimentation USB du relais) : km, % consommés, durée, vitesse moyenne, température extérieure (Open-Meteo, toutes les 15 min pendant le trajet si data), complet ou non. 500 trajets au plus.
-  - Journal des charges : chaque charge (fin, % de départ et d'arrivée, durée, exacte ou constatée). 500 charges au plus.
-  - Portée estimée sur l'accueil : % actuel × km/% des 10 derniers trajets complets d'au moins 5 km et 3 %.
-  - iPhone : Admin → Trajets et charges → écran Journaux (listes, totaux, export CSV, effacement) ; consultable hors ligne (dernière copie).
-  - Capture des octets inconnus (Admin, case à cocher) : octets non décodés des trames état et live (jamais le VIN), avec %, charge, vitesse et température extérieure ; export CSV ; 20 000 lignes au plus. But : trouver une température batterie ou moteur.
-- **v0.8.3** :
-  - « Dernière charge » : durée réelle de charge, pauses exclues (« 32 → 78 % en 4 h 05 · terminée le … »). Pas de durée pour une charge constatée.
-  - Lien « Retour à la page Bluefy » (démo, obsolète) supprimé.
-- **v0.8.2** :
-  - Accueil : Compteur et Prête à rouler en premier ; cartes Charge et Fin de charge seulement moto branchée.
-  - Moto débranchée : carte « Dernière charge » (+46 %, 32 → 78 %, terminée le …). Le relais suit chaque charge (prise USB alimentée pendant la charge) ; charge faite relais déconnecté : « constatée le … » au débranchement suivant (hausse de 3 % au moins).
-- **v0.8.1** :
-  - iPhone : requête abandonnée après 3 s (relais muet → hors ligne en 8 à 9 s, bandeau de guidage masqué) ; relais relu dès le retour dans l'app ; guidage réaffiché si le relais revient en guidage.
-  - Relais : réveil complet du téléphone (écran allumé, verrouillage « glisser » levé, Maps au premier plan) au démarrage, au contact mis et à chaque demande de guidage ; écran maintenu allumé (atténué) pendant tout le guidage.
-  - Préparation : étape « Aucun verrouillage d'écran » (un code, un schéma ou une empreinte ne peuvent pas être levés par une appli).
-- **v0.8.0** :
-  - Mode hors ligne (page HTTPS) : un service worker garde la page sur l'iPhone ; relais hors de portée, l'icône s'ouvre quand même et affiche le dernier état connu (batterie, autonomie, kilométrage, position, historique des destinations) avec sa date. Actions grisées ; retour en direct automatique quand le relais répond.
-  - iPhone : bandeau « Guidage en cours vers … · distance · arrivée » au-dessus de la batterie ; un appui ouvre l'écran GPS.
-  - Relais : bouton « Simulateur » (mode relais) : imitation du tableau de bord avec ce que le relais envoie, ou enverrait, à la moto (flèche, distance, lignes de texte, reste, arrivée), même sans moto connectée (« Aperçu : moto non connectée »).
-  - Relais : arrêt automatique du guidage Google Maps si plus d'alimentation (contact coupé) ni de partage de connexion depuis 15, 30, 45 ou 60 s (réglable, 60 s par défaut) ; annulé si l'un des deux revient.
-  - Textes d'installation du certificat précisés (app Réglages de l'iPhone, « Profil téléchargé », code saisi dans la nouvelle icône).
-- **v0.7.0** (HTTPS) :
-  - Le relais crée sa propre autorité de certification (10 ans) et un certificat serveur signé par elle (825 jours, RSA 2048, SHA-256, adresses IP du relais + 127.0.0.1 en SAN, usage serveur), refait automatiquement avant expiration ou si l'adresse IP change. Clés en stockage privé.
-  - Page et API sur https://<IP>:8443. Le port 8080 ne sert plus que la page d'installation : profil iOS (/relais.mobileconfig), certificat pour Android (/relais-ca.crt), empreinte SHA-256 à vérifier, lien vers la page HTTPS.
-  - Réglage Android « Ancienne page HTTP (secours) », désactivé par défaut. L'écran moto de l'appli reste en HTTP local (127.0.0.1).
-  - Carte « Certificat HTTPS » dans les Réglages Android : empreinte, dates, adresses couvertes, « Régénérer l'autorité ».
-  - Génération des certificats : Bouncy Castle 1.85, réduit par ProGuard au build.
-  - Installation iPhone (une seule fois) :
-    1. Safari : ouvrir http://<IP>:8080 → « Télécharger le certificat (iPhone) » → Autoriser → Fermer.
-    2. App Réglages de l'iPhone (roue dentée grise, pas dans Safari) : tout en haut sous le nom, « Profil téléchargé » → Installer (code de l'iPhone) → Installer → OK. Si la ligne n'apparaît pas : Général → VPN et gestion de l'appareil.
-    3. App Réglages : Général → Informations → tout en bas, Réglages des certificats de confiance → activer « Zero Gen3 Relay CA » → Continuer.
-    4. Safari : ouvrir le lien https://<IP>:8443 sans saisir le code → Partager → Sur l'écran d'accueil ; supprimer l'ancienne icône.
-    5. Ouvrir la nouvelle icône et y saisir le code (l'icône a son propre stockage, séparé de Safari : associer dans Safari puis dans l'icône serait refusé, un seul téléphone étant accepté).
-- **v0.6.4** (sécurité) :
-  - Un seul téléphone associé : le code est saisi une fois, le relais remet alors une clé d'accès (jeton) gardée par la page. Les autres appareils sont refusés, même avec le code. « Dissocier le téléphone » dans les Réglages Android pour en changer.
-  - Code et jeton uniquement en en-tête HTTP (plus de code en paramètre : bloque l'envoi de formulaires depuis une page web malveillante).
-  - Anti-forçage par adresse IP : délai croissant après 5 échecs (1 s, 2 s, 4 s… 60 s max), blocage 15 min après 20.
-  - En-tête Host limité aux adresses du relais, 127.0.0.1 et localhost (contre le rattachement DNS).
-  - L'écran moto de l'appli utilise un jeton interne : les autres applis du téléphone n'ont plus d'accès libre à l'API.
-  - Accès vérifié avant la lecture du corps des requêtes ; 8 connexions au plus en même temps ; 64 en-têtes au plus.
-  - Données radars : HTTPS obligatoire (redirections comprises), 4 Mo au plus. Erreurs internes plus renvoyées à la page.
-  - Démarrage automatique : seul l'événement système de démarrage est accepté.
-  - Bandeau « Zone de danger » retiré de l'iPhone (l'alerte reste sur le tableau de bord).
-- **v0.6.3** (zones de danger) :
-  - Données Radars France (data.gouv.fr, Ministère de l'Intérieur) : « Récupérer maintenant » (fichier CSV le plus récent, par le partage de l'iPhone) ou « Importer un fichier », depuis la page (Admin) ou l'appli Android (Réglages). Aucun fichier intégré à l'APK.
-  - Date de dernière vérification affichée ; en rouge et avertissement sur l'accueil au-delà de 6 mois. Étape de préparation n° 9 : manquante si jamais importées, avertissement si trop anciennes.
-  - Lecture du CSV : Latin-1 ou UTF-8, « ; » ou « , », colonnes repérées par leur nom. Radars sans vitesse (« NA ») : longueur selon la limite de la route, sinon 70 / 50.
-  - OpenStreetMap, à cocher : passages à niveau, dangers signalés, radars OSM en zones (décoché par défaut). Requête tous les 2 km, rayon 6 km.
-  - Longueur des zones réglable par vitesse de voie (130/110, 90/80, 70/50, moins de 50) : 4 km, 3 km, 2 km, 1 km, 500 m ou 250 m ; par défaut 4 km, 2 km, 500 m, 250 m. Zones dans les deux sens.
-  - Affichage : bandeau « Zone de danger » sur l'iPhone (accueil et écran GPS) ; ligne « Zone de danger » sur le tableau de bord pendant un guidage. Jamais de position ni de distance au radar.
+- **v0.6.1** (Bluetooth link):
+  - Phone already paired but subscription refused: 3 new tries 1.5 s apart, then pairing erased and requested again (“Connection timed out” loop fixed).
+  - After “Pairing successful”: 1 s wait before configuration; refused again → clean reconnection.
+  - Error 133: message “Connection refused by the bike”; with the ignition on, after 10 failures in a row the phone's Bluetooth is turned off and on again.
+  - Log: code of each refused subscription.
+- **v0.6.2**:
+  - Guidance: a frame is sent only if the display changes (at least 1 s between two frames), otherwise repeated every 8 s (5, 8 or 10 s in Admin → Guidance diagnostics).
+  - During guidance, bike reads (status, data, modes, charge) at most once a minute.
+  - Silent bike during guidance: detected if 2 guidance frames in a row are followed by no returned Bluetooth credit within 5 s; reconnection.
+  - “Measure sending” box (unticked by default): summary every minute in the log (frames, bytes, returned credits, replies) and counters on the GPS screen.
+  - “Forget the bike” also removes the pairing in Android.
+  - Subscription refused (status 5): pairing erased only once; if the bike still refuses, attempts stop and the log says what to do.
+  - Assistant: warning on phones running Android 7 or older.
+  - Destination history: fixed (reading was refused).
+  - “Relay” icon always visible from another phone; it opens the Relay screen (link, version, mode, power, phone, battery, temperature, Wi-Fi, durations, bike Bluetooth, setup x/8, Google Maps version). The “Relay phone” card in Admin is removed.
+- **v0.11.14** (page style clean-up, no visible change):
+  - Styles written case by case in the HTML and the script become classes; only computed values remain (mode colour, bar width, position on the map).
+  - Named scale at the top of the style sheet: `--t…` (text sizes), `--r…` (corner radii), `--s…` (spacing), values unchanged. Duplicate rules merged, unused rules removed.
+  - `qa/page_css.py`, blocking: a style written case by case, a value outside the scale or an unused rule stops the build.
+  - Comparison with 0.11.13: pixel-level images and computed style of every element, hidden ones included.
+- **v0.11.13** (aligned lists, page update):
+  - Multiple-choice settings: a single presentation (`.dsp` on the page, `Ui.choice` in the app), lists of the same width aligned to the right. Page: Display, zone length, guidance repeat, test icon (wider), tariff. Android app: language, theme, units, size, automatic stop delay. Rule: a list for a setting, buttons to switch view or start an action.
+  - “Update” (home and Relay tab) when the page version differs from the relay's: reloads the page, keeps the pairing and settings; hidden when offline, in demo mode, during guidance or a measurement. If the version has not changed after tapping: advice to close and reopen.
+  - Clock area (page opened from its icon, iOS 26): fixed opaque 12 px strip at the top of the page, as `env(safe-area-inset-top)` is 0 there; iOS then paints the area in its colour instead of blurring the content.
+- **v0.11.12** (consumption, fault codes, display):
+  - Logs → Trips: the consumption says where it comes from. “71 Wh/km · measured” = (energy used − recovered) ÷ distance, from an average of 50 km/h including stops and if at least 90% of the trip was sampled; otherwise “≈ 53 Wh/km · from the %”. Sampled time stored at the end of the trip line; missing from older trips, which stay estimated. During guidance, only one sample a minute: always estimated, and the details show “Sampled during N% of the trip”. Energies with two decimals. Range and battery on arrival: still from the %.
+  - Settings → Diagnostics → “Bike fault codes”: read only on tap (empty frame 12, 3 tries at most), nothing is written to or cleared on the bike; last reading kept; raw reply in the relay log. Texts reworded from the Zero SR, SR/F, SR/S 2022 manual. Frame format from ZeroLogs, not yet confirmed on the bike. API: `/api/faults` (GET: last reading; POST: new reading).
+  - Settings → Display: six drop-down lists, usable offline. Sizes Normal (100%), Large (115%), Extra large (130%); former choices: 85 → 100, 150 and 175 → 130. Same choice in the Android app.
+  - Browser page zoom other than 100%: reported in Display with the path to fix it (replaces the diagnostic line).
+  - Bottom bar: the five tabs fit at every size, from 375 to 440 points wide. Clock area: solid background, the title no longer slides under it.
+- **v0.11.11** (route departure, weather and battery):
+  - GPS screen, under the map: trip weather on a coloured line that stays visible (green dry, orange rain, grey unavailable), instead of the banner cleared after 6 s. A single request for 8 h of forecast to Open-Meteo, at 5 points along the trip, each at its passing time.
+  - Rain: “Leave at …, dry” if a departure within 3 h avoids rain along the whole trip; rain at departure with no end within 3 h: “Rain for at least 3 more hours”.
+  - “Delay departure”: wheel from “Now” to + 3 h, in 15 min steps; weather and arrival time recalculated without a new request. “Send to the bike” still starts guidance right away. Duration without traffic (OpenStreetMap), the same at any time.
+  - “Battery on arrival” option (Settings → Bike → Route, unticked by default; setting `arrBatt`): current % and estimated range; “Charging needed” below 0%; “Cannot be estimated yet” with no usable trip; dated battery value if the relay is out of reach.
+  - “i” bubbles: “Rain along the route” updated; “Trips and charges” moved to Logs (its card in the Settings was hidden).
+- **v0.11.10** (end of charge, refactoring):
+  - End of charge without unplugging: when the bike link and the relay's USB power are both lost during a charge (the bike stopped charging while still plugged in), the charge is closed at once if the target charge was reached at least 1 min earlier, otherwise after 1 min of loss (a short loss closes nothing). Unplugging requires the ignition: that case is still read from the bike.
+  - End time and duration: stopped at the last “charging” frame, never at the time of a late reconnection (ignition turned on hours later). Example from 21/12: 107 min instead of 150.
+  - Charging again after the closure (scheduled charge) opens a new charge.
+  - Refactoring with no visible change: no more duplicated logic (page: storage, settings, file uploads, sharing, call timeouts, distances, times, screens, segmented buttons; relay: distances `Geo`, hexadecimal `Hex`, JSON, HTTP, Android screens `RelayActivity`, bike reads). Page and relay distances: same calculation. All setting boxes go back to their state if the relay does not answer.
+  - Quality check: duplicates block the build (PMD CPD 40 tokens on the Java code, jscpd 25 tokens on the page); baseline 1,634 alerts (1,687 in 0.11.9).
+- **v0.11.9** (recovery code):
+  - Settings → Diagnostics → “Recovery code”: chosen only once from the connected page, then never editable; 6 to 8 digits, refused: a single repeated digit, a full ascending or descending sequence. Kept on the relay as a salted hash (PBKDF2), never in clear text nor on the iPhone.
+  - Lock screen of the relay app: accepts the access code or the recovery code; after 5 wrong codes, a 30 s wait that doubles with each series.
+  - Right after choosing it: “Save the code and the backup password” (Share menu); afterwards, only the backup password.
+  - Demo: no more fake access code (“–”).
+- **v0.11.8** (demo, skeletons, update):
+  - Demo mode: nothing is written to the phone's storage any more (only the demo mode switch writes); before, opening the Logs in demo mode replaced the copy of the real log with the demo one.
+  - Loading skeletons (animated grey bars) when nothing is known yet, live or from a copy: Relay screen, update version, Logs, Backup, Energy (prices), Offline limits, Home on first launch. Offline with no copy: “Relay out of reach: no copy on this phone”.
+  - Update from the page: “Send the file again” button in the “Confirm on the relay's screen” state; with no answer from Android within 3 min, the state becomes a failure (“No answer from Android on the relay: send the file again”).
+- **v0.11.7** (bolt, installation, weather, guided trips):
+  - Home, bike charging: the bolt starts from zero and stretches to the charge level, thinner tail (8 pieces, 0.8 to 4 px), crackling 14 times a second; the bar swells at its tip.
+  - Installation: “Usage data access” is optional (outside the total and the “Missing” list); 8/8 on Android 14.
+  - Weather for each trip (Open-Meteo, every 15 min): rain (dry / light ≤ 2.5 mm/h / moderate ≤ 7.5 / heavy, total in mm), average wind and direction, wind along the trip (head, tail, side below 5 km/h) from the heading followed; no position kept. CSV columns pluie_mm, pluie_max_mm_h, vent_kmh, vent_dir_deg, vent_face_kmh.
+  - Guided trips: duration forecast by Maps at the first notification, distance, real duration until arrival (or end of guidance, “arrival not detected”); kept in the log (guided field of /api/journal) and noted in the relay log. Nothing displayed.
+- **v0.11.6**: test version for the update from the page (to be installed from the page over 0.11.5); only the number changes.
+- **v0.11.5**: fix, update from the page: the file picker is no longer filtered (Safari on iPhone greyed out .apk files); the page still refuses a file that does not end in .apk.
+- **v0.11.4**: test version for the update from the page; no change other than the version number.
+- **v0.11.3** (app update from the page):
+  - Relay tab → “App update”: APK file chosen on the client phone, sent to the relay with progress (can be cancelled).
+  - Conditions: bike not connected or not ready to ride, with no guidance or performance measurement in progress; otherwise refused before sending.
+  - Checks on the relay: same package, same signature, higher version; otherwise refused with the reason, nothing is installed.
+  - Installation by the system (PackageInstaller): confirmation always asked on the relay's screen; the first time, Android asks “Allow from this source”. The relay restarts by itself after the update (MY_PACKAGE_REPLACED); the page reports the new version.
+  - Permission added: REQUEST_INSTALL_PACKAGES.
+- **v0.11.2** (icon, animations, trip map):
+  - App and page icon: rounded seat, bolt with a green gradient.
+  - Home, bike charging: a bolt runs along the ring up to the charge level and swells the bar as it passes (replaces the white reflection); stopped when offline and if “reduce motion” is on.
+  - Chequered flag and GPS: green if available, pulsing green when in progress (measurement, guidance), dimmed grey if impossible (offline; GPS also during a measurement). Relay: green or red, unchanged.
+  - Logs → Trips, open details of a trip with a track: 180 px map, line coloured by speed (green ≤ 50 km/h, orange 50 to 90, red above), start and finish, legend. Track read from the relay when opened, kept in memory only; offline: “Map available when the relay is within reach”.
+  - Demo: bike charging, fictional trip Bordeaux centre → Pessac centre with a track (GPX export possible), complete charge, GPS track turned on.
+- **v0.11.1** (offline, trip and charge metrics):
+  - Offline: display settings (theme, size, language) can be changed; backup (password included) and energy prices kept as a dated copy; bike link “Unknown (relay out of reach)”; calls to the relay cut when it is out of reach (5 s at most otherwise).
+  - Logs: only one detail open at a time (trips and charges).
+  - Trip (since 0.11.1): energy used, energy recovered (share in %), maximum power (kW), maximum torque (N·m), read from live frame 22; “not recorded” for older trips.
+  - Charge: details can be opened, with average · maximum power, energy per %, time to 80% · 80 → 100%, outside temperature, prices applied (moved from the summary).
+  - Performance runs: battery % at the start.
+  - Settings → Bike → Trips: “Record trips” (on by default); “Record the GPS track” (off by default, greyed out if trips are off). Trips off: Logs → Trips offers “Record this trip” (ignition on). Track exportable as GPX from the trip details.
+  - CSV exports: new columns (kwh_consommes, kwh_recuperes, puissance_max_kw, couple_max_nm; puissance_max_w, duree_80_min, temp_ext_C; batterie_depart_pct).
+  - Relay: “Screen always on” only asked for before Android 14; a sensor measurement made before 0.11.0 or without GPS is flagged “To be redone”.
+- **v0.11.0** (performance measurement, standing start):
+  - Home: chequered flag button at the top right of the ring (grey = off, green = in progress); inactive, with the reason on tap, if the sensors have not been measured (or were before 0.11.0), if the GPS takes more than 2 s between two positions, during guidance or with the bike not connected.
+  - “Performance” page (“← Home”): type of test (standing start 0-50 and 0-100 km/h, or 0-30 and 0-60 mph; the others for 0.11.1), end after 1, 3, 5 or 10 runs or after 5, 10 or 20 min; safety confirmation at each start; during the measurement: run, results, dash text, “Stop the measurement”.
+  - Relay: 3 s calibration at standstill (gravity), start detected by the accelerometer (forward axis = direction of the first acceleration), speed from the accelerometer corrected at each GPS position, threshold crossings interpolated; false start (bump, bike pushed) not counted; rearmed at standstill.
+  - Dash as for guidance: “Stay still 3 s / Calibrating”, “Standing start / Ready · run 1/3”, “Measuring”, results, “Stop / for run 2/3”, end “Best 0-100 / 6.1 s · avg. 6.3 s” for 30 s (“Arrival” icon); distances at 0, arrival time 00:00. Guidance refused during a measurement; measurement stopped if guidance starts.
+  - Logs → Performance: best times, one run per card (times, top speed, maximum acceleration in G, mode, temperature), CSV export, clearing.
+  - Sensor measurement: longest GPS interval kept and sent to the page (to be redone once).
+  - Offline: charge card from an old state with no estimated end time (“Charge (last known state)”, date of the state); ✕ on trips inactive offline.
+  - Version shown by the relay fixed (stuck at 0.10.5 in 0.10.6).
+- **v0.10.6** (offline):
+  - Relay screen: state and age of the last reply updated during a loss, same 15 s rule as the home screen; no more “Relay unreachable” banner every 5 s; the relay is no longer polled offline.
+  - WebSocket reopened as soon as the relay answers again (it stayed closed after 3 failures until the page was reloaded).
+  - Offline: banner “Last contact with the relay on …”; the “Last known values” line gives the date of the bike's values, on two lines inside the ring.
+  - 5 s timeout on the logs, the relay log and the Relay screen; copy of the logs shown immediately.
+  - Fallback page (relay not answering, no copy) readable on a dark background, with “Try again” (before: light text on a white background).
+  - Modes, active mode, factory modes and energy counter kept when the relay does not know them yet (restart without the bike).
+  - Dated copies on the phone: relay log (on connection, every 5 min, each time it is shown; can be exported offline), Relay screen, list of zones.
+- **v0.10.5** (consistent screens):
+  - Name “Zero Gen3 Relay” everywhere (“Zero Gen3 Relay Standalone” in standalone mode): header, tab, iPhone shortcut, code screen.
+  - Bottom bar with 5 buttons: Home · Relay · GPS · Logs · Settings; “Admin” becomes “Settings”; “← Home” / “← Admin” buttons removed; Logs section removed from the Settings (6 sections).
+  - Style: grey icons and buttons everywhere (mode colours only on the home screen); actions in light grey with a thin outline; selected choice with a dark outline; risky actions (Clear, Cancel, Stop guidance, ✕) in red; green reserved for switches; magnifying glass instead of “Search”.
+  - Logs: summary labels (“km per battery %”, “Wh/km estimated (battery)”, “Wh/km measured (counter)”, number of trips), opening chevron on each trip and on the capacity, top speed and mode on two lines, “From the charges” / “From the bike's counter”, charge prices with a comma.
+  - Relay: “Paired phone: on …”.
+- **v0.10.4** (bottom bar, detailed trips, battery):
+  - Bottom bar on every screen (Home · Relay · GPS · Settings), “…” at the top removed; top of the screen 16 px lower under the Dynamic Island or the notch.
+  - Trips: deletion (✕, second tap to confirm, `POST /api/journal/trip/delete start=…`); details on tap: top speed, mode and changes, bike mileage, time moving and stopped, moving average, temperatures at the start and on arrival. Log line extended (older lines still read).
+  - Bike energy counter (bytes 4-5 of the Live frame, `energyKwh` in the state): consumption since first use; capacity from the counter (sum of kWh ÷ sum of the trips' %, margin ±1 kWh and ±0.82 × √n %), shown in Charges on tap with the capacity measured from the charges. Range and Wh/km calculations unchanged.
+  - CSV exports and names of exported files in local time (no longer UTC).
+- **v0.10.3** (“Sensors” step):
+  - New optional step in the assistant (Permissions page, after Location) and in the Installation card of the Settings: “Measure” starts measuring the frequency of the GPS alone (10 s from the first position, awaited for 60 s at most), then of the accelerometer and the gyroscope (5 s each, fastest rate, maximum frequency announced by the sensor). Refused during guidance, stopped above 5 km/h. Short result kept (“Measured on 14/12/2026: GPS 1.0 Hz · accelerometer 200 Hz · gyroscope 200 Hz”), details in the log (intervals, accuracy, satellites; no coordinates). Nothing on the page.
+- **v0.10.2** (full WebSocket, Geofabrik progress):
+  - All page requests go through the WebSocket (`{i, p, f}` → `{i, s, b}`), handled by the same router as HTTP, access checked on every request; 15 s timeout at most; 2 requests in parallel, 16 waiting, without blocking the pushed state. HTTP only for files (Geofabrik, backup, speed cameras) and as a fallback when the WebSocket is closed.
+  - Pushed without a request: state; Relay screen when it is open; zones when Admin is open (`{"w":"relay,zones"}`). Relay messages: `{"k":"state"|"relay"|"zones","b":…}`.
+  - Geofabrik progress in the state (`gf`): green pill on the home screen (“Zones: download”, “upload”, “reading 1/2”, “reading 2/2”, no percentage), a tap opens Admin → Zones; result banner at the end, wherever you are on the page.
+- **v0.10.1** (unified dates, banner):
+  - Dates in the same format everywhere (page and relay): French and UK English 13/12/2026 (« à 14:20 » / “at 14:20”), US English 12/13/2026 (“at 2:20 PM”), months « décembre 2026 » / “December 2026”. The UK or US format follows the phone's language; English chosen on a phone in French: UK format. Relay log in French, dates in the same format. File names unchanged (2026-12-13).
+  - Notification banner 16 px lower (out of the iPhone's blurred area); info and success shown for 6 s.
+- **v0.10.0** (WebSocket, link without flicker, last known values):
+  - WebSocket for the state (`/api/ws`, ports 8443 and 8080): a single open connection, state pushed by the relay as soon as it changes (checked every second, sent again at least every 10 s); no more request every 2 s. Commands unchanged (HTTP). Access: same rules as the API; token in the first message (Safari sends no header on a WebSocket), closed with 4401 if it is wrong, 5 s to send it. Automatic fallback to requests every 2 s if the WebSocket fails 3 times.
+  - Link without flicker: a loss shorter than 15 s changes nothing on screen (no “Offline”, no pill, no “Lost”, no “Bike: ?”); beyond that, “Offline” and the “Relay out of reach” pill. When returning to the app or opening the page, the last known state is shown at once, then the page reconnects silently.
+  - Last known values: when the relay does not know the bike yet (after a restart), battery, target, odometer, last trip and range keep their last values, with “Last known values: 13/12/2026 at 14:20”. The last state kept on the phone is no longer overwritten by unknown values.
+  - Attempts to connect to the bike (error 133…): nothing changes on the home screen (stable “Not connected” state); only the link text in Admin → Bike follows the attempts.
+- **v0.9.38** (simplified Geofabrik screen):
+  - A single screen: “Link to the .osm.pbf file” field (with “Open Geofabrik ↗” to copy the address) then “Download”; or “Choose a file”. Box: “Without a data plan: on Wi-Fi, open Geofabrik, download the file to this phone, then “Choose a file”. Sending it to the relay is local.” A single progress bar, then processing on the relay.
+  - Link checked on the page and by the relay: https://download.geofabrik.de/…osm.pbf only (dated files accepted); zone name read from the file.
+  - Removed: automatic search for the region (Geofabrik index) and refusal when the relay is on battery, replaced by the notice “Relay on battery: processing will use battery power.”
+- **v0.9.37** (offline limits from Geofabrik):
+  - Admin → Bike → Offline limits → “Add a zone”: choice of source with warnings. Geofabrik (“Reliable”: whole region, several hundred MB, long processing on the relay, relay powered, data updated every day) or Overpass (“Unreliable”: one department, a few MB, servers often down; choice screen unchanged).
+  - Geofabrik, two ways: the relay downloads the region (Geofabrik index kept for 30 days, smallest region containing the position, size shown beforehand; “mobile data plan” warning depending on the client phone chosen during installation); or upload of an .osm.pbf file chosen on the client phone (“Open Geofabrik” link, local transfer over the hotspot, progress bar, can be cancelled).
+  - Relay: received as a stream straight to storage (route `/api/zones/gf/upload`, never in memory, 4 GB at most, free space checked, access code checked before reading); download addresses limited to download.geofabrik.de; file read in two passes (roads with a numeric limit, then only their points), about 70 MB of memory; large file deleted afterwards; one job at a time; refused when the relay is on battery.
+  - Measured on the Aquitaine extract (298 MB): 70,584 segments, identical to osmium; 5 to 6 s here, time on the XCover to be measured; zone file 4.4 MB. Region name read from the file (Geofabrik update address), zone date = data date.
+  - List of zones: source (Geofabrik / Overpass), “data from” for Geofabrik; ↻ on a Geofabrik zone reopens the Geofabrik screen. End of processing: success or failure banner, even outside the screen.
+  - Texts: hard-coded “iPhone” replaced by “this phone” on the page and “client phone” on the Android screens and in the log, except in the assistant's iPhone path.
+  - Log: “(avoid: tolls, motorways)” fixed.
+- **v0.9.36** (offline limits fix):
+  - Reading of Overpass replies fixed: the indented JSON returned by the servers (line breaks before “,”, “}”, “]”) was refused (« JSON : « , » ou « } » attendu »). Since 0.9.33, neither the zone suggestions nor a zone download could succeed with a real reply; the tests used compact JSON. Tests added with indented replies (zones, segments, Nominatim).
+  - “Zone around me” failing: short banner “Overpass unavailable: try again later (details in the relay log)”; server by server details in the log (« Zones autour de moi : échec Overpass (…) »), without coordinates.
+- **v0.9.35** (address search, feedback banner, consistent page and Android screens):
+  - Address search: within 100 km of the position, nearest first, distance shown (“6 km away”), 5 addresses at most, no country restriction. Line under the field: number of addresses, radius, source (“3 addresses within 100 km · Google”).
+  - Nothing within 100 km: banner “Nothing within 100 km. Add the postcode (and the country if needed), then search again.”; the next search (same button) has no limit. Back to 100 km as soon as an address is chosen or the field is cleared. Unknown position: search without a limit straight away.
+  - Relay: Android Geocoder (Google) then Nominatim, 8 s at most each (/api/geocode: `wide`, reply `{source, nearKm, items[{label, lat, lon, km}]}`, address of 200 characters at most). Relay out of reach: Nominatim from the iPhone, around its position (`viewbox` + `bounded=1`). No search while typing (Nominatim rules).
+  - Feedback banner at the top of the screen, under the notch, one at a time, 4 tones: info and success go away after 6 s; warning and error stay until ✕ or the next action. Used for all feedback messages (search, rain along the route, end of guidance, zones, speed cameras, backup, tariff, capture, access code, setting refused) and for events (sending abandoned after 15 min). Permanent states (bike link, limit, GPS, sending progress) stay on the page.
+  - Setting refused by the relay (or relay unreachable): error banner “Not saved: …” instead of a silent failure.
+  - The two `confirm()` calls (clear the log, clear the capture), not displayed by the web view of the relay app, become a second tap within 5 s, like “Stop guidance”.
+  - Page: 13 long texts move into “i” bubbles; “Danger zones” becomes a switch; in French, the informal form of address is replaced by the formal one.
+  - Android screens: same banner instead of the short-lived messages (toasts) in the settings and the restore; “Minimum brightness” and “Old HTTP page” become switches; “i” bubbles on the Bike, Display, Access, Paired phone, Danger zones, Automatic stop and Backup cards. The installation assistant and the setup list keep their explanations visible. The message shown before opening the Android settings (developer options) stays a toast, the only message visible on top of another app.
+  - Paired phone: text fixed (entering the code on the new phone is enough, since 0.9.32).
+- **v0.9.34** (lighter iPhone page):
+  - All setting boxes become switches (green = on), placed at the end of the line; selection boxes (zones to download) stay boxes.
+  - Admin → Bike reorganised: Bike link (plug and protocol on one line), “On the dash” (speed limit and its state, GPS speed), Offline limits (name, size, date; segments and OpenStreetMap credit in the bubble), detailed limit log on its own, Weather.
+  - Long texts move into “i” bubbles (round button, enlarged touch area), closed by default.
+- **v0.9.33** (offline speed limits):
+  - Admin → Bike → “Offline speed limits”: “Zone around me” asks Overpass for the coded administrative areas (ISO 3166-2) that contain the iPhone's position (otherwise the relay's), then the subdivisions of the region; tick boxes, current area ticked in advance. Works outside France if the OSM boundaries are coded.
+  - The relay downloads each ticked zone, one at a time (drivable roads with a numeric limit, `out tags geom`), reads the reply as a stream and writes one compact file per zone (`limits/FR-33.zgl`, index by 0.01° cells). Failure: old version kept, 3 automatic tries every 30 min with the relay powered, “Try again” button. List: name, code, segments, size, date, ↻ (update), ✕ (delete). Zones included in the backup.
+  - Search: nearest segment within 30 m in the zones; with no limit at that spot or outside the zones, Overpass as a fallback. No limit is ever inferred.
+  - Dash: the long dash “–”, not displayed by the bike, becomes “-” (“Limit. : - km/h”, “GPS - ”).
+  - Log: source of the limit (« Limite de vitesse : 50 km/h (zone hors ligne) »), one line per import (segments, size, duration, server) or failure; no coordinates.
+  - Measured on the Geofabrik extract of 11/12/2026: Aquitaine 70,604 segments with a limit (17% of the km of drivable roads; motorways 99%, main roads 66%, streets 22%); search identical to an exhaustive search on 600 points.
+- **v0.9.32** (simpler iPhone access):
+  - Relay on the iPhone hotspot (address in 172.20.10.x): the iPhone, always at 172.20.10.1 on its own hotspot, is admitted with no code or token (icon, Safari, private browsing). Other devices on the hotspot keep the code.
+  - A new correct code replaces the old pairing instead of being refused (“already paired” removed); the old token becomes invalid. Protections unchanged (delay after 5 failures, 15 min block after 20).
+  - The page tries the relay even without a token and only asks for the code if the relay requires it.
+  - Log: iPhone address at the first request (« accès sans code » or « accès par jeton »). App lock on the relay unchanged: code asked for if the iPhone has sent nothing for 60 s.
+- **v0.9.31** (arrival, GPS speed, silent bike, capture):
+  - Arrival: relay GPS position (accurate to 25 m, less than 5 s old) within 50 m of the destination sent by the iPhone; with no accurate position or no known destination, Maps at 50 m or less. Dash: icon 44, “You have arrived” and the destination, 30 s, then no more frames until the end of the Maps guidance or a new destination. Log: « Guidage : arrivée (GPS 35 m, précision 12 m) » or « (Maps 40 m) ».
+  - Admin → Bike: “GPS speed on the dash” box (unticked by default): “Limit. 50 · GPS 47” (“Lim.” beyond 19 characters), speed alone “GPS : 47 km/h”, “–” with no position accurate to 25 m; updated every 2 s at most, if the difference exceeds 1 km/h.
+  - Silent bike during guidance: a reply from the bike counts as a returned credit; alert only if 2 frames in a row get neither credit nor reply within 5 s (trip of 12/12: 8 false alerts with credits alone).
+  - Capture of unknown bytes: bike read every 5 s during the capture, guidance included (otherwise once a minute during guidance); bytes 58 to 65 and 70 of the status (readable text) no longer recorded.
+- **v0.9.30** (map tiles kept on the iPhone):
+  - Service worker: each tile displayed (OSM standard, OSM France HOT, OpenTopoMap) is kept in a separate cache (`zgr-tiles`, kept from one version to the next), reused for 7 days without a new request, then requested again; with no network, the older copy is shown.
+  - 1,500 tiles at most, the oldest deleted. Never any preloading or area download (OSM and openmaps.fr usage rules).
+  - Server that does not answer with CORS: its tiles are served normally and not kept during the session.
+- **v0.9.29** (recent destinations offline):
+  - GPS screen: the copy of recent destinations kept by the iPhone is shown at once, then the relay's list replaces it if it answers within 3 s; relay out of reach, the copy stays displayed (before, nothing if the screen was opened before going offline).
+  - Offline, a recent destination goes into pending sending (15 min) like a searched address; ✕ (delete) stays greyed out.
+- **v0.9.28** (rain along the route):
+  - iPhone GPS screen: a line under the route, before sending. Raining at departure: expected end time (“leave later to ride dry”) or “no end expected for at least 6 h”. Not raining: “no rain expected before arrival”, or time and place of the expected rain (start, halfway, end of the trip, arrival).
+  - One Open-Meteo request per route, made by the iPhone: 5 points (start, quarter, half, three quarters, arrival) at their estimated passing time, 15 min steps over 6 h (Météo-France AROME model). Rain = value above 0. No reply: “Weather unavailable”, sending is not blocked.
+  - Admin → Bike → Weather: “Rain along the route” box, on by default, stored on the relay (backup included).
+- **v0.9.27** (speed limit: servers and log):
+  - Overpass: overpass-api.de first, overpass.private.coffee as a fallback (down at times on 10 and 11/12); `Accept: */*` header added (overpass-api.de answers 406 to some clients).
+  - Log: one line for each change of the limit's state (value, no limit recorded, waiting for a position after 60 s, suspended on battery); failures are still logged on the first of the series.
+  - Admin → Bike: “Detailed log (every request)” box: servers tried with their result and duration, number of roads, limit; each failure. Never any coordinates.
+  - Build: the iPhone page is regenerated at each build, its version number follows the relay's.
+- **v0.9.26** (position at standstill, Bluetooth at ignition):
+  - Phone position: no more minimum distance (position every 3 s, even when still); at start-up, the last known position less than 20 s old is reused; a position older than the current one is ignored.
+  - Log: first position kept (source, accuracy) and first refusal of each source (accuracy too low or unknown).
+  - Bluetooth: when the ignition is turned on, the count of 133 errors from standby goes back to zero (no more Bluetooth restart 5 s after ignition).
+- **v0.9.25** (unknown limit displayed):
+  - “Speed limit on the dash” option ticked and no value (servers down, waiting for a position, road with no recorded limit, search in progress, relay on battery): the dash shows « Limit. : – km/h » (“Limit: – mph” in English) instead of nothing. Option unticked: no line.
+- **v0.9.24** (speed limit: position and server replies):
+  - Finding (0.9.23 log): an Overpass server answered “OK” with an XML error message instead of JSON; no switch to the fallback server. Then “Waiting for GPS” indoors (GPS chip only), while Google Maps had a position.
+  - Overpass: a reply that is not JSON counts as a failure, next server. The log and the status line name each server and the start of its message (e.g. “Error: runtime error: Query timed out…”). If the fallback answers, the log also gives the reason for the first one.
+  - Relay position: GPS chip, network position (Wi-Fi, cell towers) and passive source (positions requested by other apps, including Google Maps); the most recent one accurate to 50 m or better. Status line: “position: GPS / network / via Google Maps / bike”.
+- **v0.9.23** (more reliable speed limit):
+  - Overpass servers: overpass.private.coffee first (no request limit), overpass-api.de as a fallback (reserved for the OSM community), for the speed limit and the danger zones. The log says which server answered.
+  - Limit kept when stationary: as long as the phone stays within 150 m of the last successful search (before: cleared after 90 s without covering 150 m).
+  - Admin → Bike: status line with a dot. Current limit (green, server and age), search suspended with the relay on battery (grey), waiting for GPS (orange), servers unreachable with the cause and the delay before the next try (red), no limit recorded for the road (grey), search in progress (grey). /api/state: limStatus, limServer, limAgeS, limError, limRetryS.
+  - Unit test SpeedLimitsTest (20 checks).
+- **v0.9.22** (map shade):
+  - Admin → Display (iPhone), under “Map background”: “Map shade” Auto (default, follows the page theme), Light (original rendering) or Dark (inverted colours, hues restored, darkened by 15%). For Standard and Humanitarian; line hidden in Relief.
+  - The filter only affects the map images (not the route, the points or the source credit). Displayed map redrawn when the shade or theme changes, including the Auto theme when the iPhone switches mode.
+- **v0.9.21** (map background):
+  - Admin → Display (iPhone): “Map background” Standard (tile.openstreetmap.org), Humanitarian (OSM France, HOT style) or Relief (OpenTopoMap, tile.openmaps.fr). Free, no key; choice kept on the iPhone, source credit specific to each background on the mini-map. Android app: Standard.
+  - A tile that does not load is taken from the Standard background. The displayed map is redrawn when the background changes.
+  - Setting grouped (#mapPref) so that it can be hidden if a Google background is added later.
+- **v0.9.20** (start of the estimated route):
+  - 0.9.19 fix: the route started from the bike's GPS position, missing when the bike is off or not connected; the map then showed only the destination, with no message.
+  - Start of the route: iPhone position (requested when the destination is chosen, 5 s at most, valid for 1 min); otherwise relay position (Android GPS, otherwise bike), passed to the page by /api/state (relayPos, relayLat, relayLon) and ignored when the relay is out of reach.
+  - Under the map: “Start: you” or “Start: relay”; with no position: “Unknown position: no route possible”.
+  - iOS asks for the page's location permission; depending on the iOS version, the request may come back at each opening.
+- **v0.9.19** (estimated route on the iPhone):
+  - GPS screen, after choosing a destination: the mini-map shows an estimated route from the bike's position to the destination, framed on the whole trip, with “≈ km · min · OpenStreetMap estimate, may differ from Google Maps”. Calculated by Valhalla (FOSSGIS OpenStreetMap server, valhalla1.openstreetmap.de), car profile like Google Maps, tolls and motorways avoided according to the boxes. Request made over the iPhone's connection; the relay is not used.
+  - “Avoid…” boxes changed: “Recalculating…”, new route 1 s after the last change (a single request, FOSSGIS limit of one per second). The old route stays displayed during the calculation.
+  - Without a GPS position from the bike: map centred on the destination, as before. Server unreachable: “Route unavailable”. Demo mode: fictional route.
+  - “View the route in Google Maps” link removed (it opened a web page with no way back to the app).
+  - Android relay unchanged.
+- **v0.9.18** (backup fix):
+  - The backup password did not appear on the iPhone and “Get the backup” failed (since 0.9.16): the page reads this data with GET, the relay accepted it only with POST. The relay now accepts it with GET.
+  - The test relay applies the same method rules as the real one (shared route table); new `ApiMethodsTest` test: each call from the page must match a relay route with the right method.
+- **v0.9.17** (code reorganised, no change in behaviour):
+  - MVC organisation: `model/` (data and rules), `ble/` (bike), `web/` (server and API, one class per subject), `service/` (power, guidance, Maps, danger zones, speed limit, recording, HTTPS servers…), `ui/` and `ui/settings/` (screens). Maps detection (`NavListener`, `MapsDecoder`) unchanged.
+  - `RelayService` goes from 1,346 lines to assembling the components; the Settings screen is split into cards. HTTP installation page in files (`assets/install-fr.html`, `install-en.html`).
+  - Google style applied to all the Java code (braces, one statement per line); blocking quality check at build time (`CONVENTIONS.md`, `qa/`): 9,478 → 1,768 alerts.
+  - Checked: compiled code identical to 0.9.16 for all classes simply moved or reformatted; displayed and log texts identical; unit tests and iPhone scenarios run again.
+- **v0.9.16** (backup to SD card, quality audit):
+  - Encrypted backup (AES-256-GCM, PBKDF2-SHA256 key) of the settings, tariff, logs, recent destinations, speed cameras and HTTPS certificate, in a folder chosen on the SD card (kept if the app is uninstalled). Automatic after each charge or trip and once a day; the 5 most recent are kept.
+  - Random 10-character password, shown on the iPhone (Admin → Backup, Copy button). “Get the backup” button (iOS share sheet, otherwise download).
+  - Restore from the Android app (Settings → Backup → Restore…) or on first launch (“Restore a backup?”), then the steps specific to the phone (permissions…). The certificate and the iPhone pairing are restored: nothing to reinstall on the iPhone if the IP address is the same (otherwise only the server certificate is remade, signed by the same authority).
+  - Orange pill if no folder is chosen, if the last backup failed or if it is more than 7 days old. “Last charge” tile always shown (“–” with no recorded charge).
+  - Bouncy Castle 1.77 → 1.85 (security fixes). Existing certificates unchanged.
+  - Quality audit: dead code removed, capture files closed on error (explicit UTF-8), certificate access under a lock, tools_page.py cleaned up (ruff, pylint 10/10), keystore password taken out of build.sh (local file relay.jks.pass), standalone ProtoTest.
+- **v0.9.15** (Relay screen, Diagnostics):
+  - Relay screen, App card: “Relay version”, “iPhone page version”, “Last opening” (page from the relay in N ms or kept copy).
+  - Admin → Diagnostics: “Versions” and “Relay (IP)” tiles removed (already on the Relay screen).
+  - “Setup” renamed “Installation” (Relay screen on the iPhone and Android app).
+- **v0.9.14** (lighter GPS screen):
+  - Destination card: search, recent destinations in an accordion (open at rest, folded during confirmation, can be reopened), then address found, mini-map and Google Maps link, then “Avoid” boxes always visible just above “Send to the bike” / “Cancel”.
+  - Removed: speed limit line, texts “1 ·”, “2 ·”, “3 ·” and Google Maps paragraph, “Clear all” button (deletion line by line with ✕).
+  - Admin → Bike: “Plugged in” and “Protocol” side by side, full-width “Speed limit on the dash” box with the current limit; Speed card removed.
+  - Recent destinations: 5 instead of 10 (older lists are cut to the 5 most recent).
+- **v0.9.13** (loading screen, measurements):
+  - On opening, the service worker immediately sends the loading screen (bolt charging along with the ring), then the page in the same reply: the relay's (up to 4 s), otherwise the kept copy. The screen is removed when the page is ready. New version shown from the first opening.
+  - Measurements: Admin → Diagnostics → Versions says where the page came from at the last opening and how long it took; the relay log notes « Page envoyée à l'iPhone : connexion sécurisée N ms, total N ms ».
+  - Service worker source: sw.src.js (assets/sw.js is generated by tools_page.py, like index.html).
+- **v0.9.12** (iOS icon trial):
+  - iOS home screen icon embedded in the page (apple-touch-icon as data:image/png), no more download. Trial: if iOS does not accept it, back to 0.9.11.
+- **v0.9.11** (fix):
+  - Admin → Diagnostics: “Versions” card (page version on the iPhone and relay version).
+  - The service worker (offline mode) now only handles the page (/ and /index.html). Before, any relay address typed in Safari (e.g. /icon-180.png) returned the bike page.
+- **v0.9.10** (offline logs, totals):
+  - Logs copied to the iPhone as soon as their version changes on the relay (addition or deletion), including on reconnection; can be viewed with the relay out of reach, with « copie du JJ/MM HH:MM » (copy date and time).
+  - Trips: “Average consumption” in Wh/km, weighted by distance, over the last 10 trips selected.
+  - Charges: “Total charged” line (sum of the %) removed; “Measured energy” becomes “Total energy charged”.
+- **v0.9.9** (demo mode on the iPhone):
+  - Admin → Display: “Demo mode” switch. Simulated data on the iPhone only, no request to the relay; choice kept on the iPhone. Orange “Demo mode” pill on the home screen, which leads back to the switch. Relay unchanged.
+- **v0.9.8** (iPhone home cards):
+  - Two cards under the active mode, with a chevron. Odometer: mileage, then “last trip” and km · % used; a tap opens Logs → Trips.
+  - Bike unplugged: Last charge “start → end %”, then duration · cost (or “observed”); bike plugged in: Charging “start → target %”, then “estimated end HH:MM”, “paused” or “finished”; “(incomplete)” if the start of the charge was not seen. A tap opens Logs → Charges (back to the home screen).
+  - “Ready to ride”, “Charge” and “End of charge” cards removed. Orange “Bike not ready” pill: ignition on, bike not plugged in, bike not declaring itself ready.
+- **v0.9.7** (simplified display test):
+  - Admin → Diagnostics: “Dash display test (15 s)”. A single frame, fixed values: chosen icon, 250 m, « Rue du Centre », limit 50 km/h, arrival 3 km away in 10 min. The dash hides the screen by itself (~15 s).
+  - Button greyed out if the bike is not connected or guidance is in progress (reason shown below); the relay also refuses the request in both cases.
+- **v0.9.6** (icon, access code, certificate):
+  - New icon (electric motorcycle with a bolt) for the Android app and for the iPhone home screen icon (served by the relay: /icon-180.png, /apple-touch-icon.png).
+  - Access code for the relay app: asked on opening if the paired iPhone has made no valid request for 60 s. 6-digit code computed from the pairing token (HMAC-SHA256), shown on the iPhone in Admin → Diagnostics. Open if no iPhone is paired. Stays unlocked for up to 2 min without use. 5 errors → 30 s block. Unlocks automatically if the iPhone comes back. iPhone lost: clear the app's data.
+  - The pairing code no longer appears in the notification.
+  - Server certificate: its end date no longer goes past the authority's.
+- **v0.9.5** (Admin as an accordion):
+  - iPhone Admin screen in 6 folding sections, only one open at a time, all closed on arrival: Display; Bike (link, plugged in, speed, protocol); Danger zones; Energy and costs (price per kWh); Logs; Diagnostics (relay IP, dash display test, guidance diagnostics, unknown bytes, relay log).
+  - When a section opens, its title moves to the top of the screen. The Speed cameras pill on the home screen opens the Danger zones section.
+- **v0.9.4** (pills on the iPhone home screen):
+  - The home screen banners become pills under the header: red = blocking (relay out of reach, silent bike, sending abandoned), orange = to watch (pending sending with minutes left, speed cameras to import or update), green = in progress (guidance with arrival time).
+  - Pill with a link: a tap opens the right part of the app (guidance and pending sending → GPS screen, speed cameras → Admin → Danger zones, silent bike → Relay screen).
+  - Pill without a link: chevron; a tap opens a details bubble over the home screen, under the pills; closed by tapping again or elsewhere.
+- **v0.9.3** (destination prepared without the relay):
+  - Address search: by the relay (Google geocoder, then Nominatim) if it answers, otherwise directly from the iPhone through OpenStreetMap (Nominatim); within 100 km, then without a limit when searching again (v0.9.35). Recent destinations usable offline.
+  - Pending sending: relay out of reach, the destination and options (tolls, motorways) stay on the iPhone; banner “Pending sending to … · N min left”; only one at a time (the most recent); Cancel.
+  - Automatic resumption as soon as the relay answers: options, then destination, then the usual tracking. Abandoned after 15 min (“Sending abandoned”).
+  - iOS limit: the page must be open for the resumption (no background execution).
+- **v0.9.2** (energy and cost of charges):
+  - Energy of each charge: power read from the bike every 5 s, added up (gap of more than 30 s or start of charge not seen: “incomplete measurement”), sorted into peak or off-peak.
+  - Cost calculated during the charge with the prices of the moment, charger losses included, then stored with the prices applied; never recalculated.
+  - Admin → Price per kWh: single price or peak/off-peak (2 off-peak periods at most), losses (%), nominal capacity (kWh). Defaults: French regulated tariff including tax, December 2026 (Base 0.2001; peak 0.2142; off-peak 0.1589 €/kWh; 23:00–07:00), 0%, 14.4 kWh.
+  - Measured capacity: kWh ÷ % gained × 100 on complete charges of at least 30%; the nominal capacity is used until there is one.
+  - Trips: Wh/km calculated at the end of the trip with the capacity of the moment.
+  - Charge log: peak/off-peak kWh, cost, totals and monthly summary; CSV export with a decimal comma (kWh, cost, prices applied). “Last charge” on the home screen: kWh and cost.
+- **v0.9.1** (Bluetooth priorities):
+  - Two queues: priority (Status on connection, then guidance, a single frame queued, the most recent) and secondary (one request per type); one secondary frame after each priority frame; during guidance, no secondary request less than 2.5 s before the repeat.
+  - Protocol version and factory modes: on connection only. Riding mode: connection, Refresh, every 5 min outside guidance. Maximum charge: connection, Refresh, charger plugged in, every 5 min with the bike stationary outside guidance; never with the bike moving.
+  - Refresh: one tap every 10 s at most. Log: « Trame reçue sans demande : type N » (once a minute per type).
+- **v0.9.0**:
+  - Trip log (ignition on → off, relay USB power): km, % used, duration, average speed, outside temperature (Open-Meteo, every 15 min during the trip if there is data), complete or not. 500 trips at most.
+  - Charge log: each charge (end, start and end %, duration, exact or observed). 500 charges at most.
+  - Estimated range on the home screen: current % × km/% of the last 10 complete trips of at least 5 km and 3%.
+  - iPhone: Admin → Trips and charges → Logs screen (lists, totals, CSV export, clearing); can be viewed offline (last copy).
+  - Capture of unknown bytes (Admin, tick box): undecoded bytes of the status and live frames (never the VIN), with %, charge, speed and outside temperature; CSV export; 20,000 lines at most. Purpose: finding a battery or motor temperature.
+- **v0.8.3**:
+  - “Last charge”: real charging time, pauses excluded (« 32 → 78 % en 4 h 05 · terminée le … »). No duration for an observed charge.
+  - “Back to the Bluefy page” link (demo, obsolete) removed.
+- **v0.8.2**:
+  - Home: Odometer and Ready to ride first; Charge and End of charge cards only with the bike plugged in.
+  - Bike unplugged: “Last charge” card (+46%, 32 → 78%, finished on …). The relay follows each charge (USB socket powered during the charge); charge made with the relay disconnected: “observed on …” at the next unplugging (rise of at least 3%).
+- **v0.8.1**:
+  - iPhone: request abandoned after 3 s (silent relay → offline in 8 to 9 s, guidance banner hidden); relay read again as soon as you return to the app; guidance shown again if the relay comes back while guiding.
+  - Relay: full wake-up of the phone (screen on, “swipe” lock lifted, Maps in the foreground) at start-up, when the ignition is turned on and at each guidance request; screen kept on (dimmed) throughout guidance.
+  - Setup: “No screen lock” step (a code, a pattern or a fingerprint cannot be lifted by an app).
+- **v0.8.0**:
+  - Offline mode (HTTPS page): a service worker keeps the page on the iPhone; with the relay out of reach, the icon still opens and shows the last known state (battery, range, mileage, position, destination history) with its date. Actions greyed out; automatic return to live data when the relay answers.
+  - iPhone: banner “Guidance in progress to … · distance · arrival” above the battery; a tap opens the GPS screen.
+  - Relay: “Simulator” button (relay mode): imitation of the dash with what the relay sends, or would send, to the bike (arrow, distance, text lines, remaining, arrival), even with no bike connected (“Preview: bike not connected”).
+  - Relay: automatic stop of the Google Maps guidance if there has been neither power (ignition off) nor hotspot for 15, 30, 45 or 60 s (adjustable, 60 s by default); cancelled if either comes back.
+  - Certificate installation texts clarified (iPhone Settings app, “Profile Downloaded”, code entered in the new icon).
+- **v0.7.0** (HTTPS):
+  - The relay creates its own certificate authority (10 years) and a server certificate signed by it (825 days, RSA 2048, SHA-256, relay IP addresses + 127.0.0.1 in SAN, server use), remade automatically before it expires or if the IP address changes. Keys in private storage.
+  - Page and API on https://<IP>:8443. Port 8080 now only serves the installation page: iOS profile (/relais.mobileconfig), certificate for Android (/relais-ca.crt), SHA-256 fingerprint to check, link to the HTTPS page.
+  - Android setting “Old HTTP page (fallback)”, off by default. The app's bike screen stays on local HTTP (127.0.0.1).
+  - “HTTPS certificate” card in the Android Settings: fingerprint, dates, addresses covered, “Regenerate the authority”.
+  - Certificate generation: Bouncy Castle 1.85, reduced by ProGuard at build time.
+  - iPhone installation (once only):
+    1. Safari: open http://<IP>:8080 → “Download the certificate (iPhone)” → Allow → Close.
+    2. iPhone Settings app (grey cogwheel, not in Safari): at the very top under the name, “Profile Downloaded” → Install (iPhone passcode) → Install → Done. If the line does not appear: General → VPN & Device Management.
+    3. Settings app: General → About → at the very bottom, Certificate Trust Settings → turn on “Zero Gen3 Relay CA” → Continue.
+    4. Safari: open the https://<IP>:8443 link without entering the code → Share → Add to Home Screen; delete the old icon.
+    5. Open the new icon and enter the code there (the icon has its own storage, separate from Safari: pairing in Safari then in the icon would be refused, as only one phone is accepted).
+- **v0.6.4** (security):
+  - A single paired phone: the code is entered once, the relay then hands over an access key (token) kept by the page. Other devices are refused, even with the code. “Unpair the phone” in the Android Settings to change it.
+  - Code and token only as an HTTP header (no more code as a parameter: blocks form submissions from a malicious web page).
+  - Brute-force protection per IP address: increasing delay after 5 failures (1 s, 2 s, 4 s… 60 s max), 15 min block after 20.
+  - Host header limited to the relay's addresses, 127.0.0.1 and localhost (against DNS rebinding).
+  - The app's bike screen uses an internal token: the phone's other apps no longer have free access to the API.
+  - Access checked before reading the request body; 8 simultaneous connections at most; 64 headers at most.
+  - Speed camera data: HTTPS required (redirects included), 4 MB at most. Internal errors no longer returned to the page.
+  - Automatic start: only the system start-up event is accepted.
+  - “Danger zone” banner removed from the iPhone (the alert stays on the dash).
+- **v0.6.3** (danger zones):
+  - France speed camera data (data.gouv.fr, French Ministry of the Interior): “Get it now” (most recent CSV file, over the iPhone hotspot) or “Import a file”, from the page (Admin) or the Android app (Settings). No file bundled in the APK.
+  - Date of the last check displayed; in red, with a warning on the home screen, beyond 6 months. Setup step no. 9: missing if never imported, warning if too old.
+  - CSV reading: Latin-1 or UTF-8, “;” or “,”, columns identified by name. Speed cameras without a speed (“NA”): length based on the road's limit, otherwise 70 / 50.
+  - OpenStreetMap, to be ticked: level crossings, reported hazards, OSM speed cameras as zones (unticked by default). Request every 2 km, 6 km radius.
+  - Zone length adjustable by road speed (130/110, 90/80, 70/50, below 50): 4 km, 3 km, 2 km, 1 km, 500 m or 250 m; by default 4 km, 2 km, 500 m, 250 m. Zones in both directions.
+  - Display: “Danger zone” banner on the iPhone (home and GPS screen); “Danger zone” line on the dash during guidance. Never the position of, or distance to, the speed camera.
