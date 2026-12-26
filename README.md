@@ -19,7 +19,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 - **Navigation on the dash:** turn arrows, distance, street name, distance to destination and arrival time, taken from Google Maps notifications.
 - **Speed limit** of the current road (OpenStreetMap), with optional offline areas.
-- **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. The camera data covers France only.
+- **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. **Official speed camera data: France only.** Elsewhere, cameras mapped in OpenStreetMap can be turned on (off by default, uneven coverage).
 - **Bike status:** battery, estimated range, riding mode, charging.
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
@@ -72,7 +72,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 - **Guidage sur le tableau de bord :** flèches, distance, rue, distance restante et heure d'arrivée, d'après les notifications de Google Maps.
 - **Limite de vitesse** de la route actuelle (OpenStreetMap), avec zones hors ligne en option.
-- **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. Les données radars couvrent la France seulement.
+- **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. **Données radars officielles : France seulement.** Ailleurs, les radars présents dans OpenStreetMap peuvent être activés (désactivés par défaut, couverture inégale).
 - **État de la moto :** batterie, autonomie estimée, mode de conduite, charge.
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
