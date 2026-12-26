@@ -26,6 +26,8 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Fault codes:** read on request. Not confirmed on a real bike yet.
 - French and English, km/h and mph, light and dark themes, demo mode with simulated data.
 
+> ⚠️ **Speed camera alerts and the law.** The rules differ from country to country. Switzerland bans these alerts, and Germany bans drivers from using them. Showing a zone instead of a position may not be enough there. Check the law where you ride, and turn danger zones off if in doubt (Settings → Danger zones). This is not legal advice.
+
 ### Requirements
 
 - A **Zero Gen3** motorcycle. Tested on a single Zero S Gen3.
@@ -78,6 +80,8 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
 - **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
 - Français et anglais, km/h et mph, thèmes clair et sombre, mode démo avec données simulées.
+
+> ⚠️ **Alertes radars et loi.** Les règles changent selon le pays. La Suisse interdit ces alertes, et l'Allemagne interdit au conducteur de les utiliser. Afficher une zone plutôt qu'une position peut ne pas y suffire. Vérifiez la loi du pays où vous roulez et, dans le doute, désactivez les zones de danger (Réglages → Zones de danger). Ceci n'est pas un avis juridique.
 
 ### Prérequis
 
