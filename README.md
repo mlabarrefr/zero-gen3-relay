@@ -74,7 +74,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 ### Build
 
-No Gradle: Debian/Ubuntu Android tools (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`), then `./build.sh`. The page generator also needs the [Tabler](https://github.com/tabler/tabler-icons) outline icons: set their folder at the top of `tools_page.py`. The build runs a blocking quality check (`qa/qa.sh`); `SKIP_QA=1 ./build.sh` skips it. A signing key is created on the first build: keep `relay.jks` and `relay.jks.pass` safe and never commit them. Without that key, updates cannot be installed over an existing app.
+No Gradle: Debian/Ubuntu Android tools (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), then `./build.sh`. The page generator also needs the [Tabler](https://github.com/tabler/tabler-icons) outline icons: set their folder at the top of `tools_page.py`. The build runs a blocking quality check (`qa/qa.sh`); `SKIP_QA=1 ./build.sh` skips it. A signing key is created on the first build: keep `relay.jks` and `relay.jks.pass` safe and never commit them. Without that key, updates cannot be installed over an existing app.
 
 Technical details and version history: [DETAILS.md](DETAILS.md). Coding rules (in French): [CONVENTIONS.md](CONVENTIONS.md).
 
@@ -150,7 +150,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 ### Compilation
 
-Sans Gradle : outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange`), puis `./build.sh`. Le générateur de la page a aussi besoin des icônes [Tabler](https://github.com/tabler/tabler-icons) (série « outline ») : indiquer leur dossier en haut de `tools_page.py`. La compilation lance un contrôle qualité bloquant (`qa/qa.sh`) ; `SKIP_QA=1 ./build.sh` le saute. Une clé de signature est créée à la première compilation : garder `relay.jks` et `relay.jks.pass` en lieu sûr et ne jamais les mettre dans le dépôt. Sans cette clé, aucune mise à jour ne s'installe sur une appli existante.
+Sans Gradle : outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), puis `./build.sh`. Le générateur de la page a aussi besoin des icônes [Tabler](https://github.com/tabler/tabler-icons) (série « outline ») : indiquer leur dossier en haut de `tools_page.py`. La compilation lance un contrôle qualité bloquant (`qa/qa.sh`) ; `SKIP_QA=1 ./build.sh` le saute. Une clé de signature est créée à la première compilation : garder `relay.jks` et `relay.jks.pass` en lieu sûr et ne jamais les mettre dans le dépôt. Sans cette clé, aucune mise à jour ne s'installe sur une appli existante.
 
 Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md). Règles de code : [CONVENTIONS.md](CONVENTIONS.md).
 
@@ -165,5 +165,12 @@ Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md).
 - Weather / Météo : [Open-Meteo.com](https://open-meteo.com), data under / données sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; rain totals and headwind are computed from them / cumuls de pluie et vent de face calculés à partir de ces données. Non-commercial use only / Usage non commercial seulement
 - French speed camera list / Liste des radars en France : [Ministère de l'Intérieur, data.gouv.fr](https://www.data.gouv.fr/datasets/liste-des-radars-fixes-en-france/), Licence Ouverte 2.0
 - Libraries / Bibliothèques : [Bouncy Castle](https://www.bouncycastle.org) ; ProGuard 6.2.2 (GPL v2, build only / compilation seulement)
+- Code checks / Contrôles du code : [Checkstyle](https://checkstyle.org) Google style configuration, adapted / configuration de style Google, adaptée (LGPL 2.1, `qa/checkstyle.xml`)
 
 Third-party licences / Licences des projets repris : [NOTICE.txt](NOTICE.txt)
+
+## Licence
+
+MIT: see [LICENSE](LICENSE). Third-party components keep their own licences.
+
+MIT : voir [LICENSE](LICENSE). Les composants tiers gardent leur propre licence.
