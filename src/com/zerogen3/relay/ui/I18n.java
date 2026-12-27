@@ -32,6 +32,18 @@ public final class I18n {
 
   public static volatile boolean mph = false;
 
+  /** Langue imposée le temps d'un Bilingual.of(), sinon celle de l'appli. */
+  private static final ThreadLocal<Boolean> FORCED = new ThreadLocal<Boolean>();
+
+  /** Impose l'anglais (vrai), le français (faux) ou rien (null) au fil en cours. */
+  static void force(Boolean english) {
+    if (english == null) {
+      FORCED.remove();
+    } else {
+      FORCED.set(english);
+    }
+  }
+
   private static SharedPreferences p(Context c) {
     return Checks.prefs(c);
   }
@@ -86,7 +98,8 @@ public final class I18n {
 
   /** Texte dans la langue effective. */
   public static String t(String fr, String english) {
-    return en ? english : fr;
+    Boolean forced = FORCED.get();
+    return (forced == null ? en : forced) ? english : fr;
   }
 
   /** Vitesse affichée selon l'unité choisie (entrée en km/h). */

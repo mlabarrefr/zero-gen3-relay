@@ -33,6 +33,15 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.11.16 – Dernière position de la moto, textes du relais dans la langue de la page
+
+- « Où est ma moto ? » : le relais suit la position pendant que vous roulez (moto connectée et alimentation USB), sans attendre la coupure du contact. GPS du téléphone relais s'il est précis à 50 m ou mieux ; à défaut, GPS de la moto si ses coordonnées changent. La coupure du contact ajoute seulement l'heure « Garée le … ».
+- Sans GPS (parking souterrain) : la dernière position reste, avec son heure. Si l'arrivée d'un guidage est reconnue et qu'aucune position n'a été reçue depuis une minute, la destination est retenue. Un guidage arrêté en route ne compte pas.
+- Le téléphone client retient aussi la destination au moment de l'envoi. Relais hors de portée et position plus ancienne que l'envoi : la page affiche « Destination envoyée le …, arrivée non confirmée ». Arrêter le guidage depuis la page l'efface.
+- La page dit toujours d'où vient la position et de quand elle date. Une seule position est gardée, jamais dans le journal ni dans la sauvegarde.
+- Textes envoyés par le relais (mode d'énergie, étapes manquantes, avertissements, messages d'erreur, zones de danger, mise à jour) : donnés en français et en anglais, la page affiche les siens. Restent dans la langue de l'appli du relais : quelques messages d'action (zones hors ligne, refus d'une performance, code de secours).
+- Oublis traduits dans l'appli du relais : « contact mis », message de superposition, erreur interne, certificat. Un profil déjà installé sur l'iPhone garde sa description en français.
+
 ### v0.11.15 – Monnaies, unités, journal du relais en anglais, Android 8
 
 - Réglages → Énergie et coûts : monnaie € / £ / $ / CHF. Prix proposés en euros seulement (tarif réglementé français) ; une autre monnaie vide les prix, à remplir. Sans prix, l'énergie reste mesurée et le coût affiche « – ». Chaque charge garde sa monnaie : pas de conversion, un total par monnaie. En anglais : « Peak / off-peak » au lieu de « HP / HC ».

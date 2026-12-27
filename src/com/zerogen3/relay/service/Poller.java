@@ -68,8 +68,7 @@ public final class Poller implements Runnable {
       waiting = parts.st.navWaiting;
     }
     parts.autoStop.check(guiding);
-    parts.recorder.tempTick();
-    parts.recorder.chargeTick(ready, parts.energy.plugged());
+    record(ready);
     parts.phone.keepScreen(guiding || waiting || MapsBridge.mapsGuiding());
     if (tick % PER_MINUTE == 0) {
       parts.measure.tick(guiding);
@@ -94,6 +93,16 @@ public final class Poller implements Runnable {
     }
     parts.notifier.update();
     parts.handler.postDelayed(this, PERIOD_MS);
+  }
+
+  /** Température, charge et position de la moto (moto connectée et contact mis). */
+  private void record(boolean ready) {
+    boolean plugged = parts.energy.plugged();
+    parts.recorder.tempTick();
+    parts.recorder.chargeTick(ready, plugged);
+    if (ready && plugged) {
+      parts.recorder.ride(parts.guidance.arrivedAt());
+    }
   }
 
   /** Sauvegarde sur la carte SD (si la version des journaux a changé, ou une fois par jour). */

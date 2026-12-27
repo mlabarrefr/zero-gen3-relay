@@ -97,7 +97,7 @@ final class WsCalls {
     try {
       r = call(id, target, form);
     } catch (RuntimeException e) {
-      r = reply(id, 500, "{\"error\":\"erreur interne\"}");
+      r = reply(id, 500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
     }
     try {
       out.send(r);
@@ -123,7 +123,7 @@ final class WsCalls {
       r = handler.handle(method, path, params, hd, from, secure);
     }
     if (r == null) {
-      r = WebServer.Resp.json(404, "{\"error\":\"introuvable\"}");
+      r = WebServer.Resp.json(404, "{\"error\":\"introuvable\",\"errorEn\":\"not found\"}");
     }
     if (r.type == null || !r.type.startsWith("application/json")) {
       return reply(id, 0, null);

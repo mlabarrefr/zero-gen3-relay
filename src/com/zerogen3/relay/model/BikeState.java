@@ -107,12 +107,7 @@ public final class BikeState {
   public boolean arrBatt;
 
   // Relais et téléphone
-  public String relayIps = "",
-      powerMode = "",
-      version = "",
-      appMode = "",
-      client = "",
-      dashUnit = "kmh";
+  public String relayIps = "", version = "", appMode = "", client = "", dashUnit = "kmh";
   public int phoneBatt = -1;
   public float phoneTempC;
   public boolean phonePlugged;
@@ -121,10 +116,22 @@ public final class BikeState {
   public boolean dzOn = true, dzPn = true, dzHaz = true, dzCam, inDanger;
   public int[] dzLen = {4000, 2000, 500, 250};
   public int radarsCount;
-  public String radarsState = "none", radarsFileDate = "", radarsMsg = "";
+  public String radarsState = "none";
+
+  /** Date du fichier des radars (JJ/MM/AAAA). */
+  public String radarsFileDate = "";
+
+  /** Dernier message des données radars, en français (0.11.16). */
+  public String radarsMsg = "";
+
+  /** Le même en anglais. */
+  public String radarsMsgEn = "";
 
   /** Traitement Geofabrik en cours (objet JSON de GfJob), pour la pastille d'accueil (0.10.2). */
   public String gfJson = "";
+
+  /** Dernière position de la moto (objet JSON de Parking), "" si aucune (0.11.16). */
+  public String parkJson = "";
 
   /** Mesure de performance en cours (objet JSON de PerfMode), "" sinon (0.11.0). */
   public String perfJson = "";
@@ -140,6 +147,22 @@ public final class BikeState {
   /** Nom du mode actif, "" si inconnu. */
   public String modeName() {
     return activeMode >= 0 && activeMode < modes.size() ? modes.get(activeMode).name : "";
+  }
+
+  private void positions(StringBuilder s, boolean includeGps) {
+    kv(s, "gpsValid", gpsValid && includeGps);
+    if (gpsValid && includeGps) {
+      kv(s, "lat", lat);
+      kv(s, "lon", lon);
+    }
+    if (includeGps && !parkJson.isEmpty()) {
+      s.append("\"park\":").append(parkJson).append(',');
+    }
+    kv(s, "relayPos", relayPos && includeGps);
+    if (relayPos && includeGps) {
+      kv(s, "relayLat", relayLat);
+      kv(s, "relayLon", relayLon);
+    }
   }
 
   public synchronized String toJson(boolean includeGps) {
@@ -161,16 +184,7 @@ public final class BikeState {
     kv(s, "odoKm", odoKm);
     kv(s, "energyKwh", energyKwh);
     kv(s, "speedKmh", speedKmh);
-    kv(s, "gpsValid", gpsValid && includeGps);
-    if (gpsValid && includeGps) {
-      kv(s, "lat", lat);
-      kv(s, "lon", lon);
-    }
-    kv(s, "relayPos", relayPos && includeGps);
-    if (relayPos && includeGps) {
-      kv(s, "relayLat", relayLat);
-      kv(s, "relayLon", relayLon);
-    }
+    positions(s, includeGps);
     kv(s, "activeMode", activeMode);
     s.append("\"modes\":");
     modes(s, modes);
@@ -229,7 +243,6 @@ public final class BikeState {
     kv(s, "routeRain", routeRain);
     kv(s, "arrBatt", arrBatt);
     kv(s, "relayIps", relayIps);
-    kv(s, "powerMode", powerMode);
     kv(s, "version", version);
     kv(s, "appMode", appMode);
     kv(s, "client", client);
@@ -255,6 +268,7 @@ public final class BikeState {
     kv(s, "radarsFileDate", radarsFileDate);
     kv(s, "radarsCheckedAt", radarsCheckedAt);
     kv(s, "radarsMsg", radarsMsg);
+    kv(s, "radarsMsgEn", radarsMsgEn);
     s.append("\"gf\":").append(gfJson.isEmpty() ? "null" : gfJson).append(',');
     s.append("\"perf\":").append(perfJson.isEmpty() ? "null" : perfJson).append(',');
     kv(s, "sensorsAt", sensorsAt);

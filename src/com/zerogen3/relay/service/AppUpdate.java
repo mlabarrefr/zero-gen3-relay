@@ -7,6 +7,7 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -43,7 +44,7 @@ public final class AppUpdate {
 
   private final File apk;
   private volatile String phase = IDLE;
-  private volatile String message = "";
+  private volatile Bilingual message = Bilingual.NONE;
   private volatile String toVersion = "";
   private volatile long confirmAt;
 
@@ -91,7 +92,7 @@ public final class AppUpdate {
       no = install();
     }
     if (no != null) {
-      end(REFUSED, no);
+      end(REFUSED, no, no);
       if (!apk.delete()) {
         svc()
             .log(
@@ -169,7 +170,7 @@ public final class AppUpdate {
     } catch (IOException | SecurityException e) {
       return I18n.t("installation impossible : ", "installation failed: ") + e.getMessage();
     }
-    end(CONFIRM, I18n.t("Confirmez sur l'écran du relais", "Confirm on the relay's screen"));
+    end(CONFIRM, "Confirmez sur l'écran du relais", "Confirm on the relay's screen");
     confirmAt = System.currentTimeMillis();
     svc()
         .log(
@@ -197,13 +198,15 @@ public final class AppUpdate {
     if (status == PackageInstaller.STATUS_SUCCESS) {
       return; // le relais est remplacé, puis relancé par BootReceiver
     }
-    String txt =
-        status == PackageInstaller.STATUS_FAILURE_ABORTED
-            ? I18n.t("Mise à jour refusée sur le relais", "Update refused on the relay")
-            : I18n.t("Échec de l'installation", "Installation failed")
-                + (why == null ? "" : I18n.t(" : ", ": ") + why);
-    end(FAILED, txt);
-    svc().log(I18n.t("Mise à jour : ", "Update: ") + txt);
+    if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
+      end(FAILED, "Mise à jour refusée sur le relais", "Update refused on the relay");
+    } else {
+      end(
+          FAILED,
+          "Échec de l'installation" + (why == null ? "" : " : " + why),
+          "Installation failed" + (why == null ? "" : ": " + why));
+    }
+    svc().log(I18n.t("Mise à jour : ", "Update: ") + message.own());
     if (!apk.delete()) {
       svc()
           .log(
@@ -213,9 +216,9 @@ public final class AppUpdate {
     }
   }
 
-  private void end(String ph, String msg) {
+  private void end(String ph, String fr, String english) {
+    message = new Bilingual(fr, english);
     phase = ph;
-    message = msg;
   }
 
   /** Confirmation sans réponse d'Android depuis CONFIRM_MS : échec, nouvel envoi possible. */
@@ -223,9 +226,8 @@ public final class AppUpdate {
     if (CONFIRM.equals(phase) && System.currentTimeMillis() - confirmAt > CONFIRM_MS) {
       end(
           FAILED,
-          I18n.t(
-              "Pas de réponse d'Android sur le relais : renvoyez le fichier",
-              "No answer from Android on the relay: send the file again"));
+          "Pas de réponse d'Android sur le relais : renvoyez le fichier",
+          "No answer from Android on the relay: send the file again");
       svc()
           .log(
               I18n.t(
@@ -237,14 +239,23 @@ public final class AppUpdate {
   /** État pour la page. */
   public String json() {
     expire();
-    String no = refusal();
+    Bilingual no =
+        Bilingual.of(
+            new Bilingual.Text() {
+              @Override
+              public String get() {
+                return refusal();
+              }
+            });
     try {
       return new org.json.JSONObject() // échappement JSON commun (0.11.10)
           .put("phase", phase)
-          .put("msg", message)
+          .put("msg", message.fr)
+          .put("msgEn", message.en)
           .put("to", toVersion)
           .put("version", RelayService.VERSION)
-          .put("refusal", no == null ? org.json.JSONObject.NULL : no)
+          .put("refusal", no.fr == null ? org.json.JSONObject.NULL : no.fr)
+          .put("refusalEn", no.en == null ? org.json.JSONObject.NULL : no.en)
           .toString();
     } catch (org.json.JSONException e) {
       return "{}";

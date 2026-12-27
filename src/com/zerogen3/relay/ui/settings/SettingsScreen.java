@@ -131,7 +131,7 @@ public final class SettingsScreen {
       status.starting();
       return false;
     }
-    Snapshot snap = Snapshot.read(s.state());
+    Snapshot snap = Snapshot.read(s.state(), s.energy().modeText());
     for (Card c : cards) {
       c.update(s, snap);
     }

@@ -55,7 +55,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.15";
+  public static final String VERSION = "0.11.16";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -270,7 +270,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
         public void powerChanged(boolean plugged) {
           recorder.power(plugged);
           if (plugged && !Checks.MODE_LOCAL.equals(Checks.mode(RelayService.this))) {
-            phone.wakeThen(null, "contact mis");
+            phone.wakeThen(null, I18n.t("contact mis", "ignition on"));
           }
         }
 
@@ -342,6 +342,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   /** Mise à jour de l'appli depuis la page (0.11.3). */
   public com.zerogen3.relay.service.AppUpdate update() {
     return update;
+  }
+
+  /** Mode d'énergie du relais. */
+  public Energy energy() {
+    return energy;
   }
 
   /** Guidage en cours. */

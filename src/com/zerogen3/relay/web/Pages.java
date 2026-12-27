@@ -52,7 +52,7 @@ public final class Pages {
 
   private WebServer.Resp certificate(String path) {
     if (tls == null || tls.ca() == null) {
-      return WebServer.Resp.json(503, "{\"error\":\"certificat en préparation\"}");
+      return Json.error(503, "certificat en préparation", "certificate being prepared");
     }
     try {
       if (path.endsWith(".crt")) {
@@ -61,7 +61,7 @@ public final class Pages {
       return new WebServer.Resp(
           200, "application/x-apple-aspen-config", tls.mobileconfig().getBytes(Proto.UTF8));
     } catch (Exception e) {
-      return WebServer.Resp.json(500, "{\"error\":\"certificat\"}");
+      return Json.error(500, "certificat", "certificate");
     }
   }
 

@@ -11,6 +11,7 @@ import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.GuideRun;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.model.Parking;
 import com.zerogen3.relay.model.SpeedLimit;
 import com.zerogen3.relay.ui.I18n;
 import java.util.Arrays;
@@ -125,6 +126,13 @@ public final class Guidance {
       destLon = lon;
       hasDest = true;
       arrived = false;
+    }
+  }
+
+  /** Destination du guidage si l'arrivée est détectée, sinon null (0.11.16). */
+  public Parking.Spot arrivedAt() {
+    synchronized (st) {
+      return arrived && hasDest ? new Parking.Spot(destLat, destLon, 0) : null;
     }
   }
 

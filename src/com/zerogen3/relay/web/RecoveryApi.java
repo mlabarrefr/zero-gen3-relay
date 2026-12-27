@@ -40,7 +40,7 @@ final class RecoveryApi {
                 I18n.t(
                     "Code de secours choisi depuis la page (définitif)",
                     "Recovery code chosen from the page (final)"));
-            return Json.msg(I18n.t("Code de secours enregistré", "Recovery code saved"));
+            return Json.msg("Code de secours enregistré", "Recovery code saved");
           }
         });
   }

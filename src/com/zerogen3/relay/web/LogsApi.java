@@ -154,14 +154,9 @@ final class LogsApi {
   }
 
   private WebServer.Resp deleteTrip(String start) {
-    long at;
-    try {
-      at = Long.parseLong(start == null ? "" : start);
-    } catch (NumberFormatException e) {
-      return WebServer.Resp.json(400, "{\"error\":\"trajet inconnu\"}");
-    }
-    if (!rec().journal().removeTrip(at)) {
-      return WebServer.Resp.json(404, "{\"error\":\"trajet introuvable\"}");
+    long at = Json.num(start);
+    if (at < 0 || !rec().journal().removeTrip(at)) {
+      return Json.error(404, "trajet introuvable", "trip not found");
     }
     rec().forgetTrace(at);
     svc.log(I18n.t("Journal : un trajet supprimé", "Logs: one trip deleted"));

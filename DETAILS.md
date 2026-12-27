@@ -33,6 +33,15 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.11.16 – Last bike position, relay texts in the page's language
+
+- “Where is my bike?”: the relay follows the position while you ride (bike connected and USB power on), without waiting for the ignition to be turned off. GPS of the relay phone if accurate to 50 m or better; otherwise the bike's GPS if its coordinates change. Turning the ignition off only adds the “Parked on …” time.
+- Without GPS (underground car park): the last position stays, with its time. If the arrival of a guidance is recognised and no position has been received for a minute, the destination is kept. A guidance stopped on the way does not count.
+- The client phone also remembers the destination when it is sent. Relay out of reach and position older than the sending: the page shows “Destination sent on …, arrival not confirmed”. Stopping guidance from the page clears it.
+- The page always says where the position comes from and how old it is. A single position is kept, never in the log or in the backup.
+- Texts sent by the relay (power mode, missing steps, warnings, error messages, danger zones, update): given in French and in English, the page shows its own. Still in the relay app's language: a few action messages (offline areas, refused performance run, recovery code).
+- Missing translations in the relay app: “ignition on”, overlay message, internal error, certificate. A profile already installed on the iPhone keeps its French description.
+
 ### v0.11.15 – Currencies, units, relay log in English, Android 8
 
 - Settings → Energy and costs: currency € / £ / $ / CHF. Prices are suggested in euros only (French regulated tariff); another currency empties the prices, to be filled in. Without a price, the energy is still measured and the cost shows “–”. Each charge keeps its own currency: no conversion, one total per currency. English: “Peak / off-peak” instead of “HP / HC”.

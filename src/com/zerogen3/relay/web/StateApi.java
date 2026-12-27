@@ -114,12 +114,14 @@ final class StateApi {
     st.radarsState = radars.state();
     st.radarsFileDate = radars.fileDate();
     st.radarsCheckedAt = radars.checkedAt();
-    st.radarsMsg = radars.message();
+    st.radarsMsg = radars.messages().fr;
+    st.radarsMsgEn = radars.messages().en;
     st.gfJson = svc.zones().geofabrik().json();
   }
 
   private void journals(BikeState st) {
     BikeRecorder rec = svc.recorder();
+    st.parkJson = rec.parkJson();
     Journal journal = rec.journal();
     int[] n = new int[1];
     double k = journal.kmPerPct(n);

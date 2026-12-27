@@ -41,8 +41,7 @@ final class PerfApi {
     boolean byRuns = runs >= 1 && runs <= MAX_RUNS;
     boolean byMin = runs == 0 && min >= 1 && min <= MAX_MIN;
     if (!byRuns && !byMin) {
-      return Json.error(
-          400, I18n.t("Nombre d'essais ou durée invalide", "Invalid runs or duration"));
+      return Json.error(400, "Nombre d'essais ou durée invalide", "Invalid runs or duration");
     }
     String no = svc.perf().start(q.param("type", ""), byRuns ? runs : 0, byRuns ? 0 : min);
     return no == null ? Json.ok() : Json.error(409, no);

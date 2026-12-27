@@ -418,6 +418,7 @@
     </button>
     <div class="col mt10 g8" id="gpsBox" hidden>
       <div class="t14" id="gpsTxt"></div>
+      <div class="sub" id="gpsSub"></div>
       <a id="gpsLink" href="#" target="_blank" rel="noopener">–</a>
     </div>
   </div>
@@ -678,7 +679,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.11.15';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.11.16';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -861,6 +862,8 @@ const LINK_EN = { 'Moto libérée (reprise à la demande)': 'Bike released (resu
   'Appairage échoué ou refusé': 'Pairing failed or refused', 'Arrêt : batterie du téléphone faible': 'Stopped: phone battery low',
   'Veille : contact coupé, moto injoignable': 'Standby: ignition off, bike unreachable', 'Connectée': 'Connected', 'Démarrage…': 'Starting…',
   'Démo : données simulées, rien n’est envoyé': 'Demo: simulated data, nothing is sent' };
+// texte du relais dans la langue de la page : k en français, kEn en anglais (0.11.16)
+const pl = (o, k) => (EN && Reflect.get(o, k + 'En')) || Reflect.get(o, k);
 const linkTxt = t => EN ? (LINK_EN[t] || String(t).replace('La moto refuse ce téléphone (statut', 'The bike refuses this phone (status')) : t;
 
 // ---------- Accès ----------
@@ -872,6 +875,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   plugged: true, charging: true, lcAt: Date.now() - 15 * 3600000, lcFrom: 32, lcTo: 78, lcExact: true, lcDurMin: 245, lcKwh: 6.6, lcCost: 1.12, rangeKm: 94, ltKm: 23.4, ltPct: 18, ccFrom: 66, ccGap: false, rangeN: 3, capOn: false, capLines: 0, soc: 72, target: 90, odoKm: 5226, energyKwh: 356, ready: true, lastStatus: 1, lastLive: 1, powerW: 0, remainMin: 95, speedKmh: 0,
   modes: [{ name: 'RAIN', color: 2, power: 50, torque: 41, regen: 35, regenBrake: 50, mph: 82, etc: 3, abs: true }, { name: 'ML', color: 5, power: 100, torque: 100, regen: 54, regenBrake: 100, mph: 88, etc: 1, abs: true }],
   factoryModes: [], activeMode: 1, navActive: false, navSource: '', navManeuver: 1, navDistM: 0, navNext: '', navDestLabel: '', navShown: '',
+  park: { lat: 44.8067, lon: -0.6312, at: Date.now() - 7380000, src: 'gps', acc: 12, parkedAt: Date.now() - 7200000 },
   gpsValid: true, lat: 44.8378, lon: -0.5792, speedLimit: 50, limStatus: 'ok', limServer: 'overpass.private.coffee', limAgeS: 120, limPos: 'gps', limitOnDash: true, speedOnDash: false, avoidTolls: true, avoidHighways: true, routeRain: true, arrBatt: true, phoneBatt: 81, phoneTempC: 31.5, phonePlugged: true, powerMode: 'FULL', version: 'démo',
   appMode: Q.get('mode') || 'relay', client: ANDROID ? 'android' : 'iphone',
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
@@ -901,9 +905,9 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   return { trips: t, charges: c, perfs: pf, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
     capCounter: 15.38, capCounterMargin: 39.1, capCounterPct: 39, capCounterTrips: 2, capCounterOk: false }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
-const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'FULL', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
+const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'Plein régime (alimenté)', powerModeEn: 'Full (powered)', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
-  maps: '11.150.0101', setupOk: 8, setupTotal: 9, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupMissing: ['Accès aux données d\u2019utilisation'] };
+  maps: '11.150.0101', setupOk: 8, setupTotal: 8, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupWarnEn: ['Speed camera data older than 6 months: update it'], setupMissing: [] };
 const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
   { label: 'Plage de test, 00000 Bourg-exemple', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
 const demoFaults = { phase: '', at: Date.now() - 2 * 86400000, codes: [25, 41], connected: true };
@@ -1021,7 +1025,7 @@ function apiResult(status, j) {
   }
   if (status === 429) { showGate(waitMsg(j.retry)); throw new Error('code'); }
   if (status === 403) { showGate(tr('Adresse non reconnue par le relais : ouvrir l’adresse IP affichée sur le téléphone relais.', 'Address not recognised by the relay: open the IP address shown on the relay phone.')); throw new Error('code'); }
-  if (status < 200 || status >= 300) { const e = new Error(j.error || ('HTTP ' + status)); e.http = status; e.stage = j.stage; throw e; }
+  if (status < 200 || status >= 300) { const e = new Error(pl(j, 'error') || ('HTTP ' + status)); e.http = status; e.stage = j.stage; throw e; }
   return j;
 }
 function showGate(msg) { $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('jrnScr').hidden = true; $('pinErr').textContent = msg || ''; }
@@ -1306,11 +1310,45 @@ function mapLink(lat, lon, label) {
   return `https://maps.apple.com/?ll=${lat},${lon}&q=${encodeURIComponent(label)}`;
 }
 const mapName = () => (INAPP || ANDROID) ? tr('Voir sur la carte', 'Show on the map') : tr('Voir sur Plans', 'Show in Maps');
+// ---------- Où est ma moto ? (0.11.16) ----------
+// position suivie par le relais en roulant ; à défaut, destination retenue par ce téléphone à l'envoi
+const DEST_NEAR_KM = 1;
+function bikeSpot() {
+  const p = S && S.park, c = stored('lastDest'), d = c && c.v;
+  if (!p) {
+    return d ? { d, at: c.at } : null;
+  }
+  // relais hors de portée pendant un trajet : la position gardée peut être celle du départ
+  const settled = !offline || !d || p.parkedAt >= c.at || (p.at >= c.at && geoKm([p.lat, p.lon], [d.lat, d.lon]) <= DEST_NEAR_KM);
+  return settled ? { p } : { d, at: c.at };
+}
+const spotDate = (t) => Dates.dayTime(new Date(t));
+function spotSource(p) {
+  if (p.src === 'guide') {
+    return tr('arrivée du guidage le ', 'guidance arrival on ') + spotDate(p.at);
+  }
+  const from = p.src === 'bike' ? tr('position donnée par la moto le ', 'position given by the bike on ') : tr('dernière position GPS le ', 'last GPS position on ');
+  return from + spotDate(p.at) + (p.acc >= 0 ? ` (± ${dist(p.acc)})` : '');
+}
 function showGps() {
-  if (!S || !S.gpsValid) { $('gpsTxt').textContent = S && S.lastLive ? tr('Position indisponible (la moto n’envoie pas de coordonnées valides).', 'Position unavailable (the bike sends no valid coordinates).') : tr('Pas encore de données.', 'No data yet.'); $('gpsLink').style.display = 'none'; return; }
-  const la = S.lat.toFixed(5), lo = S.lon.toFixed(5);
-  $('gpsTxt').textContent = `Latitude ${la} · Longitude ${lo}`;
-  $('gpsLink').href = mapLink(la, lo, tr('Ma moto', 'My bike')); $('gpsLink').textContent = mapName(); $('gpsLink').style.display = 'block';
+  const b = bikeSpot(), link = $('gpsLink');
+  link.style.display = b ? 'block' : 'none';
+  if (!b) {
+    $('gpsTxt').textContent = tr('Pas encore de position : elle sera enregistrée au prochain trajet, moto connectée.', 'No position yet: it will be recorded on the next trip, with the bike connected.');
+    $('gpsSub').textContent = '';
+    return;
+  }
+  const at = b.p || b.d;
+  if (b.p) {
+    const src = spotSource(b.p);
+    $('gpsTxt').textContent = b.p.parkedAt ? tr('Garée le ', 'Parked on ') + spotDate(b.p.parkedAt) : src.charAt(0).toUpperCase() + src.slice(1);
+    $('gpsSub').textContent = b.p.parkedAt ? src : '';
+  } else {
+    $('gpsTxt').textContent = tr('Destination envoyée le ', 'Destination sent on ') + spotDate(b.at) + tr(', arrivée non confirmée', ', arrival not confirmed');
+    $('gpsSub').textContent = b.d.label || '';
+  }
+  link.href = mapLink((+at.lat).toFixed(5), (+at.lon).toFixed(5), tr('Ma moto', 'My bike'));
+  link.textContent = mapName();
 }
 
 // ---------- Boucle ----------
@@ -2450,7 +2488,7 @@ function upload(path, f, progress, done) {
 }
 function uploadError(x) {
   try {
-    return JSON.parse(x.responseText).error || '';
+    return pl(JSON.parse(x.responseText), 'error') || '';
   } catch (e) {
     return ''; // pas de réponse lisible : message générique
   }
@@ -2767,6 +2805,7 @@ async function startNav(dest, fromPending) {
   if (offline && !fromPending) { holdPending(dest); return; }
   mapsRetried = false; setSteps(['ok', 'wait', '', '']);
   try { await api('/api/navigate', { lat: dest.lat, lon: dest.lon, label: dest.label }); loadHist();
+    copySet('lastDest', { lat: +dest.lat, lon: +dest.lon, label: dest.label });
     setSteps(['ok', 'ok', 'ok', 'wait']);
     $('checkTxt').textContent = tr('En attente de Google Maps…', 'Waiting for Google Maps…');
     $('checkSub').textContent = tr('Le guidage démarre sur le relais, le trajet retenu s’affichera ici.', 'Guidance starts on the relay; the chosen route will show here.');
@@ -2795,6 +2834,7 @@ $('bNavStop').onclick = async () => {
   $('bNavStop').disabled = true; waitNav = 0; clearTimeout(waitTimer); $('check').hidden = true;
   try {
     const r = await api('/api/nav/stop', {});
+    store.set('lastDest', 'null');   // guidage arrêté en route : la moto n'est pas à la destination
     if (r.result === 'stopped') { notify(tr('Guidage arrêté', 'Guidance stopped'), 'ok'); }
     else { notify(tr('Affichage arrêté, mais Google Maps continue sur le relais', 'Display stopped, but Google Maps keeps guiding on the relay')
       + (r.action === 'no_button' ? tr(' (bouton « Quitter » introuvable)', ' (“Exit” button not found)') : r.action === 'no_listener' ? tr(' (accès aux notifications inactif)', ' (notification access off)') : '') + '.', 'err'); }
@@ -3888,7 +3928,7 @@ function renderDz(s) {
 }
 $('bRadUp').onclick = async () => {
   $('bRadUp').disabled = true; notify(tr('Récupération en cours…', 'Downloading…'), 'info');
-  try { const r = await api('/api/radars/update', { go: '1' }); notify(r.msg, msgTone(r.msg)); } catch (e) { failMsg(e); }
+  try { const r = await api('/api/radars/update', { go: '1' }); notify(pl(r, 'msg'), msgTone(r.msg)); } catch (e) { failMsg(e); }
   $('bRadUp').disabled = false; poll();
 };
 $('bRadImp').onclick = () => $('radFile').click();
@@ -3900,9 +3940,9 @@ $('radFile').onchange = async () => {
     if (DEMO) j = { msg: tr('Démo : fichier non envoyé', 'Demo: file not sent') };
     else {
       const r = await fetch('/api/radars/import', { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'text/csv' }), body: f });
-      j = await r.json(); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      j = await r.json(); if (!r.ok) throw new Error(pl(j, 'error') || ('HTTP ' + r.status));
     }
-    notify(j.msg, msgTone(j.msg));
+    notify(pl(j, 'msg'), msgTone(j.msg));
   } catch (e) { failMsg(e); }
   $('radFile').value = ''; poll();
 };
@@ -4004,12 +4044,12 @@ function updText(k, v) {
       'First time: turn on “Allow from this source” first. The relay restarts after the installation; the page reconnects by itself.');
   }
   if (k === 'ko') {
-    return (v.msg || '') + tr('. Rien n’a été installé.', '. Nothing was installed.');
+    return (pl(v, 'msg') || '') + tr('. Rien n’a été installé.', '. Nothing was installed.');
   }
   if (k === 'send') {
     return '';
   }
-  return v.refusal ? v.refusal + '.' : tr('Moto coupée ou non connectée, sans guidage ni mesure en cours. La mise à jour se confirme sur l’écran du relais.',
+  return v.refusal ? pl(v, 'refusal') + '.' : tr('Moto coupée ou non connectée, sans guidage ni mesure en cours. La mise à jour se confirme sur l’écran du relais.',
     'Bike switched off or not connected, no guidance or measurement running. The update is confirmed on the relay screen.');
 }
 function updBtn(k) {
@@ -4029,7 +4069,7 @@ $('bUpd').onclick = () => {
     return;
   }
   if (updLast && updLast.refusal) {
-    notify(updLast.refusal + '.', 'warn');
+    notify(pl(updLast, 'refusal') + '.', 'warn');
     return;
   }
   $('updIn').value = '';
@@ -4161,12 +4201,12 @@ function relayShow(r0) {
     return;
   }
   const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
-  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(String(r.paired || relPair || '–').replace(/^(Associé le |Paired on )/, tr('le ', 'on '))));
+  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(String(pl(r, 'paired') || relPair || '–').replace(/^(Associé le |Paired on )/, tr('le ', 'on '))));
   const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
   const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
     : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
   $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
-    + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(r.powerMode || '–'));
+    + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(pl(r, 'powerMode') || '–'));
   const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
   $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
     + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
@@ -4176,8 +4216,8 @@ function relayShow(r0) {
   $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
     + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
   $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
-    + r.setupMissing.map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
-    + (r.setupWarn || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
+    + pl(r, 'setupMissing').map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
+    + (pl(r, 'setupWarn') || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
   $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
 }
 $('link').onclick = () => { showScreen('relayScr'); loadRelay(); };

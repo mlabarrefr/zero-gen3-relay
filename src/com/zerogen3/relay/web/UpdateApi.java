@@ -38,7 +38,7 @@ final class UpdateApi {
       no = svc.update().receive(in, len);
     }
     return no == null
-        ? Json.msg(I18n.t("Confirmez sur l'écran du relais", "Confirm on the relay's screen"))
+        ? Json.msg("Confirmez sur l'écran du relais", "Confirm on the relay's screen")
         : Json.error(409, no);
   }
 }

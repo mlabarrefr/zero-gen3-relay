@@ -9,8 +9,8 @@ import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
-import java.util.List;
 
 /** Écran « Relais » de la page : téléphone, énergie, Bluetooth, installation, Google Maps. */
 final class RelayInfo {
@@ -66,7 +66,14 @@ final class RelayInfo {
     BikeState.kv(out, "version", RelayService.VERSION);
     BikeState.kv(out, "appMode", Checks.mode(svc));
     BikeState.kv(out, "client", Checks.client(svc));
-    BikeState.kv(out, "powerMode", st.powerMode);
+    both(
+        "powerMode",
+        new Bilingual.Text() {
+          @Override
+          public String get() {
+            return svc.energy().modeText();
+          }
+        });
     BikeState.kv(out, "phone", (Build.MANUFACTURER + " " + Build.MODEL).trim());
     BikeState.kv(out, "android", Build.VERSION.RELEASE);
     BikeState.kv(out, "sdk", Build.VERSION.SDK_INT);
@@ -91,40 +98,71 @@ final class RelayInfo {
   }
 
   private void https() {
-    BikeState.kv(out, "paired", svc.pairedInfo());
-    boolean on = svc.https().tls().leaf() != null;
-    String until =
-        on
-            ? Dates.day(svc.https().tls().leaf().getNotAfter().getTime())
-            : "";
-    BikeState.kv(
-        out,
+    both(
+        "paired",
+        new Bilingual.Text() {
+          @Override
+          public String get() {
+            return svc.pairedInfo();
+          }
+        });
+    both(
         "https",
-        on
-            ? I18n.t("actif, certificat jusqu'au ", "on, certificate until ") + until
-            : I18n.t("en préparation", "starting"));
+        new Bilingual.Text() {
+          @Override
+          public String get() {
+            return httpsText();
+          }
+        });
     BikeState.kv(out, "legacyHttp", svc.legacyHttp());
   }
 
+  private String httpsText() {
+    java.security.cert.X509Certificate leaf = svc.https().tls().leaf();
+    return leaf == null
+        ? I18n.t("en préparation", "starting")
+        : I18n.t("actif, certificat jusqu'au ", "on, certificate until ")
+            + Dates.day(leaf.getNotAfter().getTime());
+  }
+
+  /** Champ dans les deux langues : key en français, keyEn en anglais (0.11.16). */
+  private void both(String key, Bilingual.Text t) {
+    Bilingual v = Bilingual.of(t);
+    BikeState.kv(out, key, v.fr);
+    BikeState.kv(out, key + "En", v.en);
+  }
+
   private void setup() {
-    List<String> miss = Checks.setupMissing(svc);
-    BikeState.kv(out, "setupOk", Checks.setupSteps() - miss.size());
+    int miss = Checks.setupMissing(svc).size();
+    BikeState.kv(out, "setupOk", Checks.setupSteps() - miss);
     BikeState.kv(out, "setupTotal", Checks.setupSteps());
-    out.append("\"setupWarn\":[");
-    if ("old".equals(svc.radars().state())) {
-      out.append(
-          BikeState.q(
-              I18n.t(
-                  "Données radars de plus de 6 mois : à mettre à jour",
-                  "Speed camera data older than 6 months: update it")));
-    }
-    out.append("],");
-    out.append("\"setupMissing\":[");
-    for (int i = 0; i < miss.size(); i++) {
-      if (i > 0) {
-        out.append(',');
-      }
-      out.append(BikeState.q(miss.get(i)));
-    }
+    Bilingual warn =
+        Bilingual.of(
+            new Bilingual.Text() {
+              @Override
+              public String get() {
+                return "old".equals(svc.radars().state())
+                    ? BikeState.q(
+                        I18n.t(
+                            "Données radars de plus de 6 mois : à mettre à jour",
+                            "Speed camera data older than 6 months: update it"))
+                    : "";
+              }
+            });
+    Bilingual list =
+        Bilingual.of(
+            new Bilingual.Text() {
+              @Override
+              public String get() {
+                StringBuilder b = new StringBuilder();
+                for (String m : Checks.setupMissing(svc)) {
+                  b.append(b.length() > 0 ? "," : "").append(BikeState.q(m));
+                }
+                return b.toString();
+              }
+            });
+    out.append("\"setupWarn\":[").append(warn.fr).append("],\"setupWarnEn\":[").append(warn.en);
+    out.append("],\"setupMissing\":[").append(list.fr);
+    out.append("],\"setupMissingEn\":[").append(list.en);
   }
 }

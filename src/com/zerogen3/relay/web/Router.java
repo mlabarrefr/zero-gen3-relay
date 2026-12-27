@@ -200,7 +200,7 @@ public final class Router implements WebServer.Handler {
     }
     String no = svc.zones().geofabrik().receive(in, len, headers.get("x-file-name"));
     return no == null
-        ? Json.msg(I18n.t("Fichier reçu : lecture en cours", "File received: being read"))
+        ? Json.msg("Fichier reçu : lecture en cours", "File received: being read")
         : Json.error(409, no);
   }
 

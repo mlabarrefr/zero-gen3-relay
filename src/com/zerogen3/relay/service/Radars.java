@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
 import java.io.File;
 import java.io.FileInputStream;
@@ -31,7 +32,7 @@ public final class Radars {
   private final File file;
   private final Logger log;
   private volatile List<Danger.Pt> points;
-  private volatile String message = "";
+  private volatile Bilingual message = Bilingual.NONE;
 
   /** Données radars dans file (radars.csv), état dans prefs. */
   public Radars(SharedPreferences prefs, File file, Logger log) {
@@ -53,6 +54,11 @@ public final class Radars {
 
   /** Dernier message de mise à jour ou d'import. */
   public String message() {
+    return message.own();
+  }
+
+  /** Le même en français puis en anglais (0.11.16). */
+  public Bilingual messages() {
     return message;
   }
 
@@ -112,7 +118,7 @@ public final class Radars {
    * Récupère le fichier CSV le plus récent sur data.gouv.fr. Appel bloquant : hors du fil
    * principal.
    */
-  public String update() {
+  public Bilingual update() {
     try {
       JSONObject dataset = new JSONObject(new String(Http.get(API), "UTF-8"));
       String[] latest = latestCsv(dataset.optJSONArray("resources"));
@@ -121,32 +127,35 @@ public final class Radars {
       if (fileDate.equals(prefs.getString(K_DATE, "")) && points != null) {
         prefs.edit().putLong(K_CHECKED, System.currentTimeMillis()).apply();
         message =
-            I18n.t(
+            new Bilingual(
                 "Déjà à jour (fichier du " + shown + ", " + points.size() + " radars)",
                 "Already up to date (file dated " + shown + ", " + points.size() + " cameras)");
         log.log(
-            I18n.t("Zones de danger : vérification faite, ", "Danger zones: checked, ") + message);
-        return message;
+            I18n.t("Zones de danger : vérification faite, ", "Danger zones: checked, ")
+                + message());
+        return messages();
       }
       byte[] data = Http.get(latest[0]);
       Danger.Parsed p = Danger.parseRadarCsv(data);
       message = store(data, p, fileDate, "data.gouv.fr (" + latest[2] + ")");
     } catch (Exception e) {
       message =
-          I18n.t("Échec de la récupération : ", "Download failed: ")
-              + e.getMessage()
-              + I18n.t(
-                  " (internet par le partage de connexion du téléphone client nécessaire ; sinon"
-                      + " importer le"
-                      + " fichier)",
-                  " (internet through the client phone hotspot needed; otherwise import the file)");
-      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message);
+          new Bilingual(
+              "Échec de la récupération : "
+                  + e.getMessage()
+                  + " (internet par le partage de connexion du téléphone client nécessaire ; sinon"
+                  + " importer le fichier)",
+              "Download failed: "
+                  + e.getMessage()
+                  + " (internet through the client phone hotspot needed; otherwise import the"
+                  + " file)");
+      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message());
     }
-    return message;
+    return messages();
   }
 
   /** Import manuel du CSV envoyé depuis la page. */
-  public String importFile(byte[] data) {
+  public Bilingual importFile(byte[] data) {
     try {
       Danger.Parsed p = Danger.parseRadarCsv(data);
       String today = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).format(new Date());
@@ -157,10 +166,11 @@ public final class Radars {
               today + I18n.t(" (import)", " (import)"),
               I18n.t("fichier importé", "imported file"));
     } catch (Exception e) {
-      message = I18n.t("Fichier refusé : ", "File rejected: ") + e.getMessage();
-      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message);
+      message =
+          new Bilingual("Fichier refusé : " + e.getMessage(), "File rejected: " + e.getMessage());
+      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message());
     }
-    return message;
+    return messages();
   }
 
   /** Ressource CSV la plus récente : adresse, date, titre. */
@@ -198,7 +208,7 @@ public final class Radars {
   }
 
   /** Enregistre un fichier radars déjà lu : copie locale, préférences, journal. */
-  private String store(byte[] data, Danger.Parsed p, String fileDate, String src)
+  private Bilingual store(byte[] data, Danger.Parsed p, String fileDate, String src)
       throws IOException {
     try (FileOutputStream out = new FileOutputStream(file)) {
       out.write(data);
@@ -212,16 +222,20 @@ public final class Radars {
         .putString("radarsSrc", src)
         .apply();
     String shown = Dates.fromFr(fileDate);
-    String m =
-        I18n.t(
-                p.pts.size() + " radars importés (fichier du " + shown + ")",
-                p.pts.size() + " speed cameras imported (file dated " + shown + ")")
-            + (p.noVma > 0
-                ? I18n.t(
-                    " ; " + p.noVma + " sans vitesse : longueur selon la route",
-                    "; " + p.noVma + " without speed: length from the road")
-                : "");
-    log.log(I18n.t("Zones de danger : ", "Danger zones: ") + m + " — source " + src);
+    int n = p.pts.size();
+    Bilingual m =
+        new Bilingual(
+            n
+                + " radars importés (fichier du "
+                + shown
+                + ")"
+                + (p.noVma > 0 ? " ; " + p.noVma + " sans vitesse : longueur selon la route" : ""),
+            n
+                + " speed cameras imported (file dated "
+                + shown
+                + ")"
+                + (p.noVma > 0 ? "; " + p.noVma + " without speed: length from the road" : ""));
+    log.log(I18n.t("Zones de danger : ", "Danger zones: ") + m.own() + " — source " + src);
     return m;
   }
 }

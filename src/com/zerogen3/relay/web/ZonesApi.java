@@ -74,9 +74,8 @@ final class ZonesApi {
     if (p.length < 2) {
       return Json.error(
           400,
-          I18n.t(
-              "position inconnue : réessayer dehors ou avec la localisation",
-              "unknown position: try again outdoors or with location on"));
+          "position inconnue : réessayer dehors ou avec la localisation",
+          "unknown position: try again outdoors or with location on");
     }
     try {
       return WebServer.Resp.json(200, svc.zones().near(p[0], p[1]));
@@ -88,9 +87,8 @@ final class ZonesApi {
               + ")");
       return Json.error(
           502,
-          I18n.t(
-              "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)",
-              "Overpass unavailable: try again later (details in the relay log)"));
+          "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)",
+          "Overpass unavailable: try again later (details in the relay log)");
     }
   }
 

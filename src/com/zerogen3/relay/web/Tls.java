@@ -270,8 +270,11 @@ public final class Tls {
         + "<key>PayloadContent</key><data>"
         + b64
         + "</data>\n"
-        + "<key>PayloadDescription</key><string>Autorité de certification du relais Zero"
-        + " Gen3</string>\n"
+        + "<key>PayloadDescription</key><string>"
+        + I18n.t(
+            "Autorité de certification du relais Zero Gen3",
+            "Certificate authority of the Zero Gen3 relay")
+        + "</string>\n"
         + "<key>PayloadDisplayName</key><string>"
         + xml(ca.getSubjectX500Principal().getName().replaceAll(",O=.*", "").replace("CN=", ""))
         + "</string>\n"
@@ -284,9 +287,14 @@ public final class Tls {
         + "</string>\n"
         + "<key>PayloadVersion</key><integer>1</integer>\n"
         + "</dict></array>\n"
-        + "<key>PayloadDescription</key><string>Permet à Safari de reconnaître la page HTTPS du"
-        + " relais Zero Gen3. À installer puis à activer dans Réglages → Général → Informations →"
-        + " Réglages des certificats de confiance.</string>\n"
+        + "<key>PayloadDescription</key><string>"
+        + I18n.t(
+            "Permet à Safari de reconnaître la page HTTPS du relais Zero Gen3. À installer puis à"
+                + " activer dans Réglages → Général → Informations → Réglages des certificats de"
+                + " confiance.",
+            "Lets Safari recognise the HTTPS page of the Zero Gen3 relay. Install it, then turn it"
+                + " on in Settings → General → About → Certificate Trust Settings.")
+        + "</string>\n"
         + "<key>PayloadDisplayName</key><string>Relais Zero Gen3</string>\n"
         + "<key>PayloadIdentifier</key><string>com.zerogen3.relay.profile."
         + id.substring(0, 12)

@@ -10,6 +10,7 @@ import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.service.BackupStore;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.Poller;
+import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -194,7 +195,8 @@ final class AdminApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(svc.radars().update());
+            Bilingual m = svc.radars().update();
+            return Json.msg(m.fr, m.en);
           }
         });
     r.post(
@@ -206,11 +208,11 @@ final class AdminApi {
             if (raw == null || raw.length() == 0) {
               return Json.error(
                   400,
-                  I18n.t(
-                      "fichier vide ou trop gros (4 Mo max)",
-                      "empty or too large file (4 MB max)"));
+                  "fichier vide ou trop gros (4 Mo max)",
+                  "empty or too large file (4 MB max)");
             }
-            return Json.msg(svc.radars().importFile(raw.getBytes(Charset.forName("ISO-8859-1"))));
+            Bilingual m = svc.radars().importFile(raw.getBytes(Charset.forName("ISO-8859-1")));
+            return Json.msg(m.fr, m.en);
           }
         });
   }

@@ -62,6 +62,7 @@ public final class WebServer {
    * système.
    */
   static final int MAX_ACTIVE = 8, BACKLOG = 8;
+
   static final int READ_TIMEOUT_MS = 10000;
   static final int UPLOAD_TIMEOUT_MS = 60000;
 
@@ -176,7 +177,7 @@ public final class WebServer {
     try {
       r = handler.upload(path, in, len, headers);
     } catch (Exception e) {
-      r = Resp.json(500, "{\"error\":\"erreur interne\"}");
+      r = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
     }
     if (r == null) {
       s.setSoTimeout(READ_TIMEOUT_MS);
@@ -226,7 +227,7 @@ public final class WebServer {
       try {
         deny = handler.authorize(method, path, headers, s.getInetAddress(), ssl != null);
       } catch (Exception e) {
-        deny = Resp.json(500, "{\"error\":\"erreur interne\"}");
+        deny = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
       }
       if (WsSession.wanted(method, path, headers)) {
         new WsSession(s, in, handler, headers, ssl != null).run(deny); // reste ouvert (0.10.0)
@@ -278,10 +279,10 @@ public final class WebServer {
       try {
         r = handler.handle(method, path, params, headers, s.getInetAddress(), ssl != null);
       } catch (Exception e) {
-        r = Resp.json(500, "{\"error\":\"erreur interne\"}");
+        r = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
       } // détail jamais renvoyé à la page
       if (r == null) {
-        r = Resp.json(404, "{\"error\":\"introuvable\"}");
+        r = Resp.json(404, "{\"error\":\"introuvable\",\"errorEn\":\"not found\"}");
       }
       write(s, r);
       served = path;

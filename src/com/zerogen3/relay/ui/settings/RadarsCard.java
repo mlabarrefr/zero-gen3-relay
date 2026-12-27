@@ -116,7 +116,7 @@ final class RadarsCard extends Card {
             new Runnable() {
               @Override
               public void run() {
-                show(a, s.radars().update());
+                show(a, s.radars().update().own());
               }
             })
         .start();
@@ -135,7 +135,7 @@ final class RadarsCard extends Card {
                 String m;
                 try {
                   InputStream in = a.getContentResolver().openInputStream(uri);
-                  m = s.radars().importFile(Http.readAll(in, Http.HTTP_MAX));
+                  m = s.radars().importFile(Http.readAll(in, Http.HTTP_MAX)).own();
                 } catch (Exception e) {
                   m = t("Lecture impossible : ", "Cannot read: ") + tooBig(e);
                 }

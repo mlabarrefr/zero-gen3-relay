@@ -18,7 +18,7 @@ final class Snapshot {
   int phoneBatt;
   String firstIp = "";
 
-  static Snapshot read(BikeState st) {
+  static Snapshot read(BikeState st, String mode) {
     Snapshot s = new Snapshot();
     synchronized (st) {
       s.stuck = st.bikeStuck;
@@ -27,7 +27,7 @@ final class Snapshot {
       s.released = st.released;
       s.soc = st.soc;
       s.link = st.link;
-      s.mode = st.powerMode;
+      s.mode = mode;
       s.nav = st.navActive;
       s.navNext = st.navNext;
       s.navDist = st.navDistM;

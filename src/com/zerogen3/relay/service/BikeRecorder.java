@@ -9,6 +9,7 @@ import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.ChargeLog;
 import com.zerogen3.relay.model.Journal;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.model.Parking;
 import com.zerogen3.relay.model.Tariff;
 import com.zerogen3.relay.model.TraceStore;
 import java.io.File;
@@ -37,6 +38,7 @@ public final class BikeRecorder {
   private final ExecutorService net;
   private final Logger log;
   private final PhoneLocation location;
+  private final Parking parking;
   private final Journal journal;
   private final ChargeLog charges;
   private final Capture capture;
@@ -58,6 +60,7 @@ public final class BikeRecorder {
     this.st = st;
     this.prefs = prefs;
     this.store = store;
+    this.parking = new Parking(store.get(Parking.KEY));
     this.ble = ble;
     this.net = net;
     this.log = log;
@@ -124,11 +127,41 @@ public final class BikeRecorder {
 
   /** Alimentation USB du téléphone (contact mis ou coupé) : début ou fin de trajet. */
   public void power(boolean plugged) {
+    if (!plugged) {
+      parking.off(System.currentTimeMillis());
+      savePark();
+    }
     int before = journal.trips().size();
     journal.power(plugged, System.currentTimeMillis());
     if (journal.trips().size() != before) {
       logTrip();
     }
+  }
+
+  /** Contact mis, moto connectée (toutes les 5 s) : dernière position de la moto (0.11.16). */
+  public void ride(Parking.Spot arrivedAt) {
+    long now = System.currentTimeMillis();
+    GpsFix f = location.fix();
+    Parking.Spot bike = null;
+    synchronized (st) {
+      if (st.gpsValid) {
+        bike = new Parking.Spot(st.lat, st.lon, st.lastLive);
+      }
+    }
+    parking.ride(new Parking.Spot(f.lat(), f.lon(), f.at), f.accuracy(), bike, arrivedAt, now);
+    savePark();
+  }
+
+  private void savePark() {
+    String v = parking.toSave();
+    if (v != null) {
+      store.put(Parking.KEY, v);
+    }
+  }
+
+  /** Dernière position de la moto (objet JSON), "" si aucune. */
+  public String parkJson() {
+    return parking.json();
   }
 
   /** Trame reçue, déjà appliquée à l'état (à appeler sous le verrou de st). */

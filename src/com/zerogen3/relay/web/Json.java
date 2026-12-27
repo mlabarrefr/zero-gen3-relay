@@ -16,9 +16,21 @@ public final class Json {
     return WebServer.Resp.json(200, "{\"ok\":true,\"msg\":" + BikeState.q(m) + "}");
   }
 
+  /** {"ok":true,"msg":…,"msgEn":…}. */
+  public static WebServer.Resp msg(String fr, String en) {
+    return WebServer.Resp.json(
+        200, "{\"ok\":true,\"msg\":" + BikeState.q(fr) + ",\"msgEn\":" + BikeState.q(en) + "}");
+  }
+
   /** {"error":…} avec le code HTTP donné. */
   public static WebServer.Resp error(int code, String m) {
     return WebServer.Resp.json(code, "{\"error\":" + BikeState.q(m) + "}");
+  }
+
+  /** {"error":…,"errorEn":…} : la page choisit sa langue (0.11.16). */
+  public static WebServer.Resp error(int code, String fr, String en) {
+    return WebServer.Resp.json(
+        code, "{\"error\":" + BikeState.q(fr) + ",\"errorEn\":" + BikeState.q(en) + "}");
   }
 
   /** Entier lu dans un paramètre, d sinon. */
@@ -27,6 +39,15 @@ public final class Json {
       return Integer.parseInt(s.trim());
     } catch (Exception e) {
       return d;
+    }
+  }
+
+  /** Date (ms) lue dans un paramètre, -1 si absente ou illisible. */
+  public static long num(String s) {
+    try {
+      return Long.parseLong(s == null ? "" : s);
+    } catch (NumberFormatException e) {
+      return -1;
     }
   }
 }

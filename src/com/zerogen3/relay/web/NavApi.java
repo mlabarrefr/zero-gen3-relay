@@ -104,10 +104,10 @@ final class NavApi {
 
   private WebServer.Resp geocode(String q, boolean wide) {
     if (q == null || q.trim().length() < MIN_QUERY) {
-      return WebServer.Resp.json(400, "{\"error\":\"Adresse trop courte\"}");
+      return Json.error(400, "Adresse trop courte", "Address too short");
     }
     if (q.length() > MAX_QUERY) {
-      return WebServer.Resp.json(400, "{\"error\":\"Adresse trop longue\"}");
+      return Json.error(400, "Adresse trop longue", "Address too long");
     }
     double[] pos = svc.location().current(svc.state(), System.currentTimeMillis(), false);
     try {
@@ -121,9 +121,8 @@ final class NavApi {
     if (svc.perf().on()) {
       return Json.error(
           409,
-          I18n.t(
-              "Indisponible pendant une mesure de performance",
-              "Unavailable during a performance measurement"));
+          "Indisponible pendant une mesure de performance",
+          "Unavailable during a performance measurement");
     }
     double lat;
     double lon;
@@ -131,18 +130,21 @@ final class NavApi {
       lat = Double.parseDouble(q.params.get("lat"));
       lon = Double.parseDouble(q.params.get("lon"));
     } catch (Exception e) {
-      return Json.error(400, I18n.t("Coordonnées invalides", "Invalid coordinates"));
+      return Json.error(400, "Coordonnées invalides", "Invalid coordinates");
     }
     int res = svc.maps().navigate(lat, lon, q.param("label", ""));
     if (res == MapsBridge.NO_OVERLAY) {
       return WebServer.Resp.json(
           409,
           "{\"error\":\"Autoriser « Afficher par-dessus les autres apps » pour Zero Gen3 Relay sur"
-              + " l'Android\",\"stage\":\"maps\"}");
+              + " l'Android\",\"errorEn\":\"Allow “Display over other apps” for Zero Gen3 Relay on"
+              + " the Android phone\",\"stage\":\"maps\"}");
     }
     if (res == MapsBridge.NO_MAPS) {
       return WebServer.Resp.json(
-          500, "{\"error\":\"Google Maps introuvable sur l'Android\",\"stage\":\"maps\"}");
+          500,
+          "{\"error\":\"Google Maps introuvable sur l'Android\","
+              + "\"errorEn\":\"Google Maps not found on the Android phone\",\"stage\":\"maps\"}");
     }
     return WebServer.Resp.json(200, "{\"ok\":true,\"maps\":true}");
   }
@@ -159,7 +161,7 @@ final class NavApi {
     BikeState st = svc.state();
     synchronized (st) {
       if (st.navActive) {
-        return WebServer.Resp.json(409, "{\"error\":\"Indisponible pendant un guidage\"}");
+        return Json.error(409, "Indisponible pendant un guidage", "Unavailable during guidance");
       }
       st.prevText = text;
       st.prevManeuver = man;
@@ -169,7 +171,7 @@ final class NavApi {
       st.prevSent = ready;
     }
     if (!ready) {
-      return Json.error(409, I18n.t("Moto non connectée", "Bike not connected"));
+      return Json.error(409, "Moto non connectée", "Bike not connected");
     }
     ble.sendNav(
         Proto.frame(Proto.T_NAV, Proto.navPayload(man, TEST_DIST_M, text, "", TEST_DEST_M, eta)),

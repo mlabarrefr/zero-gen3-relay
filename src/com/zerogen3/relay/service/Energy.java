@@ -35,6 +35,11 @@ public final class Energy {
   /** Batterie du téléphone sous 20 %. */
   public static final int MODE_OFF = 3;
 
+  /** Mode courant dans la langue demandée (0.11.16 : calculé à l'affichage). */
+  public String modeText() {
+    return modeName(mode);
+  }
+
   static String modeName(int m) {
     switch (m) {
       case MODE_FULL:
@@ -234,9 +239,6 @@ public final class Energy {
     }
     mode = m;
     ble.setPowered(m == MODE_FULL);
-    synchronized (st) {
-      st.powerMode = modeName(m);
-    }
     log.log(I18n.t("Mode : ", "Mode: ") + modeName(m));
     alarms.cancel(alarmPi);
     if (m == MODE_FULL || m == MODE_ECO) {

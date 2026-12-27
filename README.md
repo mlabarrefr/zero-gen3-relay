@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.11.15
+# Zero Gen3 Relay – v0.11.16
 
 **[English](#english) · [Français](#français)**
 
@@ -43,6 +43,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. **Official speed camera data: France only.** Elsewhere, cameras mapped in OpenStreetMap can be turned on (off by default, uneven coverage).
 - **Bike status:** battery, estimated range, riding mode, charging.
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs.
+- **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
 - **Fault codes:** read on request. Not confirmed on a real bike yet.
 - French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
@@ -119,6 +120,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. **Données radars officielles : France seulement.** Ailleurs, les radars présents dans OpenStreetMap peuvent être activés (désactivés par défaut, couverture inégale).
 - **État de la moto :** batterie, autonomie estimée, mode de conduite, charge.
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté.
+- **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
 - **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
 - Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
