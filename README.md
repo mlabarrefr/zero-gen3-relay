@@ -8,6 +8,21 @@ Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top 
 
 > Personal project, not affiliated with or endorsed by Zero Motorcycles. Provided as is. Use it at your own risk, and set your destination before you ride.
 
+### The story
+
+It started with a simple question: how do you get GPS directions on that beautiful dash?
+
+An iPhone app was the obvious answer. But building and distributing one takes a Mac and a paid Apple developer membership. So the idea was turned around: buy a cheap Android phone (€25–30), leave it in the bike's top case for good, and let it do the work. The iPhone only needs its browser.
+
+That phone does nothing else, and it has no screen lock, so that it can wake up and start Google Maps by itself. Which raises the next question: what if it gets stolen? That is why protecting your data is part of the design:
+
+- **Link with your phone:** encrypted (HTTPS), one paired phone at a time. An iPhone sharing its own hotspot is let in directly; any other device needs the code.
+- **Relay app:** once your phone is paired, the app asks for a code whenever that phone is not connected.
+- **Data:** trips, charges and positions stay in the app's private storage. This project has no server and no account. Some features query outside services with an address or a position (maps, speed limits, weather).
+- **Backups:** encrypted with a password (AES-256).
+
+This lowers the risk, it does not remove it: whoever holds the phone holds an unlocked device. Do not use your main Google account on it, keep no photos, messages or email there, and change your hotspot password if it is stolen.
+
 ### Screenshots
 
 <p align="center"><img src="docs/screenshots/bike-dash.jpg" width="600" alt="Guidance on the bike dash"><br><sub>Guidance on the bike dash</sub></p>
@@ -141,6 +156,21 @@ Technical details and version history: [DETAILS.md](DETAILS.md). Coding rules (i
 Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le top case, dialogue avec la moto en Bluetooth basse consommation et envoie le guidage Google Maps sur le tableau de bord d'origine. Tout se pilote depuis le navigateur de votre téléphone : rien à installer depuis un magasin d'applications.
 
 > Projet personnel, sans lien avec Zero Motorcycles ni approbation de sa part. Fourni tel quel, à utiliser sous votre responsabilité. Saisissez votre destination avant de rouler.
+
+### L'histoire
+
+Tout part d'une question simple : comment avoir un GPS sur ce bel écran ?
+
+Une application iPhone semblait évidente. Mais pour la développer et la distribuer, il faut un Mac et un abonnement développeur Apple payant. L'idée a donc été retournée : acheter un téléphone Android pas cher (25 à 30 €), le laisser en permanence dans le coffre de la moto, et lui confier le travail. L'iPhone n'a besoin que de son navigateur.
+
+Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour pouvoir se réveiller et lancer Google Maps tout seul. D'où la question suivante : et si on le vole ? La protection de vos données fait donc partie de la conception :
+
+- **Liaison avec votre téléphone :** chiffrée (HTTPS), un seul téléphone associé à la fois. L'iPhone qui partage sa propre connexion est admis directement ; tout autre appareil doit saisir le code.
+- **Appli du relais :** une fois votre téléphone associé, l'appli demande un code dès que ce téléphone n'est pas connecté.
+- **Données :** trajets, charges et positions restent dans l'espace privé de l'appli. Le projet n'a ni serveur ni compte. Certaines fonctions interrogent des services extérieurs avec une adresse ou une position (cartes, limites de vitesse, météo).
+- **Sauvegardes :** chiffrées avec un mot de passe (AES-256).
+
+Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un appareil déverrouillé. Ne pas y utiliser votre compte Google principal, n'y garder ni photos, ni messages, ni e-mails, et changer le mot de passe de votre partage de connexion en cas de vol.
 
 ### Captures d’écran
 
