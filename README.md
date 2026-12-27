@@ -145,6 +145,21 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 - Google Maps no longer gets updates on Android 8 and 9: guidance may stop working there. Never tested on these versions.
 - Installation on Android 15 or later has not been checked.
 
+### Network and trust
+
+- **No server of this project:** no account, no API key, no ads, no analytics, no telemetry. The code is open, so you can check it.
+- **Outside services contacted**, by the relay or by the page, for the matching feature:
+
+| Service | What for | What it receives |
+|---|---|---|
+| Google (Maps, Android address search) | Guidance, addresses | Destination, position |
+| OpenStreetMap (Nominatim, Overpass, map tiles), OSM France, openmaps.fr | Addresses, speed limits, map background | Address typed, area around the position |
+| Valhalla (FOSSGIS) | Route preview | Start and destination |
+| Open-Meteo | Weather | Position during a trip, points along a planned route |
+| Geofabrik, data.gouv.fr | Offline speed limits, French speed cameras | Region or file requested |
+
+- **Safest option: build the APK yourself** from this repository (see [Build](#build)). You then know exactly what is installed, and it is signed with your own key. An APK signed with another key cannot replace the installed one: make a backup, uninstall, install, then restore.
+
 ### Build
 
 No Gradle: Debian/Ubuntu Android tools (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), then `./build.sh`. The page generator also needs the [Tabler](https://github.com/tabler/tabler-icons) outline icons: set their folder at the top of `tools_page.py`. The build runs a blocking quality check (`qa/qa.sh`); `SKIP_QA=1 ./build.sh` skips it. A signing key is created on the first build: keep `relay.jks` and `relay.jks.pass` safe and never commit them. Without that key, updates cannot be installed over an existing app.
@@ -293,6 +308,21 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 - La chaleur et la charge permanente usent la batterie du téléphone relais : limiter sa charge à 80 % s'il le permet.
 - Google Maps n'est plus mis à jour sur Android 8 et 9 : le guidage peut cesser d'y fonctionner. Jamais testé sur ces versions.
 - Installation non vérifiée sur Android 15 et plus récents.
+
+### Réseau et confiance
+
+- **Aucun serveur du projet :** ni compte, ni clé d'API, ni publicité, ni mesure d'audience, ni télémétrie. Le code est ouvert, vous pouvez le vérifier.
+- **Services extérieurs contactés**, par le relais ou par la page, pour la fonction concernée :
+
+| Service | Pour quoi faire | Ce qu'il reçoit |
+|---|---|---|
+| Google (Maps, recherche d'adresses d'Android) | Guidage, adresses | Destination, position |
+| OpenStreetMap (Nominatim, Overpass, fonds de carte), OSM France, openmaps.fr | Adresses, limites de vitesse, fond de carte | Adresse saisie, zone autour de la position |
+| Valhalla (FOSSGIS) | Aperçu de l'itinéraire | Départ et destination |
+| Open-Meteo | Météo | Position pendant un trajet, points d'un itinéraire prévu |
+| Geofabrik, data.gouv.fr | Limites hors ligne, radars français | Région ou fichier demandé |
+
+- **Le plus sûr : compiler l'APK vous-même** à partir de ce dépôt (voir [Compilation](#compilation)). Vous savez alors exactement ce qui est installé, et il est signé avec votre propre clé. Un APK signé avec une autre clé ne peut pas remplacer celui déjà installé : faire une sauvegarde, désinstaller, installer, puis restaurer.
 
 ### Compilation
 
