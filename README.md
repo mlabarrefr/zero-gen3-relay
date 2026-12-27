@@ -12,7 +12,9 @@ Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top 
 
 It started with a simple question: how do you get GPS directions on that beautiful dash?
 
-An iPhone app was the obvious answer. But building and distributing one takes a Mac and a paid Apple developer membership. So the idea was turned around: buy a cheap Android phone (€25–30), leave it in the bike's top case for good, and let it do the work. The iPhone only needs its browser.
+I have an iPhone, and I did not want to buy a Mac and pay for an Apple developer membership just to build an app for myself. So a relay became the obvious answer: a small device that stays on the bike, talks to it, and serves a web page. The iPhone only needs its browser.
+
+And the cheapest relay with Bluetooth, Wi-Fi, a GPS and Google Maps already inside is an Android phone: €25–30, left in the top case for good.
 
 That phone does nothing else, and it has no screen lock, so that it can wake up and start Google Maps by itself. Which raises the next question: what if it gets stolen? That is why protecting your data is part of the design:
 
@@ -64,6 +66,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs. Month calendar, year view, CSV export.
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
+- **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
 - **Fault codes:** read on request. Not confirmed on a real bike yet.
 - French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
 
@@ -176,7 +179,9 @@ Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le
 
 Tout part d'une question simple : comment avoir un GPS sur ce bel écran ?
 
-Une application iPhone semblait évidente. Mais pour la développer et la distribuer, il faut un Mac et un abonnement développeur Apple payant. L'idée a donc été retournée : acheter un téléphone Android pas cher (25 à 30 €), le laisser en permanence dans le coffre de la moto, et lui confier le travail. L'iPhone n'a besoin que de son navigateur.
+J'ai un iPhone, et je ne voulais pas acheter un Mac ni payer un abonnement développeur Apple juste pour me faire une application. La solution d'un relais s'est donc imposée : un petit appareil qui reste sur la moto, dialogue avec elle et fournit une page web. L'iPhone n'a besoin que de son navigateur.
+
+Et le relais le moins cher, avec Bluetooth, Wi-Fi, GPS et Google Maps déjà dedans, c'est un téléphone Android : 25 à 30 €, laissé en permanence dans le coffre de la moto.
 
 Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour pouvoir se réveiller et lancer Google Maps tout seul. D'où la question suivante : et si on le vole ? La protection de vos données fait donc partie de la conception :
 
@@ -228,6 +233,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté. Calendrier du mois, vue année, export CSV.
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
+- **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
 - **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
 - Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
 
