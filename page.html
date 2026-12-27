@@ -523,8 +523,9 @@ __SPLASH__
     <button id="bFl" class="sec" data-en="Read the codes">Lire les codes</button>
     <div class="sub" data-en="Read only. Codes are cleared on the bike: Data menu → Errors. Meanings from the Zero SR, SR/F and SR/S 2022 manual, to be checked on your bike.">Lecture seule. Les codes s'effacent sur la moto : menu Données → Erreurs. Textes d'après le manuel Zero SR, SR/F et SR/S 2022, à vérifier sur votre moto.</div></div>
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
-    <div id="lockCode">–</div>
-    <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes if another phone is paired.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il change si un autre téléphone est associé.</div></div>
+    <div id="lockCode" hidden></div>
+    <div id="lockNote" class="sub t12"></div>
+    <div id="tipLock" class="tipb" hidden data-en="Asked by the app on the relay phone when this phone is not connected (theft protection). It changes only if the phone is unpaired on the relay. Phone lost or sold: unpair it, because it still knows this code.">Demandé par l'appli du téléphone relais quand ce téléphone n'est pas connecté (protection en cas de vol). Il ne change que si le téléphone est dissocié sur le relais. Téléphone perdu ou vendu : dissociez-le, car il connaît toujours ce code.</div></div>
   <div class="card col g8" id="rcCard"><div class="k" data-en="Recovery code">Code de secours</div>
     <div class="rl m0"><div><span data-en="State">État</span><b id="rcState">–</b></div></div>
     <div id="rcTxt" class="sub t12"></div>
@@ -1038,7 +1039,7 @@ $('bPin').onclick = async () => {
     const r = await fetch('/api/pair', { method: 'POST', headers: { 'X-Pin': code } });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.token) {
-      token = j.token; store.set('relayToken', token); $('pinIn').value = '';
+      token = j.token; lockFresh = false; store.set('relayToken', token); $('pinIn').value = '';
       $('gate').hidden = true; $('home').hidden = false; notify(tr('Téléphone associé au relais.', 'Phone paired with the relay.'), 'ok'); poll(); loadHist();
     } else if (r.status === 429) notify(waitMsg(j.retry), 'err');
     else if (r.status === 403) notify(tr('Adresse non reconnue par le relais.', 'Address not recognised by the relay.'), 'err');
@@ -1387,6 +1388,7 @@ const lastKnown = () => stored('lastState');
 function setOffline(on) {
   if (DEMO || LOCAL) return;
   offline = on;
+  lockFresh = false;   // code d'accès redemandé à la connexion
   document.body.classList.toggle('offline', on);
   const k = lastKnown();
   if (on && k && k.s) { try { render(Object.assign({}, k.s, { navActive: false, _kt: knownAt(k) })); } catch (e) {} }   // guidage : état inconnu hors ligne ; valeurs datées (0.10.6)
@@ -1504,6 +1506,7 @@ function onState(s) {
   if (!DEMO && !LOCAL) {
     store.set('lastState', JSON.stringify(keepKnown(s, k, lastOk)));
     logSync();
+    lockSync();
   }
 }
 // valeurs que le relais ne connaît pas encore (moto non connectée depuis son démarrage) : dernières connues
@@ -2867,7 +2870,7 @@ $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden 
 // action simple sur le relais, puis état relu (une seule logique, 0.11.10)
 async function apiPoll(path, form) { try { await api(path, form || {}); } catch (e) { failNote(e); } poll(); }
 $('bState').onclick = () => apiPoll(S && S.released ? '/api/resume' : '/api/refresh');
-$('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); loadBk(); rcLoad(); flLoad(); };
+$('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); lockFresh = false; if (!offline) { lockSync(); } loadBk(); rcLoad(); flLoad(); };
 // ---------- Codes défaut de la moto (0.11.12) : lus seulement sur appui, rien n'est écrit sur la moto ----------
 // sens des codes, reformulé d'après le manuel Zero SR, SR/F, SR/S 2022 (18 et 19 absents ; 65 à 99 : concessionnaire)
 const FAULTS = [
@@ -3089,17 +3092,38 @@ $('bRcSave').onclick = async () => {
   lines.push(tr('Mot de passe de sauvegarde : ', 'Backup password: ') + (pw || tr('inconnu (ouvrir Réglages → Sauvegarde)', 'unknown (open Settings → Backup)')));
   await shareFile(lines.join('\n') + '\n', 'zero-gen3-relay-codes.txt', 'text/plain', tr('Codes du relais', 'Relay codes'));
 };
-// Code d'accès à l'appli du relais : HMAC-SHA256(jeton, « zgr-app-lock »), 6 chiffres (même calcul sur le relais)
-async function showLockCode() {
-  const el = $('lockCode');
-  if (DEMO) { el.textContent = '–'; return; }   // pas de faux code en démo (0.11.9)
-  const tok = store.get('relayToken', '');
-  if (!tok || !(window.crypto && crypto.subtle)) { el.textContent = '–'; return; }
+// Code d'accès à l'appli du relais (0.11.17) : donné par le relais à chaque connexion, gardé sur ce téléphone,
+// donc affiché aussi hors ligne ; il ne change qu'à la dissociation
+let lockFresh = false;
+function lockNote(c) {
+  if (DEMO) {
+    return tr('Mode démo : pas de code.', 'Demo mode: no code.');
+  }
+  if (LOCAL) {
+    return tr('Affiché seulement sur le téléphone associé.', 'Shown on the paired phone only.');
+  }
+  return c ? tr('Aucun code : pas de téléphone associé au relais.', 'No code: no phone paired with the relay.')
+    : tr('Connectez-vous une fois au relais pour l’afficher.', 'Connect to the relay once to show it.');
+}
+function showLockCode() {
+  const c = stored('lastLock'), v = !DEMO && !LOCAL && c ? c.v : '';
+  $('lockCode').hidden = !v;
+  $('lockCode').textContent = v ? v.slice(0, 3) + ' ' + v.slice(3) : '';
+  $('lockNote').hidden = !!v;
+  $('lockNote').textContent = v ? '' : lockNote(c);
+}
+async function lockSync() {
+  if (DEMO || LOCAL || lockFresh) {
+    return;
+  }
+  lockFresh = true;
   try {
-    const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode(tok), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const h = new DataView(await crypto.subtle.sign('HMAC', k, enc.encode('zgr-app-lock')));
-    const v = String(h.getUint32(0) % 1000000).padStart(6, '0'); el.textContent = v.slice(0, 3) + ' ' + v.slice(3);
-  } catch (e) { el.textContent = '–'; }
+    const { code } = await api('/api/lock', null, 5000);
+    copySet('lastLock', code);
+    showLockCode();
+  } catch (e) {
+    lockFresh = false;   // nouvel essai au prochain état reçu
+  }
 }
 $('navBan').onclick = () => $('bNavScr').click();
 $('bNavScr').onclick = () => { showScreen('navScr'); loadHist();
@@ -4136,6 +4160,9 @@ async function loadRelay() {
     wsWatch();
     relayShow(relLast);
     return;
+  }
+  if (!relLast) {
+    relayShow(null);   // copie gardée ou squelette tout de suite, jamais un écran vide (0.11.17)
   }
   try {
     relayShow(await api('/api/relay', null, 5000));

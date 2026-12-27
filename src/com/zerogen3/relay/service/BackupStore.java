@@ -51,7 +51,8 @@ public final class BackupStore {
         || "dimSaved".equals(k)
         || "oldBright".equals(k)
         || "oldBrightMode".equals(k)
-        || com.zerogen3.relay.model.Parking.KEY.equals(k);
+        || com.zerogen3.relay.model.Parking.KEY.equals(k)
+        || com.zerogen3.relay.model.Access.K_LOCK.equals(k);
   }
 
   public static synchronized String password(Context c) {

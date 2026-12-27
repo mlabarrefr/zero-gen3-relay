@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.11.16
+# Zero Gen3 Relay – v0.11.17
 
 **[English](#english) · [Français](#français)**
 

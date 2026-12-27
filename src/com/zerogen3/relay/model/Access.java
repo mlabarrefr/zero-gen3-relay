@@ -12,10 +12,10 @@ import java.util.Set;
  * Contrôle d'accès à l'API du relais (Java pur, testable hors Android). - Un seul téléphone associé
  * : il reçoit un jeton secret (X-Token) en saisissant le code (X-Pin) ; un nouveau code juste
  * remplace l'ancienne association (0.9.32). - Relais sur le partage de connexion de l'iPhone :
- * l'iPhone (172.20.10.1, passerelle) est admis sans jeton (0.9.32). - L'écran moto de
- * l'appli (WebView, 127.0.0.1) présente un jeton interne (X-App-Token). - Anti-forçage par adresse
- * IP : délai croissant après 5 échecs, blocage 15 min après 20. - En-tête Host limité aux adresses
- * du relais (contre le rattachement DNS).
+ * l'iPhone (172.20.10.1, passerelle) est admis sans jeton (0.9.32). - L'écran moto de l'appli
+ * (WebView, 127.0.0.1) présente un jeton interne (X-App-Token). - Anti-forçage par adresse IP :
+ * délai croissant après 5 échecs, blocage 15 min après 20. - En-tête Host limité aux adresses du
+ * relais (contre le rattachement DNS).
  */
 public final class Access {
   public static final int FREE_FAILS = 5, LOCK_FAILS = 20;
@@ -26,6 +26,9 @@ public final class Access {
 
   /** Adresse de l'iPhone sur son propre partage de connexion (la passerelle, .1). */
   public static final String HOTSPOT_PHONE = HOTSPOT_NET + "1";
+
+  /** Code d'accès à l'appli du relais, propre à ce relais (ni sauvegardé, ni restauré). */
+  public static final String K_LOCK = "lockCode";
 
   /** Stockage des secrets (préférences Android sur le relais, mémoire dans les tests). */
   public interface Store {
@@ -66,6 +69,7 @@ public final class Access {
     if (store.get("appToken") == null) {
       store.put("appToken", newSecret());
     }
+    lockCode(); // association faite avant la 0.11.17 : son code est gardé tel quel
   }
 
   public String appToken() {
@@ -198,8 +202,10 @@ public final class Access {
       return new Verdict(401, "code", 0);
     }
     success(ip);
+    lockCode(); // déjà associé : le code de l'appli ne change pas
     String tok = newSecret();
     store.put("devToken", tok);
+    lockCode();
     store.put("devPairedAt", String.valueOf(now));
     store.put("devSeen", now + "|" + ip);
     out[0] = tok;
@@ -214,12 +220,20 @@ public final class Access {
   }
 
   /**
-   * Code d'accès à l'appli du relais : 6 chiffres calculés à partir du jeton du téléphone associé
-   * (même calcul sur l'iPhone).
+   * Code d'accès à l'appli du relais : 6 chiffres tirés du jeton de la première association, puis
+   * gardés jusqu'à la dissociation (0.11.17). null si aucun téléphone n'est associé.
    */
   public String lockCode() {
     String t = store.get("devToken");
-    return t == null ? null : lockCode(t);
+    if (t == null) {
+      return null;
+    }
+    String c = store.get(K_LOCK);
+    if (c == null) {
+      c = lockCode(t);
+      store.put(K_LOCK, c);
+    }
+    return c;
   }
 
   public static String lockCode(String token) {
@@ -241,6 +255,7 @@ public final class Access {
    */
   public void unpair() {
     store.put("devToken", null);
+    store.put(K_LOCK, null);
     store.put("devPairedAt", null);
     store.put("devSeen", null);
   }

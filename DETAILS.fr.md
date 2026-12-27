@@ -33,6 +33,15 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.11.17 – Code d'accès fixe et toujours affiché, écran Relais jamais vide
+
+- Code d'accès à l'appli du relais : créé à la première association, il ne change plus qu'à la dissociation du téléphone. Ressaisir le code d'association, recréer l'icône ou mettre à jour ne le modifie pas. Le code en place avant la mise à jour est conservé.
+- Le relais donne ce code au téléphone client à chaque connexion ; la page le garde et l'affiche aussi hors ligne. Avant, la page le calculait avec la clé d'association : un iPhone admis par son partage de connexion sans cette clé affichait « – ».
+- Aucun code à afficher : une phrase dit pourquoi (jamais connecté, pas de téléphone associé, démo). Le code n'est pas donné à la page ouverte dans l'appli du relais elle-même.
+- Bulle « i » : un téléphone perdu ou vendu connaît toujours le code, le dissocier.
+- Code absent du journal et de la sauvegarde ; une restauration ne le remplace pas.
+- Écran Relais : la dernière copie ou le squelette s'affiche tout de suite. Avant, rien ne s'affichait jusqu'à la réponse (5 s au plus) si la liaison directe n'était pas encore établie.
+
 ### v0.11.16 – Dernière position de la moto, textes du relais dans la langue de la page
 
 - « Où est ma moto ? » : le relais suit la position pendant que vous roulez (moto connectée et alimentation USB), sans attendre la coupure du contact. GPS du téléphone relais s'il est précis à 50 m ou mieux ; à défaut, GPS de la moto si ses coordonnées changent. La coupure du contact ajoute seulement l'heure « Garée le … ».

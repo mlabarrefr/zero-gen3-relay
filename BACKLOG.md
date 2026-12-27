@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 27/12/2026, version 0.11.16.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 27/12/2026, version 0.11.17.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -11,6 +11,7 @@ garde que ce qui reste à faire.
 - 0.11.14 livrée le 25/12 : styles de la page rangés en classes et en échelle nommée, sans aucun changement visible (contrainte du 25/12). Les tailles, arrondis et marges différents restent, avec un nom ; les réduire se verrait : à décider un jour, écran par écran.
 - 0.11.15 livrée le 27/12 : monnaie au choix (€, £, $, CHF), « Peak / off-peak » en anglais, températures en °F, itinéraire et zones de danger en miles, journal du relais en anglais, Android 8 minimum.
 - 0.11.16 livrée le 27/12 : dernière position de la moto suivie en roulant (GPS, arrivée du guidage, destination retenue par le téléphone client), textes du relais dans la langue de la page, traductions oubliées.
+- 0.11.17 livrée le 27/12 : code d'accès fixe jusqu'à la dissociation et affiché aussi hors ligne, écran Relais jamais vide à l'ouverture.
 - Google Maps en anglais (test du 26/12 sur des textes écrits à la main, format réel à confirmer sur le relais) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
 - Radars, Espagne en plus de la France (demandé le 26/12, à valider avant de coder) : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne (demandé le 26/12, à valider avant de coder) : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.

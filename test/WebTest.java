@@ -99,6 +99,7 @@ public class WebTest {
           if (rule == Router.NONE) return null;
         }
         if (path.equals("/api/log")) return WebServer.Resp.json(200, "[\"12:00:00  Relais démarré\",\"12:00:05  Lien : Connexion à la moto…\",\"12:00:07  Connectée\",\"12:01:00  Mode : Normal\"]");
+        if (path.equals("/api/lock")) return WebServer.Resp.json(200, "{\"code\":\"" + (ac.lockCode() == null ? "" : ac.lockCode()) + "\"}");   // 0.11.17
         if (path.equals("/api/unpair")) { ac.unpair(); return WebServer.Resp.json(200, "{\"ok\":true}"); }   // test seulement
         if (path.equals("/api/pair")) { String[] o = new String[1]; Access.Verdict v = ac.pair(f.getHostAddress(), h.get("x-pin"), "1234", System.currentTimeMillis(), o);
           if (v.ok()) return WebServer.Resp.json(200, "{\"ok\":true,\"token\":\"" + o[0] + "\"}");

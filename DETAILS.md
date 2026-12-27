@@ -33,6 +33,15 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.11.17 – Access code fixed and always shown, Relay screen never empty
+
+- Relay app access code: created at the first pairing, it now changes only when the phone is unpaired. Entering the pairing code again, recreating the icon or updating does not change it. The code in use before the update is kept.
+- The relay gives this code to the client phone at each connection; the page keeps it and also shows it offline. Before, the page computed it from the pairing key: an iPhone admitted through its hotspot without that key showed “–”.
+- No code to show: a sentence says why (never connected, no paired phone, demo). The code is not given to the page opened inside the relay app itself.
+- “i” bubble: a lost or sold phone still knows the code, unpair it.
+- Code never in the log or in the backup; a restore does not replace it.
+- Relay screen: the last copy or the skeleton appears at once. Before, nothing was shown until the reply (up to 5 s) if the direct link was not established yet.
+
 ### v0.11.16 – Last bike position, relay texts in the page's language
 
 - “Where is my bike?”: the relay follows the position while you ride (bike connected and USB power on), without waiting for the ignition to be turned off. GPS of the relay phone if accurate to 50 m or better; otherwise the bike's GPS if its coordinates change. Turning the ignition off only adds the “Parked on …” time.
