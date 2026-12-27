@@ -134,7 +134,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 |---|---|
 | The page does not open | Hotspot on, relay connected to it, address still the same (relay Settings) |
 | “Not secure” or certificate error | iPhone: step 2a.4. Android: step 2b.3 |
-| The relay does not find the hotspot | iPhone: open Settings → Personal Hotspot and wait on that screen |
+| The relay does not find the hotspot | iPhone: the hotspot can be visible for a short time only, especially when turned on from Control Center. **Ignition on first**, wait about 10 seconds, then turn the hotspot on (or off and on again). Still nothing? Open Settings → Personal Hotspot and stay on that screen. On the relay, check that auto reconnect is on for this network |
 | No directions on the dash | Notification access on the relay (step 1), destination sent from the page |
 
 ### Known limits
@@ -283,7 +283,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 |---|---|
 | La page ne s'ouvre pas | Partage de connexion actif, relais connecté, adresse toujours la même (Réglages du relais) |
 | « Non sécurisé » ou erreur de certificat | iPhone : étape 2a.4. Android : étape 2b.3 |
-| Le relais ne trouve pas le partage de connexion | iPhone : ouvrir Réglages → Partage de connexion et rester sur cet écran |
+| Le relais ne trouve pas le partage de connexion | iPhone : le partage peut n'être visible que peu de temps, surtout s'il est activé depuis le centre de contrôle. **Mettre d'abord le contact**, attendre une dizaine de secondes, puis activer le partage (ou le couper et le rallumer). Toujours rien ? Ouvrir Réglages → Partage de connexion et rester sur cet écran. Sur le relais, vérifier que la reconnexion automatique est activée pour ce réseau |
 | Rien sur le tableau de bord | Accès aux notifications sur le relais (étape 1), destination envoyée depuis la page |
 
 ### Limites connues
