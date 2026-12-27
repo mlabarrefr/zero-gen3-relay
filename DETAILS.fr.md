@@ -33,6 +33,18 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.12.0 – Journaux : calendrier, vue année, détail dans un panneau
+
+- Journaux s'ouvre sur le mois en cours, en calendrier. Chaque jour a deux anneaux : bleu à l'intérieur pour la distance (tour complet : jour le plus long du mois, les autres en proportion), vert à l'extérieur pour la charge (tour complet : 100 % rechargés dans la journée). Point jaune : test de performance. Jours sans mesure grisés. Une charge est placée au jour où elle se termine.
+- Trois lignes sous le calendrier : trajets, charges, performances du mois. Toucher un jour les limite à ce jour ; le retoucher revient au mois.
+- Toucher une ligne ouvre un panneau : liste, puis détail d'une entrée (directement s'il n'y en a qu'une). Mêmes données qu'avant : carte, météo, énergie, puissance, export GPX, suppression.
+- Vue Année : totaux, puis un résumé par mois avec des barres comparées au mois le plus fort. Toucher un mois ouvre son calendrier.
+- Menu « … » : export CSV par type et par période (période affichée, tout, dates au choix), un fichier par type ; effacement par type, en deux appuis. Colonnes des fichiers inchangées.
+- Limite portée de 500 à 2 000 entrées par type ; alerte dans Journaux à partir de 1 750. Le relais ne relit les trajets que lorsqu'ils changent.
+- « Depuis le début » : totaux, portée, consommation, capacité et coûts par mois, dans une carte repliée.
+- Accueil : la case du compteur ouvre les trajets du mois du dernier trajet, celle de la charge les charges.
+- Mode démo : 14 mois d'historique fictif.
+
 ### v0.11.17 – Code d'accès fixe et toujours affiché, écran Relais jamais vide
 
 - Code d'accès à l'appli du relais : créé à la première association, il ne change plus qu'à la dissociation du téléphone. Ressaisir le code d'association, recréer l'icône ou mettre à jour ne le modifie pas. Le code en place avant la mise à jour est conservé.

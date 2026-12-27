@@ -33,8 +33,8 @@ public class JournalTest {
     // charges
     j.addCharge(1000, 32, 78, 245, true); j.addCharge(2000, 40, 85, 0, false);
     t("2 charges", j.charges().size()==2 && j.charges().get(0).durMin==245 && !j.charges().get(1).exact);
-    for (int i=0;i<510;i++) j.addCharge(3000+i, 10, 20, 5, true);
-    t("500 charges au plus", j.charges().size()==500 && j.charges().get(499).at==3509);
+    for (int i=0;i<2010;i++) j.addCharge(3000+i, 10, 20, 5, true);
+    t("2 000 charges au plus", j.charges().size()==2000 && j.charges().get(1999).at==5009);
     j.clear("charges"); t("effacement charges", j.charges().isEmpty() && j.trips().size()==5);
     System.out.println("JournalTest : " + ok + " OK, " + ko + " échec(s)"); if (ko>0) System.exit(1);
   }

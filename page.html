@@ -13,11 +13,11 @@
   /* Thème sombre (par défaut) */
   :root { --bg:#0E1113; --card:#161B1F; --line:#2A3238; --txt:#E8ECEF; --mut:#9AA3AB; --acc:#9BE564; --mode:#9BE564; --err:#FF6B6B;
           --pill:#1E2429; --okBg:#1A2216; --ok:#9BE564; --koBg:#2A1616; --field:#0E1113; --soft:#0E1113; --track:#1E2429;
-          --info:#C9D0D6; --warn:#FFAA5C; --warnBg:#2E2114; --sep:#2A3238; --onAcc:#0E1113; --shadow:none; color-scheme:dark; }
+          --info:#C9D0D6; --warn:#FFAA5C; --warnBg:#2E2114; --sep:#2A3238; --onAcc:#0E1113; --trip:#4FC3F7; --chg:#83D96B; --perf:#FFD84D; --shadow:none; color-scheme:dark; }
   /* Thème clair */
   :root[data-theme="light"] { --bg:#F3F5F6; --card:#FFFFFF; --line:#D5DBE0; --txt:#14191C; --mut:#5B6670; --err:#C62828;
           --pill:#E9EDF0; --okBg:#E3F4D6; --ok:#2F7A12; --koBg:#FBE3E3; --field:#FFFFFF; --soft:#EEF1F3; --track:#E3E8EC;
-          --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
+          --info:#5B6670; --warn:#A24B00; --warnBg:#FCEBD9; --sep:#E3E8EC; --trip:#0B7FB3; --chg:#3FA04F; --perf:#D9A400; --shadow:0 1px 2px rgba(20,25,28,.06), 0 0 0 1px #E3E8EC; color-scheme:light; }
   /* Échelle (0.11.14) : t = taille de texte, r = arrondi, s = espace ; toute nouvelle règle prend une de ces valeurs */
   :root { --t10:10px; --t11:11px; --t12:12px; --t13:13px; --t14:14px; --t15:15px; --t16:16px; --t18:18px; --t19:19px; --t20:20px; --t22:22px; --t28:28px; --t30:30px; --t64:64px;
           --r4:4px; --r6:6px; --r10:10px; --r12:12px; --r13:13px; --r14:14px; --r15:15px; --r16:16px; --r20:20px; --r999:999px;
@@ -88,12 +88,12 @@
   .zsrc { font-size:var(--t11); font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:var(--r6); padding:1px 5px; margin-left:var(--s6); }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
   /* Boutons et icônes (0.10.5) : gris partout, couleurs du mode seulement sur l'accueil ; vert seulement pour les interrupteurs */
-  #relayScr svg:not(.chv), #navScr svg:not(.chv), #admin svg:not(.chv), #jrnScr svg:not(.chv) { color:var(--txt) !important; }
-  section:not(#home) button:not(.sec):not(.nv):not(.pill):not(.ib):not(.tripDel):not(.seg > button),
+  #relayScr svg:not(.chv), #navScr svg:not(.chv), #admin svg:not(.chv), #jrnScr svg:not(.chv):not(.jk) { color:var(--txt) !important; }
+  section:not(#home) button:not(.sec):not(.nv):not(.pill):not(.ib):not(.seg > button),
   #bGo, .srchBtn { background:var(--pill); color:var(--txt); border:1.5px solid var(--line); font-weight:700; }
   .seg > button { background:var(--pill); color:var(--mut); border:1.5px solid transparent; }
   .seg > button.on { background:var(--card); color:var(--txt); border:1.5px solid var(--txt); font-weight:700; }
-  #bJrnClr, #bCapClr, #bRelease, #bNavStop, #bCancel, #bPendCancel, .tripDel, #bPerfStop, #bPerfOk { color:var(--err); }
+  button.jRed, #bCapClr, #bRelease, #bNavStop, #bCancel, #bPendCancel, #bPerfStop, #bPerfOk { color:var(--err); }
   /* Performance (0.11.0) : bouton damier, page, confirmation */
   #bPerfStop, #bPerfOk { border-color:var(--err) !important; }
   #bPerf { top:4px; bottom:auto; right:0; }
@@ -107,7 +107,6 @@
   .srchBtn { width:52px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
   .srchBtn svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
   .chv { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; color:var(--mut); }
-  .tripChev { position:absolute; top:46px; right:16px; color:var(--mut); pointer-events:none; }
   /* Barre du bas (0.10.4) */
   .tabs { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around; background:var(--card);
           border-top:1px solid var(--line); padding:4px 0 max(8px, env(safe-area-inset-bottom)); }
@@ -115,8 +114,6 @@
                  font:500 var(--t12) -apple-system, system-ui, sans-serif; min-height:52px; flex:1 1 0; min-width:0; padding:var(--s4) 0; }
   .tabs button.on { color:var(--txt); font-weight:700; }
   .tabs svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .tripDel { position:absolute; top:10px; right:10px; width:30px; height:30px; min-height:30px; padding:0; border-radius:var(--r15);
-             background:var(--pill); color:var(--mut); border:1px solid var(--line); font-size:var(--t13); }
   .cand.km { display:flex; justify-content:space-between; align-items:center; gap:var(--s10); } .cand.km .d { flex:0 0 auto; color:var(--mut); font-weight:500; }
   .cand { width:100%; text-align:left; background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; font-size:var(--t14); padding:var(--s10) var(--s14); min-height:44px; }
   .corner { position:absolute; bottom:4px; display:flex; align-items:center; gap:var(--s8); background:transparent; color:var(--txt); border:0; padding:0; min-height:auto; font:inherit; }
@@ -243,8 +240,6 @@
   .mk16 { width:16px; text-align:center; }
   .ml26 { margin-left:26px; }
   .dash { border-top:1px dashed var(--line); margin:var(--s6) 0; }
-  .fold { padding:var(--s12) 46px var(--s12) var(--s16); position:relative; cursor:pointer; }
-  .top14 { top:14px; }
   .ic { color:var(--mode); vertical-align:-4px; margin-right:var(--s6); flex:0 0 auto; }
   .icT { color:var(--mode); display:block; margin-bottom:var(--s6); flex:0 0 auto; }
   .mapLn { position:absolute; left:0; top:0; }
@@ -253,10 +248,33 @@
   .mapMsg { height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:var(--s16); color:var(--mut); font-size:var(--t14); box-sizing:border-box; }
   .trMap { position:relative; border-radius:var(--r10); overflow:hidden; background:var(--pill); }
   .gaugeIn { height:8px; border-radius:var(--r999); }
-  .perfC { padding:var(--s12) var(--s16); }
   .f1a { flex:1 1 auto; }
   .sq44 { flex:0 0 44px; padding:0; min-height:44px; }
   .zr > .zrW { width:auto; flex:0 0 auto; padding:0 var(--s10); }
+  /* Journaux (0.12.0) : trajets en bleu, charges en vert, performances en jaune */
+  .jT { color:var(--trip); } .jC { color:var(--chg); } .jP { color:var(--perf); }
+  .jk { flex:0 0 auto; }
+  #bJrnMenu svg { width:24px; height:24px; stroke-width:4; color:var(--txt); }
+  #jrnCard { padding:var(--s4) var(--s8) var(--s10); }
+  #jrnInfo, #jrnYear, #jrnAll { padding:var(--s2) var(--s16); }
+  .jWk { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); row-gap:var(--s4); text-align:center; }
+  .jDay { min-height:58px; width:100%; padding:var(--s2) 0; display:flex; flex-direction:column; align-items:center; gap:var(--s2); border-radius:var(--r12); border:1.5px solid transparent; background:transparent; color:var(--txt); }
+  .jDay[aria-pressed="true"] { border-color:var(--txt); background:var(--pill); }
+  .jNo { line-height:42px; font-size:var(--t12); color:var(--mut); opacity:.65; }
+  .jRing { width:100%; max-width:42px; height:auto; display:block; }
+  .jRing circle { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; } .jRing .jTrk { color:var(--line); }
+  .jRing text { fill:var(--txt); font-size:var(--t12); font-weight:500; text-anchor:middle; } .jRing .jNow { font-weight:800; }
+  .jDot { width:7px; height:7px; border-radius:50%; } .jDot.jP { background:currentColor; }
+  .jNav { width:44px; padding:0; min-height:44px; background:transparent; color:var(--txt); } .jNav:disabled { opacity:.25; }
+  .jRow { display:flex; align-items:center; gap:var(--s10); width:100%; min-height:48px; padding:0; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; color:var(--txt); font-size:var(--t15); font-weight:400; text-align:left; } .jRow:first-child { border-top:0; }
+  .jMon { flex-wrap:nowrap; padding:var(--s10) 0; }
+  .jLn { display:grid; grid-template-columns:16px minmax(0,1fr) max-content; gap:var(--s8); align-items:center; min-height:20px; font-size:var(--t12); }
+  .jBar { height:8px; min-width:3px; border-radius:var(--r4); background:currentColor; }
+  .jSh { max-height:90%; padding-top:var(--s12); gap:var(--s8); }
+  #jShB, #jExp, #jClr { overflow-y:auto; overscroll-behavior:contain; }
+  .jWarn { border:1px solid var(--warn); background:var(--warnBg); color:var(--warn); font-size:var(--t14); }
+  #bJrnWarn { background:transparent; color:var(--warn); padding:0; text-decoration:underline; min-height:44px; }
+  .noScr { overflow:hidden; }
   /* Classes communes (0.11.14) : une valeur, un nom ; g = écart, t = taille de texte, w = graisse, mt et mb = marges */
   .ab { align-items:baseline; } .ac { align-items:center; } .auto { width:auto; } .blk, .rl > .blk { display:block; } .btw { display:flex; justify-content:space-between; } .col { display:flex; flex-direction:column; } .f0 { flex:0 0 auto; } .f1 { flex:1; } .full { width:100%; } .fx { display:flex; } .ilin { display:inline-flex; align-items:center; } .lin { display:flex; align-items:center; } .mw0 { min-width:0; } .wrp { flex-wrap:wrap; }
   .cErr { color:var(--err); } .cMut { color:var(--mut); } .cTxt { color:var(--txt); } .lh15 { line-height:1.5; } .lh125 { line-height:1.25; } .t12 { font-size:var(--t12); } .t13 { font-size:var(--t13); } .t14, label.t14 { font-size:var(--t14); } .t15 { font-size:var(--t15); } .t16 { font-size:var(--t16); } .t18 { font-size:var(--t18); } .t19 { font-size:var(--t19); } .t20 { font-size:var(--t20); } .t22 { font-size:var(--t22); } .t28 { font-size:var(--t28); } .tc { text-align:center; } .tr { text-align:right; } .w4 { font-weight:400; } .w5 { font-weight:500; } .w6 { font-weight:600; } .w7 { font-weight:700; }
@@ -454,15 +472,22 @@ __SPLASH__
 <section id="jrnScr" class="wrap scr" hidden>
   <div class="btw ac wrp g8">
     <span class="ilin g8"><span class="disp t22" data-en="Logs">Journaux</span><button class="ib nv" type="button" data-tip="tipJrn" aria-label="Info">i</button></span>
+    <button id="bJrnMenu" class="nv sec sq44" type="button" aria-label="Exporter, effacer" data-en-aria="Export, clear" aria-expanded="false"><svg class="chv" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
   </div>
-  <div id="tipJrn" class="tipb" hidden data-en="Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
-  <div class="seg" id="segJrn"><button data-v="trips" class="nv" data-en="Trips">Trajets</button><button data-v="charges" class="nv" data-en="Charges">Charges</button><button data-v="perfs" class="nv" data-en="Performance">Performances</button></div>
+  <div id="tipJrn" class="tipb" hidden data-en="Blue ring: distance, full on the longest day of the month. Green ring: charge, full at 100 %. Yellow dot: performance test. Tap a day to see its figures, again to go back to the month. Recorded by the relay: each trip (ignition on → off) and each charge. Range estimate: average of the last 10 complete trips of 5 km and 3 % or more.">Anneau bleu : distance, complet le jour le plus long du mois. Anneau vert : charge, complet à 100 %. Point jaune : test de performance. Touchez un jour pour voir ses chiffres, encore une fois pour revenir au mois. Enregistrés par le relais : chaque trajet (contact mis → coupé) et chaque charge. Portée estimée : moyenne des 10 derniers trajets complets d'au moins 5 km et 3 %.</div>
+  <div id="jrnMenu" class="row" hidden><button id="bJrnMExp" class="sec nv" type="button" data-en="Export…">Exporter…</button><button id="bJrnMClr" class="sec jRed" type="button" data-en="Clear…">Effacer…</button></div>
   <div id="jrnCopy" class="sub" hidden></div>
+  <div id="jrnWarn" class="card jWarn" role="status" hidden><b id="jrnWarnT"></b><div id="jrnWarnS" class="t13"></div><button id="bJrnWarn" class="nv" type="button" data-en="Export the log">Exporter le journal</button></div>
   <div id="tripRec" class="card col g8" hidden><div id="tripRecTxt" class="sub" data-en="Trip recording turned off (Settings → Bike).">Enregistrement des trajets désactivé (Réglages → Moto).</div>
     <button id="bTripRec" class="sec main" data-en="Record this trip">Enregistrer ce trajet</button></div>
-  <div class="card"><div id="jrnSum" class="rl"></div></div>
-  <div class="row"><button id="bJrnExp" class="sec nv" data-en="Export (CSV)">Exporter (CSV)</button><button id="bJrnClr" class="sec" data-en="Clear">Effacer</button></div>
-  <div class="col g8" id="jrnList"></div>
+  <div class="seg" id="segJrn"><button data-v="m" class="nv" type="button" data-en="Month">Mois</button><button data-v="y" class="nv" type="button" data-en="Year">Année</button></div>
+  <div id="jrnCard" class="card">
+    <div class="btw ac"><button class="nv jNav" type="button" data-n="-1" aria-label="Période précédente" data-en-aria="Previous period"><svg class="chv" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span id="jrnPer" class="w6" aria-live="polite"></span><button class="nv jNav" type="button" data-n="1" aria-label="Période suivante" data-en-aria="Next period"><svg class="chv" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+    <div id="jrnCal"></div></div>
+  <div id="jrnInfo" class="card"></div>
+  <div id="jrnYear" class="card" hidden></div>
+  <div id="jrnAll" class="card"><button id="bJrnTot" class="nv jRow" type="button" aria-expanded="false"><span class="f1" data-en="Since the beginning">Depuis le début</span><span id="jrnTotC"></span></button><div id="jrnTot" class="rl" hidden></div></div>
 </section>
 
 <section id="perfScr" class="wrap scr g12" hidden>
@@ -658,6 +683,25 @@ __SPLASH__
     <button id="bPerfCancel" class="sec nv" data-en="Cancel">Annuler</button>
   </div>
 </div>
+<div id="jrnSheet" class="sheetBg" hidden>
+  <div class="sheet jSh" role="dialog" aria-modal="true" aria-labelledby="jShT">
+    <div class="lin g10"><button id="bJBack" class="nv sec sq44" type="button" aria-label="Retour à la liste" data-en-aria="Back to the list" hidden><svg class="chv" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span id="jShI" class="ilin"></span><div class="f1 mw0"><div id="jShT" class="disp t18"></div><div id="jShS" class="sub"></div></div>
+      <button id="bJClose" class="nv sec sq44" type="button" aria-label="Fermer" data-en-aria="Close">✕</button></div>
+    <div id="jShB" hidden></div>
+    <div id="jExp" class="col g8" hidden>
+      <label class="sw" for="jxTrips"><span data-en="Trips">Trajets</span><span id="jnTrips" class="sub"></span><input id="jxTrips" class="nv" type="checkbox" checked></label>
+      <label class="sw" for="jxCharges"><span data-en="Charges">Charges</span><span id="jnCharges" class="sub"></span><input id="jxCharges" class="nv" type="checkbox" checked></label>
+      <label class="sw" for="jxPerfs"><span data-en="Performance">Performances</span><span id="jnPerfs" class="sub"></span><input id="jxPerfs" class="nv" type="checkbox" checked></label>
+      <div class="dsp wide"><label for="jxPer" data-en="Period">Période</label><select id="jxPer" class="nv"></select></div>
+      <div class="dsp jxD" hidden><label for="jxA" data-en="From">Du</label><input id="jxA" class="nv num" type="date"></div>
+      <div class="dsp jxD" hidden><label for="jxB" data-en="To">Au</label><input id="jxB" class="nv num" type="date"></div>
+      <div id="jxErr" class="err t13" aria-live="polite"></div>
+      <button id="bJrnExp" class="nv sec main" type="button" data-en="Export (CSV)">Exporter (CSV)</button></div>
+    <div id="jClr" class="col g8" hidden><div id="jClrT" class="sub t13" aria-live="polite"></div>
+      <button class="sec jRed" type="button" data-k="trips"></button><button class="sec jRed" type="button" data-k="charges"></button><button class="sec jRed" type="button" data-k="perfs"></button></div>
+  </div>
+</div>
 <nav id="tabs" class="tabs" hidden>
   <button class="nv" data-k="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg><span data-en="Home">Accueil</span></button>
   <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
@@ -687,7 +731,7 @@ const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du re
 
 // ---------- Langue, thème, unités (choix enregistrés sur ce téléphone ; dans l'appli : réglages de l'appli) ----------
 // stockage du téléphone ; en démo, aucune écriture (0.11.8) : seul l'interrupteur du mode démo écrit, directement
-const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { if (DEMO) { return; } try { localStorage.setItem(k, v); } catch (e) {} } };
+const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set(k, v) { if (DEMO) { return true; } try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
 // tailles gardées (0.11.12) : 85 % devient 100 %, 150 et 175 % deviennent 130 %
 const SIZES = ['100', '115', '130'];
 const sizeOf = (v) => (SIZES.includes(v) ? v : +v > 130 ? '130' : '100');
@@ -902,7 +946,28 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
          { at: now - 15 * H, from: 32, to: 78, min: 245, exact: true, kwhHp: 1.2, kwhHc: 5.4, cost: 1.12, complete: true, tariff: T1, powerMaxW: 2300, dur80: -1, tempC: 7.5 },
          { at: now - 40 * H, from: 45, to: 82, min: 0, exact: false, kwhHp: 0, kwhHc: 0, cost: 0, complete: false, tariff: '' });
   c.sort((a, b) => a.at - b.at);
-  const pf = [[2.8, 5.5, 104, 0.52], [2.7, 5.6, 101, 0.53], [2.9, null, 83, 0.49]].map((x, i) => ({ at: now - (30 - i) * 60000, type: 'dep', unit: 'kmh', t: [x[0], x[1]], vmax: x[2], g: x[3], mode: 'ML', temp: 9, soc: 77 - i }));
+  // 0.12.0 : 14 mois d'historique fictif, pour le calendrier et la vue année (suite de nombres fixe)
+  let sd = 7;
+  const rnd = () => {
+    sd = (sd * 16807) % 2147483647;
+    return sd / 2147483647;
+  };
+  const old = [];
+  for (let dd = 420; dd > 5; dd--) {
+    const at = new Date(now - dd * 24 * H).setHours(8, 10, 0, 0);
+    const wd = new Date(at).getDay(), season = 0.35 + 0.5 * Math.sin((new Date(at).getMonth() / 12) * Math.PI);
+    if (rnd() < season * 0.6) {
+      const km = Math.round((wd % 6 ? 8 + rnd() * 6 : 22 + rnd() * 24) * 10) / 10;
+      const start = at + Math.floor(rnd() * 40) * 60000, min = Math.round(km * 1.7), used = Math.max(1, Math.round(km * 0.55));
+      old.push({ start, end: start + min * 60000, km, from: 86, to: 86 - used, min, temp: Math.round(6 + season * 20), ok: true, used: km >= 5 && used >= 3, whKm: Math.round(used / 100 * 14.4 * 1000 / km) });
+      if (rnd() < 0.35) {
+        c.push({ at: start + 12 * H, from: 86 - used * 2, to: 90, min: 60 + used * 9, exact: true, kwhHp: 0.4, kwhHc: Math.round(used * 27) / 100, cost: Math.round(8.6 + used * 4.3) / 100, complete: true, tariff: T1, powerMaxW: 2500, dur80: -1, tempC: 12 });
+      }
+    }
+  }
+  t.unshift(...old);
+  c.sort((a, b) => a.at - b.at);
+  const pf = [[2.8, 5.5, 104, 0.52], [2.7, 5.6, 101, 0.53], [2.9, null, 83, 0.49]].map((x, i) => ({ at: now - (i ? 30 - i : 60 * 24 * 40) * 60000, type: 'dep', unit: 'kmh', t: [x[0], x[1]], vmax: x[2], g: x[3], mode: 'ML', temp: 9, soc: 77 - i }));
   return { trips: t, charges: c, perfs: pf, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
     capCounter: 15.38, capCounterMargin: 39.1, capCounterPct: 39, capCounterTrips: 2, capCounterOk: false }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
@@ -1029,7 +1094,7 @@ function apiResult(status, j) {
   if (status < 200 || status >= 300) { const e = new Error(pl(j, 'error') || ('HTTP ' + status)); e.http = status; e.stage = j.stage; throw e; }
   return j;
 }
-function showGate(msg) { $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('jrnScr').hidden = true; $('pinErr').textContent = msg || ''; }
+function showGate(msg) { sheetClose(); $('gate').hidden = false; $('home').hidden = true; $('admin').hidden = true; $('navScr').hidden = true; $('relayScr').hidden = true; $('jrnScr').hidden = true; $('pinErr').textContent = msg || ''; }
 function waitMsg(sec) { sec = +sec || 1; return sec >= 120 ? tr(`Trop d’essais : réessayer dans ${Math.ceil(sec / 60)} min.`, `Too many attempts: try again in ${Math.ceil(sec / 60)} min.`)
   : tr(`Trop d’essais : réessayer dans ${sec} s.`, `Too many attempts: try again in ${sec} s.`); }
 $('bPin').onclick = async () => {
@@ -3191,7 +3256,7 @@ async function logGet() {
   return c ? { lines: c.v, at: c.at } : { err: tr('Relais hors de portée : aucune copie du journal sur ce téléphone.', 'Relay out of reach: no copy of the log on this phone.') };
 }
 // ---------- Journaux des trajets et des charges ----------
-let jrnTab = 'trips', JRN = null;
+let JRN = null;
 async function shareCsv(txt, name, title) {
   await shareFile(txt, name, 'text/csv', title);
 }
@@ -3214,24 +3279,41 @@ async function shareFile(data, name, type, title, asText) {
   if (r) {
     return r;
   }
+  fileSave(f);
+  return 'saved';
+}
+// plusieurs fichiers à la fois (export des journaux, 0.12.0)
+async function shareFiles(files, title) {
+  if (!(navigator.canShare && navigator.canShare({ files }) && (await shareTry({ files, title })))) {
+    files.forEach(fileSave);
+  }
+}
+function fileSave(f) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(f);
-  a.download = name;
+  a.download = f.name;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  return 'saved';
 }
-const dtf = t => Dates.dayTime(t);
 const hm = m => m >= 60 ? Math.floor(m / 60) + ' h ' + pad2(m % 60) : m + ' min';
 const kmTxt = km => MPH ? nf(km / 1.609344, 1) + ' mi' : nf(km, 1) + ' km';
 // Journaux : copie gardée sur l'iPhone, consultable hors ligne ; recopiée dès que leur version change sur le relais (y compris à la reconnexion)
-function saveJrn(j, ver) { JRN = j; store.set('lastJrn', JSON.stringify(j)); store.set('jrnAt', String(Date.now())); if (ver != null) store.set('jrnVer', String(ver)); }
+function saveJrn(j, ver) {
+  JRN = j;
+  if (store.set('lastJrn', JSON.stringify(j))) {   // stockage plein : l'ancienne copie reste, avec sa date
+    store.set('jrnAt', String(Date.now()));
+  }
+  if (ver != null) {
+    store.set('jrnVer', String(ver));
+  }
+}
+const JRN_WAIT_MS = 15000;   // jusqu'à 2 000 entrées par type (0.12.0)
 let jrnSyncing = false;
 async function syncJrn(ver) {
   if (DEMO || jrnSyncing || ver == null || store.get('jrnVer', '') === String(ver)) return;
   jrnSyncing = true;
-  try { saveJrn(await api('/api/journal', null, 5000), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
+  try { saveJrn(await api('/api/journal', null, JRN_WAIT_MS), ver); if (!$('jrnScr').hidden) showJrn(); } catch (e) { failNote(e); } finally { jrnSyncing = false; }
 }
 // copie gardée sur le téléphone, affichée avant la réponse du relais (0.10.6)
 const jrnStored = () => stored('lastJrn');
@@ -3244,7 +3326,7 @@ async function loadJrn() {
     if (offline) {
       throw new Error('offline');
     }
-    saveJrn(await api('/api/journal', null, 5000), S && S.jrnVer);
+    saveJrn(await api('/api/journal', null, JRN_WAIT_MS), S && S.jrnVer);
     $('jrnCopy').hidden = true;
   } catch (e) {
     JRN = jrnStored();
@@ -3255,17 +3337,12 @@ async function loadJrn() {
   showJrn();
 }
 // ---------- Trajets et capacité (0.10.4) : détail sur appui, suppression d'un trajet ----------
-let jrnOpen = '';   // détail ouvert : un seul à la fois (0.11.1)
-const isOpen = (k) => jrnOpen === k;
-const toggleOpen = (k) => {
-  jrnOpen = isOpen(k) ? '' : k;
-  showJrn();
-};
 const jrow = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
 // libellés du résumé (0.10.5) : l'unité dans le libellé, le nombre de trajets entre parenthèses
 const whLbl = (how) => (MPH ? 'Wh/mi ' : 'Wh/km ') + how;
 const nTrips = (n) => `(${n} ${tr('trajet', 'trip')}${n > 1 ? 's' : ''})`;
 const CHEV_D = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+const CHEV_R = '<svg class="chv" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
 const CHEV_U = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
 const degTxt = (v) => (v == null ? '?' : FAHR ? nf(v * 1.8 + 32) + ' °F' : nf(v, 1) + ' °C');
 // depuis la mise en service : kilométrage et compteur d'énergie de la moto
@@ -3297,8 +3374,9 @@ function consTxt(x) {
   }
   return x.whKm == null ? '' : '≈ ' + whTxt(x.whKm) + ' · ' + tr('d’après le %', 'from the %');
 }
+const SEP = '<div class="dash"></div>';
 function tripMore(x) {
-  const sep = '<div class="dash"></div>';
+  const sep = SEP;
   if (x.vmax == null) {
     return sep + `<div class="sub">${tr('Détail non enregistré : trajet antérieur à la 0.10.4.', 'No detail: trip recorded before 0.10.4.')}</div>`;
   }
@@ -3349,7 +3427,7 @@ function headTxt(h) {
 }
 // énergie consommée et récupérée, puissance et couple max (trajets depuis la 0.11.1), trace GPS
 function tripPower(x) {
-  const gpx = x.trace ? tripMapBox(x) + `<button class="sec nv trGpx mt6" data-start="${x.start}">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
+  const gpx = x.trace ? `<button class="sec nv trGpx mt6" data-start="${x.start}">${tr('Exporter la trace (GPX)', 'Export the track (GPX)')}</button>` : '';
   if (x.kwhOut == null) {
     return jrow(tr('Énergie et puissance', 'Energy and power'), tr('non enregistrées', 'not recorded')) + gpx;
   }
@@ -3375,10 +3453,11 @@ function capCounterTxt(J) {
   return tr(`en cours d’estimation (±${Math.round(J.capCounterMargin)} %)`, `being estimated (±${Math.round(J.capCounterMargin)} %)`);
 }
 // capacité utilisée pour les calculs ; appui : capacité mesurée par les charges et par le compteur de la moto
+let capOpen = false;
 function capRows(J, cap) {
   const used = J.capUsed > 0 ? nf(J.capUsed, 1) + ' kWh' + (J.capMeasured > 0 ? '' : tr(' (nominale)', ' (nominal)')) : cap;
-  const head = `<div id="capHead"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${isOpen('cap') ? CHEV_U : CHEV_D}</span><span>${used}</span></div>`;
-  if (!isOpen('cap')) {
+  const head = `<div id="capHead"><span>${tr('Capacité utilisée pour les calculs', 'Capacity used for calculations')} ${capOpen ? CHEV_U : CHEV_D}</span><span>${used}</span></div>`;
+  if (!capOpen) {
     return head;
   }
   const byCharges = J.capMeasured > 0 ? `${nf(J.capMeasured, 1)} kWh · ${J.capN} ${tr('charge', 'charge')}${J.capN > 1 ? 's' : ''}` : '–';
@@ -3397,7 +3476,7 @@ function tripMapBox(x) {
   return `<div class="blk mt6"><div class="trMap" data-start="${x.start}" style="height:${MAP_H}px"></div>${leg}</div>`;
 }
 function tripMapsLoad() {
-  document.querySelectorAll('#jrnList .trMap').forEach((box) => tripMapLoad(box, Number(box.dataset.start)));
+  document.querySelectorAll('#jShB .trMap').forEach((box) => tripMapLoad(box, Number(box.dataset.start)));
 }
 async function tripMapLoad(box, start) {
   const far = tr('Carte disponible quand le relais est à portée', 'Map available when the relay is in reach');
@@ -3487,16 +3566,12 @@ function traceRuns(pts) {
   });
   return runs;
 }
-// une charge : résumé, puis détail sur appui (0.11.1) ; prix appliqués dans le détail
-function chgCard(x) {
-  const kw = (x.kwhHp || 0) + (x.kwhHc || 0), k = 'c:' + x.at, open = isOpen(k);
-  return `<div class="card chg fold" data-k="${k}"><div class="rl m0">`
-    + row(dtf(x.at), `<b>+${Math.max(0, x.to - x.from)} %</b>`)
-    + row(`${x.from} → ${x.to} %`, x.min > 0 ? hm(x.min) : '–')
-    + (kw > 0 ? row((x.kwhHc > 0 ? `${tr('HP', 'Peak')} ${nf(x.kwhHp, 2)} + ${tr('HC', 'off-peak')} ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${costs([x])}</b>`) : '')
-    + row(chgHow(x, kw), '')
-    + (open ? chgMore(x, kw) : '')
-    + `</div><span class="tripChev top14">${open ? CHEV_U : CHEV_D}</span></div>`;
+// une charge : résumé, puis détail (0.11.1) ; prix appliqués dans le détail
+function chgFull(x) {
+  const kw = kwhOf(x);
+  const split = x.kwhHc > 0 ? `${tr('HP', 'Peak')} ${nf(x.kwhHp, 2)} + ${tr('HC', 'off-peak')} ${nf(x.kwhHc, 2)} = ` : '';
+  return row(`${x.from} → ${x.to} %`, `<b>+${chgPct(x)} %</b>`) + row(chgHow(x, kw), x.min > 0 ? hm(x.min) : '–')
+    + (kw > 0 ? row(split + nf(kw, 2) + ' kWh', `<b>${costs([x])}</b>`) : '') + chgMore(x, kw);
 }
 function chgHow(x, kw) {
   if (!x.exact) {
@@ -3506,7 +3581,7 @@ function chgHow(x, kw) {
 }
 // détail d'une charge : puissance, énergie par %, durées, température, prix
 function chgMore(x, kw) {
-  const sep = '<div class="dash"></div>';
+  const sep = SEP;
   const tail = x.tariff ? jrow(tr('Prix', 'Prices'), `<span class="t13">${esc(priceTxt(x.tariff))}</span>`) : '';
   if (x.powerMaxW == null || x.powerMaxW < 0) {
     return sep + jrow(tr('Puissance et durées', 'Power and durations'), tr('non enregistrées', 'not recorded')) + tail;
@@ -3542,166 +3617,478 @@ async function traceExport(start) {
   }
 }
 async function tripDelete(b) {
-  if (!secondTap(b, '?')) {
-    notify(tr('Appuyez encore sur ✕ pour supprimer ce trajet.', 'Tap ✕ again to delete this trip.'), 'warn');
+  if (!secondTap(b, tr('Confirmer la suppression ?', 'Confirm deletion?'))) {
     return;
   }
   try {
-    JRN = await api('/api/journal/trip/delete', { start: b.dataset.start });
-    saveJrn(JRN);
+    saveJrn(await api('/api/journal/trip/delete', { start: b.dataset.start }));
+    JV.sheet.at = 0;
+    if (!sheetEntries().length) {
+      sheetClose();
+    }
     showJrn();
     notify(tr('Trajet supprimé.', 'Trip deleted.'), 'ok');
   } catch (e) {
     failNote(e);
   }
 }
-$('jrnList').addEventListener('click', (ev) => {
-  const del = ev.target.closest('.tripDel');
-  if (del) {
-    tripDelete(del);
-    return;
-  }
-  const gpx = ev.target.closest('.trGpx');
-  if (gpx) {
-    traceExport(gpx.dataset.start);
-    return;
-  }
-  const card = ev.target.closest('.trip, .chg');
-  if (card && !ev.target.closest('.trMap')) {
-    toggleOpen(card.dataset.k);
-  }
-});
-$('jrnSum').addEventListener('click', (ev) => {
-  if (ev.target.closest('#capHead')) {
-    toggleOpen('cap');
-  }
-});
-// Journaux → Performances (0.11.0) : meilleurs temps, puis un essai par carte, le plus récent en haut
-function perfJrnShow(list, sum, box) {
-  const best = (u, i) => list.filter((x) => x.unit === u && x.t.at(i) != null).reduce((b, x) => (b == null || x.t.at(i) < b ? x.t.at(i) : b), null);
-  const rows = [rowEl(tr('Essais enregistrés', 'Recorded runs'), String(list.length))];
-  [...new Set(list.map((x) => x.unit))].forEach((u) => {
-    perfLabels(u).forEach((l, i) => rows.push(rowEl(tr('Meilleur ', 'Best ') + l, perfSec(best(u, i)))));
-  });
-  sum.replaceChildren(...rows);
-  if (!list.length) {
-    const d = document.createElement('div');
-    d.className = 'sub';
-    d.textContent = tr('Aucun essai enregistré pour l’instant.', 'No run recorded yet.');
-    box.replaceChildren(d);
-    return;
-  }
-  box.replaceChildren(...list.slice().reverse().map(perfCard));
+// ---------- Calendrier des journaux (0.12.0) : mois ou année, détail dans un panneau ----------
+// JV : vue (m, y), at = début du mois ou date dans l'année affichée, day = jour choisi (0 : aucun),
+// sheet = panneau ouvert { k : type, at : entrée ouverte (0 : liste), all : liste entière }
+const JV = { view: 'm', at: 0, day: 0, sheet: null, want: '', tot: false };
+const JRN_MAX = 2000, JRN_WARN = 1750, LIST_N = 6;
+const J_TYPES = new Map([
+  ['trips', { cls: 'jT', name: () => tr('Trajets', 'Trips'), one: () => tr('Trajet', 'Trip'), id: 'Trips', file: 'trajets-' }],
+  ['charges', { cls: 'jC', name: () => tr('Charges', 'Charges'), one: () => tr('Charge', 'Charge'), id: 'Charges', file: 'charges-' }],
+  ['perfs', { cls: 'jP', name: () => tr('Performances', 'Performance'), one: () => tr('Performance', 'Performance'), id: 'Perfs', file: 'performances-' }],
+]);
+// seul point d'écriture HTML de cet écran : textes de la page, nombres, et valeurs du relais passées par esc()
+function putHtml(id, html) {
+  $(id).innerHTML = html;
 }
-// un essai : date et test, temps, vitesse max, accélération max, mode, température
-function perfCard(x) {
-  const c = document.createElement('div');
-  const r = document.createElement('div');
-  const vmax = x.unit === 'mph' ? Math.round(x.vmax / 1.609344) + ' mph' : Math.round(x.vmax) + ' km/h';
-  c.className = 'card perfC';
-  r.className = 'rl m0';
-  r.append(rowEl(dtf(x.at), PERF_TYPES[0][1]()), rowEl(perfTimes(x.t, perfLabels(x.unit)), ''),
-    rowEl(tr('Vitesse max', 'Top speed'), x.vmax == null ? '–' : vmax),
-    rowEl(tr('Accélération max', 'Max acceleration'), x.g == null ? '–' : nf(x.g, 2) + ' G'),
-    rowEl(tr('Mode', 'Mode'), x.mode || '–'), rowEl(tr('Température', 'Temperature'), degTxt(x.temp)),
-    rowEl(tr('Batterie au départ', 'Battery at start'), x.soc >= 0 ? x.soc + ' %' : '–'));
-  c.append(r);
-  return c;
+// appui sur un bouton créé dans ce bloc
+function onTap(id, act) {
+  $(id).addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b) {
+      act(b);
+    }
+  });
+}
+const total = (list, f) => list.reduce((a, x) => a + f(x), 0);
+const kwhOf = (x) => (x.kwhHp || 0) + (x.kwhHc || 0);
+const chgPct = (x) => Math.max(0, x.to - x.from);
+const jrnAll = (k) => (JRN && Reflect.get(JRN, k)) || [];
+const jrnAt = (x) => x.start || x.at;   // trajet : départ ; charge : fin ; essai : heure
+const jrnIn = (k, span) => jrnAll(k).filter((x) => jrnAt(x) >= span[0] && jrnAt(x) < span[1]);
+// minuit du jour, 1er du mois, 1er janvier, décalés de n (heure d'été comprise)
+const dayAt = (t, n = 0) => new Date(new Date(t).setHours(0, 0, 0, 0)).setDate(new Date(t).getDate() + n);
+const monthAt = (t, n = 0) => new Date(new Date(t).getFullYear(), new Date(t).getMonth() + n, 1).getTime();
+const yearAt = (t, n = 0) => new Date(new Date(t).getFullYear() + n, 0, 1).getTime();
+const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const dayName = (t) => new Date(t).toLocaleDateString(Dates.loc(), { weekday: 'short', day: 'numeric', month: 'long' });
+const jrnRange = () => (JV.view === 'y' ? [yearAt(JV.at), yearAt(JV.at, 1)] : [monthAt(JV.at), monthAt(JV.at, 1)]);
+const jrnSpan = () => (JV.day ? [JV.day, dayAt(JV.day, 1)] : jrnRange());
+const jrnPeriod = () => (JV.view === 'y' ? String(new Date(JV.at).getFullYear()) : Dates.month(JV.at));
+const jrnIcon = (k, z) => {
+  const svg = k === 'perfs' ? FLAG_SVG.replace('width="22" height="22"', `class="jk" width="${z}" height="${z}"`) : ic(k === 'trips' ? 'route' : 'plug', z, 'jk');
+  return `<span class="ilin ${J_TYPES.get(k).cls}">${svg}</span>`;
+};
+// meilleur essai : 0-100 (ou 0-60), à défaut 0-50 (ou 0-30), dans l'unité de la page si elle existe
+function bestRun(list) {
+  const own = list.filter((x) => (x.unit === 'mph') === MPH), l = own.length ? own : list;
+  for (const i of [1, 0]) {
+    const v = l.map((x) => x.t.at(i)).filter((x) => x != null);
+    if (v.length) {
+      return `${perfLabels(l[0].unit).at(i)} : ${perfSec(Math.min(...v))}`;
+    }
+  }
+  return '–';
+}
+function jrnValue(k, list) {
+  if (!list.length) {
+    return '–';
+  }
+  if (k === 'trips') {
+    return kmTxt(total(list, (x) => x.km));
+  }
+  if (k === 'perfs') {
+    return bestRun(list);
+  }
+  const kwh = total(list, kwhOf);
+  return JV.day || !kwh ? '+' + total(list, chgPct) + ' %' : nf(kwh, 1) + ' kWh';
+}
+// un jour : anneau vert = charge (tour complet : 100 %), anneau bleu = distance (tour complet : jour le plus long du mois)
+function ring(r, pct, cls) {
+  const c = 2 * Math.PI * r, on = (c * Math.min(100, pct)) / 100;
+  return `<circle class="jTrk" cx="21" cy="21" r="${r}"/>`
+    + (pct > 0 ? `<circle class="${cls}" cx="21" cy="21" r="${r}" stroke-dasharray="${on.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 21 21)"/>` : '');
+}
+function dayCell(t, d, max) {
+  const n = new Date(t).getDate();
+  if (!d) {
+    return `<div class="jDay"><span class="jNo">${n}</span></div>`;
+  }
+  const label = [dayName(t), d.km ? kmTxt(d.km) : '', d.pct ? `+${d.pct} %` : '', d.perf ? tr('test de performance', 'performance test') : ''].filter(Boolean).join(', ');
+  return `<button class="nv jDay" type="button" data-d="${t}" aria-pressed="${JV.day === t}" aria-label="${label}"><svg class="jRing jk" viewBox="0 0 42 42" aria-hidden="true">`
+    + ring(19, d.pct, 'jC') + ring(14.5, max ? (d.km / max) * 100 : 0, 'jT')
+    + `<text x="21" y="25"${t === dayAt(Date.now()) ? ' class="jNow"' : ''}>${n}</text></svg><span class="jDot${d.perf ? ' jP' : ''}"></span></button>`;
+}
+function monthHtml(span) {
+  const days = new Map();
+  const put = (k, f) => jrnIn(k, span).forEach((x) => {
+    const t = dayAt(jrnAt(x)), d = days.get(t) || { km: 0, pct: 0, perf: 0 };
+    f(d, x);
+    days.set(t, d);
+  });
+  put('trips', (d, x) => Object.assign(d, { km: d.km + x.km }));
+  put('charges', (d, x) => Object.assign(d, { pct: d.pct + chgPct(x) }));
+  put('perfs', (d) => Object.assign(d, { perf: 1 }));
+  const max = Math.max(0, ...[...days.values()].map((d) => d.km));
+  const cells = Array.from({ length: (new Date(span[0]).getDay() + 6) % 7 }, () => '<span></span>');
+  for (let t = span[0]; t < span[1]; t = dayAt(t, 1)) {
+    cells.push(dayCell(t, days.get(t), max));
+  }
+  const names = [...tr('LMMJVSD', 'MTWTFSS')].map((x) => `<span>${x}</span>`).join('');
+  return `<div class="jWk sub">${names}</div><div class="jWk">${cells.join('')}</div>`;
+}
+// trois lignes : mois, ou jour choisi ; appui = panneau. En vue année : totaux, sans panneau
+function infoRow(k) {
+  const l = jrnIn(k, jrnSpan()), open = l.length > 0 && JV.view === 'm';
+  const txt = `${jrnIcon(k, 20)}<span class="f1">${J_TYPES.get(k).name()} <span class="sub">${l.length || ''}</span></span><b>${jrnValue(k, l)}</b>`;
+  return open ? `<button class="nv jRow" type="button" data-e="${k}" aria-haspopup="dialog">${txt}${CHEV_R}</button>` : `<div class="jRow">${txt}</div>`;
+}
+function yearHtml(span) {
+  const months = [];
+  for (let t = span[0]; t < span[1]; t = monthAt(t, 1)) {
+    const m = [t, monthAt(t, 1)];
+    months.unshift({ t, trips: jrnIn('trips', m), charges: jrnIn('charges', m), perfs: jrnIn('perfs', m) });
+  }
+  const size = { trips: (l) => total(l, (x) => x.km), charges: (l) => total(l, kwhOf) };
+  const max = (k) => Math.max(...months.map((m) => Reflect.get(size, k)(Reflect.get(m, k))));
+  const tops = { trips: max('trips'), charges: max('charges') };
+  const bar = (k, l) => `<span class="jBar ${J_TYPES.get(k).cls}" style="width:${Math.round((Reflect.get(size, k)(l) * 100) / (Reflect.get(tops, k) || 1))}%"></span>`;
+  const dots = (l) => `<span class="fx g4">${l.slice(0, 12).map(() => '<span class="jDot jP"></span>').join('')}</span>`;
+  const line = (k, l) => (l.length ? `<div class="jLn">${jrnIcon(k, 14)}${k === 'perfs' ? dots(l) : bar(k, l)}<span>${jrnValue(k, l)}</span></div>` : '');
+  return months.filter((m) => m.trips.length + m.charges.length + m.perfs.length)
+    .map((m) => `<button class="nv jRow jMon" type="button" data-m="${m.t}"><span class="f1 mw0"><b class="blk">${capital(new Date(m.t).toLocaleDateString(Dates.loc(), { month: 'long' }))}</b>`
+      + [...J_TYPES.keys()].map((k) => line(k, Reflect.get(m, k))).join('') + `</span>${CHEV_R}</button>`).join('');
 }
 function showJrn() {
+  $('tripRec').hidden = !(S && S.tripsOn === false);
+  segOn('segJrn', JV.view);
+  JV.at = JV.at || monthAt(Date.now());
+  ['jrnInfo', 'jrnAll'].forEach((id) => {
+    $(id).hidden = !JRN;
+  });
+  $('jrnPer').textContent = capital(jrnPeriod());
+  const nav = document.querySelectorAll('#jrnCard .jNav');
   if (!JRN) {
-    $('tripRec').hidden = true;
-    skel($('jrnSum'), 4);
-    skel($('jrnList'), 3);
+    nav.forEach((b) => (b.disabled = true));
+    skel($('jrnCal'), 5);
     return;
   }
-  if (jrnTab === 'perfs') {
-    segOn('segJrn', jrnTab);
-    perfJrnShow((JRN && JRN.perfs) || [], $('jrnSum'), $('jrnList'));
-  } else {
-    showJrnTc();
+  if (JV.want) {
+    jrnWant();
+  }
+  const span = jrnRange(), all = [...J_TYPES.keys()].flatMap((k) => jrnAll(k).map(jrnAt));
+  nav[0].disabled = !all.some((t) => t < span[0]);
+  nav[1].disabled = span[1] > Date.now();
+  putHtml('jrnCal', JV.view === 'm' ? monthHtml(span) : '');
+  putHtml('jrnInfo', [...J_TYPES.keys()].map(infoRow).join(''));
+  const year = JV.view === 'y' ? yearHtml(span) : '';
+  putHtml('jrnYear', year);
+  $('jrnYear').hidden = !year;
+  jrnWarn();
+  jrnTotals();
+  if (JV.sheet && !JV.sheet.at) {
+    sheetShow();
   }
 }
-// trajets et charges
-function showJrnTc() {
-  segOn('segJrn', jrnTab);
-  const J = JRN || { trips: [], charges: [] }, L = $('jrnList'), S2 = $('jrnSum');
-  const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
-  if (jrnTab === 'trips') {
-    const t = J.trips || [], used = t.filter(x => x.used).slice(-10), km = used.reduce((a, x) => a + x.km, 0), pc = used.reduce((a, x) => a + x.from - x.to, 0);
-    S2.innerHTML = row(tr('Trajets enregistrés', 'Recorded trips'), t.length) + row(tr('Distance totale', 'Total distance'), kmTxt(t.reduce((a, x) => a + x.km, 0)))
-      + row(MPH ? tr('mi par % de batterie', 'mi per % of battery') : tr('km par % de batterie', 'km per % of battery'), pc > 0 ? nf(MPH ? km / pc / 1.609344 : km / pc, 2) + ' ' + nTrips(used.length) : '–')
-      + (() => { const w = used.filter(x => x.whKm != null && x.km > 0), wk = w.reduce((a, x) => a + x.km, 0);   // moyenne pondérée par la distance
-        if (!wk) return row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), '–');
-        const v = w.reduce((a, x) => a + x.whKm * x.km, 0) / wk;
-        return row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), Math.round(MPH ? v * 1.609344 : v) + ' ' + nTrips(w.length)); })()
-      + lifeRows();
-    $('tripRec').hidden = !(S && S.tripsOn === false);
-    L.innerHTML = t.length ? t.slice().reverse().map(x => `<div class="card trip fold" data-k="t:${x.start}" data-start="${x.start}"><div class="rl m0">`
-      + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
-      + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
-      + (consTxt(x) ? row(tr('Consommation', 'Consumption'), consTxt(x)) : '')
-      + row(x.temp != null ? degTxt(x.temp) : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
-      + (isOpen('t:' + x.start) ? tripMore(x) : '')
-      + `</div><button class="tripDel" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${isOpen('t:' + x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
+// ouverture depuis l'accueil : mois de la dernière entrée du type, panneau ouvert
+function jrnWant() {
+  const last = jrnAll(JV.want).at(-1);
+  if (last) {
+    JV.at = monthAt(Math.min(jrnAt(last), Date.now()));
+    JV.sheet = { k: JV.want, at: 0, all: false };
+  }
+  JV.want = '';
+}
+function jrnWarn() {
+  const full = [...J_TYPES.keys()].filter((k) => jrnAll(k).length >= JRN_WARN);
+  $('jrnWarn').hidden = !full.length;
+  $('jrnWarnT').textContent = full.map((k) => tr(`${J_TYPES.get(k).name()} : ${nf(jrnAll(k).length)} sur ${nf(JRN_MAX)}`, `${J_TYPES.get(k).name()}: ${nf(jrnAll(k).length)} of ${nf(JRN_MAX)}`)).join(' · ');
+  $('jrnWarnS').textContent = tr('À la limite, chaque nouvel enregistrement efface le plus ancien.', 'At the limit, each new record erases the oldest one.');
+}
+// ---------- « Depuis le début » : totaux, portée, capacité, coûts par mois ----------
+function tripTotals() {
+  const t = jrnAll('trips'), used = t.filter((x) => x.used).slice(-10), km = total(used, (x) => x.km), pc = total(used, (x) => x.from - x.to);
+  const w = used.filter((x) => x.whKm != null && x.km > 0), wk = total(w, (x) => x.km);   // moyenne pondérée par la distance
+  const wh = wk ? total(w, (x) => x.whKm * x.km) / wk : 0;
+  return row(tr('Trajets enregistrés', 'Recorded trips'), t.length) + row(tr('Distance totale', 'Total distance'), kmTxt(total(t, (x) => x.km)))
+    + row(MPH ? tr('mi par % de batterie', 'mi per % of battery') : tr('km par % de batterie', 'km per % of battery'), pc > 0 ? nf(MPH ? km / pc / 1.609344 : km / pc, 2) + ' ' + nTrips(used.length) : '–')
+    + row(whLbl(tr('estimé (batterie)', 'estimated (battery)')), wk ? Math.round(MPH ? wh * 1.609344 : wh) + ' ' + nTrips(w.length) : '–') + lifeRows();
+}
+function capTxt(J) {
+  if (J.capMeasured > 0) {
+    return nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`);
+  }
+  return J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–';
+}
+// totaux par mois : somme des coûts enregistrés (jamais recalculés)
+function chgTotals() {
+  const c = jrnAll('charges'), months = new Map();
+  c.forEach((x) => months.set(monthAt(x.at), [...(months.get(monthAt(x.at)) || []), x]));
+  const sum = (l) => nf(total(l, kwhOf), 1) + ' kWh';
+  return row(tr('Charges enregistrées', 'Recorded charges'), c.length) + row(tr('Énergie totale chargée', 'Total energy charged'), sum(c))
+    + row(tr('Coût total', 'Total cost'), costs(c)) + capRows(JRN, capTxt(JRN))
+    + [...months].sort((a, b) => b[0] - a[0]).map(([t, l]) => row(Dates.month(t), `${sum(l)} · ${costs(l)}`)).join('');
+}
+function perfTotals() {
+  const list = jrnAll('perfs');
+  const best = (u, i) => list.filter((x) => x.unit === u && x.t.at(i) != null).reduce((b, x) => (b == null || x.t.at(i) < b ? x.t.at(i) : b), null);
+  return row(tr('Essais enregistrés', 'Recorded runs'), list.length)
+    + [...new Set(list.map((x) => x.unit))].flatMap((u) => perfLabels(u).map((l, i) => row(tr('Meilleur ', 'Best ') + l, perfSec(best(u, i))))).join('');
+}
+function jrnTotals() {
+  $('bJrnTot').setAttribute('aria-expanded', String(JV.tot));
+  putHtml('jrnTotC', JV.tot ? CHEV_U : CHEV_D);
+  $('jrnTot').hidden = !JV.tot;
+  putHtml('jrnTot', JV.tot ? tripTotals() + SEP + chgTotals() + SEP + perfTotals() : '');
+}
+// ---------- Panneau : liste ou détail d'un type, export, effacement ----------
+const sheetEntries = () => jrnIn(JV.sheet.k, jrnSpan()).slice().reverse();
+function sheetOpen(id, icon, title, sub) {
+  ['jShB', 'jExp', 'jClr'].forEach((x) => {
+    $(x).hidden = x !== id;
+  });
+  putHtml('jShI', icon);
+  $('jShI').hidden = !icon;
+  $('jShT').textContent = title;
+  $('jShS').textContent = sub;
+  $('bJBack').hidden = true;
+  $('jrnSheet').hidden = false;
+  document.body.classList.add('noScr');
+}
+function sheetClose() {
+  JV.sheet = null;
+  $('jrnSheet').hidden = true;
+  $('jShB').textContent = '';
+  document.body.classList.remove('noScr');
+}
+function sheetShow() {
+  const { k, at, all } = JV.sheet, list = sheetEntries(), one = list.length === 1 ? list[0] : list.find((x) => jrnAt(x) === at), T = J_TYPES.get(k);
+  sheetOpen('jShB', jrnIcon(k, 22), one ? T.one() : T.name(), one ? capital(dayName(jrnAt(one))) + ' · ' + Dates.time(jrnAt(one)) : capital(JV.day ? dayName(JV.day) : jrnPeriod()));
+  $('bJBack').hidden = !(one && list.length > 1);
+  if (one) {
+    putHtml('jShB', FULL.get(k)(one));
+    $('jShB').scrollTop = 0;
     tripMapsLoad();
-  } else {
-    const c = J.charges || [];
-    $('tripRec').hidden = true;
-    // totaux par mois : somme des coûts enregistrés (jamais recalculés)
-    const months = {}; c.forEach(x => { const k = Dates.month(x.at); const o = months[k] || (months[k] = { kwh: 0, list: [], t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.list.push(x); });
-    const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
-    S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length)
-      + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), costs(c))
-      + capRows(J, cap)
-      + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${costs(months[k].list)}`)).join('');
-    L.innerHTML = c.length ? c.slice().reverse().map(chgCard).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
+    return;
   }
+  const shown = all ? list : list.slice(0, LIST_N);
+  $('jShB').innerHTML = `<div class="sub t13">${sheetHead(k, list)}</div>` + shown.map((x) => sheetItem(k, x)).join('')
+    + (shown.length < list.length ? `<button class="nv jRow cMut" type="button" data-all="1"><span class="f1 tc">${tr(`Voir les ${list.length - LIST_N} autres`, `Show the other ${list.length - LIST_N}`)}</span></button>` : '');
 }
-function openJrn(tab) { jrnTab = tab; showScreen('jrnScr'); showJrn(); loadJrn(); }
+function sheetHead(k, list) {
+  if (k === 'trips') {
+    return kmTxt(total(list, (x) => x.km)) + ' · ' + hm(total(list, (x) => x.min));
+  }
+  return k === 'charges' ? nf(total(list, kwhOf), 1) + ' kWh · ' + costs(list) : bestRun(list);
+}
+function sheetItem(k, x) {
+  const t = jrnAt(x), when = (JV.day ? '' : new Date(t).toLocaleDateString(Dates.loc(), { day: 'numeric', month: 'short' }) + ' · ') + Dates.time(t);
+  const cost = k === 'charges' ? costs([x]) : '';
+  const v = k === 'trips' ? kmTxt(x.km) + ' · ' + hm(x.min) : k === 'charges' ? `${x.from} → ${x.to} %` + (cost === '–' ? '' : ' · ' + cost) : bestRun([x]);
+  return `<button class="nv jRow" type="button" data-i="${t}"><span class="f1 sub t13">${when}</span><span>${v}</span>${CHEV_R}</button>`;
+}
+function tripFull(x) {
+  const state = x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range');
+  return (x.trace ? tripMapBox(x) : '') + '<div class="rl">' + row(kmTxt(x.km), hm(x.min) + (x.min > 0 ? ' · ' + speed((x.km * 60) / x.min) : ''))
+    + row(tr('Batterie', 'Battery'), `${x.from} → ${x.to} % (−${x.from - x.to} %)`) + (consTxt(x) ? row(tr('Consommation', 'Consumption'), consTxt(x)) : '')
+    + row(x.temp != null ? degTxt(x.temp) : tr('température inconnue', 'temperature unknown'), x.ok ? state : tr('incomplet', 'incomplete')) + tripMore(x)
+    + `</div><button class="sec jRed full mt12 trDelB" type="button" data-start="${x.start}">${tr('Supprimer ce trajet', 'Delete this trip')}</button>`;
+}
+function perfFull(x) {
+  const vmax = x.unit === 'mph' ? Math.round(x.vmax / 1.609344) + ' mph' : Math.round(x.vmax) + ' km/h';
+  return '<div class="rl">' + perfLabels(x.unit).map((l, i) => row(l, `<b>${perfSec(x.t.at(i))}</b>`)).join('') + row(tr('Test', 'Test'), PERF_TYPES[0][1]())
+    + row(tr('Vitesse max', 'Top speed'), x.vmax == null ? '–' : vmax) + row(tr('Accélération max', 'Max acceleration'), x.g == null ? '–' : nf(x.g, 2) + ' G')
+    + row(tr('Mode', 'Mode'), esc(x.mode || '–')) + row(tr('Température', 'Temperature'), degTxt(x.temp)) + row(tr('Batterie au départ', 'Battery at start'), x.soc >= 0 ? x.soc + ' %' : '–') + '</div>';
+}
+const FULL = new Map([['trips', tripFull], ['charges', (x) => `<div class="rl">${chgFull(x)}</div>`], ['perfs', perfFull]]);
+// ---------- Export CSV : un fichier par type, sur la période choisie ----------
+// colonnes ajoutées en 0.11.1 (vides pour les trajets et charges plus anciens)
+const dec = (v) => String(v).replace('.', ',');   // virgule décimale pour Excel en français
+const orNo = (v) => (v == null ? '' : dec(v));
+const tripCsvExtra = (x) => (x.kwhOut == null ? ['', '', '', ''] : [dec(x.kwhOut), dec(x.kwhIn), x.powerMax, x.torqueMax]);
+const tripCsvWx = (x) => (x.rainMm == null ? ['', '', '', '', ''] : [dec(x.rainMm), dec(x.rainMax), x.windKmh, x.windDir, orNo(x.windHead)]);
+const chgCsvPrice = (x) => (x.tariff ? [dec((x.cost || 0).toFixed(4)), x.cur || 'EUR'] : ['', '']);
+const chgCsvExtra = (x) => (x.powerMaxW == null || x.powerMaxW < 0 ? ['', '', ''] : [x.powerMaxW, x.dur80 >= 0 ? x.dur80 : '', orNo(x.tempC)]);
+const CSV = new Map([
+  ['trips', ['debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee;kwh_consommes;kwh_recuperes;puissance_max_kw;couple_max_nm;pluie_mm;pluie_max_mm_h;vent_kmh;vent_dir_deg;vent_face_kmh',
+    (x) => [Dates.tech(x.start), Dates.tech(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec(((x.km * 60) / x.min).toFixed(1)) : '', orNo(x.temp), orNo(x.whKm), x.ok ? 1 : 0, x.used ? 1 : 0, ...tripCsvExtra(x), ...tripCsvWx(x)]]],
+  ['charges', ['fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout;mesure_complete;prix_appliques;puissance_max_w;duree_80_min;temp_ext_C;monnaie',
+    (x) => [Dates.tech(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(kwhOf(x).toFixed(3)), chgCsvPrice(x)[0], x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' '), ...chgCsvExtra(x), chgCsvPrice(x)[1]]]],
+  ['perfs', ['date;test;unite;t1_s;t2_s;vitesse_max_kmh;g_max;mode;temp_ext_C;batterie_depart_pct',
+    (x) => [Dates.tech(x.at), x.type, x.unit, orNo(x.t[0]), orNo(x.t[1]), orNo(x.vmax), orNo(x.g), x.mode, orNo(x.temp), x.soc >= 0 ? x.soc : '']]],
+]);
+const csvText = (k, list) => [CSV.get(k)[0], ...list.map((x) => CSV.get(k)[1](x).join(';'))].join('\n');
+const isoDay = (t) => Dates.tech(t).slice(0, 10);
+const isoAt = (v) => (v ? new Date(v + 'T00:00').getTime() : NaN);
+function expSpan() {
+  if ($('jxPer').value === 'all') {
+    return [0, Infinity];
+  }
+  return $('jxPer').value === 'shown' ? jrnRange() : [isoAt($('jxA').value), dayAt(isoAt($('jxB').value), 1)];
+}
+const expTypes = () => [...J_TYPES.keys()].filter((k) => $('jx' + J_TYPES.get(k).id).checked);
+// nombre d'entrées de chaque type et raison d'un export impossible
+function expShow() {
+  const span = expSpan(), valid = span[0] < span[1], types = expTypes();
+  J_TYPES.forEach((T, k) => {
+    $('jn' + T.id).textContent = valid ? nf(jrnIn(k, span).length) : '';
+  });
+  document.querySelectorAll('.jxD').forEach((e) => {
+    e.hidden = $('jxPer').value !== 'dates';
+  });
+  let no = '';
+  if (!valid) {
+    no = tr('Dates à vérifier : la fin doit suivre le début.', 'Check the dates: the end must follow the start.');
+  } else if (!types.length) {
+    no = tr('Choisissez au moins un type.', 'Choose at least one type.');
+  } else if (!types.some((k) => jrnIn(k, span).length)) {
+    no = tr('Rien à exporter sur cette période.', 'Nothing to export for this period.');
+  }
+  $('jxErr').textContent = no;
+  return !no;
+}
+function expOpen(all) {
+  sheetClose();
+  const r = jrnRange();
+  putHtml('jxPer', [['shown', capital(jrnPeriod())], ['all', tr('Tout le journal', 'Whole log')], ['dates', tr('Dates au choix', 'Choose dates')]].map(([v, t]) => `<option value="${v}">${t}</option>`).join(''));
+  $('jxPer').value = all ? 'all' : 'shown';
+  $('jxA').value = isoDay(r[0]);
+  $('jxB').value = isoDay(Math.min(Date.now(), dayAt(r[1], -1)));
+  sheetOpen('jExp', '', tr('Exporter les journaux', 'Export the logs'), tr('Un fichier CSV par type', 'One CSV file per type'));
+  expShow();
+}
+function expName(span) {
+  if ($('jxPer').value === 'shown') {
+    return isoDay(span[0]).slice(0, JV.view === 'y' ? 4 : 7);
+  }
+  return $('jxPer').value === 'all' ? isoDay(Date.now()) : $('jxA').value + '-' + $('jxB').value;
+}
+$('bJrnExp').onclick = async () => {
+  if (!expShow()) {
+    return;
+  }
+  const span = expSpan();
+  const files = expTypes().map((k) => [k, jrnIn(k, span)]).filter(([, l]) => l.length)
+    .map(([k, l]) => new File([csvText(k, l)], J_TYPES.get(k).file + expName(span) + '.csv', { type: 'text/csv' }));
+  await shareFiles(files, tr('Journaux du relais', 'Relay logs'));
+};
+['jxTrips', 'jxCharges', 'jxPerfs', 'jxPer', 'jxA', 'jxB'].forEach((id) => $(id).addEventListener('change', expShow));
+// ---------- Effacement d'un type, en deux appuis ----------
+const CLR_ASK = new Map([
+  ['trips', () => tr('Tous les trajets seront effacés du relais. La portée estimée repartira de zéro.', 'All trips will be erased from the relay. The range estimate will start from scratch.')],
+  ['charges', () => tr('Toutes les charges seront effacées du relais.', 'All charges will be erased from the relay.')],
+  ['perfs', () => tr('Tous les essais seront effacés du relais.', 'All runs will be erased from the relay.')],
+]);
+function clrOpen() {
+  sheetClose();
+  sheetOpen('jClr', '', tr('Effacer un journal', 'Clear a log'), '');
+  $('jClrT').textContent = tr('Choisissez ce qui doit être effacé, puis confirmez. Pensez à exporter avant.', 'Choose what to erase, then confirm. Consider exporting first.');
+  document.querySelectorAll('#jClr button').forEach((b) => {
+    disarm(b);
+    b.hidden = !jrnAll(b.dataset.k).length;
+    b.textContent = `${J_TYPES.get(b.dataset.k).name()} (${nf(jrnAll(b.dataset.k).length)})`;
+  });
+}
+onTap('jClr', async (b) => {
+  if (!secondTap(b, tr('Confirmer ?', 'Confirm?'))) {
+    $('jClrT').textContent = CLR_ASK.get(b.dataset.k)();
+    return;
+  }
+  try {
+    saveJrn(await api('/api/journal/clear', { which: b.dataset.k }));
+    sheetClose();
+    showJrn();
+    notify(tr('Journal effacé.', 'Log cleared.'), 'ok');
+    poll();
+  } catch (e) {
+    failNote(e);
+  }
+});
+// ---------- Appuis ----------
+function openJrn(k) {
+  Object.assign(JV, { view: 'm', at: monthAt(Date.now()), day: 0, sheet: null, want: k });
+  jrnMenu(false);
+  showScreen('jrnScr');
+  showJrn();
+  loadJrn();
+}
 $('cOdo').onclick = () => openJrn('trips');
 $('cChg').onclick = () => openJrn('charges');
-document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
-// colonnes ajoutées en 0.11.1 (vides pour les trajets et charges plus anciens)
-const tripCsvExtra = (x, dec) => (x.kwhOut == null ? ['', '', '', ''] : [dec(x.kwhOut), dec(x.kwhIn), x.powerMax, x.torqueMax]);
-const chgCsvCost = (x, dec) => (x.tariff ? dec((x.cost || 0).toFixed(4)) : '');
-const chgCsvCur = (x) => (x.tariff ? x.cur || 'EUR' : '');
-const chgCsvExtra = (x, dec) => (x.powerMaxW == null || x.powerMaxW < 0 ? ['', '', ''] : [x.powerMaxW, x.dur80 >= 0 ? x.dur80 : '', x.tempC != null ? dec(x.tempC) : '']);
-const tripCsvWx = (x, dec) => (x.rainMm == null ? ['', '', '', '', ''] : [dec(x.rainMm), dec(x.rainMax), x.windKmh, x.windDir, x.windHead == null ? '' : dec(x.windHead)]);
-// export des essais : une ligne par essai, temps en secondes (virgule décimale)
-function perfCsv(list, iso, dec) {
-  const v = (x) => (x == null ? '' : dec(x));
-  return 'date;test;unite;t1_s;t2_s;vitesse_max_kmh;g_max;mode;temp_ext_C;batterie_depart_pct\n'
-    + list.map((x) => [iso(x.at), x.type, x.unit, v(x.t[0]), v(x.t[1]), v(x.vmax), v(x.g), x.mode, v(x.temp), x.soc >= 0 ? x.soc : ''].join(';')).join('\n');
+function jrnMenu(on) {
+  $('jrnMenu').hidden = !on;
+  $('bJrnMenu').setAttribute('aria-expanded', String(on));
 }
-$('bJrnExp').onclick = () => {
-  const J = JRN || { trips: [], charges: [] }, iso = t => Dates.tech(t);
-  let csv;
-  const dec = v => String(v).replace('.', ',');   // virgule décimale pour Excel en français
-  if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee;kwh_consommes;kwh_recuperes;puissance_max_kw;couple_max_nm;pluie_mm;pluie_max_mm_h;vent_kmh;vent_dir_deg;vent_face_kmh\n'
-    + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0, ...tripCsvExtra(x, dec), ...tripCsvWx(x, dec)].join(';')).join('\n');
-  else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout;mesure_complete;prix_appliques;puissance_max_w;duree_80_min;temp_ext_C;monnaie\n'
-    + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), chgCsvCost(x, dec), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' '), ...chgCsvExtra(x, dec), chgCsvCur(x)].join(';')).join('\n');
-  if (jrnTab === 'perfs') {
-    csv = perfCsv(J.perfs || [], iso, dec);
-  }
-  const JN = new Map([['trips', ['trajets-', tr('Journal des trajets', 'Trip log')]], ['charges', ['charges-', tr('Journal des charges', 'Charge log')]], ['perfs', ['performances-', tr('Journal des performances', 'Performance log')]]]);
-  const jn = JN.get(jrnTab);
-  shareCsv(csv, jn[0] + Dates.tech(Date.now()).slice(0, 10) + '.csv', jn[1]);
+$('bJrnMenu').onclick = () => jrnMenu($('jrnMenu').hidden);
+$('bJrnMExp').onclick = () => {
+  jrnMenu(false);
+  expOpen(false);
 };
-const CLR_ASK = new Map([
-  ['trips', () => tr('Appuyez encore pour effacer tout le journal des trajets. La portée estimée repartira de zéro.', 'Tap again to clear the whole trip log. The range estimate will start from scratch.')],
-  ['charges', () => tr('Appuyez encore pour effacer tout le journal des charges.', 'Tap again to clear the whole charge log.')],
-  ['perfs', () => tr('Appuyez encore pour effacer tout le journal des performances.', 'Tap again to clear the whole performance log.')],
-]);
-const clrAsk = () => CLR_ASK.get(jrnTab)();
-$('bJrnClr').onclick = async () => {
-  if (!secondTap($('bJrnClr'), tr('Confirmer ?', 'Confirm?'))) {
-    notify(clrAsk(), 'warn');
-    return;
-  }
-  try { saveJrn(await api('/api/journal/clear', { which: jrnTab })); showJrn(); notify(tr('Journal effacé.', 'Log cleared.'), 'ok'); poll(); } catch (e) { failNote(e); }
+$('bJrnWarn').onclick = () => expOpen(true);
+$('bJrnMClr').onclick = () => {
+  jrnMenu(false);
+  clrOpen();
 };
+$('bJrnTot').onclick = () => {
+  JV.tot = !JV.tot;
+  jrnTotals();
+};
+$('jrnTot').addEventListener('click', (ev) => {
+  if (ev.target.closest('#capHead')) {
+    capOpen = !capOpen;
+    jrnTotals();
+  }
+});
+document.querySelectorAll('#segJrn button').forEach((b) => {
+  b.onclick = () => {
+    const now = monthAt(Date.now());
+    if (b.dataset.v === 'm' && JV.view === 'y') {
+      JV.at = yearAt(JV.at) === yearAt(now) ? now : monthAt(yearAt(JV.at), 11);
+    }
+    Object.assign(JV, { view: b.dataset.v, day: 0 });
+    showJrn();
+  };
+});
+document.querySelectorAll('#jrnCard .jNav').forEach((b) => {
+  b.onclick = () => {
+    const n = Number(b.dataset.n);
+    Object.assign(JV, { at: JV.view === 'y' ? yearAt(JV.at, n) : monthAt(JV.at, n), day: 0 });
+    showJrn();
+  };
+});
+onTap('jrnCal', (b) => {
+  const t = Number(b.dataset.d);
+  JV.day = JV.day === t ? 0 : t;
+  showJrn();
+});
+onTap('jrnInfo', (b) => {
+  JV.sheet = { k: b.dataset.e, at: 0, all: false };
+  sheetShow();
+});
+onTap('jrnYear', (b) => {
+  Object.assign(JV, { view: 'm', at: Number(b.dataset.m), day: 0 });
+  showJrn();
+  scrollTo(0, 0);
+});
+onTap('jShB', (b) => {
+  if (b.classList.contains('trDelB')) {
+    tripDelete(b);
+  } else if (b.classList.contains('trGpx')) {
+    traceExport(b.dataset.start);
+  } else {
+    Object.assign(JV.sheet, b.dataset.all ? { all: true } : { at: Number(b.dataset.i) });
+    sheetShow();
+  }
+});
+$('bJBack').onclick = () => {
+  JV.sheet.at = 0;
+  sheetShow();
+};
+$('bJClose').onclick = sheetClose;
+$('jrnSheet').addEventListener('click', (ev) => {
+  if (ev.target === $('jrnSheet')) {
+    sheetClose();
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !$('jrnSheet').hidden) {
+    sheetClose();
+  }
+});
 // ---------- Pastilles de l'accueil : un message court par pastille ----------
 // rouge = bloquant, orange = à surveiller, vert = en cours ; avec lien : ouvre la bonne partie de l'appli ; sans lien : chevron + bulle de détail
 const PIC = {
@@ -4435,7 +4822,7 @@ $('bPerfStop').onclick = async () => {
 // ---------- Barre du bas (0.10.4) : Accueil, Relais, GPS, Réglages ----------
 const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin', 'perfScr'];
 const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['jrnScr', 'jrn'], ['admin', 'admin']]);
-const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn(jrnTab)], ['admin', () => $('bAdmin').onclick()]]);
+const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn('')], ['admin', () => $('bAdmin').onclick()]]);
 // un seul écran visible, affiché depuis le haut (une seule logique, 0.11.10)
 function showScreen(id) {
   SCREENS.forEach((x) => {

@@ -33,6 +33,18 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.12.0 – Logs: calendar, year view, detail in a panel
+
+- Logs opens on the current month, as a calendar. Each day has two rings: blue inside for the distance (full turn: longest day of the month, the others in proportion), green outside for the charge (full turn: 100 % charged during the day). Yellow dot: performance test. Days without a record are greyed. A charge is placed on the day it ends.
+- Three lines under the calendar: trips, charges and performance runs of the month. Tapping a day limits them to that day; tapping it again goes back to the month.
+- Tapping a line opens a panel: list, then the detail of one entry (straight away if there is only one). Same data as before: map, weather, energy, power, GPX export, deletion.
+- Year view: totals, then a summary per month with bars compared with the strongest month. Tapping a month opens its calendar.
+- “…” menu: CSV export by type and period (period shown, everything, chosen dates), one file per type; clearing by type, in two taps. File columns unchanged.
+- Limit raised from 500 to 2,000 entries per type; warning in Logs from 1,750. The relay reads the trips again only when they change.
+- “Since the beginning”: totals, range, consumption, capacity and costs per month, in a folded card.
+- Home: the odometer box opens the trips of the month of the last trip, the charge box opens the charges.
+- Demo mode: 14 months of made-up history.
+
 ### v0.11.17 – Access code fixed and always shown, Relay screen never empty
 
 - Relay app access code: created at the first pairing, it now changes only when the phone is unpaired. Entering the pairing code again, recreating the icon or updating does not change it. The code in use before the update is kept.

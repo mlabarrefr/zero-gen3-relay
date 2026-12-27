@@ -12,7 +12,7 @@ import java.util.Locale;
  * d'au moins 5 km et 3 %.
  */
 public final class Journal {
-  public static final int MAX = 500, RANGE_TRIPS = 10;
+  public static final int MAX = 2000, RANGE_TRIPS = 10;
   public static final double MIN_KM = 5, MIN_PCT = 3;
 
   public static final class Charge {
@@ -425,7 +425,20 @@ public final class Journal {
     return t.isEmpty() ? null : t.get(t.size() - 1);
   }
 
+  private String tripsRaw;
+  private List<Trip> tripsRead = new ArrayList<Trip>();
+
+  /** Trajets, du plus ancien au plus récent ; relus seulement quand le journal change (0.12.0). */
   public synchronized List<Trip> trips() {
+    String raw = store.get("jr.t");
+    if (raw == null || !raw.equals(tripsRaw)) {
+      tripsRead = readTrips();
+      tripsRaw = raw;
+    }
+    return new ArrayList<Trip>(tripsRead);
+  }
+
+  private List<Trip> readTrips() {
     List<Trip> out = new ArrayList<Trip>();
     for (String l : lines("jr.t")) {
       try {

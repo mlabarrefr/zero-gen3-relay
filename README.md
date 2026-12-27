@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.11.17
+# Zero Gen3 Relay – v0.12.0
 
 **[English](#english) · [Français](#français)**
 
@@ -22,7 +22,11 @@ Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top 
 <td align="center" width="50%"><img src="docs/screenshots/gps-departure-en.png" width="260" alt="Delayed departure"><br><sub>Delayed departure</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="docs/screenshots/logs-en.png" width="260" alt="Logs"><br><sub>Logs</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/logs-en.png" width="260" alt="Logs: month"><br><sub>Logs: month</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/logs-year-en.png" width="260" alt="Logs: year"><br><sub>Logs: year</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/logs-trip-en.png" width="260" alt="Logs: one trip"><br><sub>Logs: one trip</sub></td>
 <td align="center" width="50%"><img src="docs/screenshots/settings-en.png" width="260" alt="Settings"><br><sub>Settings</sub></td>
 </tr>
 </table>
@@ -42,7 +46,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Speed limit** of the current road (OpenStreetMap), with optional offline areas.
 - **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. **Official speed camera data: France only.** Elsewhere, cameras mapped in OpenStreetMap can be turned on (off by default, uneven coverage).
 - **Bike status:** battery, estimated range, riding mode, charging.
-- **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs.
+- **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs. Month calendar, year view, CSV export.
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
 - **Fault codes:** read on request. Not confirmed on a real bike yet.
@@ -99,7 +103,11 @@ Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le
 <td align="center" width="50%"><img src="docs/screenshots/gps-departure-fr.png" width="260" alt="Départ décalé"><br><sub>Départ décalé</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="docs/screenshots/logs-fr.png" width="260" alt="Journaux"><br><sub>Journaux</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/logs-fr.png" width="260" alt="Journaux : mois"><br><sub>Journaux : mois</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/logs-year-fr.png" width="260" alt="Journaux : année"><br><sub>Journaux : année</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/logs-trip-fr.png" width="260" alt="Journaux : un trajet"><br><sub>Journaux : un trajet</sub></td>
 <td align="center" width="50%"><img src="docs/screenshots/settings-fr.png" width="260" alt="Réglages"><br><sub>Réglages</sub></td>
 </tr>
 </table>
@@ -119,7 +127,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Limite de vitesse** de la route actuelle (OpenStreetMap), avec zones hors ligne en option.
 - **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. **Données radars officielles : France seulement.** Ailleurs, les radars présents dans OpenStreetMap peuvent être activés (désactivés par défaut, couverture inégale).
 - **État de la moto :** batterie, autonomie estimée, mode de conduite, charge.
-- **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté.
+- **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté. Calendrier du mois, vue année, export CSV.
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
 - **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
