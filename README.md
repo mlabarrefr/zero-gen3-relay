@@ -62,12 +62,63 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 ### Installation
 
-1. Install the APK on the Android phone, open the app and choose « Relay for another phone ». The assistant goes through the hotspot, the permissions and the address to open.
-2. On your own phone, open the address shown by the relay. The installation page explains how to install the relay's certificate, then opens the secure page.
-3. Add the secure page to the home screen, open it from its icon and enter the code shown on the relay.
-4. Pair the bike: ignition on, kickstand down, hold **MODE** for 1 second, then *Preferences* → *Bluetooth* → **Pairing: Yes**. Enter the 6-digit code from the dash on the Android phone.
+Two phones are involved:
+
+| | Role | Phone |
+|---|---|---|
+| **Relay** | Rides with the bike, plugged into USB. Runs the app and Google Maps. | Android only |
+| **Your phone** | Shares its internet and controls the relay from the browser. Nothing to install from a store. | iPhone or Android |
+
+Only one Android phone? Choose “On this phone” in step 1: the app runs alone, skip step 2.
+
+#### 1. On the relay phone (Android)
+
+1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept.
+2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
+3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
+4. The last screen shows the **address to open** and a **4-digit code**.
+
+> **Android 13 or later: “Restricted setting” message?** Android blocks notification access for apps installed outside a store. Close the message, then open Settings → Apps → Zero Gen3 Relay → ⋮ → **Allow restricted settings**, and try again. The ⋮ menu only appears after the message has been shown once.
+
+#### 2a. On your phone: iPhone
+
+1. Keep Settings → Personal Hotspot open until the relay is connected.
+2. In **Safari**, open the address shown by the relay (`http://…:8080`), tap **Download the certificate (iPhone)**, then **Allow**.
+3. In the **Settings app**: **Profile Downloaded**, at the top → **Install**.
+4. Still in Settings: General → About → **Certificate Trust Settings** → turn on **Zero Gen3 Relay CA**. Without this, Safari reports the page as not secure.
+5. Back in Safari, open the **https** link of the page, then Share → **Add to Home Screen**.
+6. Always use this **new icon**. If it asks for the code, enter the one shown by the relay.
+
+#### 2b. On your phone: Android
+
+Not tested on a real phone yet: menu names vary by brand.
+
+1. Turn on the Wi-Fi hotspot, and turn off its automatic switch-off if there is one.
+2. In **Chrome**, open the address shown by the relay (`http://…:8080`) and download the **certificate for an Android client (.crt)**.
+3. Settings → Security → Encryption & credentials → Install a certificate → **CA certificate**, then pick the file.
+4. Back in Chrome, open the **https** link and enter the code shown by the relay.
+5. Menu ⋮ → **Add to Home screen**.
+
+> **Why a certificate?** The relay creates it itself, to encrypt the link between your two phones. Check that its fingerprint matches the one shown in the relay's Settings.
+
+#### 3. Pair the bike
+
+1. Close the official Zero app: the bike accepts only one Bluetooth connection at a time.
+2. Ignition on, kickstand down, hold **MODE** for 1 second, then *Preferences* → *Bluetooth* → **Pairing: Yes**.
+3. Enter the 6-digit code from the dash on the relay phone.
 
 ⚠️ **The bike remembers only one paired device.** Pairing the relay disconnects the official Zero app until you pair your phone again.
+
+#### 4. Check
+
+On the home page, the bike shows **Connected** and the battery level appears. Then send a destination from the GPS tab: the directions show on the dash.
+
+| Problem | What to check |
+|---|---|
+| The page does not open | Hotspot on, relay connected to it, address still the same (relay Settings) |
+| “Not secure” or certificate error | iPhone: step 2a.4. Android: step 2b.3 |
+| The relay does not find the hotspot | iPhone: open Settings → Personal Hotspot and wait on that screen |
+| No directions on the dash | Notification access on the relay (step 1), destination sent from the page |
 
 ### Known limits
 
@@ -143,12 +194,63 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 ### Installation
 
-1. Installer l'APK sur le téléphone Android, ouvrir l'appli et choisir « Relais pour un autre téléphone ». L'assistant passe en revue le partage de connexion, les autorisations et l'adresse à ouvrir.
-2. Sur votre téléphone, ouvrir l'adresse affichée par le relais. La page d'installation explique comment installer le certificat du relais, puis ouvre la page sécurisée.
-3. Ajouter la page sécurisée à l'écran d'accueil, l'ouvrir depuis son icône et saisir le code affiché sur le relais.
-4. Appairer la moto : contact mis, béquille sortie, appuyer 1 seconde sur **MODE**, puis *Préférences* → *Bluetooth* → **Pairing : Yes**. Saisir sur l'Android le code à 6 chiffres affiché par le tableau de bord.
+Deux téléphones sont utilisés :
+
+| | Rôle | Téléphone |
+|---|---|---|
+| **Relais** | Reste avec la moto, branché en USB. Fait tourner l'appli et Google Maps. | Android seulement |
+| **Votre téléphone** | Partage sa connexion et pilote le relais depuis le navigateur. Rien à installer depuis un magasin d'applications. | iPhone ou Android |
+
+Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l'appli fonctionne seule, sauter l'étape 2.
+
+#### 1. Sur le téléphone relais (Android)
+
+1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter.
+2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
+3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
+4. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
+
+> **Android 13 ou plus récent : message « Paramètre restreint » ?** Android bloque l'accès aux notifications des applis installées hors d'un magasin. Fermer le message, puis ouvrir Paramètres → Applications → Zero Gen3 Relay → ⋮ → **Autoriser les paramètres restreints**, et réessayer. Le menu ⋮ n'apparaît qu'après avoir vu ce message une fois.
+
+#### 2a. Sur votre téléphone : iPhone
+
+1. Garder Réglages → Partage de connexion ouvert jusqu'à ce que le relais soit connecté.
+2. Dans **Safari**, ouvrir l'adresse affichée par le relais (`http://…:8080`), toucher **Télécharger le certificat (iPhone)**, puis **Autoriser**.
+3. Dans l'**app Réglages** : **Profil téléchargé**, tout en haut → **Installer**.
+4. Toujours dans Réglages : Général → Informations → **Réglages des certificats de confiance** → activer **Zero Gen3 Relay CA**. Sans cela, Safari signale la page comme non sécurisée.
+5. Revenir dans Safari, ouvrir le lien **https** de la page, puis Partager → **Sur l'écran d'accueil**.
+6. Toujours utiliser cette **nouvelle icône**. Si elle demande le code, saisir celui affiché par le relais.
+
+#### 2b. Sur votre téléphone : Android
+
+Pas encore testé sur un vrai téléphone : le nom des menus varie selon la marque.
+
+1. Activer le point d'accès Wi-Fi, et couper son arrêt automatique s'il existe.
+2. Dans **Chrome**, ouvrir l'adresse affichée par le relais (`http://…:8080`) et télécharger le **certificat pour un client Android (.crt)**.
+3. Paramètres → Sécurité → Chiffrement et identifiants → Installer un certificat → **Certificat CA**, puis choisir le fichier.
+4. Revenir dans Chrome, ouvrir le lien **https** et saisir le code affiché par le relais.
+5. Menu ⋮ → **Ajouter à l'écran d'accueil**.
+
+> **Pourquoi un certificat ?** Le relais le crée lui-même, pour chiffrer la liaison entre vos deux téléphones. Vérifier que son empreinte est celle affichée dans les Réglages du relais.
+
+#### 3. Appairer la moto
+
+1. Fermer l'appli Zero officielle : la moto n'accepte qu'une connexion Bluetooth à la fois.
+2. Contact mis, béquille sortie, appuyer 1 seconde sur **MODE**, puis *Préférences* → *Bluetooth* → **Pairing : Yes**.
+3. Saisir sur le téléphone relais le code à 6 chiffres affiché par le tableau de bord.
 
 ⚠️ **La moto ne garde qu'un seul appareil appairé.** Appairer le relais déconnecte l'appli Zero officielle, jusqu'à ce que votre téléphone soit de nouveau appairé.
+
+#### 4. Vérifier
+
+Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'affiche. Envoyer ensuite une destination depuis l'onglet GPS : les indications apparaissent sur le tableau de bord.
+
+| Problème | À vérifier |
+|---|---|
+| La page ne s'ouvre pas | Partage de connexion actif, relais connecté, adresse toujours la même (Réglages du relais) |
+| « Non sécurisé » ou erreur de certificat | iPhone : étape 2a.4. Android : étape 2b.3 |
+| Le relais ne trouve pas le partage de connexion | iPhone : ouvrir Réglages → Partage de connexion et rester sur cet écran |
+| Rien sur le tableau de bord | Accès aux notifications sur le relais (étape 1), destination envoyée depuis la page |
 
 ### Limites connues
 
