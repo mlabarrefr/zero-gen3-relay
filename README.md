@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.12.0
+# Zero Gen3 Relay – v0.12.1
 
 **[English](#english) · [Français](#français)**
 
@@ -80,7 +80,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
 4. The last screen shows the **address to open** and a **4-digit code**.
 
-> **Android 13 or later: “Restricted setting” message?** Android blocks notification access for apps installed outside a store. Close the message, then open Settings → Apps → Zero Gen3 Relay → ⋮ → **Allow restricted settings**, and try again. The ⋮ menu only appears after the message has been shown once.
+> **Android 13 or later: “Restricted setting” message?** Android blocks notification access for apps installed outside a store. Close the message, then open Settings → Apps → Zero Gen3 Relay → ⋮ → **Allow restricted settings**, and try again. The ⋮ menu only appears after the message has been shown once. The assistant repeats these steps on its permissions screen.
 
 #### 2a. On your phone: iPhone
 
@@ -96,7 +96,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 Not tested on a real phone yet: menu names vary by brand.
 
 1. Turn on the Wi-Fi hotspot, and turn off its automatic switch-off if there is one.
-2. In **Chrome**, open the address shown by the relay (`http://…:8080`) and download the **certificate for an Android client (.crt)**.
+2. In **Chrome**, open the address shown by the relay (`http://…:8080`) and tap **Download the certificate (Android)**.
 3. Settings → Security → Encryption & credentials → Install a certificate → **CA certificate**, then pick the file.
 4. Back in Chrome, open the **https** link and enter the code shown by the relay.
 5. Menu ⋮ → **Add to Home screen**.
@@ -214,7 +214,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
 4. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
 
-> **Android 13 ou plus récent : message « Paramètre restreint » ?** Android bloque l'accès aux notifications des applis installées hors d'un magasin. Fermer le message, puis ouvrir Paramètres → Applications → Zero Gen3 Relay → ⋮ → **Autoriser les paramètres restreints**, et réessayer. Le menu ⋮ n'apparaît qu'après avoir vu ce message une fois.
+> **Android 13 ou plus récent : message « Paramètre restreint » ?** Android bloque l'accès aux notifications des applis installées hors d'un magasin. Fermer le message, puis ouvrir Paramètres → Applications → Zero Gen3 Relay → ⋮ → **Autoriser les paramètres restreints**, et réessayer. Le menu ⋮ n'apparaît qu'après avoir vu ce message une fois. L'assistant rappelle ces étapes sur son écran des autorisations.
 
 #### 2a. Sur votre téléphone : iPhone
 
@@ -230,7 +230,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 Pas encore testé sur un vrai téléphone : le nom des menus varie selon la marque.
 
 1. Activer le point d'accès Wi-Fi, et couper son arrêt automatique s'il existe.
-2. Dans **Chrome**, ouvrir l'adresse affichée par le relais (`http://…:8080`) et télécharger le **certificat pour un client Android (.crt)**.
+2. Dans **Chrome**, ouvrir l'adresse affichée par le relais (`http://…:8080`) et toucher **Télécharger le certificat (Android)**.
 3. Paramètres → Sécurité → Chiffrement et identifiants → Installer un certificat → **Certificat CA**, puis choisir le fichier.
 4. Revenir dans Chrome, ouvrir le lien **https** et saisir le code affiché par le relais.
 5. Menu ⋮ → **Ajouter à l'écran d'accueil**.

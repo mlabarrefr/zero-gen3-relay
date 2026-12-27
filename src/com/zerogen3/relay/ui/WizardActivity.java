@@ -6,6 +6,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -36,6 +37,7 @@ public class WizardActivity extends RelayActivity {
       new ArrayList<Runnable>(); // vérifications de la page affichée
 
   // Enchaînement des pages selon les choix
+  private static final int ANDROID_13 = 33;
   private static final int P_CHOICE = 0,
       P_CLIENT = 1,
       P_HOTSPOT = 2,
@@ -630,47 +632,106 @@ public class WizardActivity extends RelayActivity {
             Checks.openWriteSettings(WizardActivity.this);
           }
         });
+    restricted();
     if (Checks.isXiaomi()) {
-      LinearLayout x = Ui.card(this, body);
-      x.addView(
-          Ui.text(
-              this,
-              t("Téléphone Xiaomi / Redmi / Poco", "Xiaomi / Redmi / Poco phone"),
-              16,
-              true,
-              Ui.WARN));
-      steps(
-          x,
-          t(
-              "Paramètres → Applications → Permissions → Démarrage automatique : autoriser Zero"
-                  + " Gen3 Relay.",
-              "Settings → Apps → Permissions → Autostart: allow Zero Gen3 Relay."),
-          t(
-              "Infos de l'appli → Économiseur de batterie : « Aucune restriction ».",
-              "App info → Battery saver: “No restrictions”."));
-      x.addView(
-          Ui.text(
-              this,
-              t(
-                  "Ces deux réglages ne peuvent pas être vérifiés automatiquement.",
-                  "These two settings cannot be checked automatically."),
-              12,
-              false,
-              Ui.MUT));
-      x.addView(
-          Ui.button(
-              this,
-              t("Ouvrir les infos de l'appli", "Open app info"),
-              false,
-              new View.OnClickListener() {
-                public void onClick(View v) {
-                  startActivity(
-                      new Intent(
-                          Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                          Uri.parse("package:" + getPackageName())));
-                }
-              }));
+      xiaomi();
     }
+  }
+
+  /** Aide « Paramètre restreint » (0.12.1) : Android 13 et plus, tant que l'accès manque. */
+  private void restricted() {
+    if (Build.VERSION.SDK_INT < ANDROID_13) {
+      return;
+    }
+    LinearLayout x = Ui.card(this, body);
+    x.addView(
+        Ui.text(
+            this,
+            t("Message « Paramètre restreint » ?", "“Restricted setting” message?"),
+            16,
+            true,
+            Ui.WARN));
+    x.addView(
+        Ui.text(
+            this,
+            t(
+                "Android bloque l'accès aux notifications des applis installées hors d'un magasin.",
+                "Android blocks notification access for apps installed outside a store."),
+            12,
+            false,
+            Ui.MUT));
+    steps(
+        x,
+        t(
+            "Toucher « Autoriser » ci-dessus et essayer une fois : le message s'affiche. Le"
+                + " fermer.",
+            "Tap “Allow” above and try once: the message appears. Close it."),
+        t(
+            "Infos de l'appli → ⋮ en haut à droite → « Autoriser les paramètres restreints ». Ce"
+                + " menu n'apparaît qu'après le message.",
+            "App info → ⋮ at the top right → “Allow restricted settings”. This menu only appears"
+                + " after the message."),
+        t("Revenir ici et réessayer.", "Come back here and try again."));
+    x.addView(appInfo());
+    untilNotifOk(x);
+  }
+
+  /** Bloc affiché tant que l'accès aux notifications manque. */
+  private void untilNotifOk(final View x) {
+    live.add(
+        new Runnable() {
+          @Override
+          public void run() {
+            x.setVisibility(Checks.notifOk(WizardActivity.this) ? View.GONE : View.VISIBLE);
+          }
+        });
+  }
+
+  /** Réglages propres aux téléphones Xiaomi, non vérifiables. */
+  private void xiaomi() {
+    LinearLayout x = Ui.card(this, body);
+    x.addView(
+        Ui.text(
+            this,
+            t("Téléphone Xiaomi / Redmi / Poco", "Xiaomi / Redmi / Poco phone"),
+            16,
+            true,
+            Ui.WARN));
+    steps(
+        x,
+        t(
+            "Paramètres → Applications → Permissions → Démarrage automatique : autoriser Zero"
+                + " Gen3 Relay.",
+            "Settings → Apps → Permissions → Autostart: allow Zero Gen3 Relay."),
+        t(
+            "Infos de l'appli → Économiseur de batterie : « Aucune restriction ».",
+            "App info → Battery saver: “No restrictions”."));
+    x.addView(
+        Ui.text(
+            this,
+            t(
+                "Ces deux réglages ne peuvent pas être vérifiés automatiquement.",
+                "These two settings cannot be checked automatically."),
+            12,
+            false,
+            Ui.MUT));
+    x.addView(appInfo());
+  }
+
+  private View appInfo() {
+    return Ui.button(
+        this,
+        t("Ouvrir les infos de l'appli", "Open app info"),
+        false,
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View v) {
+            startActivity(
+                new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+          }
+        });
   }
 
   private void pageOpen() {
@@ -706,15 +767,17 @@ public class WizardActivity extends RelayActivity {
           t(
               "Dans l'app Réglages de l'iPhone (roue dentée, pas dans Safari) : « Profil téléchargé"
                   + " » tout en haut → Installer ; puis Général → Informations → Réglages des"
-                  + " certificats de confiance → activer « Zero Gen3 Relay CA ».",
+                  + " certificats → activer « Zero Gen3 Relay CA ».",
               "In the iPhone Settings app (gear icon, not in Safari): “Profile Downloaded” at the"
                   + " top → Install; then General → About → Certificate Trust Settings → turn on"
                   + " “Zero Gen3 Relay CA”."),
           t(
               "Dans Safari, ouvrir le lien https de la page, sans saisir le code : Partager → « Sur"
-                  + " l'écran d'accueil ». Ouvrir la nouvelle icône et y saisir le code.",
+                  + " l'écran d'accueil », avec « Ouvrir comme app web » activé. Ouvrir la nouvelle"
+                  + " icône et y saisir le code si elle le demande.",
               "In Safari, open the page's https link without entering the code: Share → “Add to"
-                  + " Home Screen”. Open the new icon and enter the code there."));
+                  + " Home Screen”, with “Open as Web App” on. Open the new icon and enter the code"
+                  + " there if it asks for it."));
     } else {
       steps(
           s,

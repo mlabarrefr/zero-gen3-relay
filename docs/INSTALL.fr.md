@@ -6,6 +6,8 @@ Complément du [README](../README.md). À lire après l'étape 1 du README : l'a
 
 ## 1. Installer le certificat
 
+La page du relais montre les étapes du téléphone qui l'ouvre, iPhone ou Android. Un lien en haut affiche celles de l'autre.
+
 Le relais crée lui-même un certificat, pour que votre téléphone reconnaisse sa page et chiffre la liaison. Il s'installe **une seule fois**.
 
 **Un certificat installé ainsi donne une confiance étendue au relais.** N'installez que celui de votre propre relais, et comparez son empreinte (étape 3). La clé reste sur le téléphone relais, et dans ses sauvegardes chiffrées.
@@ -23,7 +25,7 @@ Le relais crée lui-même un certificat, pour que votre téléphone reconnaisse 
 Pas encore testé sur un vrai téléphone client. Le nom des menus change selon la marque.
 
 1. Ouvrir **Chrome** et saisir l'adresse affichée par le relais.
-2. Télécharger le **certificat pour un client Android (.crt)**, et comparer l'empreinte avec celle du relais (Réglages → Certificat HTTPS).
+2. Toucher **Télécharger le certificat (Android)**, et comparer l'empreinte avec celle du relais (Réglages → Certificat HTTPS).
 3. Ouvrir les **Paramètres** du téléphone → Sécurité → Chiffrement et identifiants → **Installer un certificat** → **Certificat CA** → Installer quand même. Sur Samsung, chercher dans « Autres paramètres de sécurité ».
 4. Choisir le fichier téléchargé. Android peut exiger un verrouillage de l'écran.
 
@@ -61,8 +63,8 @@ L'icône garde l'ancienne adresse et ne trouve plus le relais. Fixer l'adresse d
 
 | # | Test | Comment | Résultat attendu |
 |---|---|---|---|
-| 1 | Liaison avec le relais | Ouvrir l'icône, onglet **Relais** | État « Connecté », dernière réponse il y a quelques secondes |
-| 2 | Installation complète | Même écran, carte **Installation** | Toutes les étapes OK, aucune ligne « Manque » |
+| 1 | Liaison avec le relais | Ouvrir l'icône, onglet **Relais** | « Connecté » en haut de l'écran, dernière réponse il y a quelques secondes |
+| 2 | Installation complète | Même écran, carte **Installation** | Toutes les étapes faites (par exemple « 8/8 »). Carte orange : elle s'ouvre et indique ce qui manque |
 | 3 | Liaison avec la moto | Mettre le contact, onglet **Accueil** | « Connectée », niveau de batterie et mode affichés |
 | 4 | Tableau de bord | **Réglages** → Diagnostic → **Afficher le test** | Une flèche s'affiche 15 secondes sur la moto |
 | 5 | Guidage | Onglet **GPS** : chercher une adresse, l'envoyer | Google Maps démarre sur le relais, la direction apparaît sur la moto |
@@ -82,7 +84,7 @@ Pour un premier trajet, choisir une route connue et régler la destination avant
 | « Connexion non privée » sur le lien `https` | Certificat non installé, ou pas activé (iPhone) | Section 1, étape 5 sur iPhone, étape 3 sur Android |
 | L'icône ouvre une page avec la barre de Safari | « Ouvrir comme app web » désactivé | Supprimer l'icône et la recréer |
 | Le test n° 4 est grisé | Moto non connectée, ou guidage en cours | Mettre le contact, ou arrêter le guidage |
-| Test n° 4 réussi, mais rien au n° 5 | Le relais ne lit pas les notifications de Google Maps | Relais → Réglages → autorisations → accès aux notifications. Android 13 et plus : voir « Paramètre restreint » dans le README |
+| Test n° 4 réussi, mais rien au n° 5 | Le relais ne lit pas les notifications de Google Maps | Relais → Réglages → autorisations → accès aux notifications. Android 13 et plus : voir « Paramètre restreint » dans l'assistant ou dans le README |
 | La moto n'est jamais trouvée | Appli Zero officielle connectée, ou appairage à refaire | Fermer l'appli Zero, puis étape 3 du README |
 
 Le **journal du relais** note chaque étape de connexion : page → Réglages → Diagnostic, ou appli du relais → Réglages. Le relire avant de le partager : il peut contenir l'adresse de votre réseau et le nom des appareils.

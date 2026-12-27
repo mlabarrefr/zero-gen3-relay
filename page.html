@@ -138,6 +138,15 @@
   .accH .chev { transition:transform .15s; color:var(--mut); }
   .acc.open > .accH { border-color:var(--mode); }
   .acc.open > .accH .chev { transform:rotate(180deg); }
+  /* carte repliable d'un seul bloc (écran Relais, 0.12.1) : résumé à droite, orange en cas de problème */
+  .accH .s { font-size:var(--t13); font-weight:500; color:var(--mut); text-align:right; min-width:min-content; }
+  .acc.one { gap:0; background:var(--card); border:1px solid var(--line); border-radius:var(--r16); box-shadow:var(--shadow); }
+  .acc.one > .accH { background:transparent; border:0; box-shadow:none; }
+  .acc.one > .accB { padding:0 var(--s16) var(--s14); }
+  .one .rl { gap:0; margin-top:0; } .one .rl > div { border-top:1px solid var(--line); padding:var(--s8) 0; }
+  #rel-link .s { color:var(--ok); font-weight:700; } #rel-link.ko .s { color:var(--warn); }
+  .acc.pb { background:var(--warnBg); border-color:var(--warn); } .acc.pb > .accH, .acc.pb > .accH .s, .acc.pb .cErr { color:var(--warn); }
+  #relayScr .acc.pb > .accH > svg:first-child { color:var(--warn) !important; }
   .histH { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:0; border:0; background:none; box-shadow:none; font:inherit; font-size:var(--t13); color:var(--mut); }
   .histH svg { width:18px; height:18px; transition:transform .15s; transform:rotate(180deg); }
   .histH[aria-expanded="false"] svg { transform:none; }
@@ -449,14 +458,10 @@ __SPLASH__
     <button id="bRelBack" class="nv sec f0" data-en="← Home" hidden>← Accueil</button>
   </div>
   <div class="pgUpd" role="status" hidden><div><b data-en="New version of the page">Nouvelle version de la page</b><br><span></span></div><button class="nv" type="button" data-en="Update">Mettre à jour</button></div>
-  <div class="card"><div class="k" data-en="Link with the relay">Liaison avec le relais</div><div id="rLink" class="rl"></div></div>
-  <div class="card"><div class="k" data-en="App">Appli</div><div id="rApp" class="rl"></div></div>
-  <div class="card"><div class="k" data-en="Relay phone">Téléphone relais</div><div id="rPhone" class="rl"></div></div>
-  <div class="card"><div class="k" data-en="Bike Bluetooth">Bluetooth moto</div><div id="rBle" class="rl"></div></div>
-  <div class="card"><div class="k" data-en="Setup">Installation</div><div id="rSetup" class="rl"></div></div>
-  <div class="card col g8"><div class="k" data-en="App update">Mise à jour de l’appli</div>
-    <div class="rl m0"><div><span data-en="Installed version">Version installée</span><span id="updVer">–</span></div>
-      <div id="updFileRow" hidden><span data-en="File">Fichier</span><span id="updFile"></span></div>
+  <!-- cartes repliables (0.12.1) : en-têtes ajoutés par buildRel() -->
+  <div id="rel-link" class="acc one open"><div class="accB"><div id="rLink" class="rl"></div></div></div>
+  <div id="rel-app" class="acc one"><div class="accB" hidden><div id="rApp" class="rl"></div>
+    <div class="rl"><div id="updFileRow" hidden><span data-en="File">Fichier</span><span id="updFile"></span></div>
       <div id="updPctRow" hidden><span data-en="Sending to the relay">Envoi au relais</span><span id="updPct"></span></div>
       <div id="updChkRow" hidden><span data-en="Checks">Contrôles</span><b id="updChk"></b></div>
       <div id="updToRow" hidden><span data-en="Version">Version</span><span id="updTo"></span></div>
@@ -465,8 +470,11 @@ __SPLASH__
     <div id="updBig" class="disp t18" data-en="Confirm on the relay screen" hidden>Confirmez sur l’écran du relais</div>
     <div id="updTxt" class="sub t12"></div>
     <input id="updIn" type="file" hidden><!-- sans filtre : Safari (iPhone) grise les .apk sinon ; extension contrôlée par la page (0.11.5) -->
-    <button id="bUpd" class="sec main"></button></div>
-  <div class="card"><div class="k">Google Maps</div><div id="rMaps" class="rl"></div></div>
+    <button id="bUpd" class="sec main"></button></div></div>
+  <div id="rel-phone" class="acc one"><div class="accB" hidden><div id="rPhone" class="rl"></div></div></div>
+  <div id="rel-ble" class="acc one"><div class="accB" hidden><div id="rBle" class="rl"></div></div></div>
+  <div id="rel-setup" class="acc one"><div class="accB" hidden><div id="rSetup" class="rl"></div></div></div>
+  <div id="rel-maps" class="acc one"><div class="accB" hidden><div id="rMaps" class="rl"></div></div></div>
 </section>
 
 <section id="jrnScr" class="wrap scr" hidden>
@@ -704,9 +712,9 @@ __SPLASH__
 </div>
 <nav id="tabs" class="tabs" hidden>
   <button class="nv" data-k="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6h-6v6H3z"/></svg><span data-en="Home">Accueil</span></button>
-  <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
   <button class="nv" data-k="gps" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l7 18-7-4-7 4z"/></svg><span>GPS</span></button>
   <button class="nv" data-k="jrn" type="button"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-en="Logs">Journaux</span></button>
+  <button class="nv" data-k="relay" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><span data-en="Relay">Relais</span></button>
   <button class="nv" data-k="admin" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-en="Settings">Réglages</span></button>
 </nav>
 <script>
@@ -777,13 +785,21 @@ const ACC = [
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
   ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['flCard', 'lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
 ];
+// en-tête d'accordéon : icône, titre, résumé éventuel, chevron (une seule logique pour Réglages et Relais, 0.12.1)
+const accHead = (fr, en, path, sum) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
+  + `<span class="t" data-en="${en}">${fr}</span>${sum ? '<span class="s"></span>' : ''}`;
+const ACC_CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+function accSet(g, on) {
+  g.classList.toggle('open', on);
+  g.querySelector('.accB').hidden = !on;
+  g.querySelector('.accH').setAttribute('aria-expanded', on);
+}
 let accOpenId = null;
 function buildAcc() {
   const adm = $('admin'), seen = new Set();
   ACC.forEach(([id, fr, en, path, keys]) => {
     const g = document.createElement('div'); g.className = 'acc'; g.id = 'acc-' + id;
-    g.innerHTML = `<button class="accH nv" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
-      + `<span class="t" data-en="${en}">${fr}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="accB" hidden></div>`;
+    g.innerHTML = `<button class="accH nv" aria-expanded="false">${accHead(fr, en, path, false)}${ACC_CHEV}</button><div class="accB" hidden></div>`;
     const body = g.querySelector('.accB');
     keys.forEach(k => {
       let el = $(k); if (!el) return;
@@ -796,8 +812,7 @@ function buildAcc() {
 }
 function openAcc(id) {
   accOpenId = id;
-  document.querySelectorAll('#admin .acc').forEach(g => { const on = g.id === 'acc-' + id;
-    g.classList.toggle('open', on); g.querySelector('.accB').hidden = !on; g.querySelector('.accH').setAttribute('aria-expanded', on); });
+  document.querySelectorAll('#admin .acc').forEach((g) => accSet(g, g.id === 'acc-' + id));
   if (id) {
     $('acc-' + id).scrollIntoView();
   }
@@ -806,6 +821,47 @@ function openAcc(id) {
   }
 }
 buildAcc();
+// écran Relais : la liaison reste ouverte, les autres cartes se replient ; un problème ouvre sa carte une fois par visite (0.12.1)
+const REL = [
+  ['link', 'Liaison avec le relais', 'Link with the relay', '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>'],
+  ['app', 'Appli', 'App', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>'],
+  ['phone', 'Téléphone relais', 'Relay phone', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'],
+  ['ble', 'Bluetooth moto', 'Bike Bluetooth', '<path d="m7 7 10 10-5 4V3l5 4L7 17"/>'],
+  ['setup', 'Installation', 'Setup', '<path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19M12 6h8M12 13h8M12 20h8"/>'],
+  ['maps', 'Google Maps', 'Google Maps', '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>']
+];
+const relSeen = new Set();   // alertes déjà ouvertes d'elles-mêmes pendant cette visite
+function buildRel() {
+  REL.forEach(([id, fr, en, path]) => {
+    const g = $('rel-' + id), fold = id !== 'link', h = document.createElement(fold ? 'button' : 'div');
+    h.className = 'accH nv';
+    h.innerHTML = accHead(fr, en, path, true) + (fold ? ACC_CHEV : '');
+    if (fold) {
+      h.type = 'button';
+      h.onclick = () => accSet(g, !g.classList.contains('open'));
+    }
+    g.prepend(h);
+  });
+}
+function relFold() {
+  relSeen.clear();
+  REL.slice(1).forEach(([id]) => accSet($('rel-' + id), false));
+}
+function relOpenOnce(id, why) {
+  if (relSeen.has(id + why)) {
+    return;
+  }
+  relSeen.add(id + why);
+  accSet($('rel-' + id), true);
+}
+const relSum = (id, txt) => ($('rel-' + id).querySelector('.s').textContent = txt);
+function relWarn(id, on) {
+  $('rel-' + id).classList.toggle('pb', on);
+  if (on) {
+    relOpenOnce(id, 'pb');
+  }
+}
+buildRel();
 function applyLang() {
   EN = pref.lang === 'en' || (pref.lang === 'auto' && !/^fr/i.test(navigator.language || ''));
   MPH = pref.unit === 'mph';
@@ -971,7 +1027,7 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   return { trips: t, charges: c, perfs: pf, capMeasured: 14.36, capN: 2, capNominal: 14.4, capUsed: 14.36,
     capCounter: 15.38, capCounterMargin: 39.1, capCounterPct: 39, capCounterTrips: 2, capCounterOk: false }; })();
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
-const demoRelay = { version: 'démo', appMode: 'relay', client: 'iphone', powerMode: 'Plein régime (alimenté)', powerModeEn: 'Full (powered)', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
+const demoRelay = { version: PAGE_VER, appMode: 'relay', client: 'iphone', powerMode: 'Plein régime (alimenté)', powerModeEn: 'Full (powered)', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
   maps: '11.150.0101', setupOk: 8, setupTotal: 8, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupWarnEn: ['Speed camera data older than 6 months: update it'], setupMissing: [] };
 const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
@@ -4416,9 +4472,9 @@ function updShow(u) {
   updDone(u);
   updLast = u || updLast;
   const v = updLast || {}, k = updView(v);
-  $('updVer').textContent = v.version || '';
-  if (!v.version) {
-    $('updVer').append(offline ? '–' : skBar('48px', true));
+  relWarn('app', k === 'ko');
+  if (k !== 'idle') {
+    relOpenOnce('app', k);   // avancement visible (0.12.1)
   }
   UPD_IDS.forEach((id) => {
     $(id).hidden = !UPD_VIEWS.get(k).includes(id);
@@ -4470,7 +4526,7 @@ function updBtn(k) {
   if (k === 'confirm') {
     return tr('Renvoyer le fichier', 'Send the file again');   // écran Android fermé ou sans réponse (0.11.8)
   }
-  return k === 'ko' ? tr('Choisir un autre fichier', 'Choose another file') : tr('Choisir le fichier APK', 'Choose the APK file');
+  return k === 'ko' ? tr('Choisir un autre fichier', 'Choose another file') : tr('Mettre à jour l’appli…', 'Update the app…');
 }
 $('bUpd').onclick = () => {
   if (updSending) {
@@ -4580,14 +4636,19 @@ function skBar(w, inline) {
   b.style.width = w;
   return b;
 }
-const RELAY_SK = [['rApp', 5], ['rPhone', 7], ['rBle', 1], ['rSetup', 1], ['rMaps', 1]];
+const RELAY_SK = [['app', 'rApp', 5], ['phone', 'rPhone', 7], ['ble', 'rBle', 1], ['setup', 'rSetup', 1], ['maps', 'rMaps', 1]];
 function relaySkel() {
-  RELAY_SK.forEach(([id, n], i) => {
-    if (offline && i > 0) {
-      $(id).textContent = '';
-      return;
+  if (offline) {   // message dans la carte toujours ouverte (0.12.1)
+    skel($('rLink').appendChild(document.createElement('div')), 0);
+  }
+  RELAY_SK.forEach(([id, body, n]) => {
+    relWarn(id, false);
+    relSum(id, offline ? '–' : '');
+    $(body).textContent = offline ? '–' : '';
+    if (!offline) {
+      $('rel-' + id).querySelector('.s').append(skBar('48px', true));
+      skel($(body), n);
     }
-    skel($(id), n);
   });
 }
 // informations affichées : celles du relais, sinon la dernière copie gardée (0.10.6)
@@ -4602,39 +4663,79 @@ function relayPick(r) {
   return c ? { r: c.v, at: c.at } : { r: null, at: 0 };
 }
 function relayShow(r0) {
-  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = DEMO || linkOk();
   const { r, at } = relayPick(r0);
-  $('rLink').innerHTML = row(tr('État', 'State'), DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'), !ok && !DEMO)
-    + row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
-    + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'))
-    + (at ? row(tr('Informations', 'Information'), tr('copie du ', 'copy from ') + Dates.dayTime(at), true) : '');
-  const relPair = DEMO ? tr('Associé le ', 'Paired on ') + Dates.dayTime(new Date(2026, 11, 8, 11, 50)) : '';
   relLast = r0 || relLast;
+  relLinkShow(r, at);
   if (!r) {
     relaySkel();
     return;
   }
-  const modeTxt = r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + (r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '');
-  $('rLink').innerHTML += row(tr('Téléphone associé', 'Paired phone'), esc(String(pl(r, 'paired') || relPair || '–').replace(/^(Associé le |Paired on )/, tr('le ', 'on '))));
-  const L0 = window.ZG_LOAD;   // mesure du service worker : d'où vient la page à cette ouverture
-  const lastOpen = !L0 ? tr('sans service worker', 'without service worker') : L0.src === 'net' ? tr('page du relais en ', 'page from the relay in ') + L0.ms + ' ms'
-    : L0.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(L0.ms / 1000, 1) + ' s)' : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
-  $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
-    + row(tr('Dernière ouverture', 'Last opening'), lastOpen) + row(tr('Mode', 'Mode'), modeTxt) + row(tr('Énergie', 'Power'), esc(pl(r, 'powerMode') || '–'));
-  const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
-  $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
-    + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
-    + row(tr('Température', 'Temperature'), r.tempC ? degTxt(r.tempC) : '–', r.tempC >= 45)
-    + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, r.wifiLevel >= 0 && r.wifiLevel <= 1)
-    + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
-  $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)
-    + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
-  $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), `${r.setupOk}/${r.setupTotal} OK`, r.setupOk < r.setupTotal)
-    + pl(r, 'setupMissing').map(m => row(tr('Manque', 'Missing'), esc(m), true)).join('')
-    + (pl(r, 'setupWarn') || []).map(m => row(tr('Attention', 'Warning'), esc(m), true)).join('');
+  relAppShow(r);
+  relPhoneShow(r);
+  relBleShow(r);
+  relSetupShow(r);
+  relSum('maps', r.maps || tr('non installé', 'not installed'));
+  relWarn('maps', !r.maps);
   $('rMaps').innerHTML = row('Version', r.maps ? esc(r.maps) : tr('non installé', 'not installed'), !r.maps);
 }
-$('link').onclick = () => { showScreen('relayScr'); loadRelay(); };
+function relLinkShow(r, at) {
+  const age = lastOk ? Math.round((Date.now() - lastOk) / 1000) : -1, ok = DEMO || linkOk();
+  $('rel-link').classList.toggle('ko', !ok);
+  relSum('link', DEMO ? tr('Démo', 'Demo') : ok ? tr('Connecté', 'Connected') : tr('Perdu', 'Lost'));
+  const demoPair = DEMO ? tr('Associé le ', 'Paired on ') + Dates.dayTime(new Date(2026, 11, 8, 11, 50)) : '';
+  const pair = String((r && pl(r, 'paired')) || demoPair || '–').replace(/^(Associé le |Paired on )/, tr('le ', 'on '));
+  $('rLink').innerHTML = row(tr('Dernière réponse', 'Last reply'), age < 0 ? '–' : tr(`il y a ${age} s`, `${age} s ago`), age > 10)
+    + row(tr('Adresse IP', 'IP address'), esc(S && S.relayIps || '–'))
+    + (at ? row(tr('Informations', 'Information'), tr('copie du ', 'copy from ') + Dates.dayTime(at), true) : '')
+    + (r ? row(tr('Téléphone associé', 'Paired phone'), esc(pair)) : '');
+}
+// mesure du service worker : d'où vient la page à cette ouverture
+function lastOpenTxt(l) {
+  if (!l) {
+    return tr('sans service worker', 'without service worker');
+  }
+  if (l.src === 'net') {
+    return tr('page du relais en ', 'page from the relay in ') + l.ms + ' ms';
+  }
+  return l.src === 'cache' ? tr('copie gardée (relais sans réponse en ', 'saved copy (no relay answer in ') + nf(l.ms / 1000, 1) + ' s)'
+    : tr('relais sans réponse, aucune copie', 'no relay answer, no copy');
+}
+function relAppShow(r) {
+  const client = r.client ? ' · ' + (r.client === 'android' ? 'Android' : 'iPhone') : '';
+  relSum('app', r.version);
+  $('rApp').innerHTML = row(tr('Version du relais', 'Relay version'), 'v' + esc(r.version)) + row(tr('Version de la page', 'Page version'), 'v' + PAGE_VER)
+    + row(tr('Dernière ouverture', 'Last opening'), lastOpenTxt(window.ZG_LOAD))
+    + row(tr('Mode', 'Mode'), r.appMode === 'local' ? tr('autonome', 'standalone') : tr('relais', 'relay') + client) + row(tr('Énergie', 'Power'), esc(pl(r, 'powerMode') || '–'));
+}
+function relPhoneShow(r) {
+  const low = r.batt >= 0 && r.batt < 20, hot = r.tempC >= 45, weak = r.wifiLevel >= 0 && r.wifiLevel <= 1, old = r.sdk <= 25;
+  const batt = (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery'));
+  const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
+  relSum('phone', batt);
+  relWarn('phone', low || hot || weak || old);
+  $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, old)
+    + row(tr('Batterie', 'Battery'), batt, low) + row(tr('Température', 'Temperature'), r.tempC ? degTxt(r.tempC) : '–', hot)
+    + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, weak)
+    + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
+}
+// moto simplement non connectée : pas une alerte ; seuls une moto muette ou un refus en sont une (0.12.1)
+function relBleShow(r) {
+  const why = [[r.bleRefused, tr('Refusé par la moto', 'Refused by the bike')], [r.bleStuck, tr('Moto muette', 'Bike silent')],
+    [r.bleConnected, tr('Connectée', 'Connected')], [true, tr('Non connectée', 'Not connected')]];
+  relSum('ble', why.find((x) => x[0])[1]);
+  relWarn('ble', !!(r.bleStuck || r.bleRefused));
+  $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)))
+    + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
+}
+function relSetupShow(r) {
+  const warn = pl(r, 'setupWarn') || [], miss = r.setupOk < r.setupTotal, n = `${r.setupOk}/${r.setupTotal}`;
+  relSum('setup', n);
+  relWarn('setup', miss || warn.length > 0);
+  $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), n + ' OK', miss)
+    + pl(r, 'setupMissing').map((m) => row(tr('Manque', 'Missing'), esc(m), true)).join('')
+    + warn.map((m) => row(tr('Attention', 'Warning'), esc(m), true)).join('');
+}
+$('link').onclick = () => { showScreen('relayScr'); relFold(); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); showScreen('home'); };
 // ---------- Mesure de performance (0.11.0) : bouton damier, page, confirmation ----------
 const FLAG_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'
@@ -4819,7 +4920,7 @@ $('bPerfStop').onclick = async () => {
     failNote(e);
   }
 };
-// ---------- Barre du bas (0.10.4) : Accueil, Relais, GPS, Réglages ----------
+// ---------- Barre du bas (0.10.4) : Accueil, GPS, Journaux, Relais, Réglages (ordre 0.12.1) ----------
 const SCREENS = ['home', 'relayScr', 'navScr', 'jrnScr', 'admin', 'perfScr'];
 const TAB_OF = new Map([['home', 'home'], ['relayScr', 'relay'], ['navScr', 'gps'], ['jrnScr', 'jrn'], ['admin', 'admin']]);
 const TAB_GO = new Map([['relay', () => $('link').onclick()], ['gps', () => $('bNavScr').onclick()], ['jrn', () => openJrn('')], ['admin', () => $('bAdmin').onclick()]]);

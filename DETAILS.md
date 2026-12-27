@@ -33,6 +33,18 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.12.1 – Relay screen in folding cards, clearer installation
+
+- Bottom bar: Home · GPS · Logs · Relay · Settings. The Relay screen, more technical, becomes second to last; the round Relay button on the home page still leads to it.
+- Relay screen: the link stays at the top; App, Relay phone, Bike Bluetooth, Setup and Google Maps fold, with the main value readable when closed. Several cards can be open. Everything is folded each time the screen is opened.
+- A card turns orange and opens by itself when there is a problem: battery below 20 %, phone at 45 °C or more, weak Wi-Fi, missing step or warning, bike silent or refusing, Google Maps missing, update refused. Once closed, it stays orange and only opens again on the next visit. A bike that is simply not connected is not a problem.
+- “App update” merged with “App”: “Update the app…” button; the card opens to show progress.
+- Relay out of reach and no copy kept: the message is in the link card, always visible.
+- Installation page (port 8080): only the steps of the phone that opens it, with a link to those of the other one; full steps for Android (certificate, page in Chrome, icon).
+- iPhone: “Open as Web App” added to the icon step, code to enter only if the page asks for it. In French, Apple's exact menu name for certificates, and formal wording throughout.
+- Assistant, permissions screen: “Restricted setting” help for Android 13 or later, as long as notification access is missing.
+- Test: `InstallTest`.
+
 ### v0.12.0 – Logs: calendar, year view, detail in a panel
 
 - Logs opens on the current month, as a calendar. Each day has two rings: blue inside for the distance (full turn: longest day of the month, the others in proportion), green outside for the charge (full turn: 100 % charged during the day). Yellow dot: performance test. Days without a record are greyed. A charge is placed on the day it ends.

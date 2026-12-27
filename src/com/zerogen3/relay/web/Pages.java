@@ -26,7 +26,7 @@ public final class Pages {
   public WebServer.Resp handle(Request r, boolean installHome) {
     String path = r.path;
     if (path.equals("/install") || installHome) {
-      return install(r.headers.get("host"));
+      return install(r);
     }
     if (path.equals("/relais.mobileconfig") || path.equals("/relais-ca.crt")) {
       return certificate(path);
@@ -65,8 +65,20 @@ public final class Pages {
     }
   }
 
+  /**
+   * Étapes à montrer (0.12.1) : celles du téléphone demandé par le lien de la page, sinon celles du
+   * téléphone qui l'ouvre, d'après son navigateur. « android » ou « iphone », jamais autre chose.
+   */
+  public static String phone(String asked, String agent) {
+    if ("android".equals(asked) || "iphone".equals(asked)) {
+      return asked;
+    }
+    return agent != null && agent.contains("Android") ? "android" : "iphone";
+  }
+
   /** Page d'installation : certificat à installer, étapes, lien vers la page HTTPS. */
-  private WebServer.Resp install(String host) {
+  private WebServer.Resp install(Request r) {
+    String host = r.headers.get("host");
     String h = host == null ? "" : host.replaceAll(":\\d+$", "");
     String https = "https://" + h + ":" + HttpsServers.PORT_TLS + "/";
     String fp = tls == null || tls.ca() == null ? "…" : tls.caFingerprint();
@@ -75,7 +87,10 @@ public final class Pages {
       return null;
     }
     String html =
-        new String(page.body, Proto.UTF8).replace("{{FP}}", fp).replace("{{HTTPS}}", https);
+        new String(page.body, Proto.UTF8)
+            .replace("{{FP}}", fp)
+            .replace("{{HTTPS}}", https)
+            .replace("{{PHONE}}", phone(r.params.get("phone"), r.headers.get("user-agent")));
     return new WebServer.Resp(200, HTML, html.getBytes(Proto.UTF8));
   }
 

@@ -290,8 +290,8 @@ public final class Tls {
         + "<key>PayloadDescription</key><string>"
         + I18n.t(
             "Permet à Safari de reconnaître la page HTTPS du relais Zero Gen3. À installer puis à"
-                + " activer dans Réglages → Général → Informations → Réglages des certificats de"
-                + " confiance.",
+                + " activer dans Réglages → Général → Informations → Réglages des"
+                + " certificats.",
             "Lets Safari recognise the HTTPS page of the Zero Gen3 relay. Install it, then turn it"
                 + " on in Settings → General → About → Certificate Trust Settings.")
         + "</string>\n"

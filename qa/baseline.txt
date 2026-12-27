@@ -140,7 +140,7 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclaration
 eslint|page.html|complexity	8
 eslint|page.html|curly	85
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	134
+eslint|page.html|max-statements-per-line	132
 eslint|page.html|no-empty	4
 eslint|page.html|no-unsanitized/method	1
 eslint|page.html|no-unsanitized/property	24
@@ -225,7 +225,7 @@ pmd|src/com/zerogen3/relay/ui/SimActivity.java|OneDeclarationPerLine	4
 pmd|src/com/zerogen3/relay/ui/Ui.java|OneDeclarationPerLine	1
 pmd|src/com/zerogen3/relay/ui/WakeActivity.java|MissingOverride	1
 pmd|src/com/zerogen3/relay/ui/WizardActivity.java|GodClass	1
-pmd|src/com/zerogen3/relay/ui/WizardActivity.java|MissingOverride	29
+pmd|src/com/zerogen3/relay/ui/WizardActivity.java|MissingOverride	28
 pmd|src/com/zerogen3/relay/ui/WizardActivity.java|OneDeclarationPerLine	2
 pmd|src/com/zerogen3/relay/ui/settings/Card.java|AbstractClassWithoutAbstractMethod	1
 pmd|src/com/zerogen3/relay/ui/settings/LogCard.java|AvoidReassigningLoopVariables	1

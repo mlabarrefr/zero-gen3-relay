@@ -33,6 +33,18 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.12.1 – Écran Relais en cartes repliables, installation plus claire
+
+- Barre du bas : Accueil · GPS · Journaux · Relais · Réglages. L'écran Relais, plus technique, passe en avant-dernier ; le rond Relais de l'accueil y mène toujours.
+- Écran Relais : la liaison reste affichée en haut ; Appli, Téléphone relais, Bluetooth moto, Installation et Google Maps se replient, avec l'essentiel lisible carte fermée. Plusieurs cartes peuvent être ouvertes. Tout est replié à chaque arrivée sur l'écran.
+- Carte en orange et ouverte d'elle-même en cas de problème : batterie sous 20 %, téléphone à 45 °C ou plus, Wi-Fi faible, étape manquante ou avertissement, moto muette ou refus de la moto, Google Maps absent, mise à jour refusée. Refermée, elle reste orange et ne se rouvre qu'à la visite suivante. Une moto simplement non connectée n'est pas un problème.
+- « Mise à jour de l'appli » réunie avec « Appli » : bouton « Mettre à jour l'appli… » ; la carte s'ouvre pour montrer l'avancement.
+- Relais hors de portée et aucune copie gardée : le message est dans la carte de la liaison, toujours visible.
+- Page d'installation (port 8080) : seulement les étapes du téléphone qui l'ouvre, avec un lien vers celles de l'autre ; étapes complètes pour Android (certificat, page dans Chrome, icône).
+- iPhone : « Ouvrir comme app web » ajouté à l'étape de l'icône, « Réglages des certificats » (nom du menu d'Apple), code à saisir seulement si la page le demande. « Sous votre nom » au lieu de « sous ton nom ».
+- Assistant, écran des autorisations : aide « Paramètre restreint » pour Android 13 et plus, tant que l'accès aux notifications manque.
+- Test : `InstallTest`.
+
 ### v0.12.0 – Journaux : calendrier, vue année, détail dans un panneau
 
 - Journaux s'ouvre sur le mois en cours, en calendrier. Chaque jour a deux anneaux : bleu à l'intérieur pour la distance (tour complet : jour le plus long du mois, les autres en proportion), vert à l'extérieur pour la charge (tour complet : 100 % rechargés dans la journée). Point jaune : test de performance. Jours sans mesure grisés. Une charge est placée au jour où elle se termine.
@@ -513,7 +525,7 @@ Version de test de la mise à jour depuis la page ; aucun autre changement que l
 - Installation iPhone (une seule fois) :
   1. Safari : ouvrir http://<IP>:8080 → « Télécharger le certificat (iPhone) » → Autoriser → Fermer.
   2. App Réglages de l'iPhone (roue dentée grise, pas dans Safari) : tout en haut sous le nom, « Profil téléchargé » → Installer (code de l'iPhone) → Installer → OK. Si la ligne n'apparaît pas : Général → VPN et gestion de l'appareil.
-  3. App Réglages : Général → Informations → tout en bas, Réglages des certificats de confiance → activer « Zero Gen3 Relay CA » → Continuer.
+  3. App Réglages : Général → Informations → tout en bas, Réglages des certificats → activer « Zero Gen3 Relay CA » → Continuer.
   4. Safari : ouvrir le lien https://<IP>:8443 sans saisir le code → Partager → Sur l'écran d'accueil ; supprimer l'ancienne icône.
   5. Ouvrir la nouvelle icône et y saisir le code (l'icône a son propre stockage, séparé de Safari : associer dans Safari puis dans l'icône serait refusé, un seul téléphone étant accepté).
 
