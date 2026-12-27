@@ -13,13 +13,14 @@ import android.widget.EditText;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Backup;
 import com.zerogen3.relay.service.BackupStore;
+import com.zerogen3.relay.service.ExternalCopy;
 
 /**
  * Restauration depuis l'appli Android (Réglages et assistant) : choix du fichier, mot de passe,
  * remplacement.
  */
 public final class RestoreUi {
-  static final int REQ_FILE = 71, REQ_DIR = 72;
+  static final int REQ_FILE = 71, REQ_DIR = 72, REQ_COPY = 73;
 
   interface Done {
     void restored(Backup.Snapshot s);
@@ -57,15 +58,73 @@ public final class RestoreUi {
     }
   }
 
+  /** Fichier de la copie externe, à créer dans un service en ligne (Google Drive…) (0.12.2). */
+  public static void pickCopy(Activity a) {
+    Intent i =
+        new Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/octet-stream")
+            .putExtra(Intent.EXTRA_TITLE, "zero-gen3-relay.zgrb");
+    try {
+      a.startActivityForResult(i, REQ_COPY);
+    } catch (Exception e) {
+      note(a, t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
+    }
+  }
+
+  /** Première copie tout de suite, résultat en bandeau. */
+  private static void copyTo(final Activity a, Uri u) {
+    try {
+      ExternalCopy.choose(a, u);
+    } catch (Exception e) {
+      note(a, t("Fichier refusé : ", "File refused: ") + e.getMessage(), Banner.ERR);
+      return;
+    }
+    note(a, t("Première copie en cours…", "First copy in progress…"), Banner.INFO);
+    final Handler h = new Handler();
+    new Thread(
+            new Runnable() {
+              @Override
+              public void run() {
+                final boolean ok = ExternalCopy.write(a, -1);
+                h.post(
+                    new Runnable() {
+                      @Override
+                      public void run() {
+                        copied(a, ok);
+                      }
+                    });
+              }
+            })
+        .start();
+  }
+
+  private static void copied(Activity a, boolean ok) {
+    note(
+        a,
+        ok
+            ? t(
+                "Copie remise. Vérifiez une fois son arrivée depuis un autre appareil.",
+                "Copy handed over. Check once from another device that it has arrived.")
+            : t(
+                "Copie en échec : détail dans le journal du relais.",
+                "Copy failed: details in the relay log."),
+        ok ? Banner.OK : Banner.ERR);
+  }
+
   /** À appeler depuis onActivityResult. Renvoie vrai si le résultat concernait la sauvegarde. */
   static boolean onResult(final Activity a, int req, int res, Intent data, final Done done) {
-    if (req != REQ_FILE && req != REQ_DIR) {
+    if (req != REQ_FILE && req != REQ_DIR && req != REQ_COPY) {
       return false;
     }
     if (res != Activity.RESULT_OK || data == null || data.getData() == null) {
       return true;
     }
     final Uri u = data.getData();
+    if (req == REQ_COPY) {
+      copyTo(a, u);
+      return true;
+    }
     if (req == REQ_DIR) {
       try {
         BackupStore.setDir(a, u);

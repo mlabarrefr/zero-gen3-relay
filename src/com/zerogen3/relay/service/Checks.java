@@ -282,17 +282,14 @@ public final class Checks {
     if (!local && firstIp().length() == 0) {
       m.add(I18n.t("Wi-Fi", "Wi-Fi"));
     }
-    if (c.getSharedPreferences("relay", Context.MODE_PRIVATE).getInt("radarsCount", 0) <= 0) {
-      m.add(
-          I18n.t(
-              "Données Radars France (jamais importées)",
-              "France speed camera data (never imported)"));
-    }
     return m;
   }
 
-  /** Étapes comptées ; « Accès aux données d'utilisation » est facultative depuis la 0.11.7. */
-  public static final int SETUP_STEPS = 9;
+  /**
+   * Étapes comptées ; « Accès aux données d'utilisation » est facultative depuis la 0.11.7, les
+   * radars depuis la 0.12.2.
+   */
+  public static final int SETUP_STEPS = 8;
 
   /**
    * Étape « Écran toujours allumé » : jusqu'à Android 13 seulement ; l'option « Rester activé »

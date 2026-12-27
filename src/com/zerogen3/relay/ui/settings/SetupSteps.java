@@ -8,11 +8,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
-import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.SensorProbe;
 
-/** Les 10 étapes d'installation de l'écran Réglages (mêmes que Checks.setupMissing). */
+/** Les étapes d'installation de l'écran Réglages (mêmes que Checks.setupMissing). */
 final class SetupSteps {
   private final Activity activity;
   private final boolean local;
@@ -33,8 +32,7 @@ final class SetupSteps {
     if (Checks.stayAwakeNeeded()) {
       l.add(s.stayAwake()); // option absente sous Android 14 (0.11.1)
     }
-    l.addAll(
-        java.util.Arrays.asList(s.noLock(), s.usage(), s.writeSettings(), s.wifi(), s.radars()));
+    l.addAll(java.util.Arrays.asList(s.noLock(), s.usage(), s.writeSettings(), s.wifi()));
     return l.toArray(new SetupStep[0]);
   }
 
@@ -252,37 +250,6 @@ final class SetupSteps {
       @Override
       void fix() {
         SensorSteps.run(activity);
-      }
-    };
-  }
-
-  private SetupStep radars() {
-    return new SetupStep(
-        t("Données Radars France", "France speed camera data"),
-        t(
-            "Pour les zones de danger : à récupérer (data.gouv.fr), puis à vérifier tous les 6"
-                + " mois",
-            "For danger zones: download them (data.gouv.fr), then check every 6 months")) {
-      @Override
-      boolean done() {
-        RelayService s = RelayService.instance;
-        return s != null && !"none".equals(s.radars().state());
-      }
-
-      @Override
-      boolean warn() {
-        RelayService s = RelayService.instance;
-        return s != null && "old".equals(s.radars().state());
-      }
-
-      @Override
-      String action() {
-        return t("Récupérer", "Download");
-      }
-
-      @Override
-      void fix() {
-        RadarsCard.download(activity);
       }
     };
   }

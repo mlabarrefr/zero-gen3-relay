@@ -64,7 +64,7 @@ L'icône garde l'ancienne adresse et ne trouve plus le relais. Fixer l'adresse d
 | # | Test | Comment | Résultat attendu |
 |---|---|---|---|
 | 1 | Liaison avec le relais | Ouvrir l'icône, onglet **Relais** | « Connecté » en haut de l'écran, dernière réponse il y a quelques secondes |
-| 2 | Installation complète | Même écran, carte **Installation** | Toutes les étapes faites (par exemple « 8/8 »). Carte orange : elle s'ouvre et indique ce qui manque |
+| 2 | Installation complète | Même écran, carte **Installation** | Toutes les étapes faites (par exemple « 7/7 »). Carte orange : elle s'ouvre et indique ce qui manque |
 | 3 | Liaison avec la moto | Mettre le contact, onglet **Accueil** | « Connectée », niveau de batterie et mode affichés |
 | 4 | Tableau de bord | **Réglages** → Diagnostic → **Afficher le test** | Une flèche s'affiche 15 secondes sur la moto |
 | 5 | Guidage | Onglet **GPS** : chercher une adresse, l'envoyer | Google Maps démarre sur le relais, la direction apparaît sur la moto |
@@ -90,7 +90,15 @@ Pour un premier trajet, choisir une route connue et régler la destination avant
 
 Le **journal du relais** note chaque étape de connexion : page → Réglages → Diagnostic, ou appli du relais → Réglages. Le relire avant de le partager : il peut contenir l'adresse de votre réseau et le nom des appareils.
 
-## 5. Tout retirer
+## 5. Sauvegarder
+
+- **Carte SD :** appli du relais → ⚙ Réglages → **Sauvegarde** → **Choisir le dossier**. Ensuite, tout est automatique. Mais la carte part avec le relais s'il est volé.
+- **Copie externe (facultatif) :** même carte, **Choisir un fichier**, puis Google Drive ou un autre service en ligne, et enregistrer. Le relais réécrit ce fichier une fois par jour au plus, s'il a internet. Vérifier une fois, depuis un autre appareil, que le fichier est bien arrivé : le relais le remet au service, mais ne peut pas confirmer l'envoi.
+- **Mot de passe :** page → Réglages → Sauvegarde → **Copier**. Le garder ailleurs que sur le relais : sans lui, aucune restauration possible.
+- **Compte Google :** en utiliser un réservé au relais, avec votre numéro ou votre e-mail personnel en récupération.
+- **Restaurer :** appli du relais → Réglages → Sauvegarde → **Restaurer…**, choisir le fichier, puis saisir le mot de passe.
+
+## 6. Tout retirer
 
 - **iPhone :** Réglages → Général → VPN et gestion de l'appareil → le profil du relais → Supprimer. Puis supprimer l'icône.
 - **Android :** Paramètres → Sécurité → Chiffrement et identifiants → certificats de l'utilisateur → supprimer « Zero Gen3 Relay CA ». Puis supprimer l'icône.

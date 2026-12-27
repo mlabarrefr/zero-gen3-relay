@@ -64,7 +64,7 @@ To do while stationary, in this order. Each test relies on the previous one.
 | # | Test | How | Expected result |
 |---|---|---|---|
 | 1 | Link with the relay | Open the icon, **Relay** tab | “Connected” at the top of the screen, last reply a few seconds ago |
-| 2 | Setup complete | Same screen, **Setup** card | All steps done (for example “8/8”). Orange card: it opens and shows what is missing |
+| 2 | Setup complete | Same screen, **Setup** card | All steps done (for example “7/7”). Orange card: it opens and shows what is missing |
 | 3 | Link with the bike | Turn the ignition on, **Home** tab | “Connected”, battery level and mode shown |
 | 4 | Dash | **Settings** → Diagnostics → **Show the test** | An arrow shows on the bike for 15 seconds |
 | 5 | Guidance | **GPS** tab: search for an address, send it | Google Maps starts on the relay, the direction shows on the bike |
@@ -90,7 +90,15 @@ For a first ride, choose a road you know and set the destination before leaving.
 
 The **relay log** records each connection step: page → Settings → Diagnostics, or relay app → Settings. Read it before sharing it: it may hold your network address and device names.
 
-## 5. Remove everything
+## 5. Back up
+
+- **SD card:** relay app → ⚙ Settings → **Backup** → **Choose folder**. Everything is then automatic. But the card goes with the relay if it is stolen.
+- **External copy (optional):** same card, **Choose a file**, then Google Drive or another online service, and save. The relay rewrites this file once a day at most, when it has internet. Check once, from another device, that the file has arrived: the relay hands it to the service but cannot confirm the upload.
+- **Password:** page → Settings → Backup → **Copy**. Keep it somewhere other than on the relay: without it, nothing can be restored.
+- **Google account:** use one kept for the relay, with your own number or email for recovery.
+- **Restore:** relay app → Settings → Backup → **Restore…**, choose the file, then enter the password.
+
+## 6. Remove everything
 
 - **iPhone:** Settings → General → VPN & Device Management → the relay profile → Remove. Then delete the icon.
 - **Android:** Settings → Security → Encryption & credentials → user certificates → remove “Zero Gen3 Relay CA”. Then delete the icon.

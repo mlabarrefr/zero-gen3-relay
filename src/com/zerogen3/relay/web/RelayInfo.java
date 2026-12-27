@@ -136,19 +136,6 @@ final class RelayInfo {
     int miss = Checks.setupMissing(svc).size();
     BikeState.kv(out, "setupOk", Checks.setupSteps() - miss);
     BikeState.kv(out, "setupTotal", Checks.setupSteps());
-    Bilingual warn =
-        Bilingual.of(
-            new Bilingual.Text() {
-              @Override
-              public String get() {
-                return "old".equals(svc.radars().state())
-                    ? BikeState.q(
-                        I18n.t(
-                            "Données radars de plus de 6 mois : à mettre à jour",
-                            "Speed camera data older than 6 months: update it"))
-                    : "";
-              }
-            });
     Bilingual list =
         Bilingual.of(
             new Bilingual.Text() {
@@ -161,8 +148,7 @@ final class RelayInfo {
                 return b.toString();
               }
             });
-    out.append("\"setupWarn\":[").append(warn.fr).append("],\"setupWarnEn\":[").append(warn.en);
-    out.append("],\"setupMissing\":[").append(list.fr);
+    out.append("\"setupMissing\":[").append(list.fr);
     out.append("],\"setupMissingEn\":[").append(list.en);
   }
 }

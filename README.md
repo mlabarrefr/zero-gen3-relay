@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.12.1
+# Zero Gen3 Relay – v0.12.2
 
 **[English](#english) · [Français](#français)**
 
@@ -21,7 +21,7 @@ That phone does nothing else, and it has no screen lock, so that it can wake up 
 - **Link with your phone:** encrypted (HTTPS), one paired phone at a time. An iPhone sharing its own hotspot is let in directly; any other device needs the code.
 - **Relay app:** once your phone is paired, the app asks for a code whenever that phone is not connected.
 - **Data:** trips, charges and positions stay in the app's private storage. This project has no server and no account. Some features query outside services with an address or a position (maps, speed limits, weather).
-- **Backups:** encrypted with a password (AES-256).
+- **Backups:** encrypted with a password (AES-256), on the relay's SD card. An optional copy can go to an online service such as Google Drive, so that it survives a theft.
 
 This lowers the risk, it does not remove it: whoever holds the phone holds an unlocked device. Do not use your main Google account on it, keep no photos, messages or email there, and change your hotspot password if it is stolen.
 
@@ -61,7 +61,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 
 - **Navigation on the dash:** turn arrows, distance, street name, distance to destination and arrival time, taken from Google Maps notifications.
 - **Speed limit** of the current road (OpenStreetMap), with optional offline areas.
-- **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. **Official speed camera data: France only.** Elsewhere, cameras mapped in OpenStreetMap can be turned on (off by default, uneven coverage).
+- **Danger zones:** an alert on the dash and on the page. It shows a zone, never the position of a speed camera. **Official speed camera data: France only, optional.** Elsewhere, cameras mapped in OpenStreetMap can be turned on (off by default, uneven coverage).
 - **Bike status:** battery, estimated range, riding mode, charging.
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs. Month calendar, year view, CSV export.
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
@@ -160,6 +160,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 | Valhalla (FOSSGIS) | Route preview | Start and destination |
 | Open-Meteo | Weather | Position during a trip, points along a planned route |
 | Geofabrik, data.gouv.fr | Offline speed limits, French speed cameras | Region or file requested |
+| Service you choose (Google Drive…), optional | External copy of the backup | The encrypted file |
 
 - **Safest option: build the APK yourself** from this repository (see [Build](#build)). You then know exactly what is installed, and it is signed with your own key. An APK signed with another key cannot replace the installed one: make a backup, uninstall, install, then restore.
 
@@ -188,7 +189,7 @@ Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour 
 - **Liaison avec votre téléphone :** chiffrée (HTTPS), un seul téléphone associé à la fois. L'iPhone qui partage sa propre connexion est admis directement ; tout autre appareil doit saisir le code.
 - **Appli du relais :** une fois votre téléphone associé, l'appli demande un code dès que ce téléphone n'est pas connecté.
 - **Données :** trajets, charges et positions restent dans l'espace privé de l'appli. Le projet n'a ni serveur ni compte. Certaines fonctions interrogent des services extérieurs avec une adresse ou une position (cartes, limites de vitesse, météo).
-- **Sauvegardes :** chiffrées avec un mot de passe (AES-256).
+- **Sauvegardes :** chiffrées avec un mot de passe (AES-256), sur la carte SD du relais. Une copie facultative peut aller dans un service en ligne comme Google Drive, pour survivre à un vol.
 
 Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un appareil déverrouillé. Ne pas y utiliser votre compte Google principal, n'y garder ni photos, ni messages, ni e-mails, et changer le mot de passe de votre partage de connexion en cas de vol.
 
@@ -228,7 +229,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 
 - **Guidage sur le tableau de bord :** flèches, distance, rue, distance restante et heure d'arrivée, d'après les notifications de Google Maps.
 - **Limite de vitesse** de la route actuelle (OpenStreetMap), avec zones hors ligne en option.
-- **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. **Données radars officielles : France seulement.** Ailleurs, les radars présents dans OpenStreetMap peuvent être activés (désactivés par défaut, couverture inégale).
+- **Zones de danger :** alerte sur le tableau de bord et sur la page. Une zone est indiquée, jamais la position d'un radar. **Données radars officielles : France seulement, facultatives.** Ailleurs, les radars présents dans OpenStreetMap peuvent être activés (désactivés par défaut, couverture inégale).
 - **État de la moto :** batterie, autonomie estimée, mode de conduite, charge.
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté. Calendrier du mois, vue année, export CSV.
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
@@ -327,6 +328,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 | Valhalla (FOSSGIS) | Aperçu de l'itinéraire | Départ et destination |
 | Open-Meteo | Météo | Position pendant un trajet, points d'un itinéraire prévu |
 | Geofabrik, data.gouv.fr | Limites hors ligne, radars français | Région ou fichier demandé |
+| Service que vous choisissez (Google Drive…), facultatif | Copie externe de la sauvegarde | Le fichier chiffré |
 
 - **Le plus sûr : compiler l'APK vous-même** à partir de ce dépôt (voir [Compilation](#compilation)). Vous savez alors exactement ce qui est installé, et il est signé avec votre propre clé. Un APK signé avec une autre clé ne peut pas remplacer celui déjà installé : faire une sauvegarde, désinstaller, installer, puis restaurer.
 

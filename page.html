@@ -657,7 +657,7 @@ __SPLASH__
   <div class="card col g8"><div class="rowk"><div class="k" data-en="Backup password">Mot de passe de sauvegarde</div><button class="ib nv" type="button" data-tip="tipBk" aria-label="Info">i</button></div>
     <div class="lin g8"><code id="bkPw">–</code><button id="bkCopy" class="sec nv f0" data-en="Copy">Copier</button></div>
     <div id="tipBk" class="tipb" hidden data-en="Keep it somewhere safe (password manager, notes): it is asked to restore a backup.">À garder en lieu sûr (gestionnaire de mots de passe, notes) : il est demandé pour restaurer une sauvegarde.</div>
-    <div id="bkSt" class="sub"></div>
+    <div id="bkSt" class="rl"></div>
     <button id="bkGet" class="sec" data-en="Get the backup">Récupérer la sauvegarde</button></div>
   <div class="card col g8"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
     <div id="tipTar" class="tipb" hidden data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
@@ -1029,7 +1029,7 @@ const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
 if (Q.get('charge')) Object.assign(demo, { plugged: true, charging: true, powerW: 3300, remainMin: 95, soc: 55 });   // démo : moto en charge
 const demoRelay = { version: PAGE_VER, appMode: 'relay', client: 'iphone', powerMode: 'Plein régime (alimenté)', powerModeEn: 'Full (powered)', phone: 'samsung SM-G525F', android: '14', sdk: 34, batt: 81, plugged: true, tempC: 31.5,
   wifiRssi: -58, wifiLevel: 3, ips: '192.168.x.x', relayUpMin: 74, phoneUpMin: 1510, bleLink: 'Connectée', bleConnected: true, bleStuck: false, bleRefused: false,
-  maps: '11.150.0101', setupOk: 8, setupTotal: 8, setupWarn: ['Données radars de plus de 6 mois : à mettre à jour'], setupWarnEn: ['Speed camera data older than 6 months: update it'], setupMissing: [] };
+  maps: '11.150.0101', setupOk: 7, setupTotal: 7, setupMissing: [] };
 const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
   { label: 'Plage de test, 00000 Bourg-exemple', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
 const demoFaults = { phase: '', at: Date.now() - 2 * 86400000, codes: [25, 41], connected: true };
@@ -4161,17 +4161,44 @@ let pillOpen = null;
 $('demoOn').checked = DEMO_SET; $('demoOn').disabled = !ONRELAY;
 $('demoOn').onchange = () => { try { if ($('demoOn').checked) localStorage.setItem('zgDemo', '1'); else localStorage.removeItem('zgDemo'); } catch (e) {} location.reload(); };
 // ---------- Sauvegarde : mot de passe, état, récupération du fichier chiffré (menu Partager d'iOS) ----------
-const demoBk = { pw: 'K7mP4xQ9rT', dir: true, at: Date.now() - 2 * 3600e3, file: 'zgr-sauvegarde-20261210-071200.zgrb', err: '' };
+const demoBk = { pw: 'K7mP4xQ9rT', dir: true, at: Date.now() - 2 * 3600e3, file: 'zgr-sauvegarde-20261210-071200.zgrb', err: '', ext: { on: true, name: 'Google Drive', at: Date.now() - 5 * 3600e3, bad: 0, denied: false } };
+// état de la carte SD et de la copie externe (0.12.2) : [texte, problème]
 function bkState(b) {
-  if (!b.dir) return tr('Aucun dossier de sauvegarde choisi sur le relais (appli Android → Sauvegarde).', 'No backup folder chosen on the relay (Android app → Backup).');
-  if (b.err) return tr('Dernière sauvegarde en échec : ', 'Last backup failed: ') + b.err;
-  if (!b.at) return tr('Dossier choisi, première sauvegarde en cours.', 'Folder chosen, first backup in progress.');
-  return tr('Dernière sauvegarde sur la carte SD : ', 'Last backup on the SD card: ') + Dates.dayTime(b.at);
+  if (!b.dir) {
+    return [tr('Aucun dossier choisi (à choisir sur le relais)', 'No folder chosen (choose it on the relay)'), true];
+  }
+  if (b.err) {
+    return [tr('En échec : ', 'Failed: ') + b.err, true];
+  }
+  return [b.at ? Dates.dayTime(b.at) : tr('Première sauvegarde en cours', 'First backup in progress'), false];
+}
+function bkExtState(x) {
+  if (!x) {
+    return ['–', false];
+  }
+  if (!x.on) {
+    return [tr('Aucune (à choisir sur le relais)', 'None (choose it on the relay)'), false];
+  }
+  if (x.bad) {
+    return [(x.denied ? tr('Accès refusé depuis le ', 'Access refused since ') : tr('En échec depuis le ', 'Failing since ')) + Dates.day(x.bad), true];
+  }
+  return [x.at ? Dates.dayTime(x.at) : tr('Première copie en cours', 'First copy in progress'), false];
 }
 // sauvegarde : état et mot de passe gardés en copie datée sur ce téléphone (0.11.1)
 function bkShow(b, at) {
   $('bkPw').textContent = b.pw || '–';
-  $('bkSt').textContent = bkState(b) + (at ? ' · ' + copyNote(at) : '');
+  const rows = [[tr('Carte SD', 'SD card'), bkState(b)], [tr('Copie externe', 'External copy'), bkExtState(b.ext)]];
+  if (at) {
+    rows.push([tr('Informations', 'Information'), [tr('copie du ', 'copy from ') + Dates.dayTime(at), false]]);
+  }
+  $('bkSt').replaceChildren(...rows.map(([k, [txt, bad]]) => {
+    const d = document.createElement('div'), v = document.createElement('span');
+    d.append(document.createElement('span'), v);
+    d.firstChild.textContent = k;
+    v.textContent = txt;
+    v.classList.toggle('cErr', bad);
+    return d;
+  }));
 }
 async function loadBk() {
   const c = stored('lastBk');
@@ -4218,6 +4245,10 @@ $('bkGet').onclick = async () => {
     }
   } catch (e) { notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
 };
+function openAdminBk() {
+  $('bAdmin').click();
+  setTimeout(() => openAcc('bk'), 30);
+}
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function openZones() {
   $('bAdmin').click();
@@ -4256,9 +4287,12 @@ function updPills() {
   if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
   if (S && !DEMO && S.bkDir !== undefined && (!S.bkDir || S.bkErr || (S.bkAt > 0 && Date.now() - S.bkAt > 7 * 864e5)) && $('offBan').hidden)
     L.push({ id: 'bk', c: 'o', ic: 'wait', t: !S.bkDir ? tr('Sauvegarde non configurée', 'Backup not set up') : S.bkErr ? tr('Sauvegarde en échec', 'Backup failed') : tr('Sauvegarde ancienne', 'Old backup'),
-      go: () => { $('bAdmin').click(); setTimeout(() => openAcc('bk'), 30); } });
+      go: openAdminBk });
+  if (S && !DEMO && S.copyBad && $('offBan').hidden) {
+    L.push({ id: 'bkx', c: 'o', ic: 'wait', t: tr('Copie externe en échec', 'External copy failed'), go: openAdminBk });
+  }
   if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => { $('bAdmin').click(); setTimeout(() => openAcc('aff'), 30); } });
-  if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: S && S.radarsState === 'none' ? tr('Radars à importer', 'Import speed cameras') : tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
+  if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
   if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;
   const box = $('pills');
   box.innerHTML = L.map(x => `<button class="pl ${x.c} nv" role="listitem" data-id="${x.id}"${x.detail ? ` aria-expanded="${pillOpen === x.id}"` : ''}>${PIC[x.ic]}<span>${esc(x.t)}</span>${x.detail ? PIC.chev : ''}</button>`).join('')
@@ -4384,14 +4418,13 @@ function renderDz(s) {
   (s.dzLen || [4000, 2000, 500, 250]).forEach((v, i) => { const sel = $('dzLen' + i); if (document.activeElement !== sel) sel.value = String(v); });
   const st = s.radarsState || 'none';
   const chk = s.radarsCheckedAt ? Dates.day(s.radarsCheckedAt) : '';
-  $('radStat').textContent = st === 'none' ? tr('Jamais importées : zones radar inactives', 'Never imported: speed camera zones inactive')
+  $('radStat').textContent = st === 'none' ? tr('Aucune donnée importée (facultatif)', 'No data imported (optional)')
     : tr(`Dernière vérification : ${chk} · fichier du ${Dates.fromFr(s.radarsFileDate)} · ${s.radarsCount} radars`, `Last check: ${chk} · file dated ${Dates.fromFr(s.radarsFileDate)} · ${s.radarsCount} cameras`)
       + (st === 'old' ? tr(' · plus de 6 mois, à mettre à jour', ' · older than 6 months, update it') : '');
-  $('radStat').style.color = st === 'ok' ? '' : 'var(--err)';
-  // avertissement sur l'accueil : données absentes ou vieilles (zones activées)
-  $('radWarn').hidden = s.dzOn === false || st === 'ok';
-  $('radWarn').textContent = st === 'none' ? tr('Zones de danger : données radars jamais importées (Admin → Zones de danger).', 'Danger zones: speed camera data never imported (Admin → Danger zones).')
-    : tr('Zones de danger : données radars vérifiées il y a plus de 6 mois. À mettre à jour (Admin → Zones de danger).', 'Danger zones: speed camera data checked more than 6 months ago. Update it (Admin → Danger zones).');
+  $('radStat').style.color = st === 'old' ? 'var(--err)' : '';
+  // rappel sur l'accueil : seulement si des données importées ont vieilli (facultatives depuis la 0.12.2)
+  $('radWarn').hidden = s.dzOn === false || st !== 'old';
+  $('radWarn').textContent = tr('Zones de danger : données radars vérifiées il y a plus de 6 mois. À mettre à jour (Admin → Zones de danger).', 'Danger zones: speed camera data checked more than 6 months ago. Update it (Admin → Danger zones).');
 }
 $('bRadUp').onclick = async () => {
   $('bRadUp').disabled = true; notify(tr('Récupération en cours…', 'Downloading…'), 'info');
@@ -4728,12 +4761,11 @@ function relBleShow(r) {
     + (r.bleStuck ? row('', tr('Moto muette', 'Bike silent'), true) : '') + (r.bleRefused ? row('', tr('Refus de la moto : voir le journal', 'Refused by the bike: see the log'), true) : '');
 }
 function relSetupShow(r) {
-  const warn = pl(r, 'setupWarn') || [], miss = r.setupOk < r.setupTotal, n = `${r.setupOk}/${r.setupTotal}`;
+  const miss = r.setupOk < r.setupTotal, n = `${r.setupOk}/${r.setupTotal}`;
   relSum('setup', n);
-  relWarn('setup', miss || warn.length > 0);
+  relWarn('setup', miss);
   $('rSetup').innerHTML = row(tr('Étapes', 'Steps'), n + ' OK', miss)
-    + pl(r, 'setupMissing').map((m) => row(tr('Manque', 'Missing'), esc(m), true)).join('')
-    + warn.map((m) => row(tr('Attention', 'Warning'), esc(m), true)).join('');
+    + pl(r, 'setupMissing').map((m) => row(tr('Manque', 'Missing'), esc(m), true)).join('');
 }
 $('link').onclick = () => { showScreen('relayScr'); relFold(); loadRelay(); };
 $('bRelBack').onclick = () => { clearTimeout(relTimer); showScreen('home'); };

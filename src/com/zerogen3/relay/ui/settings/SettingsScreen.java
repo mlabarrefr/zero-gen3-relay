@@ -117,7 +117,7 @@ public final class SettingsScreen {
           new NavCard(activity, col),
           new DisplayCard(activity, col),
           new SetupCard(activity, col, local, iphone),
-          new RadarsCard(activity, col),
+          new RadarsCard(activity, col, local),
           new BackupCard(activity, col),
           new BikeCard(activity, col),
           new LogCard(activity, col)

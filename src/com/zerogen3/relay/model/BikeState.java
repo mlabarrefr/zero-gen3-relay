@@ -53,6 +53,7 @@ public final class BikeState {
   public double extTempC = Double.NaN;
   public long jrnVer, bkAt;
   public boolean bkDir;
+  public boolean copyBad;
   public String bkErr = "";
   public int ccFrom = -1;
   public boolean ccGap;
@@ -205,6 +206,7 @@ public final class BikeState {
     kv(s, "jrnVer", jrnVer);
     kv(s, "bkAt", bkAt);
     kv(s, "bkDir", bkDir);
+    kv(s, "copyBad", copyBad);
     kv(s, "bkErr", bkErr);
     kv(s, "ccFrom", ccFrom);
     kv(s, "ccGap", ccGap);

@@ -7,6 +7,7 @@ import com.zerogen3.relay.model.Journal;
 import com.zerogen3.relay.service.BackupStore;
 import com.zerogen3.relay.service.BikeRecorder;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.service.ExternalCopy;
 import com.zerogen3.relay.service.Radars;
 import com.zerogen3.relay.service.SensorProbe;
 import com.zerogen3.relay.ui.I18n;
@@ -142,6 +143,7 @@ final class StateApi {
   private void backup(BikeState st) {
     SharedPreferences prefs = svc.prefs();
     st.bkDir = BackupStore.dir(svc) != null;
+    st.copyBad = ExternalCopy.alert(svc);
     st.bkAt = prefs.getLong(BackupStore.K_AT, 0);
     st.bkErr = prefs.getString(BackupStore.K_ERR, "");
   }

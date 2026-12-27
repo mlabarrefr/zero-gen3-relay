@@ -33,6 +33,17 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.12.2 – External copy of the backup, optional speed cameras
+
+- Relay app → Settings → Backup: optional external copy. The Android picker creates a file in an online service (Google Drive…), once; the relay keeps access to that single file and rewrites it. A file stored on the phone itself is refused.
+- Same encrypted content as on the SD card, offline speed limits included. One copy a day at most when there is a new trip or charge, otherwise one a week. No attempt without a network. After a failure: another attempt 30 min later, then every 6 h.
+- After writing, the file is read back and compared. The date shown is when it was handed to the service, which then sends it itself. Results in the relay log.
+- Page → Settings → Backup: dates of the SD card and of the external copy. “External copy failed” pill on the home page if access is refused or if failures last more than a day; nothing if it is not set up.
+- France speed camera data optional everywhere: no more setup step, no pill and no red text if it was never imported. The 6-month reminder stays on the home page for imported data, and leaves the setup card.
+- Relay app: “Danger zones” card shown only in standalone mode; otherwise everything is done on the page.
+- File access through the system only: no permission added, nothing to register with Google.
+- Test: `CopyTest`.
+
 ### v0.12.1 – Relay screen in folding cards, clearer installation
 
 - Bottom bar: Home · GPS · Logs · Relay · Settings. The Relay screen, more technical, becomes second to last; the round Relay button on the home page still leads to it.

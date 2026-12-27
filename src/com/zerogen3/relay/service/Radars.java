@@ -86,8 +86,8 @@ public final class Radars {
     if (!file.exists()) {
       log.log(
           I18n.t(
-              "Zones de danger : données radars jamais importées",
-              "Danger zones: speed camera data never imported"));
+              "Zones de danger : aucune donnée radars importée (facultatif)",
+              "Danger zones: no speed camera data imported (optional)"));
       return;
     }
     try {

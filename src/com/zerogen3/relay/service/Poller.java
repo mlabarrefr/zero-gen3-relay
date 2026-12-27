@@ -105,7 +105,10 @@ public final class Poller implements Runnable {
     }
   }
 
-  /** Sauvegarde sur la carte SD (si la version des journaux a changé, ou une fois par jour). */
+  /**
+   * Sauvegarde sur la carte SD, puis copie externe (si la version des journaux a changé, ou une
+   * fois par jour).
+   */
   private void backup() {
     final long jv = parts.recorder.journal().version();
     parts.net.execute(
@@ -113,6 +116,7 @@ public final class Poller implements Runnable {
           @Override
           public void run() {
             BackupStore.auto(parts.context, jv);
+            ExternalCopy.auto(parts.context, jv);
           }
         });
   }

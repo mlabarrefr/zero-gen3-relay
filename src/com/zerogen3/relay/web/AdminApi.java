@@ -8,6 +8,7 @@ import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.service.BackupStore;
+import com.zerogen3.relay.service.ExternalCopy;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.Poller;
 import com.zerogen3.relay.ui.Bilingual;
@@ -257,6 +258,8 @@ final class AdminApi {
             + BikeState.q(prefs.getString(BackupStore.K_FILE, ""))
             + ",\"err\":"
             + BikeState.q(err)
+            + ",\"ext\":"
+            + ExternalCopy.json(svc)
             + "}");
   }
 }

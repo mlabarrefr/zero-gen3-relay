@@ -16,15 +16,19 @@ import com.zerogen3.relay.ui.Banner;
 import com.zerogen3.relay.ui.Ui;
 import java.io.InputStream;
 
-/** Zones de danger : état des données Radars France, récupération et import d'un fichier. */
+/**
+ * Zones de danger, mode autonome seulement : état des données Radars France, récupération et import
+ * d'un fichier.
+ */
 final class RadarsCard extends Card {
   /** Demande du sélecteur de fichiers (import manuel). */
   static final int REQ_RADARS = 42;
 
   private final TextView radarsTxt;
 
-  RadarsCard(final Activity a, LinearLayout col) {
+  RadarsCard(final Activity a, LinearLayout col, boolean local) {
     super(a, col);
+    hideIf(!local); // piloté par un téléphone client : tout se fait dans la page (0.12.2)
     root.addView(
         Ui.withTip(
             a,
@@ -89,9 +93,7 @@ final class RadarsCard extends Card {
     long rat = p.getLong("radarsCheckedAt", 0);
     radarsTxt.setText(
         "none".equals(rs)
-            ? t(
-                "Jamais importées : zones radar inactives",
-                "Never imported: speed camera zones inactive")
+            ? t("Aucune donnée importée (facultatif)", "No data imported (optional)")
             : t("Dernière vérification : ", "Last check: ")
                 + Dates.day(rat)
                 + t(" · fichier du ", " · file dated ")
@@ -102,7 +104,7 @@ final class RadarsCard extends Card {
                 + ("old".equals(rs)
                     ? t("\nPlus de 6 mois : à mettre à jour", "\nOlder than 6 months: update it")
                     : ""));
-    radarsTxt.setTextColor("ok".equals(rs) ? Ui.MUT : Ui.ERR);
+    radarsTxt.setTextColor("old".equals(rs) ? Ui.ERR : Ui.MUT);
   }
 
   /** Récupération sur data.gouv.fr, résultat en bandeau. */

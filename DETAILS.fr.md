@@ -33,6 +33,17 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.12.2 – Copie externe de la sauvegarde, radars facultatifs
+
+- Appli du relais → Réglages → Sauvegarde : copie externe facultative. Le sélecteur d'Android crée un fichier dans un service en ligne (Google Drive…), une seule fois ; le relais garde l'accès à ce seul fichier et le réécrit. Un fichier rangé sur le téléphone lui-même est refusé.
+- Même contenu chiffré que sur la carte SD, limites de vitesse hors ligne comprises. Une copie par jour au plus s'il y a un nouveau trajet ou une nouvelle charge, sinon une par semaine. Pas d'essai sans réseau. Après un échec : nouvel essai 30 min plus tard, puis toutes les 6 h.
+- Après l'écriture, le fichier est relu et comparé. La date affichée est celle de la remise au service, qui l'envoie ensuite lui-même. Résultats au journal du relais.
+- Page → Réglages → Sauvegarde : dates de la carte SD et de la copie externe. Pastille « Copie externe en échec » sur l'accueil si l'accès est refusé ou si les échecs durent plus d'un jour ; rien si elle n'est pas configurée.
+- Données Radars France facultatives partout : plus d'étape d'installation, plus de pastille ni de texte rouge si elles n'ont jamais été importées. Le rappel des 6 mois reste sur l'accueil pour des données importées, et disparaît de l'installation.
+- Appli du relais : carte « Zones de danger » affichée seulement en mode autonome ; sinon, tout se fait dans la page.
+- Accès aux fichiers par le système seulement : aucune autorisation ajoutée, aucune déclaration chez Google.
+- Test : `CopyTest`.
+
 ### v0.12.1 – Écran Relais en cartes repliables, installation plus claire
 
 - Barre du bas : Accueil · GPS · Journaux · Relais · Réglages. L'écran Relais, plus technique, passe en avant-dernier ; le rond Relais de l'accueil y mène toujours.
