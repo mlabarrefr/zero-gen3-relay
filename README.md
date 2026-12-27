@@ -69,6 +69,8 @@ Two phones are involved:
 | **Relay** | Rides with the bike, plugged into USB. Runs the app and Google Maps. | Android only |
 | **Your phone** | Shares its internet and controls the relay from the browser. Nothing to install from a store. | iPhone or Android |
 
+**[Detailed guide: certificate, home screen icon, tests, troubleshooting](docs/INSTALL.md)**
+
 Only one Android phone? Choose “On this phone” in step 1: the app runs alone, skip step 2.
 
 #### 1. On the relay phone (Android)
@@ -86,7 +88,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 2. In **Safari**, open the address shown by the relay (`http://…:8080`), tap **Download the certificate (iPhone)**, then **Allow**.
 3. In the **Settings app**: **Profile Downloaded**, at the top → **Install**.
 4. Still in Settings: General → About → **Certificate Trust Settings** → turn on **Zero Gen3 Relay CA**. Without this, Safari reports the page as not secure.
-5. Back in Safari, open the **https** link of the page, then Share → **Add to Home Screen**.
+5. Back in Safari, open the **https** link of the page, then Share → **Add to Home Screen**, with **Open as Web App** on.
 6. Always use this **new icon**. If it asks for the code, enter the one shown by the relay.
 
 #### 2b. On your phone: Android
@@ -111,7 +113,7 @@ Not tested on a real phone yet: menu names vary by brand.
 
 #### 4. Check
 
-On the home page, the bike shows **Connected** and the battery level appears. Then send a destination from the GPS tab: the directions show on the dash.
+On the home page, the bike shows **Connected** and the battery level appears. Then send a destination from the GPS tab: the directions show on the dash. All the tests, one by one: [guide, section 3](docs/INSTALL.md#3-test).
 
 | Problem | What to check |
 |---|---|
@@ -201,6 +203,8 @@ Deux téléphones sont utilisés :
 | **Relais** | Reste avec la moto, branché en USB. Fait tourner l'appli et Google Maps. | Android seulement |
 | **Votre téléphone** | Partage sa connexion et pilote le relais depuis le navigateur. Rien à installer depuis un magasin d'applications. | iPhone ou Android |
 
+**[Guide détaillé : certificat, icône sur l'écran d'accueil, tests, dépannage](docs/INSTALL.fr.md)**
+
 Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l'appli fonctionne seule, sauter l'étape 2.
 
 #### 1. Sur le téléphone relais (Android)
@@ -218,7 +222,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 2. Dans **Safari**, ouvrir l'adresse affichée par le relais (`http://…:8080`), toucher **Télécharger le certificat (iPhone)**, puis **Autoriser**.
 3. Dans l'**app Réglages** : **Profil téléchargé**, tout en haut → **Installer**.
 4. Toujours dans Réglages : Général → Informations → **Réglages des certificats de confiance** → activer **Zero Gen3 Relay CA**. Sans cela, Safari signale la page comme non sécurisée.
-5. Revenir dans Safari, ouvrir le lien **https** de la page, puis Partager → **Sur l'écran d'accueil**.
+5. Revenir dans Safari, ouvrir le lien **https** de la page, puis Partager → **Sur l'écran d'accueil**, avec **Ouvrir comme app web** activé.
 6. Toujours utiliser cette **nouvelle icône**. Si elle demande le code, saisir celui affiché par le relais.
 
 #### 2b. Sur votre téléphone : Android
@@ -243,7 +247,7 @@ Pas encore testé sur un vrai téléphone : le nom des menus varie selon la marq
 
 #### 4. Vérifier
 
-Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'affiche. Envoyer ensuite une destination depuis l'onglet GPS : les indications apparaissent sur le tableau de bord.
+Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'affiche. Envoyer ensuite une destination depuis l'onglet GPS : les indications apparaissent sur le tableau de bord. Tous les tests, un par un : [guide, section 3](docs/INSTALL.fr.md#3-tester).
 
 | Problème | À vérifier |
 |---|---|
