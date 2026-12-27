@@ -221,7 +221,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 1. Garder Réglages → Partage de connexion ouvert jusqu'à ce que le relais soit connecté.
 2. Dans **Safari**, ouvrir l'adresse affichée par le relais (`http://…:8080`), toucher **Télécharger le certificat (iPhone)**, puis **Autoriser**.
 3. Dans l'**app Réglages** : **Profil téléchargé**, tout en haut → **Installer**.
-4. Toujours dans Réglages : Général → Informations → **Réglages des certificats de confiance** → activer **Zero Gen3 Relay CA**. Sans cela, Safari signale la page comme non sécurisée.
+4. Toujours dans Réglages : Général → Informations → **Réglages des certificats** → activer **Zero Gen3 Relay CA**. Sans cela, Safari signale la page comme non sécurisée.
 5. Revenir dans Safari, ouvrir le lien **https** de la page, puis Partager → **Sur l'écran d'accueil**, avec **Ouvrir comme app web** activé.
 6. Toujours utiliser cette **nouvelle icône**. Si elle demande le code, saisir celui affiché par le relais.
 

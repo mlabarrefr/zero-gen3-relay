@@ -16,7 +16,7 @@ Le relais crée lui-même un certificat, pour que votre téléphone reconnaisse 
 2. Toucher **Télécharger le certificat (iPhone)**, puis **Autoriser**, puis **Fermer**.
 3. Comparer l'empreinte affichée sur cette page avec celle du relais : appli du relais → ⚙ Réglages → **Certificat HTTPS**. Si elles sont différentes, ne pas continuer.
 4. Ouvrir l'app **Réglages** de l'iPhone. Tout en haut, toucher **Profil téléchargé** → **Installer**, saisir le code de l'iPhone, puis confirmer. La ligne n'y est pas ? Général → **VPN et gestion de l'appareil** → le profil du relais.
-5. **Étape souvent oubliée :** Réglages → Général → Informations → tout en bas, **Réglages des certificats de confiance** (ou « Réglages des certificats ») → activer **Zero Gen3 Relay CA** → Continuer.
+5. **Étape souvent oubliée :** Réglages → Général → Informations → tout en bas, **Réglages des certificats** → activer **Zero Gen3 Relay CA** → Continuer.
 
 ### Sur Android
 
