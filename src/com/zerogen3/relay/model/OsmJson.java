@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lecture au fil de l'eau d'une réponse JSON d'Overpass (0.9.33) : chaque élément du tableau
- * « elements » est lu puis transmis, sans garder la réponse entière en mémoire. Java pur.
+ * Lecture au fil de l'eau d'une réponse JSON d'Overpass (0.9.33) : chaque élément du tableau «
+ * elements » est lu puis transmis, sans garder la réponse entière en mémoire. Java pur.
  */
 public final class OsmJson {
   /** Reçoit chaque élément (objet JSON lu en Map, List, String, Double, Boolean ou null). */
@@ -52,7 +52,7 @@ public final class OsmJson {
       } else {
         Object v = value();
         if ("remark".equals(key) && v != null) {
-          throw new IOException("Overpass : " + v);
+          throw new IOException(Lang.tr("Overpass : ", "Overpass: ") + v);
         }
       }
       if (sep('}')) {
@@ -87,7 +87,10 @@ public final class OsmJson {
       return true;
     }
     if (c != ',') {
-      throw new IOException("JSON : « , » ou « " + end + " » attendu");
+      throw new IOException(
+          Lang.tr("JSON : « , » ou « ", "JSON: “,” or “")
+              + end
+              + Lang.tr(" » attendu", "” expected"));
     }
     return false;
   }
@@ -191,14 +194,19 @@ public final class OsmJson {
     try {
       return Double.valueOf(s);
     } catch (NumberFormatException e) {
-      throw new IOException("JSON : valeur inattendue « " + s + " »", e);
+      throw new IOException(
+          Lang.tr("JSON : valeur inattendue « ", "JSON: unexpected value “")
+              + s
+              + Lang.tr(" »", "”"),
+          e);
     }
   }
 
   private void expect(char want) throws IOException {
     skipWs();
     if (next() != want) {
-      throw new IOException("JSON : « " + want + " » attendu");
+      throw new IOException(
+          Lang.tr("JSON : « ", "JSON: “") + want + Lang.tr(" » attendu", "” expected"));
     }
   }
 
@@ -228,7 +236,7 @@ public final class OsmJson {
   private int raw() throws IOException {
     int c = next();
     if (c == -1) {
-      throw new IOException("JSON : réponse coupée");
+      throw new IOException(Lang.tr("JSON : réponse coupée", "JSON: truncated reply"));
     }
     return c;
   }

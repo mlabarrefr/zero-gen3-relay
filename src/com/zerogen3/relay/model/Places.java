@@ -107,8 +107,9 @@ public final class Places {
     u.append("&limit=").append(FETCH).append("&accept-language=").append(lang);
     u.append("&q=").append(enc(q));
     if (box != null) {
-      u.append(String.format(Locale.US, "&viewbox=%.5f,%.5f,%.5f,%.5f&bounded=1",
-          box[1], box[2], box[3], box[0]));
+      u.append(
+          String.format(
+              Locale.US, "&viewbox=%.5f,%.5f,%.5f,%.5f&bounded=1", box[1], box[2], box[3], box[0]));
     }
     return u.toString();
   }
@@ -125,7 +126,7 @@ public final class Places {
   public static List<Place> fromNominatim(Reader in) throws IOException {
     Object v = OsmJson.parse(in);
     if (!(v instanceof List)) {
-      throw new IOException("réponse inattendue");
+      throw new IOException(Lang.tr("réponse inattendue", "unexpected reply"));
     }
     List<Place> out = new ArrayList<Place>();
     for (Object o : (List<?>) v) {
@@ -151,8 +152,8 @@ public final class Places {
   }
 
   /**
-   * Réponse de /api/geocode : {"source", "nearKm" (0 : sans limite), "items":[{label, lat, lon,
-   * km (-1 : inconnue)}]}.
+   * Réponse de /api/geocode : {"source", "nearKm" (0 : sans limite), "items":[{label, lat, lon, km
+   * (-1 : inconnue)}]}.
    */
   public static String json(List<Place> list, String source, int nearKm) {
     StringBuilder sb = new StringBuilder("{\"source\":").append(BikeState.q(source));
@@ -160,8 +161,13 @@ public final class Places {
     for (int i = 0; i < list.size(); i++) {
       Place p = list.get(i);
       sb.append(i > 0 ? ",{" : "{").append("\"label\":").append(BikeState.q(p.label));
-      sb.append(String.format(Locale.US, ",\"lat\":%.6f,\"lon\":%.6f,\"km\":%d}",
-          p.lat, p.lon, p.km < 0 ? -1 : Math.round(p.km)));
+      sb.append(
+          String.format(
+              Locale.US,
+              ",\"lat\":%.6f,\"lon\":%.6f,\"km\":%d}",
+              p.lat,
+              p.lon,
+              p.km < 0 ? -1 : Math.round(p.km)));
     }
     return sb.append("]}").toString();
   }

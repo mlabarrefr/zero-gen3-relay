@@ -37,15 +37,14 @@ public class WakeActivity extends Activity {
       } catch (Exception ignored) {
       }
     }
-    if (Build.VERSION.SDK_INT >= 26) { // Android 8+ : demande explicite de lever le verrouillage
-      try {
-        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        Class<?> cb = Class.forName("android.app.KeyguardManager$KeyguardDismissCallback");
-        KeyguardManager.class
-            .getMethod("requestDismissKeyguard", Activity.class, cb)
-            .invoke(km, this, null);
-      } catch (Exception ignored) {
-      }
+    // demande explicite de lever le verrouillage
+    try {
+      KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+      Class<?> cb = Class.forName("android.app.KeyguardManager$KeyguardDismissCallback");
+      KeyguardManager.class
+          .getMethod("requestDismissKeyguard", Activity.class, cb)
+          .invoke(km, this, null);
+    } catch (Exception ignored) {
     }
     final Intent next = getIntent().getParcelableExtra(NEXT);
     new Handler()
@@ -58,7 +57,12 @@ public class WakeActivity extends Activity {
                   } catch (Exception e) {
                     RelayService s = RelayService.instance;
                     if (s != null) {
-                      s.log("Réveil : écran demandé impossible à ouvrir (" + e.getMessage() + ")");
+                      s.log(
+                          I18n.t(
+                                  "Réveil : écran demandé impossible à ouvrir (",
+                                  "Wake-up: could not open the requested screen (")
+                              + e.getMessage()
+                              + ")");
                     }
                   }
                 }

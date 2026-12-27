@@ -13,6 +13,7 @@ import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.ui.I18n;
 import com.zerogen3.relay.ui.Ui;
 import com.zerogen3.relay.web.Tls;
 
@@ -37,8 +38,10 @@ final class CertCard extends Card {
               public void on(String v) {
                 Checks.prefs(a).edit().putBoolean("legacyHttp", "1".equals(v)).apply();
                 log(
-                    "HTTP 8080 : ancienne page "
-                        + ("1".equals(v) ? "autorisée (secours)" : "désactivée"));
+                    I18n.t("HTTP 8080 : ancienne page ", "HTTP 8080: old page ")
+                        + ("1".equals(v)
+                            ? I18n.t("autorisée (secours)", "allowed (fallback)")
+                            : I18n.t("désactivée", "off")));
               }
             }));
     root.addView(

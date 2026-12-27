@@ -2,6 +2,7 @@ package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Recovery;
+import com.zerogen3.relay.ui.I18n;
 
 /** Code de secours (0.11.9) : état, et choix unique depuis la page associée. */
 final class RecoveryApi {
@@ -35,8 +36,11 @@ final class RecoveryApi {
             if (no != null) {
               return Json.error(409, no);
             }
-            svc.log("Code de secours choisi depuis la page (définitif)");
-            return Json.msg("Code de secours enregistré");
+            svc.log(
+                I18n.t(
+                    "Code de secours choisi depuis la page (définitif)",
+                    "Recovery code chosen from the page (final)"));
+            return Json.msg(I18n.t("Code de secours enregistré", "Recovery code saved"));
           }
         });
   }

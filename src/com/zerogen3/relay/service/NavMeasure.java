@@ -3,6 +3,7 @@ package com.zerogen3.relay.service;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.Locale;
 
 /**
@@ -38,18 +39,7 @@ public final class NavMeasure {
     ble.measure = on;
     int[] sent = guidance.takeCounts();
     if (on && guiding) {
-      log.log(
-          String.format(
-              Locale.FRANCE,
-              "Mesure guidage (1 min) : %d trames (%d changements, %d maintiens), %d octets,"
-                  + " %d crédits rendus, %d réponses, %d sans crédit",
-              f - frames,
-              sent[0],
-              sent[1],
-              b - bytes,
-              c - credits,
-              rp - replies,
-              nc - noCredit));
+      log.log(line(f - frames, sent, b - bytes, c - credits, rp - replies, nc - noCredit));
     }
     synchronized (st) {
       st.mFramesMin = f - frames;
@@ -65,5 +55,22 @@ public final class NavMeasure {
     credits = c;
     replies = rp;
     noCredit = nc;
+  }
+
+  private static String line(int count, int[] sent, int size, int... back) {
+    return String.format(
+        Locale.FRANCE,
+        I18n.t(
+            "Mesure guidage (1 min) : %d trames (%d changements, %d maintiens), %d octets,"
+                + " %d crédits rendus, %d réponses, %d sans crédit",
+            "Guidance measurement (1 min): %d frames (%d changes, %d repeats), %d bytes,"
+                + " %d credits returned, %d replies, %d without credit"),
+        count,
+        sent[0],
+        sent[1],
+        size,
+        back[0],
+        back[1],
+        back[2]);
   }
 }

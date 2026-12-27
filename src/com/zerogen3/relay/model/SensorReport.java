@@ -52,7 +52,9 @@ public final class SensorReport {
     }
     s.append(')');
     if (accN > 0) {
-      s.append(en ? ", accuracy " : ", précision ").append(Math.round(accSum / accN)).append(" m");
+      s.append(en ? ", accuracy " : Lang.tr(", précision ", ", accuracy "))
+          .append(Math.round(accSum / accN))
+          .append(" m");
     }
     if (sats >= 0) {
       s.append(", ").append(sats).append(" satellites");

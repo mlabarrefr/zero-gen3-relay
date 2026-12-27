@@ -26,6 +26,7 @@ public class LockActivity extends Activity {
   private EditText in;
   private TextView msg;
   private static int fails;
+
   /** Attente après 5 codes faux, doublée à chaque série (0.11.9) ; gardée si l'écran est recréé. */
   private static long blockedUntil;
 
@@ -138,14 +139,17 @@ public class LockActivity extends Activity {
     }
     RelayService s = RelayService.instance;
     if (s != null) {
-      s.log("Appli du relais : code d'accès faux");
+      s.log(I18n.t("Appli du relais : code d'accès faux", "Relay app: wrong access code"));
     }
   }
 
   private static void logRescue(boolean rescue) {
     RelayService s = RelayService.instance;
     if (s != null && rescue) {
-      s.log("Appli du relais ouverte avec le code de secours");
+      s.log(
+          I18n.t(
+              "Appli du relais ouverte avec le code de secours",
+              "Relay app opened with the recovery code"));
     }
   }
 

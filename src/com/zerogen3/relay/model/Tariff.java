@@ -13,6 +13,16 @@ import java.util.TimeZone;
  * enregistré : jamais recalculé.
  */
 public final class Tariff {
+  /** Monnaie par défaut : seule à avoir des prix proposés. */
+  public static final String EUR = "EUR";
+
+  private static final String[] CURRENCIES = {EUR, "GBP", "USD", "CHF"};
+
+  /** Prix non renseigné (0.11.15) : le coût n'est pas calculé. */
+  public static final double UNSET = -1;
+
+  private String cur = EUR;
+
   public boolean hphc;
   public double base = 0.2001, hp = 0.2142, hc = 0.1589, lossPct = 0, capKwh = 14.4;
   public int r1s = 23 * 60,
@@ -38,6 +48,7 @@ public final class Tariff {
       t.r2e = Integer.parseInt(p[7]);
       t.lossPct = Double.parseDouble(p[8]);
       t.capKwh = Double.parseDouble(p[9]);
+      t.cur = p.length > 10 ? currency(p[10]) : EUR;
     } catch (Exception ignored) {
     }
     return t;
@@ -64,7 +75,47 @@ public final class Tariff {
             + "|"
             + lossPct
             + "|"
-            + capKwh);
+            + capKwh
+            + "|"
+            + cur);
+  }
+
+  /** Code de monnaie connu ; exception sinon. */
+  public static String currency(String v) {
+    for (String c : CURRENCIES) {
+      if (c.equals(v)) {
+        return c;
+      }
+    }
+    throw new IllegalArgumentException(Lang.tr("monnaie", "currency"));
+  }
+
+  /** Monnaie d'une charge d'après ses prix enregistrés (euro si rien n'est précisé). */
+  public static String currencyOf(String described) {
+    for (String c : CURRENCIES) {
+      if (described.endsWith(" " + c)) {
+        return c;
+      }
+    }
+    return EUR;
+  }
+
+  /** Monnaie des prix (0.11.15) ; exception si le code est inconnu. */
+  public void setCurrency(String v) {
+    cur = currency(v);
+  }
+
+  /** Prix nécessaires au calcul du coût renseignés. */
+  public boolean priced() {
+    return hphc ? hp >= 0 && hc >= 0 : base >= 0;
+  }
+
+  /** Prix du kWh à appliquer (0 si les prix ne sont pas renseignés). */
+  double price(boolean offPeak) {
+    if (!priced()) {
+      return 0;
+    }
+    return hphc ? (offPeak ? hc : hp) : base;
   }
 
   static boolean in(int m, int s, int e) {
@@ -85,9 +136,14 @@ public final class Tariff {
     return in(m, r1s, r1e) || in(m, r2s, r2e);
   }
 
-  /** Description enregistrée avec chaque charge (prix appliqués). */
+  /** Description enregistrée avec chaque charge (prix appliqués) ; vide sans prix. */
   public String describe() {
-    String l = lossPct > 0 ? String.format(Locale.ROOT, " +%.1f%%", lossPct) : "";
+    if (!priced()) {
+      return "";
+    }
+    String l =
+        (lossPct > 0 ? String.format(Locale.ROOT, " +%.1f%%", lossPct) : "")
+            + (EUR.equals(cur) ? "" : " " + cur);
     if (!hphc) {
       return String.format(Locale.ROOT, "Base %.4f", base) + l;
     }
@@ -118,7 +174,9 @@ public final class Tariff {
   }
 
   public String toJson() {
-    return "{\"mode\":\""
+    return "{\"cur\":\""
+        + cur
+        + "\",\"mode\":\""
         + (hphc ? "hphc" : "base")
         + "\",\"base\":"
         + base

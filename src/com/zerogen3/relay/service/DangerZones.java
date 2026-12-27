@@ -5,6 +5,7 @@ import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -106,7 +107,10 @@ public final class DangerZones {
       st.inDanger = now;
     }
     if (now != was) {
-      log.log(now ? "Entrée dans une zone de danger" : "Sortie de la zone de danger");
+      log.log(
+          now
+              ? I18n.t("Entrée dans une zone de danger", "Entering a danger zone")
+              : I18n.t("Sortie de la zone de danger", "Leaving the danger zone"));
       listener.dangerChanged();
     }
   }
@@ -149,15 +153,20 @@ public final class DangerZones {
       String query = Danger.overpassQuery(lat, lon, OSM_RADIUS_M, pn, hazard, cam);
       osmPoints = parse(post(query));
       if (osmFailed) {
-        log.log("Zones de danger OpenStreetMap : de nouveau disponibles");
+        log.log(
+            I18n.t(
+                "Zones de danger OpenStreetMap : de nouveau disponibles",
+                "OpenStreetMap danger zones: available again"));
       }
       osmFailed = false;
     } catch (Exception e) {
       if (!osmFailed) {
         log.log(
-            "Zones de danger OpenStreetMap indisponibles : "
+            I18n.t(
+                    "Zones de danger OpenStreetMap indisponibles : ",
+                    "OpenStreetMap danger zones unavailable: ")
                 + e.getMessage()
-                + " (nouvel essai toutes les 60 s)");
+                + I18n.t(" (nouvel essai toutes les 60 s)", " (trying again every 60 s)"));
       }
       osmFailed = true;
     }

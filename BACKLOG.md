@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 26/12/2026, version 0.11.14.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 27/12/2026, version 0.11.15.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -9,7 +9,8 @@ garde que ce qui reste à faire.
 - 0.11.12 livrée le 25/12 : consommation mesurée ou estimée, énergie avec deux décimales, codes défaut, écran Affichage en listes, barre du bas et zone de l'heure corrigées.
 - 0.11.13 livrée le 25/12 : listes de même largeur pour tous les réglages à choix multiple (page et appli Android), titre qui passait sous l'heure, bouton « Mettre à jour » de la page. Règle : une liste pour un réglage, des boutons pour changer de vue ou lancer une action.
 - 0.11.14 livrée le 25/12 : styles de la page rangés en classes et en échelle nommée, sans aucun changement visible (contrainte du 25/12). Les tailles, arrondis et marges différents restent, avec un nom ; les réduire se verrait : à décider un jour, écran par écran.
-- 0.11.15 (à valider avant de coder) : Android 8 minimum (minSdk 26 au lieu de 21), retrait de l'avertissement Android 7 et du code réservé aux versions plus anciennes. `NavListener.java` ne change pas.
+- 0.11.15 livrée le 27/12 : monnaie au choix (€, £, $, CHF), « Peak / off-peak » en anglais, températures en °F, itinéraire et zones de danger en miles, journal du relais en anglais, Android 8 minimum.
+- Google Maps en anglais (test du 26/12 sur des textes écrits à la main, format réel à confirmer sur le relais) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
 - Radars, Espagne en plus de la France (demandé le 26/12, à valider avant de coder) : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne (demandé le 26/12, à valider avant de coder) : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
 - À vérifier en réel : la moto répond-elle à la trame 12 (codes défaut), et ses numéros sont-ils ceux du manuel Zero SR, SR/F, SR/S 2022 ? À comparer avec le menu Données → Erreurs de la moto.

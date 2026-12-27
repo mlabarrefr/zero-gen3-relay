@@ -7,7 +7,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.provider.Settings;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.service.Checks;
@@ -44,9 +43,7 @@ final class SetupSteps {
   }
 
   private void openPackage(String action) {
-    if (Build.VERSION.SDK_INT >= 23) {
-      activity.startActivity(new Intent(action, Uri.parse("package:" + activity.getPackageName())));
-    }
+    activity.startActivity(new Intent(action, Uri.parse("package:" + activity.getPackageName())));
   }
 
   private SetupStep location() {
@@ -60,9 +57,8 @@ final class SetupSteps {
 
       @Override
       void fix() {
-        if (Build.VERSION.SDK_INT >= 23
-            && activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
           activity.requestPermissions(
               new String[] {
                 Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION

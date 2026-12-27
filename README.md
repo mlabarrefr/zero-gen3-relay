@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.11.14
+# Zero Gen3 Relay – v0.11.15
 
 **[English](#english) · [Français](#français)**
 
@@ -45,7 +45,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
 - **Fault codes:** read on request. Not confirmed on a real bike yet.
-- French and English, km/h and mph, light and dark themes, demo mode with simulated data.
+- French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
 
 > ⚠️ **Speed camera alerts and the law.** The rules differ from country to country. Switzerland bans these alerts, and Germany bans drivers from using them. Showing a zone instead of a position may not be enough there. Check the law where you ride, and turn danger zones off if in doubt (Settings → Danger zones). This is not legal advice.
 
@@ -121,7 +121,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
 - **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
-- Français et anglais, km/h et mph, thèmes clair et sombre, mode démo avec données simulées.
+- Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
 
 > ⚠️ **Alertes radars et loi.** Les règles changent selon le pays. La Suisse interdit ces alertes, et l'Allemagne interdit au conducteur de les utiliser. Afficher une zone plutôt qu'une position peut ne pas y suffire. Vérifiez la loi du pays où vous roulez et, dans le doute, désactivez les zones de danger (Réglages → Zones de danger). Ceci n'est pas un avis juridique.
 

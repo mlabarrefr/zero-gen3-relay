@@ -55,7 +55,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   public static volatile RelayService instance;
 
   /** Version de l'appli et de la page iPhone. */
-  public static final String VERSION = "0.11.14";
+  public static final String VERSION = "0.11.15";
 
   /** Port HTTP (installation du certificat). */
   public static final int PORT = HttpsServers.PORT;
@@ -200,7 +200,11 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
           }
         });
     poller.start();
-    log("Relais " + VERSION + " démarré, page sur le port " + PORT);
+    log(
+        I18n.t("Relais ", "Relay ")
+            + VERSION
+            + I18n.t(" démarré, page sur le port ", " started, page on port ")
+            + PORT);
     handler.postDelayed(
         new Runnable() {
           @Override
@@ -214,20 +218,23 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   private void logNotifAccess() {
     String s;
     if (!Checks.notifOk(this)) {
-      s = "inactif (le guidage ne sera pas lu)";
+      s = I18n.t("inactif (le guidage ne sera pas lu)", "off (guidance will not be read)");
     } else if (NavListener.instance != null) {
       s = "actif";
     } else {
-      s = "autorisé, en attente de connexion";
+      s = I18n.t("autorisé, en attente de connexion", "allowed, waiting for connection");
     }
-    log("Accès aux notifications : " + s);
+    log(I18n.t("Accès aux notifications : ", "Notification access: ") + s);
   }
 
   @Override
   public int onStartCommand(Intent i, int f, int id) {
     if (i != null && i.getBooleanExtra("boot", false) && !bootDone) {
       bootDone = true;
-      log("Démarrage du téléphone : Google Maps sera ouvert dans 15 s");
+      log(
+          I18n.t(
+              "Démarrage du téléphone : Google Maps sera ouvert dans 15 s",
+              "Phone started: Google Maps will open in 15 s"));
       handler.postDelayed(
           new Runnable() {
             @Override
@@ -355,7 +362,9 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   /** Journal détaillé de la limite de vitesse (réglage Admin → Moto). */
   public void setLimVerbose(boolean on) {
     limits.setVerbose(on);
-    log("Limite de vitesse : journal détaillé " + (on ? "activé" : "coupé"));
+    log(
+        I18n.t("Limite de vitesse : journal détaillé ", "Speed limit: detailed log ")
+            + (on ? I18n.t("activé", "on") : I18n.t("coupé", "off")));
   }
 
   /** Journal détaillé de la limite de vitesse actif. */
@@ -364,7 +373,6 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   }
 
   /** Position du téléphone relais (GPS Android, sinon moto). */
-
   public PhoneLocation location() {
     return location;
   }
@@ -406,7 +414,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     StringBuilder sb =
         new StringBuilder("Zero Gen3 Relay v")
             .append(VERSION)
-            .append(" – journal du ")
+            .append(I18n.t(" – journal du ", " – log of "))
             .append(Dates.dayTime(System.currentTimeMillis()))
             .append("\nAndroid ")
             .append(Build.VERSION.RELEASE)
@@ -467,9 +475,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     long at = parseLong(prefs.getString("devPairedAt", "0"));
     long last = bar > 0 ? parseLong(seen.substring(0, bar)) : 0;
     String lastText =
-        last > 0
-            ? I18n.t(" · dernière requête ", " · last request ") + Dates.dayTime(last)
-            : "";
+        last > 0 ? I18n.t(" · dernière requête ", " · last request ") + Dates.dayTime(last) : "";
     String ipText = bar > 0 ? I18n.t(" · adresse ", " · address ") + seen.substring(bar + 1) : "";
     return I18n.t("Associé le ", "Paired on ") + Dates.dayTime(at) + lastText + ipText;
   }
@@ -485,7 +491,10 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
   /** Dissocie le téléphone : le prochain qui saisit le code sera associé. */
   public void unpair() {
     access.unpair();
-    log("Téléphone dissocié : le prochain appareil qui saisit le code sera associé");
+    log(
+        I18n.t(
+            "Téléphone dissocié : le prochain appareil qui saisit le code sera associé",
+            "Phone unpaired: the next device that enters the code will be paired"));
   }
 
   /** Ancienne page en HTTP (secours), désactivée par défaut. */
@@ -593,8 +602,10 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
     }
     log(
         stuck
-            ? "La moto ne répond plus : couper puis remettre le contact"
-            : "La moto répond de nouveau");
+            ? I18n.t(
+                "La moto ne répond plus : couper puis remettre le contact",
+                "The bike no longer answers: turn the ignition off and on again")
+            : I18n.t("La moto répond de nouveau", "The bike answers again"));
     notifier.update();
   }
 
@@ -616,7 +627,7 @@ public class RelayService extends Service implements ZeroBle.Listener, Logger {
       st.link = text;
       st.connected = connected;
     }
-    log("Lien : " + text);
+    log(I18n.t("Lien : ", "Link: ") + I18n.link(text));
     if (connected && !was) {
       energy.reachable();
       // connexion : État en priorité, puis le guidage s'il est en cours ; version et modes usine en

@@ -101,8 +101,15 @@ public final class Guidance {
       svc.recorder().journal().addGuided(l);
     }
     String[] p = l.split("\\|");
-    log.log("Trajet guidé : " + p[1] + " min prévues par Maps, " + p[3] + " min réelles, " + p[2]
-        + " km" + (ok ? "" : " (arrivée non détectée)"));
+    log.log(
+        I18n.t("Trajet guidé : ", "Guided trip: ")
+            + p[1]
+            + I18n.t(" min prévues par Maps, ", " min forecast by Maps, ")
+            + p[3]
+            + I18n.t(" min réelles, ", " min actual, ")
+            + p[2]
+            + " km"
+            + (ok ? "" : I18n.t(" (arrivée non détectée)", " (arrival not detected)")));
   }
 
   /** Zones de danger (alerte en fin de texte). */
@@ -157,7 +164,12 @@ public final class Guidance {
       st.navEtaMin = r.etaMin;
       if (st.navWaiting) {
         st.navWaiting = false;
-        log.log("Guidage : détecté (" + r.etaMin + " min, " + r.destM + " m)");
+        log.log(
+            I18n.t("Guidage : détecté (", "Guidance: detected (")
+                + r.etaMin
+                + " min, "
+                + r.destM
+                + " m)");
       }
     }
     ble.setFast(true);
@@ -175,7 +187,7 @@ public final class Guidance {
     }
     runEnd(false);
     ble.setFast(false);
-    log.log("Guidage Google Maps terminé");
+    log.log(I18n.t("Guidage Google Maps terminé", "Google Maps guidance over"));
   }
 
   /** Oublie le guidage en cours (sans toucher au reste de l'état). */
@@ -285,7 +297,7 @@ public final class Guidance {
     if (dest && ok) {
       long d = Math.round(Geo.dist(f.lat(), f.lon(), la, lo));
       return d <= ARRIVAL_M
-          ? "GPS " + d + " m, précision " + Math.round(f.accuracy()) + " m"
+          ? "GPS " + d + I18n.t(" m, précision ", " m, accuracy ") + Math.round(f.accuracy()) + " m"
           : null;
     }
     return r.destM > 0 && r.destM <= ARRIVAL_M ? "Maps " + r.destM + " m" : null;
@@ -304,7 +316,7 @@ public final class Guidance {
             (I18n.en ? "You have arrived" : "Vous êtes arrivé")
                 + (dest.isEmpty() ? "" : "\n" + Proto.fitLine(dest, SpeedLimit.LINE)));
     arrivalPayload = Proto.navPayload(PICTO_ARRIVAL, 0, arrivalText, "", 0, eta);
-    log.log("Guidage : arrivée (" + why + ")");
+    log.log(I18n.t("Guidage : arrivée (", "Guidance: arrival (") + why + ")");
     runEnd(true);
   }
 

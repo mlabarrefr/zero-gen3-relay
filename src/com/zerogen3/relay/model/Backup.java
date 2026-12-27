@@ -135,7 +135,10 @@ public final class Backup {
     if (file == null
         || file.length < head + 16
         || !Arrays.equals(Arrays.copyOf(file, MAGIC.length), MAGIC)) {
-      throw new BadPassword("Ce fichier n'est pas une sauvegarde Zero Gen3 Relay");
+      throw new BadPassword(
+          Lang.tr(
+              "Ce fichier n'est pas une sauvegarde Zero Gen3 Relay",
+              "This file is not a Zero Gen3 Relay backup"));
     }
     byte[] salt = Arrays.copyOfRange(file, MAGIC.length, MAGIC.length + SALT);
     byte[] iv = Arrays.copyOfRange(file, MAGIC.length + SALT, MAGIC.length + SALT + IV);
@@ -157,7 +160,7 @@ public final class Backup {
       c.updateAAD(MAGIC);
       return c.doFinal(file, head, file.length - head);
     } catch (GeneralSecurityException e) {
-      throw new BadPassword("Mot de passe incorrect");
+      throw new BadPassword(Lang.tr("Mot de passe incorrect", "Wrong password"));
     }
   }
 
@@ -255,7 +258,7 @@ public final class Backup {
         }
         j.expect('}');
       } else {
-        throw new IOException("Champ inconnu : " + k);
+        throw new IOException(Lang.tr("Champ inconnu : ", "Unknown field: ") + k);
       }
       j.comma();
     }
@@ -370,7 +373,7 @@ public final class Backup {
           b.append(c);
         }
       }
-      throw new IOException("Texte non terminé");
+      throw new IOException(Lang.tr("Texte non terminé", "Unterminated text"));
     }
   }
 

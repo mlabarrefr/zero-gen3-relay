@@ -78,23 +78,33 @@ public final class Radars {
   /** Charge la copie locale au démarrage. */
   public void load() {
     if (!file.exists()) {
-      log.log("Zones de danger : données radars jamais importées");
+      log.log(
+          I18n.t(
+              "Zones de danger : données radars jamais importées",
+              "Danger zones: speed camera data never imported"));
       return;
     }
     try {
       Danger.Parsed p = Danger.parseRadarCsv(Http.readAll(new FileInputStream(file)));
       points = p.pts;
       log.log(
-          "Zones de danger : "
+          I18n.t("Zones de danger : ", "Danger zones: ")
               + p.pts.size()
-              + " radars chargés (fichier du "
+              + I18n.t(" radars chargés (fichier du ", " speed cameras loaded (file dated ")
               + Dates.fromFr(prefs.getString(K_DATE, "?"))
               + ")"
               + ("old".equals(state())
-                  ? " — vérification de plus de 6 mois, à mettre à jour"
+                  ? I18n.t(
+                      " — vérification de plus de 6 mois, à mettre à jour",
+                      " — last check more than 6 months ago, update needed")
                   : ""));
     } catch (Exception e) {
-      log.log("Zones de danger : fichier radars illisible (" + e.getMessage() + ")");
+      log.log(
+          I18n.t(
+                  "Zones de danger : fichier radars illisible (",
+                  "Danger zones: speed camera file unreadable (")
+              + e.getMessage()
+              + ")");
     }
   }
 
@@ -114,7 +124,8 @@ public final class Radars {
             I18n.t(
                 "Déjà à jour (fichier du " + shown + ", " + points.size() + " radars)",
                 "Already up to date (file dated " + shown + ", " + points.size() + " cameras)");
-        log.log("Zones de danger : vérification faite, " + message);
+        log.log(
+            I18n.t("Zones de danger : vérification faite, ", "Danger zones: checked, ") + message);
         return message;
       }
       byte[] data = Http.get(latest[0]);
@@ -129,7 +140,7 @@ public final class Radars {
                       + " importer le"
                       + " fichier)",
                   " (internet through the client phone hotspot needed; otherwise import the file)");
-      log.log("Zones de danger : " + message);
+      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message);
     }
     return message;
   }
@@ -147,7 +158,7 @@ public final class Radars {
               I18n.t("fichier importé", "imported file"));
     } catch (Exception e) {
       message = I18n.t("Fichier refusé : ", "File rejected: ") + e.getMessage();
-      log.log("Zones de danger : " + message);
+      log.log(I18n.t("Zones de danger : ", "Danger zones: ") + message);
     }
     return message;
   }
@@ -210,7 +221,7 @@ public final class Radars {
                     " ; " + p.noVma + " sans vitesse : longueur selon la route",
                     "; " + p.noVma + " without speed: length from the road")
                 : "");
-    log.log("Zones de danger : " + m + " — source " + src);
+    log.log(I18n.t("Zones de danger : ", "Danger zones: ") + m + " — source " + src);
     return m;
   }
 }

@@ -14,8 +14,8 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Zone hors ligne de limites de vitesse (0.9.33) : tronçons avec une limite chiffrée, index par
- * cases de 0,01° (environ 1 km), fichier compact compressé. Recherche : tronçon le plus proche à
- * 30 m ou moins. Java pur.
+ * cases de 0,01° (environ 1 km), fichier compact compressé. Recherche : tronçon le plus proche à 30
+ * m ou moins. Java pur.
  */
 public final class LimitZone {
   static final int MAGIC = 0x5A474C31; // « ZGL1 »
@@ -101,7 +101,7 @@ public final class LimitZone {
   public static LimitZone read(InputStream in) throws IOException {
     try (DataInputStream d = new DataInputStream(new GZIPInputStream(in))) {
       if (d.readInt() != MAGIC) {
-        throw new IOException("fichier de zone inconnu");
+        throw new IOException(Lang.tr("fichier de zone inconnu", "unknown zone file"));
       }
       final String code = d.readUTF();
       final String name = d.readUTF();
@@ -109,14 +109,14 @@ public final class LimitZone {
       int n = d.readInt();
       int nc = d.readInt();
       if (n < 0 || nc < 0 || nc % 2 != 0 || n > 10_000_000 || nc > 100_000_000) {
-        throw new IOException("fichier de zone abîmé");
+        throw new IOException(Lang.tr("fichier de zone abîmé", "damaged zone file"));
       }
       byte[] kmh = new byte[n];
       d.readFully(kmh);
       int[] start = ints(d, n + 1);
       int[] coords = ints(d, nc);
       if (start[0] != 0 || start[n] != nc / 2) {
-        throw new IOException("fichier de zone abîmé");
+        throw new IOException(Lang.tr("fichier de zone abîmé", "damaged zone file"));
       }
       return new LimitZone(code, name, kmh, start, coords, at);
     }

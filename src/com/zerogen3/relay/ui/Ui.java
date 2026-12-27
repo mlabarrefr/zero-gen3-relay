@@ -7,7 +7,6 @@ import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -63,14 +62,10 @@ public final class Ui {
   static void apply(Activity a) {
     I18n.load(a);
     palette(I18n.dark(a));
-    if (Build.VERSION.SDK_INT >= 21) {
-      a.getWindow().setStatusBarColor(BG);
-    }
-    if (Build.VERSION.SDK_INT >= 23) {
-      a.getWindow()
-          .getDecorView()
-          .setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-    }
+    a.getWindow().setStatusBarColor(BG);
+    a.getWindow()
+        .getDecorView()
+        .setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   }
 
   public static int dp(Context c, int v) {

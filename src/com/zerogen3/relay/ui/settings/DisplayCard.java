@@ -27,11 +27,17 @@ final class DisplayCard extends Card {
         I18n.theme(a),
         "theme");
     choice(
-        t("Unités", "Units"),
-        new String[] {"km/h", "mph"},
+        t("Distance", "Distance"),
+        new String[] {"km, km/h", "miles, mph"},
         new String[] {I18n.KMH, I18n.MPH},
         I18n.unit(a),
         "unit");
+    choice(
+        t("Température", "Temperature"),
+        new String[] {"°C", "°F"},
+        new String[] {I18n.CELSIUS, I18n.FAHRENHEIT},
+        I18n.temp(a),
+        "temp");
     choice(
         t("Taille d'affichage (écran moto)", "Display size (bike screen)"),
         new String[] {
@@ -42,7 +48,6 @@ final class DisplayCard extends Card {
         "size");
     dim();
   }
-
 
   private void addTitle() {
     root.addView(

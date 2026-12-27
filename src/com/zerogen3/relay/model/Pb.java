@@ -43,7 +43,7 @@ final class Pb {
     long r = 0;
     for (int s = 0; s <= MAX_SHIFT; s += 7) {
       if (pos >= end) {
-        throw new IllegalStateException("protobuf coupé");
+        throw new IllegalStateException(Lang.tr("protobuf coupé", "truncated protobuf"));
       }
       int x = buf.get(pos++);
       r |= (long) (x & 0x7f) << s;
@@ -51,7 +51,8 @@ final class Pb {
         return r;
       }
     }
-    throw new IllegalStateException("protobuf : entier trop long");
+    throw new IllegalStateException(
+        Lang.tr("protobuf : entier trop long", "protobuf: integer too long"));
   }
 
   /** Entier signé (zigzag). */
@@ -69,7 +70,8 @@ final class Pb {
   Pb sub() {
     int n = (int) varint();
     if (n < 0 || pos + n > end) {
-      throw new IllegalStateException("protobuf : longueur invalide");
+      throw new IllegalStateException(
+          Lang.tr("protobuf : longueur invalide", "protobuf: invalid length"));
     }
     Pb s = new Pb(buf, pos, pos + n);
     pos += n;
@@ -95,7 +97,7 @@ final class Pb {
     } else if (wire == FIXED32) {
       pos += 4;
     } else {
-      throw new IllegalStateException("protobuf : type " + wire);
+      throw new IllegalStateException(Lang.tr("protobuf : type ", "protobuf: type ") + wire);
     }
   }
 }

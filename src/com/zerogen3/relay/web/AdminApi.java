@@ -111,8 +111,8 @@ final class AdminApi {
     if (p.containsKey("capture")) {
       svc.log(
           "1".equals(p.get("capture"))
-              ? "Capture des octets inconnus : activée"
-              : "Capture des octets inconnus : désactivée");
+              ? I18n.t("Capture des octets inconnus : activée", "Unknown bytes capture: on")
+              : I18n.t("Capture des octets inconnus : désactivée", "Unknown bytes capture: off"));
     }
     for (String k : BOOLEANS) {
       if (p.containsKey(k)) {
@@ -128,11 +128,17 @@ final class AdminApi {
   /** Réglages des trajets (0.11.1) notés dans le journal du relais. */
   private void logTrips(Map<String, String> p) {
     if (p.containsKey("tripsOn")) {
-      svc.log("Trajets : " + ("1".equals(p.get("tripsOn")) ? "enregistrés" : "non enregistrés"));
+      svc.log(
+          I18n.t("Trajets : ", "Trips: ")
+              + ("1".equals(p.get("tripsOn"))
+                  ? I18n.t("enregistrés", "recorded")
+                  : I18n.t("non enregistrés", "not recorded")));
     }
     if (p.containsKey("traceOn")) {
       boolean on = "1".equals(p.get("traceOn"));
-      svc.log("Trace GPS des trajets : " + (on ? "activée" : "désactivée"));
+      svc.log(
+          I18n.t("Trace GPS des trajets : ", "GPS track of trips: ")
+              + (on ? I18n.t("activée", "on") : I18n.t("désactivée", "off")));
     }
   }
 
@@ -161,14 +167,19 @@ final class AdminApi {
     if (p.containsKey("navKeepalive")) {
       int k = Json.num(p.get("navKeepalive"), 8);
       prefs.edit().putInt("navKeepalive", k == 5 || k == 10 ? k : 8).apply();
-      svc.log("Maintien du guidage : toutes les " + g.keepaliveSec() + " s");
+      svc.log(
+          I18n.t("Maintien du guidage : toutes les ", "Guidance repeated every ")
+              + g.keepaliveSec()
+              + " s");
     }
     if (p.containsKey("navMeasure")) {
       svc.ble().measure = g.measure();
       svc.log(
           g.measure()
-              ? "Mesure des envois de guidage : activée"
-              : "Mesure des envois de guidage : désactivée");
+              ? I18n.t("Mesure des envois de guidage : activée", "Guidance sending measurement: on")
+              : I18n.t(
+                  "Mesure des envois de guidage : désactivée",
+                  "Guidance sending measurement: off"));
     }
     BikeState st = svc.state();
     synchronized (st) {
@@ -222,7 +233,8 @@ final class AdminApi {
             try {
               return new WebServer.Resp(200, "application/octet-stream", BackupStore.bytes(svc));
             } catch (Exception e) {
-              return Json.error(500, "Sauvegarde impossible : " + e.getMessage());
+              return Json.error(
+                  500, I18n.t("Sauvegarde impossible : ", "Backup failed: ") + e.getMessage());
             }
           }
         });

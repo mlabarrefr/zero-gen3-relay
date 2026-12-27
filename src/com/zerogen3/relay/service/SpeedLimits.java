@@ -3,6 +3,7 @@ package com.zerogen3.relay.service;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -140,8 +141,7 @@ public final class SpeedLimits {
     if (failed) {
       return now - lastAt >= RETRY_MS;
     }
-    return now - lastAt >= MIN_GAP_MS
-        && Geo.dist(p[0], p[1], lastLat, lastLon) >= MIN_MOVE_M;
+    return now - lastAt >= MIN_GAP_MS && Geo.dist(p[0], p[1], lastLat, lastLon) >= MIN_MOVE_M;
   }
 
   private void fetch(double lat, double lon) {
@@ -155,27 +155,40 @@ public final class SpeedLimits {
       freshAt = now;
       if (failed || !r.server.equals(server)) {
         String why = r.skipped.isEmpty() ? "" : " (" + r.skipped + ")";
-        log.log("Limite de vitesse : réponse de " + r.server + why);
+        log.log(
+            I18n.t("Limite de vitesse : réponse de ", "Speed limit: reply from ")
+                + shown(r.server)
+                + why);
       }
       server = r.server;
       failed = false;
       if (verbose) {
-        String v = r.kmh > 0 ? r.kmh + " km/h" : "aucune limite";
-        log.log("Limite de vitesse (détail) : " + r.trace + " ; " + r.ways + " voie(s), " + v);
+        log.log(detail(r));
       }
     } catch (Exception e) {
       if (verbose && failed) {
-        log.log("Limite de vitesse (détail) : échec : " + e.getMessage());
+        log.log(
+            I18n.t("Limite de vitesse (détail) : échec : ", "Speed limit (details): failed: ")
+                + e.getMessage());
       }
       if (!failed) {
         log.log(
-            "Limite de vitesse indisponible : "
+            I18n.t("Limite de vitesse indisponible : ", "Speed limit unavailable: ")
                 + e.getMessage()
-                + " (nouvel essai toutes les 30 s)");
+                + I18n.t(" (nouvel essai toutes les 30 s)", " (trying again every 30 s)"));
       }
       error = String.valueOf(e.getMessage());
       failed = true;
     }
+  }
+
+  private static String detail(SpeedLimitFetcher.Result r) {
+    return I18n.t("Limite de vitesse (détail) : ", "Speed limit (details): ")
+        + r.trace
+        + " ; "
+        + r.ways
+        + I18n.t(" voie(s), ", " road(s), ")
+        + (r.kmh > 0 ? r.kmh + " km/h" : I18n.t("aucune limite", "no limit"));
   }
 
   /** État pour la page ; active : relais en plein régime (recherche permise). */
@@ -223,9 +236,14 @@ public final class SpeedLimits {
     lastKey = key;
     String line = stateLine(state, v);
     if (line != null) {
-      String src = S_OK.equals(state) && !server.isEmpty() ? " (" + server + ")" : "";
-      log.log("Limite de vitesse : " + line + src);
+      String src = S_OK.equals(state) && !server.isEmpty() ? " (" + shown(server) + ")" : "";
+      log.log(I18n.t("Limite de vitesse : ", "Speed limit: ") + line + src);
     }
+  }
+
+  /** Source affichée dans le journal (le nom interne des zones hors ligne reste en français). */
+  private static String shown(String server) {
+    return LimitZones.SOURCE.equals(server) ? I18n.t(server, "offline zone") : server;
   }
 
   static String stateLine(String state, int v) {
@@ -233,11 +251,15 @@ public final class SpeedLimits {
       return v + " km/h";
     }
     if (S_NONE.equals(state)) {
-      return "pas de limite renseignée pour cette voie";
+      return I18n.t("pas de limite renseignée pour cette voie", "no limit recorded for this road");
     }
     if (S_GPS.equals(state)) {
-      return "en attente de position (aucune source depuis 60 s)";
+      return I18n.t(
+          "en attente de position (aucune source depuis 60 s)",
+          "waiting for a position (no source for 60 s)");
     }
-    return S_OFF.equals(state) ? "suspendue (relais sur batterie)" : null;
+    return S_OFF.equals(state)
+        ? I18n.t("suspendue (relais sur batterie)", "suspended (relay on battery)")
+        : null;
   }
 }

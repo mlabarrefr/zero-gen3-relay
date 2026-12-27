@@ -12,6 +12,7 @@ import android.service.notification.StatusBarNotification;
 import com.zerogen3.relay.MapsAccess;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -96,7 +97,7 @@ public final class MapsBridge {
     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
     i.setPackage(MapsAccess.MAPS);
     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    log.log("Guidage : demande reçue");
+    log.log(I18n.t("Guidage : demande reçue", "Guidance: request received"));
     if (!open(i)) {
       return NO_MAPS;
     }
@@ -106,7 +107,11 @@ public final class MapsBridge {
     }
     guidance.drop();
     guidance.setDestination(lat, lon);
-    log.log("Guidage : Google Maps ouvert (destination non journalisée)" + avoidText(avoid));
+    log.log(
+        I18n.t(
+                "Guidage : Google Maps ouvert (destination non journalisée)",
+                "Guidance: Google Maps opened (destination not logged)")
+            + avoidText(avoid));
     notifLogged = false;
     notifSeen = false;
     lastLine = "";
@@ -121,16 +126,21 @@ public final class MapsBridge {
 
   private boolean open(Intent i) {
     if (service.getPackageManager().resolveActivity(i, 0) == null) {
-      log.log("Guidage : Google Maps introuvable");
+      log.log(I18n.t("Guidage : Google Maps introuvable", "Guidance: Google Maps not found"));
       return false;
     }
     try {
-      if (!phone.wakeThen(i, "guidage demandé")) {
+      if (!phone.wakeThen(i, I18n.t("guidage demandé", "guidance requested"))) {
         service.startActivity(i);
       }
       return true;
     } catch (Exception e) {
-      log.log("Guidage : Google Maps n'a pas pu être ouvert (" + e.getMessage() + ")");
+      log.log(
+          I18n.t(
+                  "Guidage : Google Maps n'a pas pu être ouvert (",
+                  "Guidance: could not open Google Maps (")
+              + e.getMessage()
+              + ")");
       return false;
     }
   }
@@ -140,10 +150,10 @@ public final class MapsBridge {
       return "";
     }
     String both = avoidTolls() && avoidHighways() ? ", " : "";
-    return " (éviter : "
-        + (avoidTolls() ? "péages" : "")
+    return I18n.t(" (éviter : ", " (avoid: ")
+        + (avoidTolls() ? I18n.t("péages", "tolls") : "")
         + both
-        + (avoidHighways() ? "autoroutes" : "")
+        + (avoidHighways() ? I18n.t("autoroutes", "motorways") : "")
         + ")";
   }
 
@@ -195,16 +205,22 @@ public final class MapsBridge {
     if (mySeq != seq || notifSeen) {
       return;
     }
-    log.log("Guidage : aucune notification Maps après 8 s, Maps rouvert puis destination renvoyée");
+    log.log(
+        I18n.t(
+            "Guidage : aucune notification Maps après 8 s, Maps rouvert puis destination renvoyée",
+            "Guidance: no Maps notification after 8 s, Maps reopened then destination sent again"));
     try {
       service.startActivity(again);
     } catch (Exception e) {
-      log.log("Guidage : renvoi impossible (" + e.getMessage() + ")");
+      log.log(
+          I18n.t("Guidage : renvoi impossible (", "Guidance: could not send again (")
+              + e.getMessage()
+              + ")");
     }
   }
 
   /** Première notification Maps après un envoi : lue ou non, avec la raison. */
-  public void noteNotif(boolean read, String why) {
+  public void noteNotif(boolean read, String cause) {
     notifSeen = true;
     if (notifLogged) {
       return;
@@ -217,10 +233,14 @@ public final class MapsBridge {
       return;
     }
     notifLogged = read; // tant qu'elle n'est pas lue : chaque raison différente au plus une fois
+    String why = LogText.mapsReason(cause);
     String line =
         read
-            ? "Notification Maps reçue : lue" + why
-            : "Notification Maps reçue : non lue (" + why + ")";
+            ? I18n.t("Notification Maps reçue : lue", "Maps notification received: read") + why
+            : I18n.t(
+                    "Notification Maps reçue : non lue (", "Maps notification received: not read (")
+                + why
+                + ")";
     if (!line.equals(lastLine)) {
       log.log(line);
       lastLine = line;
@@ -234,13 +254,25 @@ public final class MapsBridge {
    */
   public String[] stop() {
     guidance.stop();
-    log.log("Arrêt du guidage demandé : affichage moto coupé");
+    log.log(
+        I18n.t(
+            "Arrêt du guidage demandé : affichage moto coupé",
+            "Guidance stop requested: bike display off"));
     String act = MapsAccess.quitMaps();
-    log.log("Arrêt du guidage : bouton Quitter de Maps → " + act);
+    log.log(
+        I18n.t(
+                "Arrêt du guidage : bouton Quitter de Maps → ",
+                "Stopping guidance: Maps Exit button → ")
+            + act);
     boolean stopped = act.startsWith("clicked") ? waitStopped() : "no_notif".equals(act);
     guidance.drop();
     log.log(
-        stopped ? "Arrêt du guidage : Maps ne guide plus" : "Arrêt du guidage : Maps guide encore");
+        stopped
+            ? I18n.t(
+                "Arrêt du guidage : Maps ne guide plus",
+                "Stopping guidance: Maps no longer guiding")
+            : I18n.t(
+                "Arrêt du guidage : Maps guide encore", "Stopping guidance: Maps still guiding"));
     return new String[] {stopped ? "stopped" : "display_only", act};
   }
 
@@ -268,9 +300,12 @@ public final class MapsBridge {
     List<String> raw = MapsAccess.capture();
     List<String> lines =
         raw == null
-            ? Collections.singletonList("Accès aux notifications inactif : capture impossible")
+            ? Collections.singletonList(
+                I18n.t(
+                    "Accès aux notifications inactif : capture impossible",
+                    "Notification access off: capture not possible"))
             : raw;
-    log.log("Capture des notifications Maps :");
+    log.log(I18n.t("Capture des notifications Maps :", "Maps notifications capture:"));
     for (String x : lines) {
       log.log(x);
     }
@@ -289,14 +324,15 @@ public final class MapsBridge {
         }
       }
       Notification n = sbn.getNotification();
-      sb.append(" | vue personnalisée=").append(n.contentView != null || n.bigContentView != null);
+      sb.append(I18n.t(" | vue personnalisée=", " | custom view="))
+          .append(n.contentView != null || n.bigContentView != null);
       String s = sb.toString();
       if (!s.equals(lastWaze)) {
         lastWaze = s;
         log.log(s);
       }
     } catch (Exception e) {
-      log.log("WAZE illisible : " + e);
+      log.log(I18n.t("WAZE illisible : ", "WAZE unreadable: ") + e);
     }
   }
 

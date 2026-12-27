@@ -123,7 +123,7 @@ checkstyle|src/com/zerogen3/relay/ui/WakeActivity.java|EmptyCatchBlockCheck	3
 checkstyle|src/com/zerogen3/relay/ui/WakeActivity.java|MethodLengthCheck	1
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|CyclomaticComplexityCheck	1
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MemberNameCheck	2
-checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MethodLengthCheck	8
+checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MethodLengthCheck	7
 checkstyle|src/com/zerogen3/relay/ui/WizardActivity.java|MultipleVariableDeclarationsCheck	3
 checkstyle|src/com/zerogen3/relay/web/Tls.java|EmptyCatchBlockCheck	1
 checkstyle|src/com/zerogen3/relay/web/Tls.java|MethodLengthCheck	1

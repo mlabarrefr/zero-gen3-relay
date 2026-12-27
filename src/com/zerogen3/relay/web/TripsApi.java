@@ -2,6 +2,7 @@ package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.ui.I18n;
 
 /**
  * Trajets (0.11.1) : enregistrer le trajet en cours quand l'enregistrement automatique est coupé,
@@ -35,9 +36,16 @@ final class TripsApi {
 
   private WebServer.Resp record() {
     if (!svc.recorder().journal().recordNow(System.currentTimeMillis())) {
-      return Json.error(409, "Contact coupé, ou trajet déjà enregistré");
+      return Json.error(
+          409,
+          I18n.t(
+              "Contact coupé, ou trajet déjà enregistré",
+              "Ignition off, or trip already being recorded"));
     }
-    svc.log("Trajet : enregistrement demandé depuis la page");
+    svc.log(
+        I18n.t(
+            "Trajet : enregistrement demandé depuis la page",
+            "Trip: recording requested from the page"));
     return Json.ok();
   }
 
@@ -50,7 +58,7 @@ final class TripsApi {
     }
     String gpx = svc.recorder().traceGpx(at);
     if (gpx == null) {
-      return Json.error(404, "pas de trace pour ce trajet");
+      return Json.error(404, I18n.t("pas de trace pour ce trajet", "no track for this trip"));
     }
     return new WebServer.Resp(200, "application/gpx+xml; charset=utf-8", gpx.getBytes(Proto.UTF8));
   }

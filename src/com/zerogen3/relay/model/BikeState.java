@@ -60,6 +60,10 @@ public final class BikeState {
   public int ltPct; // charge en cours (départ), dernier trajet
   public long lcAt, lcDurMs;
   public double lcKwh, lcCost;
+
+  /** Monnaie du coût, vide si aucun prix n'était renseigné (0.11.15). */
+  public String lcCur = "";
+
   public int lcFrom, lcTo;
   public boolean lcExact;
   // Navigation
@@ -90,6 +94,7 @@ public final class BikeState {
 
   /** Journal détaillé de la limite de vitesse (réglage, Admin → Moto). */
   public boolean limVerbose;
+
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
 
   /** Vitesse GPS à côté de la limite sur le tableau de bord (0.9.31, décochée par défaut). */
@@ -182,6 +187,7 @@ public final class BikeState {
     kv(s, "lcDurMin", (int) Math.round(lcDurMs / 60000.0));
     kv(s, "lcKwh", lcKwh);
     kv(s, "lcCost", lcCost);
+    kv(s, "lcCur", lcCur);
     kv(s, "jrnVer", jrnVer);
     kv(s, "bkAt", bkAt);
     kv(s, "bkDir", bkDir);

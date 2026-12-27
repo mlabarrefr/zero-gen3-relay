@@ -113,8 +113,7 @@ final class NavApi {
     try {
       return WebServer.Resp.json(200, AddressSearch.search(svc, q.trim(), pos, wide));
     } catch (Exception e) {
-      return Json.error(
-          502, I18n.t("Recherche impossible", "Search failed") + " : " + e.getMessage());
+      return Json.error(502, I18n.t("Recherche impossible : ", "Search failed: ") + e.getMessage());
     }
   }
 
@@ -132,7 +131,7 @@ final class NavApi {
       lat = Double.parseDouble(q.params.get("lat"));
       lon = Double.parseDouble(q.params.get("lon"));
     } catch (Exception e) {
-      return WebServer.Resp.json(400, "{\"error\":\"Coordonnées invalides\"}");
+      return Json.error(400, I18n.t("Coordonnées invalides", "Invalid coordinates"));
     }
     int res = svc.maps().navigate(lat, lon, q.param("label", ""));
     if (res == MapsBridge.NO_OVERLAY) {
@@ -170,12 +169,15 @@ final class NavApi {
       st.prevSent = ready;
     }
     if (!ready) {
-      return WebServer.Resp.json(409, "{\"error\":\"Moto non connectée\"}");
+      return Json.error(409, I18n.t("Moto non connectée", "Bike not connected"));
     }
     ble.sendNav(
         Proto.frame(Proto.T_NAV, Proto.navPayload(man, TEST_DIST_M, text, "", TEST_DEST_M, eta)),
         0);
-    svc.log("Test d'affichage envoyé (pictogramme " + man + ", une trame)");
+    svc.log(
+        I18n.t("Test d'affichage envoyé (pictogramme ", "Display test sent (icon ")
+            + man
+            + I18n.t(", une trame)", ", one frame)"));
     return Json.ok();
   }
 }

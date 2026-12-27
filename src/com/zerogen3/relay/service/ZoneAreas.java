@@ -2,6 +2,7 @@ package com.zerogen3.relay.service;
 
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.OsmJson;
+import com.zerogen3.relay.ui.I18n;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -25,7 +26,6 @@ final class ZoneAreas {
   static boolean validCode(String c) {
     return c != null && c.matches("^[A-Z]{2}-[A-Z0-9]{1,3}$");
   }
-
 
   static String areasQuery(double lat, double lon) {
     return String.format(
@@ -105,7 +105,10 @@ final class ZoneAreas {
   static String near(double lat, double lon, Set<String> have) throws Exception {
     List<Area> found = areas(Overpass.post(areasQuery(lat, lon), SMALL_READ_MS).body);
     if (found.isEmpty()) {
-      throw new IOException("aucune zone codée (ISO 3166-2) à cet endroit dans OpenStreetMap");
+      throw new IOException(
+          I18n.t(
+              "aucune zone codée (ISO 3166-2) à cet endroit dans OpenStreetMap",
+              "no coded area (ISO 3166-2) at this place in OpenStreetMap"));
     }
     Area here = found.get(0);
     Area region = null;

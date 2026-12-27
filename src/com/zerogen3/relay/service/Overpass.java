@@ -1,5 +1,6 @@
 package com.zerogen3.relay.service;
 
+import com.zerogen3.relay.ui.I18n;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -9,8 +10,8 @@ import java.net.URL;
 import java.net.URLEncoder;
 
 /**
- * Requêtes Overpass (OpenStreetMap) : overpass-api.de en premier, Private.coffee en secours
- * (0.9.27 : Private.coffee en panne par moments). À appeler hors du fil principal.
+ * Requêtes Overpass (OpenStreetMap) : overpass-api.de en premier, Private.coffee en secours (0.9.27
+ * : Private.coffee en panne par moments). À appeler hors du fil principal.
  */
 public final class Overpass {
   /** Serveurs interrogés dans l'ordre. */
@@ -109,8 +110,7 @@ public final class Overpass {
     return System.currentTimeMillis() - t0;
   }
 
-  private static String postOne(String url, String query, int readMs, File dest)
-      throws Exception {
+  private static String postOne(String url, String query, int readMs, File dest) throws Exception {
     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     try {
       c.setConnectTimeout(CONNECT_MS);
@@ -169,7 +169,7 @@ public final class Overpass {
       t = t.substring(e);
     }
     if (t.isEmpty()) {
-      return "réponse vide";
+      return I18n.t("réponse vide", "empty reply");
     }
     return t.length() > 90 ? t.substring(0, 90) + "…" : t;
   }

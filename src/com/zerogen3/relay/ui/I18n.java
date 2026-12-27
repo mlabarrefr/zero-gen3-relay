@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import com.zerogen3.relay.model.Dates;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.service.Checks;
 import java.util.HashMap;
 import java.util.Locale;
@@ -22,7 +23,9 @@ public final class I18n {
       LIGHT = "light",
       DARK = "dark",
       KMH = "kmh",
-      MPH = "mph";
+      MPH = "mph",
+      CELSIUS = "c",
+      FAHRENHEIT = "f";
 
   /** Langue effective (mise à jour par load()). */
   public static volatile boolean en = !"fr".equals(Locale.getDefault().getLanguage());
@@ -45,6 +48,11 @@ public final class I18n {
     return p(c).getString("unit", KMH);
   }
 
+  /** Température affichée sur la page : °C ou °F (0.11.15). */
+  public static String temp(Context c) {
+    return p(c).getString("temp", CELSIUS);
+  }
+
   /** Taille de la page : 100, 115 ou 130 % ; anciens choix 85, 150 et 175 ramenés à ces valeurs. */
   public static String size(Context c) {
     String v = p(c).getString("size", "100");
@@ -59,6 +67,7 @@ public final class I18n {
   public static void load(Context c) {
     String l = lang(c);
     en = AUTO.equals(l) ? !"fr".equals(Locale.getDefault().getLanguage()) : EN.equals(l);
+    Lang.en = en;
     Dates.use(Dates.styleOf(en, Locale.getDefault()));
     mph = MPH.equals(unit(c));
   }
@@ -118,6 +127,8 @@ public final class I18n {
       return fr;
     }
     String e = LINK.get(fr);
-    return e != null ? e : fr;
+    return e != null
+        ? e
+        : fr.replace("La moto refuse ce téléphone (statut", "The bike refuses this phone (status");
   }
 }

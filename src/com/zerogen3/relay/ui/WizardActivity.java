@@ -6,7 +6,6 @@ import android.Manifest;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -260,32 +259,6 @@ public class WizardActivity extends RelayActivity {
             "Comment veux-tu utiliser Zero Gen3 Relay ? Tu pourras changer plus tard dans les"
                 + " Réglages.",
             "How do you want to use Zero Gen3 Relay? You can change this later in Settings."));
-    if (android.os.Build.VERSION.SDK_INT <= 25) {
-      LinearLayout w = Ui.card(this, body);
-      w.addView(
-          Ui.text(
-              this,
-              t(
-                  "Téléphone ancien (Android " + android.os.Build.VERSION.RELEASE + ")",
-                  "Old phone (Android " + android.os.Build.VERSION.RELEASE + ")"),
-              16,
-              true,
-              Ui.WARN));
-      w.addView(
-          Ui.text(
-              this,
-              t(
-                  "Sur un téléphone Android 7, la moto a refusé la connexion Bluetooth (statut 5),"
-                      + " l'appli Zero officielle comprise. Les projets similaires demandent"
-                      + " Android 8 au minimum. Un téléphone Android 8 ou plus récent est"
-                      + " conseillé.",
-                  "On an Android 7 phone, the bike refused the Bluetooth connection (status 5), the"
-                      + " official Zero app included. Similar projects require Android 8 or later."
-                      + " An Android 8 or newer phone is recommended."),
-              14,
-              false,
-              Ui.MUT));
-    }
     choice(
         t("Sur ce téléphone", "On this phone"),
         t(
@@ -541,9 +514,8 @@ public class WizardActivity extends RelayActivity {
         },
         new Runnable() {
           public void run() {
-            if (Build.VERSION.SDK_INT >= 23
-                && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
               requestPermissions(
                   new String[] {
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -583,12 +555,10 @@ public class WizardActivity extends RelayActivity {
         },
         new Runnable() {
           public void run() {
-            if (Build.VERSION.SDK_INT >= 23) {
-              startActivity(
-                  new Intent(
-                      Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                      Uri.parse("package:" + getPackageName())));
-            }
+            startActivity(
+                new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
           }
         });
     perm(
@@ -602,12 +572,10 @@ public class WizardActivity extends RelayActivity {
         },
         new Runnable() {
           public void run() {
-            if (Build.VERSION.SDK_INT >= 23) {
-              startActivity(
-                  new Intent(
-                      Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                      Uri.parse("package:" + getPackageName())));
-            }
+            startActivity(
+                new Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName())));
           }
         });
     if (Checks.stayAwakeNeeded()) { // option absente sous Android 14 (0.11.1)

@@ -1,6 +1,7 @@
 package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.model.Hex;
+import com.zerogen3.relay.ui.I18n;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -78,7 +79,7 @@ public final class Tls {
     String note = "";
     if (!load()) {
       newCa(now);
-      note = "autorité créée";
+      note = I18n.t("autorité créée", "authority created");
     }
     if (leaf == null || needsLeaf(ips, now)) {
       newLeaf(ips, now);

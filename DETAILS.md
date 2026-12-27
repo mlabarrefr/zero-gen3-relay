@@ -33,6 +33,15 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.11.15 – Currencies, units, relay log in English, Android 8
+
+- Settings → Energy and costs: currency € / £ / $ / CHF. Prices are suggested in euros only (French regulated tariff); another currency empties the prices, to be filled in. Without a price, the energy is still measured and the cost shows “–”. Each charge keeps its own currency: no conversion, one total per currency. English: “Peak / off-peak” instead of “HP / HC”.
+- Same card: every field becomes a row like the other settings (same width, same height, same right edge as the lists).
+- Settings → Display (page and Android app): “Units” becomes “Distance” (km, km/h or miles, mph); new “Temperature” list (°C or °F). In miles, the route estimate and the length of danger zones are now in miles too (consumption already was, in Wh/mi).
+- Relay log and error messages sent by the relay: in English or French, like the relay app. Lines already recorded do not change. The raw content of Maps notifications (diagnostics) stays as it is.
+- Android 8 minimum (minSdk 26): warning for Android 7 and code for older versions removed. `NavListener.java` and `MapsDecoder.java` unchanged.
+- Charges CSV: `cout_eur` becomes `cout` (empty without a price), new last column `monnaie`.
+
 ### v0.11.14 – Page style clean-up, no visible change
 
 - Styles written case by case in the HTML and the script become classes; only computed values remain (mode colour, bar width, position on the map).

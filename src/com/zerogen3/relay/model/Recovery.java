@@ -30,10 +30,14 @@ public final class Recovery {
   /** Raison du refus d'un code, ou null s'il est accepté. */
   public static String refusal(String code) {
     if (code == null || !code.matches("\\d{" + MIN + "," + MAX + "}")) {
-      return "de " + MIN + " à " + MAX + " chiffres";
+      return Lang.tr("de ", "")
+          + MIN
+          + Lang.tr(" à ", " to ")
+          + MAX
+          + Lang.tr(" chiffres", " digits");
     }
     if (code.matches("(\\d)\\1+")) {
-      return "un seul chiffre répété";
+      return Lang.tr("un seul chiffre répété", "a single repeated digit");
     }
     if (run(code, 1) || run(code, -1)) {
       return "suite qui monte ou descend";
@@ -65,11 +69,13 @@ public final class Recovery {
   /** Choix du code : null si enregistré, sinon la raison du refus. */
   public static synchronized String set(Access.Store store, String code, long now) {
     if (isSet(store)) {
-      return "code de secours déjà choisi : il ne peut plus changer";
+      return Lang.tr(
+          "code de secours déjà choisi : il ne peut plus changer",
+          "recovery code already chosen: it can no longer change");
     }
     String no = refusal(code);
     if (no != null) {
-      return "code refusé : " + no;
+      return Lang.tr("code refusé : ", "code refused: ") + no;
     }
     byte[] salt = new byte[16];
     RANDOM.nextBytes(salt);

@@ -50,7 +50,7 @@ public final class PbfLimits {
 
   private static void stopIfCancelled(Steps st) throws IOException {
     if (st.cancelled()) {
-      throw new IOException("annulé");
+      throw new IOException(Lang.tr("annulé", "cancelled"));
     }
   }
 

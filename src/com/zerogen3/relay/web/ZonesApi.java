@@ -72,13 +72,20 @@ final class ZonesApi {
   private WebServer.Resp near(Request q) {
     double[] p = position(q);
     if (p.length < 2) {
-      return Json.error(400, "position inconnue : réessayer dehors ou avec la localisation");
+      return Json.error(
+          400,
+          I18n.t(
+              "position inconnue : réessayer dehors ou avec la localisation",
+              "unknown position: try again outdoors or with location on"));
     }
     try {
       return WebServer.Resp.json(200, svc.zones().near(p[0], p[1]));
     } catch (Exception e) {
       // détail serveur par serveur au journal, message court sur la page (0.9.36)
-      svc.log("Zones autour de moi : échec Overpass (" + e.getMessage() + ")");
+      svc.log(
+          I18n.t("Zones autour de moi : échec Overpass (", "Zones around me: Overpass failed (")
+              + e.getMessage()
+              + ")");
       return Json.error(
           502,
           I18n.t(

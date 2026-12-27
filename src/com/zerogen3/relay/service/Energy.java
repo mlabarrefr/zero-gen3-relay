@@ -9,13 +9,13 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 
 /**
  * Modes d'énergie : les prises USB de la moto ne sont alimentées que contact mis. Plein régime
@@ -35,12 +35,22 @@ public final class Energy {
   /** Batterie du téléphone sous 20 %. */
   public static final int MODE_OFF = 3;
 
-  static final String[] MODE_NAMES = {
-    "Plein régime (alimenté)",
-    "Éco (sur batterie, lecture toutes les 60 s)",
-    "Veille (sur batterie, essai toutes les 5 min)",
-    "Arrêt (batterie du téléphone < 20 %)"
-  };
+  static String modeName(int m) {
+    switch (m) {
+      case MODE_FULL:
+        return I18n.t("Plein régime (alimenté)", "Full (powered)");
+      case MODE_ECO:
+        return I18n.t(
+            "Éco (sur batterie, lecture toutes les 60 s)", "Eco (on battery, read every 60 s)");
+      case MODE_SLEEP:
+        return I18n.t(
+            "Veille (sur batterie, essai toutes les 5 min)",
+            "Standby (on battery, one try every 5 min)");
+      default:
+        return I18n.t("Arrêt (batterie du téléphone < 20 %)", "Off (phone battery < 20 %)");
+    }
+  }
+
   static final String ACTION_ALARM = "com.zerogen3.relay.WAKE";
   static final int LOW_BATT = 20;
   static final long SLEEP_AFTER_MS = 120000;
@@ -182,8 +192,8 @@ public final class Energy {
     if (was != plugged) {
       log.log(
           plugged
-              ? "Alimentation USB présente (contact mis)"
-              : "Alimentation USB coupée (contact coupé)");
+              ? I18n.t("Alimentation USB présente (contact mis)", "USB power on (ignition on)")
+              : I18n.t("Alimentation USB coupée (contact coupé)", "USB power off (ignition off)"));
       listener.powerChanged(plugged);
     }
     update();
@@ -225,9 +235,9 @@ public final class Energy {
     mode = m;
     ble.setPowered(m == MODE_FULL);
     synchronized (st) {
-      st.powerMode = MODE_NAMES[m];
+      st.powerMode = modeName(m);
     }
-    log.log("Mode : " + MODE_NAMES[m]);
+    log.log(I18n.t("Mode : ", "Mode: ") + modeName(m));
     alarms.cancel(alarmPi);
     if (m == MODE_FULL || m == MODE_ECO) {
       awake(m);
@@ -277,11 +287,7 @@ public final class Energy {
 
   private void scheduleAlarm() {
     long at = SystemClock.elapsedRealtime() + ALARM_MS;
-    if (Build.VERSION.SDK_INT >= 23) {
-      alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarmPi);
-    } else {
-      alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarmPi);
-    }
+    alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, alarmPi);
   }
 
   /**
@@ -306,7 +312,7 @@ public final class Energy {
     if (mode != MODE_SLEEP) {
       return;
     }
-    log.log("Veille : tentative de connexion");
+    log.log(I18n.t("Veille : tentative de connexion", "Standby: trying to connect"));
     ble.wake();
     handler.postDelayed(
         new Runnable() {

@@ -90,6 +90,8 @@ public class MotoActivity extends RelayActivity {
         + (Ui.dark ? "dark" : "light")
         + "&unit="
         + (I18n.mph ? "mph" : "kmh")
+        + "&temp="
+        + I18n.temp(this)
         + "&size="
         + I18n.size(this)
         + "&tok="

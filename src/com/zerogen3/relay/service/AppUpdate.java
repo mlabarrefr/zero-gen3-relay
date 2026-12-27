@@ -7,6 +7,7 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.ui.I18n;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -17,9 +18,9 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 /**
- * Mise à jour de l'appli depuis la page (0.11.3) : fichier APK reçu au fil de l'eau, contrôlé
- * (même paquet, même signature, version supérieure), puis installé par le système ; Android
- * demande toujours une confirmation à l'écran du relais.
+ * Mise à jour de l'appli depuis la page (0.11.3) : fichier APK reçu au fil de l'eau, contrôlé (même
+ * paquet, même signature, version supérieure), puis installé par le système ; Android demande
+ * toujours une confirmation à l'écran du relais.
  */
 public final class AppUpdate {
   /** Sans réponse d'Android après la demande de confirmation : échec affiché (0.11.8). */
@@ -59,13 +60,17 @@ public final class AppUpdate {
   public String refusal() {
     BikeState st = svc().state();
     if (st.connected && st.ready) {
-      return "Moto prête à rouler : coupez le contact ou attendez la fin du trajet";
+      return I18n.t(
+          "Moto prête à rouler : coupez le contact ou attendez la fin du trajet",
+          "Bike ready to ride: turn the ignition off or wait for the end of the trip");
     }
     if (st.navActive) {
-      return "Indisponible pendant un guidage";
+      return I18n.t("Indisponible pendant un guidage", "Unavailable during guidance");
     }
     if (svc().perf().on()) {
-      return "Indisponible pendant une mesure de performance";
+      return I18n.t(
+          "Indisponible pendant une mesure de performance",
+          "Unavailable during a performance measurement");
     }
     return null;
   }
@@ -74,7 +79,7 @@ public final class AppUpdate {
   public String receive(InputStream in, long len) {
     String no = refusal();
     if (no == null && (len <= 0 || len > MAX_APK)) {
-      no = "taille de fichier non valable";
+      no = I18n.t("taille de fichier non valable", "invalid file size");
     }
     if (no == null) {
       no = store(in, len);
@@ -88,7 +93,11 @@ public final class AppUpdate {
     if (no != null) {
       end(REFUSED, no);
       if (!apk.delete()) {
-        svc().log("Mise à jour : fichier temporaire non effacé");
+        svc()
+            .log(
+                I18n.t(
+                    "Mise à jour : fichier temporaire non effacé",
+                    "Update: temporary file not deleted"));
       }
     }
     return no;
@@ -99,9 +108,15 @@ public final class AppUpdate {
     try (OutputStream o = new BufferedOutputStream(new FileOutputStream(apk))) {
       got = Http.copy(in, o, len, len, NO_TRANSFER);
     } catch (IOException e) {
-      return "fichier incomplet : " + e.getMessage();
+      return I18n.t("fichier incomplet : ", "incomplete file: ") + e.getMessage();
     }
-    return got == len ? null : "fichier incomplet : " + got + " / " + len + " octets";
+    return got == len
+        ? null
+        : I18n.t("fichier incomplet : ", "incomplete file: ")
+            + got
+            + " / "
+            + len
+            + I18n.t(" octets", " bytes");
   }
 
   /** Même paquet, même signature, version supérieure. */
@@ -113,20 +128,25 @@ public final class AppUpdate {
     try {
       cur = pm.getPackageInfo(svc().getPackageName(), PackageManager.GET_SIGNATURES);
     } catch (PackageManager.NameNotFoundException e) {
-      return "version installée illisible";
+      return I18n.t("version installée illisible", "installed version unreadable");
     }
     if (next == null) {
-      return "fichier APK illisible";
+      return I18n.t("fichier APK illisible", "unreadable APK file");
     }
     toVersion = next.versionName == null ? "" : next.versionName;
     if (!svc().getPackageName().equals(next.packageName)) {
-      return "autre appli (" + next.packageName + ")";
+      return I18n.t("autre appli (", "another app (") + next.packageName + ")";
     }
     if (next.signatures == null || !Arrays.equals(next.signatures, cur.signatures)) {
-      return "signature différente de la version installée";
+      return I18n.t(
+          "signature différente de la version installée",
+          "signature differs from the installed version");
     }
     if (next.versionCode <= cur.versionCode) {
-      return "version " + toVersion + " pas plus récente que " + cur.versionName;
+      return "version "
+          + toVersion
+          + I18n.t(" pas plus récente que ", " not newer than ")
+          + cur.versionName;
     }
     return null;
   }
@@ -147,11 +167,17 @@ public final class AppUpdate {
                 .getIntentSender());
       }
     } catch (IOException | SecurityException e) {
-      return "installation impossible : " + e.getMessage();
+      return I18n.t("installation impossible : ", "installation failed: ") + e.getMessage();
     }
-    end(CONFIRM, "Confirmez sur l'écran du relais");
+    end(CONFIRM, I18n.t("Confirmez sur l'écran du relais", "Confirm on the relay's screen"));
     confirmAt = System.currentTimeMillis();
-    svc().log("Mise à jour : " + toVersion + " contrôlée, confirmation demandée sur le relais");
+    svc()
+        .log(
+            I18n.t("Mise à jour : ", "Update: ")
+                + toVersion
+                + I18n.t(
+                    " contrôlée, confirmation demandée sur le relais",
+                    " checked, confirmation requested on the relay"));
     return null;
   }
 
@@ -173,12 +199,17 @@ public final class AppUpdate {
     }
     String txt =
         status == PackageInstaller.STATUS_FAILURE_ABORTED
-            ? "Mise à jour refusée sur le relais"
-            : "Échec de l'installation" + (why == null ? "" : " : " + why);
+            ? I18n.t("Mise à jour refusée sur le relais", "Update refused on the relay")
+            : I18n.t("Échec de l'installation", "Installation failed")
+                + (why == null ? "" : I18n.t(" : ", ": ") + why);
     end(FAILED, txt);
-    svc().log("Mise à jour : " + txt);
+    svc().log(I18n.t("Mise à jour : ", "Update: ") + txt);
     if (!apk.delete()) {
-      svc().log("Mise à jour : fichier temporaire non effacé");
+      svc()
+          .log(
+              I18n.t(
+                  "Mise à jour : fichier temporaire non effacé",
+                  "Update: temporary file not deleted"));
     }
   }
 
@@ -190,8 +221,16 @@ public final class AppUpdate {
   /** Confirmation sans réponse d'Android depuis CONFIRM_MS : échec, nouvel envoi possible. */
   private void expire() {
     if (CONFIRM.equals(phase) && System.currentTimeMillis() - confirmAt > CONFIRM_MS) {
-      end(FAILED, "Pas de réponse d'Android sur le relais : renvoyez le fichier");
-      svc().log("Mise à jour : pas de réponse d'Android en 3 min, demande abandonnée");
+      end(
+          FAILED,
+          I18n.t(
+              "Pas de réponse d'Android sur le relais : renvoyez le fichier",
+              "No answer from Android on the relay: send the file again"));
+      svc()
+          .log(
+              I18n.t(
+                  "Mise à jour : pas de réponse d'Android en 3 min, demande abandonnée",
+                  "Update: no answer from Android within 3 min, request dropped"));
     }
   }
 

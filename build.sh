@@ -21,7 +21,7 @@ F='(!META-INF/versions/**,!module-info.class,!META-INF/**.SF,!META-INF/**.RSA,!M
 java -jar "$PG" -injars build/obj -injars "libs/bcprov-1.85.jar$F" -injars "libs/bcutil-1.85.jar$F" -injars "libs/bcpkix-1.85.jar$F" \
   -outjars build/shrunk.jar -libraryjars $AJ -dontobfuscate -dontoptimize -dontpreverify -dontnote -dontwarn 'org.bouncycastle.**' -ignorewarnings \
   -keep 'class com.zerogen3.relay.** { *; }' >build/proguard.log 2>&1 || { tail -20 build/proguard.log; exit 1; }
-dalvik-exchange --dex --min-sdk-version=21 --output=build/classes.dex build/shrunk.jar 2>&1 | grep -v "Picked up" || true
+dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/shrunk.jar 2>&1 | grep -v "Picked up" || true
 test -f build/classes.dex
 aapt package -f -M AndroidManifest.xml -S res -A assets -I $AJ -F build/unsigned.apk
 (cd build && aapt add unsigned.apk classes.dex >/dev/null)
@@ -34,5 +34,5 @@ fi
 KSP=$(tr -d '\r\n' < relay.jks.pass)
 [ -f relay.jks ] || keytool -genkeypair -keystore relay.jks -storepass "$KSP" -keypass "$KSP" -alias relay \
   -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Zero Gen3 Relay" >/dev/null 2>&1
-apksigner sign --ks relay.jks --ks-pass "pass:$KSP" --out build/ZeroGen3Relay.apk build/aligned.apk 2>&1 | grep -v "Picked up" || true
+apksigner sign --v1-signing-enabled true --ks relay.jks --ks-pass "pass:$KSP" --out build/ZeroGen3Relay.apk build/aligned.apk 2>&1 | grep -v "Picked up" || true
 apksigner verify build/ZeroGen3Relay.apk 2>/dev/null && echo "APK OK : build/ZeroGen3Relay.apk"

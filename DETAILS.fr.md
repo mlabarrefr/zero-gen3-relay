@@ -33,6 +33,15 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.11.15 – Monnaies, unités, journal du relais en anglais, Android 8
+
+- Réglages → Énergie et coûts : monnaie € / £ / $ / CHF. Prix proposés en euros seulement (tarif réglementé français) ; une autre monnaie vide les prix, à remplir. Sans prix, l'énergie reste mesurée et le coût affiche « – ». Chaque charge garde sa monnaie : pas de conversion, un total par monnaie. En anglais : « Peak / off-peak » au lieu de « HP / HC ».
+- Même carte : chaque champ devient une ligne comme les autres réglages (même largeur, même hauteur, même bord droit que les listes).
+- Réglages → Affichage (page et appli Android) : « Unités » devient « Distance » (km, km/h ou miles, mph) ; nouvelle liste « Température » (°C ou °F). En miles, l'estimation d'itinéraire et la longueur des zones de danger passent aussi en miles (la consommation l'était déjà, en Wh/mi).
+- Journal du relais et messages d'erreur envoyés par le relais : en français ou en anglais, comme l'appli du relais. Les lignes déjà enregistrées ne changent pas. Le contenu brut des notifications Maps (diagnostic) reste tel quel.
+- Android 8 minimum (minSdk 26) : avertissement Android 7 et code réservé aux versions plus anciennes retirés. `NavListener.java` et `MapsDecoder.java` inchangés.
+- CSV des charges : `cout_eur` devient `cout` (vide sans prix), nouvelle dernière colonne `monnaie`.
+
 ### v0.11.14 – Nettoyage des styles de la page, aucun changement visible
 
 - Les styles écrits au cas par cas dans le HTML et le script deviennent des classes ; restent seulement les valeurs calculées (couleur du mode, largeur d'une barre, position sur la carte).

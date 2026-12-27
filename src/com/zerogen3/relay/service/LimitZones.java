@@ -3,6 +3,7 @@ package com.zerogen3.relay.service;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.LimitZone;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -105,7 +106,12 @@ public final class LimitZones {
       ways += z.ways();
     }
     if (ways > 0) {
-      log.log("Limites hors ligne : " + count() + " zone(s), " + ways + " tronçons");
+      log.log(
+          I18n.t("Limites hors ligne : ", "Offline limits: ")
+              + count()
+              + " zone(s), "
+              + ways
+              + I18n.t(" tronçons", " segments"));
     }
   }
 
@@ -160,11 +166,11 @@ public final class LimitZones {
   /** Met la zone en file de téléchargement (une à la fois) ; message pour la page. */
   public synchronized String want(final String code, String name) {
     if (!ZoneAreas.validCode(code)) {
-      return "code de zone non valable";
+      return I18n.t("code de zone non valable", "invalid zone code");
     }
     Job j = jobs.get(code);
     if (j != null && !"échec".equals(j.state)) {
-      return name + " : déjà en cours";
+      return name + I18n.t(" : déjà en cours", ": already in progress");
     }
     jobs.put(code, new Job(name == null || name.isEmpty() ? code : name));
     work.execute(
@@ -174,7 +180,7 @@ public final class LimitZones {
             download(code);
           }
         });
-    return name + " : téléchargement demandé";
+    return name + I18n.t(" : téléchargement demandé", ": download requested");
   }
 
   private synchronized Job job(String code) {
@@ -214,9 +220,9 @@ public final class LimitZones {
         + z.name
         + " ("
         + z.code
-        + ") : "
+        + I18n.t(") : ", "): ")
         + z.ways()
-        + " tronçons, "
+        + I18n.t(" tronçons, ", " segments, ")
         + ZoneFiles.mb(size)
         + ", "
         + (System.currentTimeMillis() - t0) / 1000
@@ -248,9 +254,11 @@ public final class LimitZones {
             + j.name
             + " ("
             + code
-            + ") : échec : "
+            + I18n.t(") : échec : ", "): failed: ")
             + why
-            + (again ? " (nouvel essai dans " + RETRY_MIN + " min)" : ""));
+            + (again
+                ? I18n.t(" (nouvel essai dans ", " (trying again in ") + RETRY_MIN + " min)"
+                : ""));
     if (again) {
       work.schedule(
           new Runnable() {
@@ -288,7 +296,7 @@ public final class LimitZones {
   /** Supprime une zone (fichier et données) ; message pour la page. */
   public String drop(String code) {
     if (!validZone(code)) {
-      return "code de zone non valable";
+      return I18n.t("code de zone non valable", "invalid zone code");
     }
     String name;
     synchronized (this) {
@@ -297,10 +305,10 @@ public final class LimitZones {
       name = z == null ? code : z.name;
     }
     if (!files.delete(code)) {
-      return name + " : fichier non supprimé";
+      return name + I18n.t(" : fichier non supprimé", ": file not deleted");
     }
-    log.log("Zone " + name + " (" + code + ") supprimée");
-    return name + " : supprimée";
+    log.log("Zone " + name + " (" + code + I18n.t(") supprimée", ") deleted"));
+    return name + I18n.t(" : supprimée", ": deleted");
   }
 
   /** Zones et téléchargements, pour la page. */

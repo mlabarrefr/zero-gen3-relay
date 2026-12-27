@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.SystemClock;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.concurrent.ExecutorService;
 
 /**
@@ -59,8 +60,10 @@ public final class AutoStop {
     if (!mapsGuiding || plugged || wifi) {
       if (lostSince > 0 && mapsGuiding) {
         log.log(
-            "Arrêt automatique annulé : "
-                + (plugged ? "alimentation revenue" : "partage de connexion revenu"));
+            I18n.t("Arrêt automatique annulé : ", "Automatic stop cancelled: ")
+                + (plugged
+                    ? I18n.t("alimentation revenue", "power is back")
+                    : I18n.t("partage de connexion revenu", "hotspot is back")));
       }
       lostSince = 0;
       return;
@@ -72,7 +75,9 @@ public final class AutoStop {
     if (lostSince == 0) {
       lostSince = now;
       log.log(
-          "Contact coupé et partage de connexion perdu : arrêt du guidage dans "
+          I18n.t(
+                  "Contact coupé et partage de connexion perdu : arrêt du guidage dans ",
+                  "Ignition off and hotspot lost: guidance stops in ")
               + delaySec()
               + " s si rien ne revient");
       return;
@@ -81,7 +86,10 @@ public final class AutoStop {
       stopping = true;
       lostSince = 0;
       log.log(
-          "Arrêt automatique du guidage : plus d'alimentation ni de partage de connexion depuis "
+          I18n.t(
+                  "Arrêt automatique du guidage : plus d'alimentation ni de partage de connexion"
+                      + " depuis ",
+                  "Guidance stopped automatically: no power and no hotspot for ")
               + delaySec()
               + " s");
       net.execute(

@@ -1,6 +1,7 @@
 package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.ui.I18n;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -50,7 +51,7 @@ final class WsFrames {
       return null;
     }
     if (b0 < 0) {
-      throw new IOException("fin du flux");
+      throw new IOException(I18n.t("fin du flux", "end of stream"));
     }
     return new Frame(b0 & 0x0f, payload());
   }
@@ -65,10 +66,10 @@ final class WsFrames {
       if (len == 126) {
         len = (need() << 8) | need();
       } else if (len == 127) {
-        throw new IOException("trame trop longue");
+        throw new IOException(I18n.t("trame trop longue", "frame too long"));
       }
       if (len > MAX_IN || (b1 & 0x80) == 0) {
-        throw new IOException("trame refusée");
+        throw new IOException(I18n.t("trame refusée", "frame refused"));
       }
       byte[] mask = {(byte) need(), (byte) need(), (byte) need(), (byte) need()};
       byte[] d = new byte[len];
@@ -84,7 +85,7 @@ final class WsFrames {
   private int need() throws IOException {
     int b = in.read();
     if (b < 0) {
-      throw new IOException("fin du flux");
+      throw new IOException(I18n.t("fin du flux", "end of stream"));
     }
     return b;
   }

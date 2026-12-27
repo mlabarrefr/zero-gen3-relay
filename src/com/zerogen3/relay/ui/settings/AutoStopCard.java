@@ -5,6 +5,7 @@ import static com.zerogen3.relay.ui.I18n.t;
 import android.app.Activity;
 import android.widget.LinearLayout;
 import com.zerogen3.relay.service.Checks;
+import com.zerogen3.relay.ui.I18n;
 import com.zerogen3.relay.ui.Ui;
 
 /** Délai d'arrêt automatique du guidage (mode relais). */
@@ -34,7 +35,12 @@ final class AutoStopCard extends Card {
               @Override
               public void on(String v) {
                 Checks.prefs(a).edit().putInt("autoStopSec", Integer.parseInt(v)).apply();
-                log("Arrêt automatique du guidage : délai " + v + " s");
+                log(
+                    I18n.t(
+                            "Arrêt automatique du guidage : délai ",
+                            "Automatic guidance stop: delay ")
+                        + v
+                        + " s");
                 a.recreate();
               }
             }));

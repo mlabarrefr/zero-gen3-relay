@@ -84,7 +84,9 @@ final class PbfBlob {
       }
     }
     if (data == null) {
-      throw new IOException("bloc OSM : compression non prise en charge");
+      throw new IOException(
+          Lang.tr(
+              "bloc OSM : compression non prise en charge", "OSM block: unsupported compression"));
     }
     if (zlib) {
       unzip(blob, data, rawSize);

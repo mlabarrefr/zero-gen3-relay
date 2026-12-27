@@ -2,6 +2,7 @@ package com.zerogen3.relay.service;
 
 import com.zerogen3.relay.model.LimitZone;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -35,7 +36,11 @@ final class ZoneFiles {
       try (InputStream in = new FileInputStream(fs[i])) {
         out.add(LimitZone.read(in));
       } catch (IOException e) {
-        log.log("Zone hors ligne illisible (" + fs[i].getName() + ") : " + e.getMessage());
+        log.log(
+            I18n.t("Zone hors ligne illisible (", "Offline zone unreadable (")
+                + fs[i].getName()
+                + I18n.t(") : ", "): ")
+                + e.getMessage());
       }
     }
     return out;
@@ -44,7 +49,7 @@ final class ZoneFiles {
   /** Fichier temporaire de la réponse Overpass. */
   File response(String code) throws IOException {
     if (!dir.isDirectory() && !dir.mkdirs()) {
-      throw new IOException("dossier des zones non créé");
+      throw new IOException(I18n.t("dossier des zones non créé", "zones folder not created"));
     }
     return new File(dir, code + ".json.tmp");
   }
@@ -57,7 +62,7 @@ final class ZoneFiles {
     }
     File dest = file(z.code);
     if (!part.renameTo(dest)) {
-      throw new IOException("fichier de zone non enregistré");
+      throw new IOException(I18n.t("fichier de zone non enregistré", "zone file not saved"));
     }
     return dest.length();
   }
@@ -76,7 +81,10 @@ final class ZoneFiles {
   /** Supprime un fichier temporaire. */
   void clean(File tmp) {
     if (tmp != null && tmp.exists() && !tmp.delete()) {
-      log.log("Zone : fichier temporaire non supprimé (" + tmp.getName() + ")");
+      log.log(
+          I18n.t("Zone : fichier temporaire non supprimé (", "Zone: temporary file not deleted (")
+              + tmp.getName()
+              + ")");
     }
   }
 

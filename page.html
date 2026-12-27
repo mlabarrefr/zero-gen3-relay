@@ -125,7 +125,7 @@
   .round.ok { background:var(--okBg); color:var(--ok); }
   /* réglage à choix multiple (0.11.13) : libellé, « i » éventuel, liste de largeur fixe alignée à droite */
   .dsp { display:flex; align-items:center; gap:var(--s8); font-size:var(--t14); min-height:60px; border-bottom:1px solid var(--line); } .dsp:last-child { border-bottom:0; } .dsp label { font-weight:600; min-width:0; overflow-wrap:anywhere; } .dsp .ib { order:0; }
-  .dsp select { flex:0 0 148px; margin-left:auto; min-height:44px; } .narrow .dsp select { flex-basis:124px; min-width:0; padding:var(--s8); font-size:var(--t14); }
+  .dsp select, .dsp .num { flex:0 0 148px; margin-left:auto; min-height:46px; } .narrow .dsp select, .narrow .dsp .num { flex-basis:124px; min-width:0; padding:var(--s8); font-size:var(--t14); }
   .dsp.wide select { flex:0 1 62%; min-width:0; }
   #dispPrefs > .tipb, #scaleDiag { margin:var(--s8) 0; }
   .pgUpd { display:flex; align-items:center; gap:var(--s12); padding:var(--s12); border-radius:var(--r14); background:var(--okBg); color:var(--ok); font-size:var(--t14); } .pgUpd div { flex:1; }
@@ -237,7 +237,7 @@
   button.main { border:1.5px solid var(--txt); font-weight:700; }
   .code22 { font-size:var(--t22); letter-spacing:4px; text-align:center; }
   .okB { background:var(--okBg); }
-  .num { width:96px; text-align:right; }
+  .slot { padding:var(--s10) 0; border-bottom:1px solid var(--line); font-size:var(--t14); } .slot > span { font-weight:600; }
   .my8 { margin:var(--s8) 0; }
   .gauge { height:8px; background:var(--track); border-radius:var(--r999); margin-top:var(--s6); }
   .mk16 { width:16px; text-align:center; }
@@ -498,7 +498,8 @@ __SPLASH__
       <div class="dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
       <div class="dsp"><label for="dspMap" data-en="Map style">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
       <div class="dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
-      <div class="dsp"><label for="dspUnit" data-en="Units">Unités</label><select id="dspUnit" class="nv"><option value="kmh">km/h</option><option value="mph">mph</option></select></div>
+      <div class="dsp"><label for="dspUnit" data-en="Distance">Distance</label><select id="dspUnit" class="nv"><option value="kmh">km, km/h</option><option value="mph">miles, mph</option></select></div>
+      <div class="dsp"><label for="dspTemp" data-en="Temperature">Température</label><select id="dspTemp" class="nv"><option value="c">°C</option><option value="f">°F</option></select></div>
       <div class="dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
       <div id="scaleDiag" class="sub"></div>
       <label class="lin g8 mt6"><input id="demoOn" class="nv auto" type="checkbox"> <span class="t14 w6" data-en="Demo mode">Mode démo</span></label>
@@ -626,19 +627,18 @@ __SPLASH__
   <div class="card col g8"><div class="rowk"><div class="k" data-en="Electricity price">Prix du kWh</div><button class="ib nv" type="button" data-tip="tipTar" aria-label="Info">i</button></div>
     <div id="tipTar" class="tipb" hidden data-en="Used to work out the cost of each charge, during the charge. The cost is stored with the prices in force: changing them later does not recalculate past charges (prices are in the CSV export).">Sert à calculer le coût de chaque charge, pendant la charge. Le coût est enregistré avec les prix du moment : les changer ensuite ne recalcule pas les charges passées (prix dans l'export CSV).</div>
     <div id="tarCopy" class="sub" hidden></div>
-    <div><div class="dsp"><label for="tarSel" data-en="Tariff">Tarif</label><select id="tarSel"><option value="base" data-en="Single price">Prix unique</option><option value="hphc" data-en="Peak / off-peak">HP / HC</option></select></div></div>
-    <div id="tarBase" class="rl"><div><span data-en="Price (€/kWh)">Prix (€/kWh)</span><span><input class="num" id="tBase" inputmode="decimal"></span></div></div>
-    <div id="tarHphc" class="rl" hidden>
-      <div><span data-en="Peak hours (€/kWh)">Heures pleines (€/kWh)</span><span><input class="num" id="tHp" inputmode="decimal"></span></div>
-      <div><span data-en="Off-peak hours (€/kWh)">Heures creuses (€/kWh)</span><span><input class="num" id="tHc" inputmode="decimal"></span></div>
-      <div class="blk"><span data-en="Off-peak slot 1">Heures creuses, plage 1</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR1s" type="time"><span>–</span><input class="f1 mw0" id="tR1e" type="time"></div></div>
-      <div class="blk"><span data-en="Off-peak slot 2 (optional)">Plage 2 (facultative)</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR2s" type="time"><span>–</span><input class="f1 mw0" id="tR2e" type="time"></div></div>
+    <div>
+      <div class="dsp"><label for="tarCur" data-en="Currency">Monnaie</label><select id="tarCur"><option value="EUR">€ (EUR)</option><option value="GBP">£ (GBP)</option><option value="USD">$ (USD)</option><option value="CHF">CHF</option></select></div>
+      <div class="dsp"><label for="tarSel" data-en="Tariff">Tarif</label><select id="tarSel"><option value="base" data-en="Single price">Prix unique</option><option value="hphc" data-en="Peak / off-peak">HP / HC</option></select></div>
+      <div class="dsp tarB"><label for="tBase"><span data-en="Price">Prix</span> (<span class="cu">€</span>/kWh)</label><input class="num" id="tBase" inputmode="decimal" placeholder="à remplir" data-en-ph="to fill in"></div>
+      <div class="dsp tarH" hidden><label for="tHp"><span data-en="Peak hours">Heures pleines</span> (<span class="cu">€</span>/kWh)</label><input class="num" id="tHp" inputmode="decimal" placeholder="à remplir" data-en-ph="to fill in"></div>
+      <div class="dsp tarH" hidden><label for="tHc"><span data-en="Off-peak hours">Heures creuses</span> (<span class="cu">€</span>/kWh)</label><input class="num" id="tHc" inputmode="decimal" placeholder="à remplir" data-en-ph="to fill in"></div>
+      <div class="slot tarH" hidden><span data-en="Off-peak slot 1">Heures creuses, plage 1</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR1s" type="time"><span>–</span><input class="f1 mw0" id="tR1e" type="time"></div></div>
+      <div class="slot tarH" hidden><span data-en="Off-peak slot 2 (optional)">Plage 2 (facultative)</span><div class="lin g8 mt6"><input class="f1 mw0" id="tR2s" type="time"><span>–</span><input class="f1 mw0" id="tR2e" type="time"></div></div>
+      <div class="dsp"><label for="tLoss"><span data-en="Charger losses (%)">Pertes du chargeur (%)</span></label><input class="num" id="tLoss" inputmode="decimal"></div>
+      <div class="dsp"><label for="tCap" data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</label><button class="ib nv" type="button" data-tip="tipTarDef" aria-label="Info">i</button><input class="num" id="tCap" inputmode="decimal"></div>
     </div>
-    <div class="rl">
-      <div><span data-en="Charger losses (%)">Pertes du chargeur (%)</span><span><input class="num" id="tLoss" inputmode="decimal"></span></div>
-      <div><span class="ilin g6"><span data-en="Nominal capacity (kWh)">Capacité nominale (kWh)</span><button class="ib nv" type="button" data-tip="tipTarDef" aria-label="Info">i</button></span><span><input class="num" id="tCap" inputmode="decimal"></span></div>
-    </div>
-    <div id="tipTarDef" class="tipb" hidden data-en="Defaults: regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut : tarif réglementé TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
+    <div id="tipTarDef" class="tipb" hidden data-en="Defaults in euros: French regulated tariff incl. VAT, December 2026 (Base 0.2001, peak 0.2142, off-peak 0.1589 €/kWh). Nominal capacity is used until charges of 30 % or more have been measured.">Par défaut en euros : tarif réglementé français TTC de décembre 2026 (Base 0,2001 ; HP 0,2142 ; HC 0,1589 €/kWh). La capacité nominale sert tant qu'aucune charge d'au moins 30 % n'a été mesurée.</div>
     <button id="bTarSave" class="sec" data-en="Save">Enregistrer</button></div>
   <div class="card col g8"><div class="rowk"><div class="k" data-en="Unknown bytes (temperature search)">Octets inconnus (recherche de la température)</div><button class="ib nv" type="button" data-tip="tipCap" aria-label="Info">i</button></div>
     <div id="tipCap" class="tipb" hidden data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
@@ -689,7 +689,7 @@ const store = { get(k, d) { try { return localStorage.getItem(k) || d; } catch (
 // tailles gardées (0.11.12) : 85 % devient 100 %, 150 et 175 % deviennent 130 %
 const SIZES = ['100', '115', '130'];
 const sizeOf = (v) => (SIZES.includes(v) ? v : +v > 130 ? '130' : '100');
-const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), size: sizeOf(Q.get('size') || store.get('zgSize', '100')), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
+const pref = { lang: Q.get('lang') || store.get('zgLang', 'auto'), theme: Q.get('theme') || store.get('zgTheme', 'auto'), unit: Q.get('unit') || store.get('zgUnit', 'kmh'), temp: Q.get('temp') || store.get('zgTemp', 'c'), size: sizeOf(Q.get('size') || store.get('zgSize', '100')), map: store.get('zgMap', 'std'), tone: store.get('zgTone', 'auto') };
 // Taille d'affichage : toute la page est mise à l'échelle (textes, boutons, jauge), sans dépasser sur les côtés
 function applySize() {
   const z = +pref.size / 100;
@@ -714,7 +714,7 @@ function resetViewport() {
   const c = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
   m.setAttribute('content', c + ', minimum-scale=1'); setTimeout(() => m.setAttribute('content', c), 50);
 }
-let EN = false, MPH = false;
+let EN = false, MPH = false, FAHR = false;
 const tr = (fr, en) => EN ? en : fr;
 const darkMq = matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
@@ -763,10 +763,12 @@ buildAcc();
 function applyLang() {
   EN = pref.lang === 'en' || (pref.lang === 'auto' && !/^fr/i.test(navigator.language || ''));
   MPH = pref.unit === 'mph';
+  FAHR = pref.temp === 'f';
   document.documentElement.lang = EN ? 'en' : 'fr';
   document.querySelectorAll('[data-en]').forEach(e => { if (e.dataset.fr === undefined) e.dataset.fr = e.textContent; e.textContent = EN ? e.dataset.en : e.dataset.fr; });
   document.querySelectorAll('[data-en-ph]').forEach(e => { if (e.dataset.frPh === undefined) e.dataset.frPh = e.placeholder; e.placeholder = EN ? e.dataset.enPh : e.dataset.frPh; });
   fillManeuvers();
+  fillLens();
 }
 function themeChanged() {
   applyTheme();
@@ -774,11 +776,11 @@ function themeChanged() {
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeChanged);
 function setPref(k, v) {
-  pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
+  pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', temp: 'zgTemp', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
   applyTheme(); applyLang(); showDisp(); showLink(); if (S) render(S); mapRedraw();
 }
 // réglages d'affichage : liste → préférence (0.11.12)
-const DISP_SELS = [['dspLang', 'lang'], ['dspTheme', 'theme'], ['dspUnit', 'unit'], ['dspSize', 'size'], ['dspMap', 'map'], ['dspTone', 'tone']];
+const DISP_SELS = [['dspLang', 'lang'], ['dspTheme', 'theme'], ['dspUnit', 'unit'], ['dspTemp', 'temp'], ['dspSize', 'size'], ['dspMap', 'map'], ['dspTone', 'tone']];
 // boutons segmentés : seul celui de valeur v est allumé (une seule logique, 0.11.10)
 const segOn = (id, v) => $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
 function showDisp() {
@@ -819,6 +821,17 @@ function dist(m) {                                   // distances : m/km ou ft/m
   if (MPH) { const mi = m / 1609.344; return mi >= 0.1 ? nf(mi, 1) + ' mi' : Math.round(m * 3.28084) + ' ft'; }
   return m >= 1000 ? nf(m / 1000, 1) + ' km' : m + ' m';
 }
+// longueurs des zones de danger, dans l'unité choisie (0.11.15)
+const lenTxt = (m) => (MPH || m < 1000 ? dist(m) : m / 1000 + ' km');
+function fillLens() {
+  for (let i = 0; i < 4; i++) {
+    const sel = $('dzLen' + i), v = sel.value;
+    sel.innerHTML = [4000, 3000, 2000, 1000, 500, 250].map((m) => `<option value="${m}">${lenTxt(m)}</option>`).join('');
+    if (v) {
+      sel.value = v;
+    }
+  }
+}
 const kmRound = (km) => (MPH ? Math.round(km / 1.609344) + ' mi' : Math.round(km) + ' km');
 const odo = km => MPH ? nf(Math.round(km / 1.609344)) + ' mi' : nf(Math.round(km)) + ' km';
 
@@ -848,7 +861,7 @@ const LINK_EN = { 'Moto libérée (reprise à la demande)': 'Bike released (resu
   'Appairage échoué ou refusé': 'Pairing failed or refused', 'Arrêt : batterie du téléphone faible': 'Stopped: phone battery low',
   'Veille : contact coupé, moto injoignable': 'Standby: ignition off, bike unreachable', 'Connectée': 'Connected', 'Démarrage…': 'Starting…',
   'Démo : données simulées, rien n’est envoyé': 'Demo: simulated data, nothing is sent' };
-const linkTxt = t => EN ? (LINK_EN[t] || t) : t;
+const linkTxt = t => EN ? (LINK_EN[t] || String(t).replace('La moto refuse ce téléphone (statut', 'The bike refuses this phone (status')) : t;
 
 // ---------- Accès ----------
 // Accès : jeton du téléphone associé (reçu une fois en saisissant le code), ou jeton interne de l'écran moto de l'appli
@@ -1138,7 +1151,7 @@ function render(s) {
   } else if (s.lcAt > 0) {
     $('chgT').textContent = tr('Dernière charge', 'Last charge');
     $('chgV').textContent = s.lcFrom + ' → ' + s.lcTo + ' %';
-    $('chgSub').textContent = !s.lcExact ? tr('constatée', 'noticed') : [s.lcDurMin > 0 ? hm(s.lcDurMin) : '', s.lcKwh > 0 ? eur(s.lcCost) : ''].filter(x => x).join(' · ');
+    $('chgSub').textContent = !s.lcExact ? tr('constatée', 'noticed') : [s.lcDurMin > 0 ? hm(s.lcDurMin) : '', s.lcKwh > 0 && s.lcCur !== '' ? money(s.lcCost, s.lcCur) : ''].filter(x => x).join(' · ');
   }
   else { $('chgT').textContent = tr('Dernière charge', 'Last charge'); $('chgV').textContent = '–'; $('chgSub').textContent = tr('aucune charge enregistrée', 'no charge recorded'); }
   $('cChg').hidden = false;
@@ -1744,7 +1757,7 @@ async function routeFetch(from, to) {
 }
 function routeText(rt, relay) {
   const est = tr('estimation OpenStreetMap, sans trafic', 'OpenStreetMap estimate, without traffic');
-  return `≈ ${Math.round(rt.km)} km · ${Math.round(rt.min)} min · ${est}` + (relay ? tr(' · depuis le relais', ' · from the relay') : '');
+  return `≈ ${kmRound(rt.km)} · ${Math.round(rt.min)} min · ${est}` + (relay ? tr(' · depuis le relais', ' · from the relay') : '');
 }
 // Départ du tracé : position de l'iPhone (5 s au plus, valable 1 min), sinon celle du relais s'il répond
 function phonePos() {
@@ -3190,7 +3203,7 @@ const whLbl = (how) => (MPH ? 'Wh/mi ' : 'Wh/km ') + how;
 const nTrips = (n) => `(${n} ${tr('trajet', 'trip')}${n > 1 ? 's' : ''})`;
 const CHEV_D = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
 const CHEV_U = '<svg class="chv" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>';
-const degTxt = (v) => (v == null ? '?' : nf(v, 1) + ' °C');
+const degTxt = (v) => (v == null ? '?' : FAHR ? nf(v * 1.8 + 32) + ' °F' : nf(v, 1) + ' °C');
 // depuis la mise en service : kilométrage et compteur d'énergie de la moto
 function lifeRows() {
   const k = S && S.energyKwh, o = S && S.odoKm;
@@ -3285,8 +3298,8 @@ function tripPower(x) {
 }
 // prix d'une charge (texte du relais « HP 0.2142 HC 0.1589 (23:00-07:00) ») : virgule en français (0.10.5)
 function priceTxt(t) {
-  const v = String(t).replace(' HC ', ' · HC ');
-  return EN ? v : v.replace(/(\d)\.(\d)/g, '$1,$2');
+  const v = String(t).replace(' HC ', tr(' · HC ', ' · off-peak '));
+  return EN ? v.replace(/^HP/, 'Peak').replace(/^Base/, 'Single price') : v.replace(/(\d)\.(\d)/g, '$1,$2');
 }
 function capCounterTxt(J) {
   if (!(J.capCounter > 0)) {
@@ -3416,7 +3429,7 @@ function chgCard(x) {
   return `<div class="card chg fold" data-k="${k}"><div class="rl m0">`
     + row(dtf(x.at), `<b>+${Math.max(0, x.to - x.from)} %</b>`)
     + row(`${x.from} → ${x.to} %`, x.min > 0 ? hm(x.min) : '–')
-    + (kw > 0 ? row((x.kwhHc > 0 ? `HP ${nf(x.kwhHp, 2)} + HC ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${eur(x.cost)}</b>`) : '')
+    + (kw > 0 ? row((x.kwhHc > 0 ? `${tr('HP', 'Peak')} ${nf(x.kwhHp, 2)} + ${tr('HC', 'off-peak')} ${nf(x.kwhHc, 2)} = ` : '') + nf(kw, 2) + ' kWh', `<b>${costs([x])}</b>`) : '')
     + row(chgHow(x, kw), '')
     + (open ? chgMore(x, kw) : '')
     + `</div><span class="tripChev top14">${open ? CHEV_U : CHEV_D}</span></div>`;
@@ -3564,7 +3577,7 @@ function showJrnTc() {
       + row(dtf(x.start), `<b>${kmTxt(x.km)}</b>`)
       + row(`${x.from} → ${x.to} % (−${x.from - x.to} %)`, hm(x.min) + (x.min > 0 ? ' · ' + speed(x.km * 60 / x.min) : ''))
       + (consTxt(x) ? row(tr('Consommation', 'Consumption'), consTxt(x)) : '')
-      + row(x.temp != null ? nf(x.temp, 1) + ' °C' : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
+      + row(x.temp != null ? degTxt(x.temp) : tr('température inconnue', 'temperature unknown'), x.ok ? (x.used ? tr('retenu pour la portée', 'used for range') : tr('trop court pour la portée', 'too short for range')) : tr('incomplet', 'incomplete'))
       + (isOpen('t:' + x.start) ? tripMore(x) : '')
       + `</div><button class="tripDel" data-start="${x.start}" aria-label="${tr('Supprimer ce trajet', 'Delete this trip')}">✕</button><span class="tripChev">${isOpen('t:' + x.start) ? CHEV_U : CHEV_D}</span></div>`).join('') : `<div class="sub">${tr('Aucun trajet enregistré pour l’instant.', 'No trip recorded yet.')}</div>`;
     tripMapsLoad();
@@ -3572,12 +3585,12 @@ function showJrnTc() {
     const c = J.charges || [];
     $('tripRec').hidden = true;
     // totaux par mois : somme des coûts enregistrés (jamais recalculés)
-    const months = {}; c.forEach(x => { const k = Dates.month(x.at); const o = months[k] || (months[k] = { kwh: 0, cost: 0, n: 0, t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.cost += x.cost || 0; o.n++; });
+    const months = {}; c.forEach(x => { const k = Dates.month(x.at); const o = months[k] || (months[k] = { kwh: 0, list: [], t: x.at }); o.kwh += (x.kwhHp || 0) + (x.kwhHc || 0); o.list.push(x); });
     const cap = J.capMeasured > 0 ? nf(J.capMeasured, 1) + ' kWh' + tr(` (mesurée, ${J.capN} charge${J.capN > 1 ? 's' : ''})`, ` (measured, ${J.capN} charge${J.capN > 1 ? 's' : ''})`) : (J.capNominal ? nf(J.capNominal, 1) + ' kWh' + tr(' (nominale)', ' (nominal)') : '–');
     S2.innerHTML = row(tr('Charges enregistrées', 'Recorded charges'), c.length)
-      + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), eur(c.reduce((a, x) => a + (x.cost || 0), 0)))
+      + row(tr('Énergie totale chargée', 'Total energy charged'), nf(c.reduce((a, x) => a + (x.kwhHp || 0) + (x.kwhHc || 0), 0), 1) + ' kWh') + row(tr('Coût total', 'Total cost'), costs(c))
       + capRows(J, cap)
-      + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${eur(months[k].cost)}`)).join('');
+      + Object.keys(months).sort((a, b) => months[b].t - months[a].t).map(k => row(k, `${nf(months[k].kwh, 1)} kWh · ${costs(months[k].list)}`)).join('');
     L.innerHTML = c.length ? c.slice().reverse().map(chgCard).join('') : `<div class="sub">${tr('Aucune charge enregistrée pour l’instant.', 'No charge recorded yet.')}</div>`;
   }
 }
@@ -3587,6 +3600,8 @@ $('cChg').onclick = () => openJrn('charges');
 document.querySelectorAll('#segJrn button').forEach(b => b.onclick = () => { jrnTab = b.dataset.v; showJrn(); });
 // colonnes ajoutées en 0.11.1 (vides pour les trajets et charges plus anciens)
 const tripCsvExtra = (x, dec) => (x.kwhOut == null ? ['', '', '', ''] : [dec(x.kwhOut), dec(x.kwhIn), x.powerMax, x.torqueMax]);
+const chgCsvCost = (x, dec) => (x.tariff ? dec((x.cost || 0).toFixed(4)) : '');
+const chgCsvCur = (x) => (x.tariff ? x.cur || 'EUR' : '');
 const chgCsvExtra = (x, dec) => (x.powerMaxW == null || x.powerMaxW < 0 ? ['', '', ''] : [x.powerMaxW, x.dur80 >= 0 ? x.dur80 : '', x.tempC != null ? dec(x.tempC) : '']);
 const tripCsvWx = (x, dec) => (x.rainMm == null ? ['', '', '', '', ''] : [dec(x.rainMm), dec(x.rainMax), x.windKmh, x.windDir, x.windHead == null ? '' : dec(x.windHead)]);
 // export des essais : une ligne par essai, temps en secondes (virgule décimale)
@@ -3601,8 +3616,8 @@ $('bJrnExp').onclick = () => {
   const dec = v => String(v).replace('.', ',');   // virgule décimale pour Excel en français
   if (jrnTab === 'trips') csv = 'debut;fin;km;soc_debut;soc_fin;pct_consommes;duree_min;vitesse_moy_kmh;temp_ext_C;wh_km;complet;retenu_portee;kwh_consommes;kwh_recuperes;puissance_max_kw;couple_max_nm;pluie_mm;pluie_max_mm_h;vent_kmh;vent_dir_deg;vent_face_kmh\n'
     + (J.trips || []).map(x => [iso(x.start), iso(x.end), dec(x.km), x.from, x.to, x.from - x.to, x.min, x.min > 0 ? dec((x.km * 60 / x.min).toFixed(1)) : '', x.temp != null ? dec(x.temp) : '', x.whKm != null ? x.whKm : '', x.ok ? 1 : 0, x.used ? 1 : 0, ...tripCsvExtra(x, dec), ...tripCsvWx(x, dec)].join(';')).join('\n');
-  else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout_eur;mesure_complete;prix_appliques;puissance_max_w;duree_80_min;temp_ext_C\n'
-    + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), dec((x.cost || 0).toFixed(4)), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' '), ...chgCsvExtra(x, dec)].join(';')).join('\n');
+  else csv = 'fin;soc_debut;soc_fin;pct_charges;duree_min;exacte;kwh_hp;kwh_hc;kwh_total;cout;mesure_complete;prix_appliques;puissance_max_w;duree_80_min;temp_ext_C;monnaie\n'
+    + (J.charges || []).map(x => [iso(x.at), x.from, x.to, x.to - x.from, x.min, x.exact ? 1 : 0, dec(x.kwhHp || 0), dec(x.kwhHc || 0), dec(((x.kwhHp || 0) + (x.kwhHc || 0)).toFixed(3)), chgCsvCost(x, dec), x.complete ? 1 : 0, (x.tariff || '').replace(/;/g, ' '), ...chgCsvExtra(x, dec), chgCsvCur(x)].join(';')).join('\n');
   if (jrnTab === 'perfs') {
     csv = perfCsv(J.perfs || [], iso, dec);
   }
@@ -3751,13 +3766,31 @@ function updPills() {
 }
 document.addEventListener('click', () => { if (pillOpen) { pillOpen = null; updPills(); } });
 // ---------- Prix du kWh ----------
-const eur = v => (v || 0).toLocaleString(EN ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (v, cur) => (v || 0).toLocaleString(EN ? 'en-GB' : 'fr-FR', { style: 'currency', currency: cur || 'EUR', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// coût de charges : une somme par monnaie, sans conversion ; « – » si aucun prix n'était renseigné (0.11.15)
+function costs(list) {
+  const sums = new Map();
+  list.filter((x) => x.tariff).forEach((x) => sums.set(x.cur || 'EUR', (sums.get(x.cur || 'EUR') || 0) + (x.cost || 0)));
+  return [...sums].map(([cur, v]) => money(v, cur)).join(' + ') || '–';
+}
 let tarMode = 'base';
-const demoTar = { mode: 'hphc', base: 0.2001, hp: 0.2142, hc: 0.1589, r1s: '23:00', r1e: '07:00', r2s: '', r2e: '', loss: 0, cap: 14.4 };
+const TAR_EUR = { base: 0.2001, hp: 0.2142, hc: 0.1589 };   // prix proposés, en euros seulement
+const demoTar = { cur: 'EUR', mode: 'hphc', base: 0.2001, hp: 0.2142, hc: 0.1589, r1s: '23:00', r1e: '07:00', r2s: '', r2e: '', loss: 0, cap: 14.4 };
+const tarNum = (v) => (v == null || v < 0 ? '' : String(v).replace('.', EN ? '.' : ','));
+function tarPrices(t) {
+  [['tBase', t.base], ['tHp', t.hp], ['tHc', t.hc]].forEach(([id, v]) => ($(id).value = tarNum(v)));
+}
+function tarCurShow(cur) {
+  $('tarCur').value = cur;
+  const sign = new Map([['EUR', '€'], ['GBP', '£'], ['USD', '$']]).get(cur) || cur;
+  document.querySelectorAll('.cu').forEach((e) => (e.textContent = sign));
+}
 function showTar(t) {
   tarSeg(t.mode);
-  const d = v => String(v).replace('.', EN ? '.' : ',');
-  $('tBase').value = d(t.base); $('tHp').value = d(t.hp); $('tHc').value = d(t.hc); $('tLoss').value = d(t.loss); $('tCap').value = d(t.cap);
+  tarCurShow(t.cur || 'EUR');
+  tarPrices(t);
+  const d = tarNum;
+  $('tLoss').value = d(t.loss); $('tCap').value = d(t.cap);
   $('tR1s').value = t.r1s; $('tR1e').value = t.r1e; $('tR2s').value = t.r2s; $('tR2e').value = t.r2e;
 }
 function tarOld() {
@@ -3799,14 +3832,20 @@ async function loadTar() {
 function tarSeg(mode) {
   tarMode = mode;
   $('tarSel').value = mode;
-  $('tarBase').hidden = mode !== 'base';
-  $('tarHphc').hidden = mode !== 'hphc';
+  document.querySelectorAll('.tarB').forEach((e) => (e.hidden = mode !== 'base'));
+  document.querySelectorAll('.tarH').forEach((e) => (e.hidden = mode !== 'hphc'));
 }
 $('tarSel').addEventListener('change', (e) => tarSeg(e.target.value));
+// autre monnaie : les prix d'avant n'ont plus de sens, champs vidés (ou prix proposés en euros)
+$('tarCur').addEventListener('change', (e) => {
+  tarCurShow(e.target.value);
+  tarPrices(e.target.value === 'EUR' ? TAR_EUR : {});
+});
+const tarMissing = () => (tarMode === 'base' ? ['tBase'] : ['tHp', 'tHc']).some((id) => !$(id).value.trim());
 $('bTarSave').onclick = async () => {
-  const f = { mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
+  const f = { cur: $('tarCur').value, mode: tarMode, base: $('tBase').value, hp: $('tHp').value, hc: $('tHc').value, r1s: $('tR1s').value, r1e: $('tR1e').value, r2s: $('tR2s').value, r2e: $('tR2e').value, loss: $('tLoss').value, cap: $('tCap').value };
   if (DEMO) { notify(tr('Démo : non enregistré.', 'Demo: not saved.'), 'info'); return; }
-  try { showTar(await api('/api/tariff', f)); notify(tr('Enregistré. S’applique aux prochaines charges.', 'Saved. Applies to the next charges.'), 'ok'); }
+  try { showTar(await api('/api/tariff', f)); if (tarMissing()) { notify(tr('Enregistré. Prix à remplir : sans eux, le coût des charges n’est pas calculé.', 'Saved. Fill in the prices: without them, the cost of charges is not calculated.'), 'warn'); } else { notify(tr('Enregistré. S’applique aux prochaines charges.', 'Saved. Applies to the next charges.'), 'ok'); } }
   catch (e) { notify(e.message, 'err'); }
 };
 // ---------- Capture des octets inconnus ----------
@@ -3828,11 +3867,8 @@ $('bCapture').onclick = async () => {
 $('bTest').onclick = () => apiPoll('/api/nav/test', { maneuver: $('tMan').value });
 
 // ---------- Zones de danger ----------
-const DZ_CHOICES = [4000, 3000, 2000, 1000, 500, 250];
-const lenTxt = m => m >= 1000 ? (m / 1000) + ' km' : m + ' m';
 for (let i = 0; i < 4; i++) {
   const sel = $('dzLen' + i);
-  sel.innerHTML = DZ_CHOICES.map(v => `<option value="${v}">${lenTxt(v)}</option>`).join('');
   sel.onchange = () => apiPoll('/api/setting', { ['dzLen' + i]: sel.value });
 }
 ['dzOn', 'dzPn', 'dzHaz', 'dzCam'].forEach(k => settingToggle(k, k, poll));
@@ -4134,7 +4170,7 @@ function relayShow(r0) {
   const wifi = r.wifiLevel < 0 ? tr('non connecté', 'not connected') : `${r.wifiRssi} dBm (${r.wifiLevel}/4)`;
   $('rPhone').innerHTML = row(tr('Modèle', 'Model'), esc(r.phone)) + row('Android', esc(r.android) + ` (API ${r.sdk})`, r.sdk <= 25)
     + row(tr('Batterie', 'Battery'), (r.batt >= 0 ? r.batt + ' %' : '–') + ' · ' + (r.plugged ? tr('alimenté', 'powered') : tr('sur batterie', 'on battery')), r.batt >= 0 && r.batt < 20)
-    + row(tr('Température', 'Temperature'), r.tempC ? nf(r.tempC, 1) + ' °C' : '–', r.tempC >= 45)
+    + row(tr('Température', 'Temperature'), r.tempC ? degTxt(r.tempC) : '–', r.tempC >= 45)
     + row(tr('Signal Wi-Fi', 'Wi-Fi signal'), wifi, r.wifiLevel >= 0 && r.wifiLevel <= 1)
     + row(tr('Relais lancé depuis', 'Relay running for'), dur(r.relayUpMin)) + row(tr('Téléphone allumé depuis', 'Phone on for'), dur(r.phoneUpMin));
   $('rBle').innerHTML = row(tr('État', 'State'), esc(linkTxt(r.bleLink)), !r.bleConnected)

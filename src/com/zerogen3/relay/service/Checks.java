@@ -58,10 +58,7 @@ public final class Checks {
   public static boolean lockSecure(Context c) {
     android.app.KeyguardManager km =
         (android.app.KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
-    if (km == null) {
-      return false;
-    }
-    return Build.VERSION.SDK_INT >= 23 ? km.isDeviceSecure() : km.isKeyguardSecure();
+    return km != null && km.isDeviceSecure();
   }
 
   /**
@@ -106,9 +103,6 @@ public final class Checks {
    * (vérifier que Maps a démarré).
    */
   public static boolean usageOk(Context c) {
-    if (android.os.Build.VERSION.SDK_INT < 21) {
-      return false;
-    }
     try {
       android.app.AppOpsManager ao =
           (android.app.AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
@@ -132,9 +126,6 @@ public final class Checks {
 
   /** Dernière appli passée au premier plan dans la fenêtre donnée (null si inconnue). */
   public static String foregroundApp(Context c, long windowMs) {
-    if (android.os.Build.VERSION.SDK_INT < 22) {
-      return null;
-    }
     try {
       android.app.usage.UsageStatsManager um =
           (android.app.usage.UsageStatsManager) c.getSystemService("usagestats");
@@ -168,16 +159,14 @@ public final class Checks {
    * d'Android 6).
    */
   public static boolean writeSettingsOk(Context c) {
-    return android.os.Build.VERSION.SDK_INT < 23 || android.provider.Settings.System.canWrite(c);
+    return android.provider.Settings.System.canWrite(c);
   }
 
   public static void openWriteSettings(android.app.Activity a) {
-    if (android.os.Build.VERSION.SDK_INT >= 23) {
-      a.startActivity(
-          new android.content.Intent(
-              android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS,
-              android.net.Uri.parse("package:" + a.getPackageName())));
-    }
+    a.startActivity(
+        new android.content.Intent(
+            android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS,
+            android.net.Uri.parse("package:" + a.getPackageName())));
   }
 
   /** Téléphone qui pilote le relais : iPhone (Safari) ou Android (Chrome). */
@@ -196,16 +185,15 @@ public final class Checks {
   }
 
   public static boolean locationOk(Context c) {
-    if (Build.VERSION.SDK_INT >= 23
-        && c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED) {
-      return false;
-    }
+    return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED
+        && providerOn(c);
+  }
+
+  private static boolean providerOn(Context c) {
     LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
-    if (lm == null) {
-      return true;
-    }
-    return lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
+    return lm == null
+        || lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
         || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
   }
 
@@ -215,13 +203,12 @@ public final class Checks {
   }
 
   public static boolean overlayOk(Context c) {
-    return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c);
+    return Settings.canDrawOverlays(c);
   }
 
   public static boolean batteryOk(Context c) {
-    return Build.VERSION.SDK_INT < 23
-        || ((PowerManager) c.getSystemService(Context.POWER_SERVICE))
-            .isIgnoringBatteryOptimizations(c.getPackageName());
+    return ((PowerManager) c.getSystemService(Context.POWER_SERVICE))
+        .isIgnoringBatteryOptimizations(c.getPackageName());
   }
 
   public static boolean isXiaomi() {

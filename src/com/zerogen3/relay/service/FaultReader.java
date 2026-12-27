@@ -7,6 +7,7 @@ import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.FaultCodes;
 import com.zerogen3.relay.model.Hex;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 import java.util.Arrays;
 
 /**
@@ -87,7 +88,12 @@ public final class FaultReader {
     }
     if (tries == TRIES) {
       phase = MUTE;
-      log.log("Codes défaut : pas de réponse de la moto (" + TRIES + " essais)");
+      log.log(
+          I18n.t(
+                  "Codes défaut : pas de réponse de la moto (",
+                  "Fault codes: no answer from the bike (")
+              + TRIES
+              + I18n.t(" essais)", " tries)"));
       return;
     }
     tries++;
@@ -103,15 +109,24 @@ public final class FaultReader {
     handler.removeCallbacks(step);
     String codes = FaultCodes.parse(f.payload);
     int n = Math.min(LOG_BYTES, f.payload.length);
-    String raw = " (" + f.payload.length + " octets : " + Hex.of(Arrays.copyOf(f.payload, n)) + ")";
+    String raw =
+        " ("
+            + f.payload.length
+            + I18n.t(" octets : ", " bytes: ")
+            + Hex.of(Arrays.copyOf(f.payload, n))
+            + ")";
     if (codes == null) {
       phase = BAD;
-      log.log("Codes défaut : réponse non comprise" + raw);
+      log.log(
+          I18n.t("Codes défaut : réponse non comprise", "Fault codes: reply not understood") + raw);
       return;
     }
     phase = "";
     prefs.edit().putString("fltCodes", codes).putLong("fltAt", System.currentTimeMillis()).apply();
-    log.log("Codes défaut : " + (codes.isEmpty() ? "aucun" : codes) + raw);
+    log.log(
+        I18n.t("Codes défaut : ", "Fault codes: ")
+            + (codes.isEmpty() ? I18n.t("aucun", "none") : codes)
+            + raw);
   }
 
   /** État pour la page : phase, dernière lecture (0 si jamais), codes, moto connectée. */

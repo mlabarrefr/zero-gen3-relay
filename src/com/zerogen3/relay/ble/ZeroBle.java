@@ -17,10 +17,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Handler;
 import android.os.ParcelUuid;
 import android.os.SystemClock;
+import com.zerogen3.relay.ui.I18n;
 import java.util.LinkedList;
 import java.util.UUID;
 
@@ -84,9 +84,9 @@ public final class ZeroBle extends BluetoothGattCallback {
           statNavNoCredit++;
           if (measure) {
             l.onLog(
-                "Mesure : ni crédit ni réponse "
+                I18n.t("Mesure : ni crédit ni réponse ", "Measurement: neither credit nor reply ")
                     + (NAV_CREDIT_WAIT / 1000)
-                    + " s après la trame de guidage");
+                    + I18n.t(" s après la trame de guidage", " s after the guidance frame"));
           }
           if (++navCreditMisses >= NAV_CREDIT_MISSES) {
             navCreditMisses = 0;
@@ -95,9 +95,13 @@ public final class ZeroBle extends BluetoothGattCallback {
               l.onStuck(true);
             }
             l.onLog(
-                "Moto muette : ni crédit ni réponse après "
+                I18n.t(
+                        "Moto muette : ni crédit ni réponse après ",
+                        "Silent bike: neither credit nor reply after ")
                     + NAV_CREDIT_MISSES
-                    + " trames de guidage, reconnexion Bluetooth");
+                    + I18n.t(
+                        " trames de guidage, reconnexion Bluetooth",
+                        " guidance frames, reconnecting Bluetooth"));
             closeGatt();
             retryLater(2000);
           }
@@ -110,7 +114,12 @@ public final class ZeroBle extends BluetoothGattCallback {
     navCreditSeen = true;
     navCreditMisses = 0;
     if (measure) {
-      l.onLog("Mesure : réponse de la moto à la trame de guidage (type " + type + ")");
+      l.onLog(
+          I18n.t(
+                  "Mesure : réponse de la moto à la trame de guidage (type ",
+                  "Measurement: bike reply to the guidance frame (type ")
+              + type
+              + ")");
     }
   }
 
@@ -280,13 +289,20 @@ public final class ZeroBle extends BluetoothGattCallback {
               if (dev.getBondState() != BluetoothDevice.BOND_NONE) {
                 try {
                   dev.getClass().getMethod("removeBond").invoke(dev);
-                  l.onLog("Appairage Android de la moto supprimé");
+                  l.onLog(
+                      I18n.t(
+                          "Appairage Android de la moto supprimé",
+                          "Android pairing with the bike removed"));
                 } catch (Exception e) {
-                  l.onLog("Suppression de l'appairage Android impossible : " + e);
+                  l.onLog(
+                      I18n.t(
+                              "Suppression de l'appairage Android impossible : ",
+                              "Could not remove the Android pairing: ")
+                          + e);
                 }
               }
             }
-            l.onLog("Moto oubliée : nouvelle recherche");
+            l.onLog(I18n.t("Moto oubliée : nouvelle recherche", "Bike forgotten: searching again"));
             retryLater(1500);
           }
         });
@@ -356,7 +372,7 @@ public final class ZeroBle extends BluetoothGattCallback {
       scanner.startScan(null, set, scanCb);
     } catch (Exception e) {
       scanning = false;
-      l.onLog("Scan impossible : " + e);
+      l.onLog(I18n.t("Scan impossible : ", "Scan failed: ") + e);
       retryLater(10000);
       return;
     }
@@ -408,7 +424,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                     }
                     stopScan();
                     prefs.edit().putString("addr", r.getDevice().getAddress()).apply();
-                    l.onLog("Moto trouvée");
+                    l.onLog(I18n.t("Moto trouvée", "Bike found"));
                     connect(r.getDevice());
                   }
                 });
@@ -418,18 +434,14 @@ public final class ZeroBle extends BluetoothGattCallback {
 
   private void connect(BluetoothDevice d) {
     l.onLink("Connexion à la moto…", false);
-    if (Build.VERSION.SDK_INT >= 23) {
-      gatt = d.connectGatt(ctx, false, this, BluetoothDevice.TRANSPORT_LE);
-    } else {
-      gatt = d.connectGatt(ctx, false, this);
-    }
+    gatt = d.connectGatt(ctx, false, this, BluetoothDevice.TRANSPORT_LE);
     // Garde-fou : si rien ne se passe en 20 s, on recommence
     final BluetoothGatt g = gatt;
     h.postDelayed(
         new Runnable() {
           public void run() {
             if (gatt == g && !ready) {
-              l.onLog("Délai de connexion dépassé");
+              l.onLog(I18n.t("Délai de connexion dépassé", "Connection timed out"));
               closeGatt();
               retryLater(3000);
             }
@@ -474,12 +486,12 @@ public final class ZeroBle extends BluetoothGattCallback {
               return;
             }
             if (state == BluetoothGatt.STATE_CONNECTED) {
-              l.onLog("GATT connecté");
+              l.onLog(I18n.t("GATT connecté", "GATT connected"));
               if (!g.requestMtu(247)) {
                 g.discoverServices();
               }
             } else if (state == BluetoothGatt.STATE_DISCONNECTED) {
-              l.onLog("Déconnecté (statut " + status + ")");
+              l.onLog(I18n.t("Déconnecté (statut ", "Disconnected (status ") + status + ")");
               closeGatt();
               if (status == 133) {
                 fails133++;
@@ -517,7 +529,7 @@ public final class ZeroBle extends BluetoothGattCallback {
               return;
             }
             attMtu = mtu;
-            l.onLog("MTU ATT : " + mtu);
+            l.onLog(I18n.t("MTU ATT : ", "ATT MTU: ") + mtu);
             g.discoverServices();
           }
         });
@@ -574,7 +586,12 @@ public final class ZeroBle extends BluetoothGattCallback {
               opDone();
               applyPriority();
               l.onLink("Connectée", true);
-              l.onLog("Prête (paquets de " + m + " octets, MTU " + attMtu + ")");
+              l.onLog(
+                  I18n.t("Prête (paquets de ", "Ready (packets of ")
+                      + m
+                      + I18n.t(" octets, MTU ", " bytes, MTU ")
+                      + attMtu
+                      + ")");
               pump();
             }
           });
@@ -630,7 +647,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                     ? BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
                     : BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
             if (!gatt.writeDescriptor(d)) {
-              l.onLog("Abonnement refusé : " + u);
+              l.onLog(I18n.t("Abonnement refusé : ", "Subscription refused: ") + u);
               opDone();
             }
           }
@@ -651,7 +668,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                     : BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
             c.setValue(v);
             if (!gatt.writeCharacteristic(c)) {
-              l.onLog("Écriture refusée : " + u);
+              l.onLog(I18n.t("Écriture refusée : ", "Write refused: ") + u);
               opDone();
             }
           }
@@ -668,7 +685,12 @@ public final class ZeroBle extends BluetoothGattCallback {
               return;
             }
             if (status == 5 || status == 15 || status == 137) {
-              l.onLog("Abonnement refusé par la moto (statut " + status + ")");
+              l.onLog(
+                  I18n.t(
+                          "Abonnement refusé par la moto (statut ",
+                          "Subscription refused by the bike (status ")
+                      + status
+                      + ")");
               int bond = g.getDevice().getBondState();
               if (bond == BluetoothDevice.BOND_NONE) {
                 // Lien non chiffré : la moto demande l'appairage (code à 6 chiffres affiché sur le
@@ -684,14 +706,22 @@ public final class ZeroBle extends BluetoothGattCallback {
               // reconnaît plus cet appairage
               if (justBonded) {
                 justBonded = false;
-                l.onLog("Appairage tout neuf pas encore actif : reconnexion");
+                l.onLog(
+                    I18n.t(
+                        "Appairage tout neuf pas encore actif : reconnexion",
+                        "New pairing not active yet: reconnecting"));
                 closeGatt();
                 retryLater(1500);
                 return;
               }
               authRetries++;
               if (authRetries <= 3) {
-                l.onLog("Déjà appairé : nouvel essai dans 1,5 s (" + authRetries + "/3)");
+                l.onLog(
+                    I18n.t(
+                            "Déjà appairé : nouvel essai dans 1,5 s (",
+                            "Already paired: trying again in 1.5 s (")
+                        + authRetries
+                        + "/3)");
                 h.postDelayed(
                     new Runnable() {
                       public void run() {
@@ -712,24 +742,42 @@ public final class ZeroBle extends BluetoothGattCallback {
                 closeGatt();
                 l.onLink("La moto refuse ce téléphone (statut " + status + ")", false);
                 l.onLog(
-                    "Arrêt des essais. À faire : 1) sur le tableau de bord, supprimer ce téléphone"
-                        + " des appareils Bluetooth ; 2) dans l'appli, « Oublier la moto » ; 3)"
-                        + " contact mis, saisir le code affiché. Si le refus persiste, la puce"
-                        + " Bluetooth du téléphone est peut-être trop ancienne (4.2 ou plus récente"
-                        + " conseillée).");
+                    I18n.t(
+                            "Arrêt des essais. À faire : 1) sur le tableau de bord, supprimer ce"
+                                + " téléphone",
+                            "No more tries. To do: 1) on the dashboard, remove this phone")
+                        + I18n.t(
+                            " des appareils Bluetooth ; 2) dans l'appli, « Oublier la moto » ; 3)",
+                            " from the Bluetooth devices; 2) in the app, “Forget the bike”; 3)")
+                        + I18n.t(
+                            " contact mis, saisir le code affiché. Si le refus persiste, la puce",
+                            " with the ignition on, enter the code shown. If it is still refused,"
+                                + " the phone's")
+                        + I18n.t(
+                            " Bluetooth du téléphone est peut-être trop ancienne (4.2 ou plus"
+                                + " récente",
+                            " Bluetooth chip may be too old (4.2 or later")
+                        + I18n.t(" conseillée).", " recommended)."));
                 return;
               }
               bondWiped = true;
               l.onLog(
-                  "Appairage non reconnu par la moto : il est effacé (une seule fois), nouvel"
-                      + " appairage demandé");
+                  I18n.t(
+                          "Appairage non reconnu par la moto : il est effacé (une seule fois),"
+                              + " nouvel",
+                          "Pairing not recognised by the bike: it is erased (only once), new")
+                      + I18n.t(" appairage demandé", " pairing requested"));
               l.onLink("Appairage requis : saisir le code affiché sur le tableau de bord", false);
               BluetoothDevice dev = g.getDevice();
               closeGatt();
               try {
                 dev.getClass().getMethod("removeBond").invoke(dev);
               } catch (Exception e) {
-                l.onLog("Effacement de l'appairage impossible : " + e);
+                l.onLog(
+                    I18n.t(
+                            "Effacement de l'appairage impossible : ",
+                            "Could not erase the pairing: ")
+                        + e);
               }
               retryLater(2000);
               return;
@@ -749,11 +797,16 @@ public final class ZeroBle extends BluetoothGattCallback {
       retryLater(5000);
       return;
     }
-    l.onLog("10 erreurs 133 d'affilée : Bluetooth du téléphone coupé puis rallumé");
+    l.onLog(
+        I18n.t(
+            "10 erreurs 133 d'affilée : Bluetooth du téléphone coupé puis rallumé",
+            "10 errors 133 in a row: phone Bluetooth turned off and on again"));
     try {
       ad.disable();
     } catch (Exception e) {
-      l.onLog("Coupure du Bluetooth impossible : " + e.getMessage());
+      l.onLog(
+          I18n.t("Coupure du Bluetooth impossible : ", "Could not turn Bluetooth off: ")
+              + e.getMessage());
       retryLater(5000);
       return;
     }
@@ -817,7 +870,9 @@ public final class ZeroBle extends BluetoothGattCallback {
                   if (last == null || now - last > 60000) {
                     unsolicitedLog.put(f.type, now);
                     l.onLog(
-                        "Trame reçue sans demande : type "
+                        I18n.t(
+                                "Trame reçue sans demande : type ",
+                                "Frame received without a request: type ")
                             + f.type
                             + " ("
                             + f.payload.length
@@ -862,7 +917,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                     return;
                   }
                   if (st == BluetoothDevice.BOND_BONDED) {
-                    l.onLog("Appairage réussi");
+                    l.onLog(I18n.t("Appairage réussi", "Pairing successful"));
                     authRetries = 0;
                     justBonded = true;
                     final BluetoothGatt g = gatt;
@@ -989,7 +1044,11 @@ public final class ZeroBle extends BluetoothGattCallback {
               stuck = true;
               l.onStuck(true);
             }
-            l.onLog("Moto muette après " + STUCK_AFTER + " demandes : reconnexion Bluetooth");
+            l.onLog(
+                I18n.t("Moto muette après ", "Silent bike after ")
+                    + STUCK_AFTER
+                    + I18n.t(
+                        " demandes : reconnexion Bluetooth", " requests: reconnecting Bluetooth"));
             closeGatt();
             retryLater(2000);
             return;
@@ -1022,9 +1081,11 @@ public final class ZeroBle extends BluetoothGattCallback {
       appliedFast = wantFast;
     }
     l.onLog(
-        "Priorité Bluetooth "
-            + (wantFast ? "haute (guidage)" : "équilibrée")
-            + (ok ? "" : " refusée"));
+        I18n.t("Priorité Bluetooth ", "Bluetooth priority ")
+            + (wantFast
+                ? I18n.t("haute (guidage)", "high (guidance)")
+                : I18n.t("équilibrée", "balanced"))
+            + (ok ? "" : I18n.t(" refusée", " refused")));
   }
 
   private void pump() {

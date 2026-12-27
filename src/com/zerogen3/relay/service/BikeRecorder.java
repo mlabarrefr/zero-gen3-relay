@@ -26,6 +26,7 @@ public final class BikeRecorder {
   static final long TEMP_EVERY_MS = 15 * 60000L;
   static final long TEMP_RETRY_MS = 10 * 60000L;
   static final long PHONE_FIX_MAX_MS = 20 * 60000L;
+
   /** Position du téléphone retenue pour la trace : 10 s au plus (moto sans position GPS). */
   static final long TRACE_FIX_MAX_MS = 10000L;
 
@@ -113,10 +114,7 @@ public final class BikeRecorder {
   public void saveTariff(Tariff t) {
     t.save(store);
     journal.setCapacityDefault(t.capKwh);
-    log.log(
-        "Prix du kWh : "
-            + t.describe()
-            + String.format(Locale.ROOT, ", capacité nominale %.1f kWh", t.capKwh));
+    log.log(LogText.tariff(t));
   }
 
   /** Capture des octets inconnus activée. */
@@ -143,8 +141,7 @@ public final class BikeRecorder {
       if (st.lastStatus > 0) {
         int n = journal.trips().size();
         journal.setRecording(prefs.getBoolean("tripsOn", true));
-        journal.bike(
-            st.plugged, st.soc, st.odoKm, now, st.speedKmh, st.modeName(), st.energyKwh);
+        journal.bike(st.plugged, st.soc, st.odoKm, now, st.speedKmh, st.modeName(), st.energyKwh);
         if (journal.trips().size() != n) {
           logTrip();
         }
@@ -222,29 +219,11 @@ public final class BikeRecorder {
         cl.complete,
         cl.tariff,
         new Journal.ChargeExtra(
-            cl.powerMaxW,
-            cl.dur80Ms < 0 ? -1 : (int) Math.round(cl.dur80Ms / 60000.0),
-            extTemp));
+            cl.powerMaxW, cl.dur80Ms < 0 ? -1 : (int) Math.round(cl.dur80Ms / 60000.0), extTemp));
     if (cl.kwhHp + cl.kwhHc > 0) {
-      log.log(
-          String.format(
-              Locale.ROOT,
-              "Charge : %.2f kWh (HP %.2f, HC %.2f), %.2f €%s",
-              cl.kwhHp + cl.kwhHc,
-              cl.kwhHp,
-              cl.kwhHc,
-              cl.cost,
-              cl.complete ? "" : " (mesure incomplète)"));
+      log.log(LogText.chargeEnergy(cl));
     }
-    log.log(
-        "Charge "
-            + (st.lcExact ? "terminée" : "constatée (relais déconnecté pendant la charge)")
-            + " : "
-            + st.lcFrom
-            + " → "
-            + st.lcTo
-            + " %"
-            + (st.lcDurMs > 0 ? " en " + minutes + " min" : ""));
+    log.log(LogText.chargeEnd(st.lcExact, st.lcFrom, st.lcTo, st.lcDurMs > 0 ? minutes : -1));
   }
 
   private void showLastCharge() {
@@ -260,6 +239,7 @@ public final class BikeRecorder {
       st.lcDurMs = l.durMs;
       st.lcKwh = l.kwhHp + l.kwhHc;
       st.lcCost = l.cost;
+      st.lcCur = l.tariff.isEmpty() ? "" : Tariff.currencyOf(l.tariff);
     }
   }
 
@@ -268,17 +248,7 @@ public final class BikeRecorder {
     if (t.isEmpty()) {
       return;
     }
-    Journal.Trip x = t.get(t.size() - 1);
-    log.log(
-        String.format(
-                Locale.ROOT,
-                "Trajet enregistré : %.1f km, %d → %d %%, %d min",
-                x.km,
-                x.from,
-                x.to,
-                x.min)
-            + (Double.isNaN(x.tempC) ? "" : String.format(Locale.ROOT, ", %.1f °C", x.tempC))
-            + (x.ok ? "" : " (incomplet)"));
+    log.log(LogText.trip(t.get(t.size() - 1)));
   }
 
   /**

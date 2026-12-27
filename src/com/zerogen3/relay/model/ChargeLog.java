@@ -14,8 +14,10 @@ public final class ChargeLog {
     public double kwhHp, kwhHc, cost;
     public boolean complete;
     public String tariff = "";
+
     /** Puissance max (W, -1 si inconnue) et temps de charge jusqu'à 80 % (ms, -1) (0.11.1). */
     public int powerMaxW = -1;
+
     public long dur80Ms = -1;
 
     /** Relit la dernière charge enregistrée (null si absente ou illisible). */
@@ -191,9 +193,9 @@ public final class ChargeLog {
   }
 
   /**
-   * Lien moto et USB du relais (0.11.10) : tous deux coupés pendant une charge, la moto a arrêté
-   * la charge en restant branchée (débrancher demande le contact). Clôture immédiate si la cible
-   * est atteinte depuis 1 min au moins, sinon après 1 min de coupure. Vrai si la charge est close.
+   * Lien moto et USB du relais (0.11.10) : tous deux coupés pendant une charge, la moto a arrêté la
+   * charge en restant branchée (débrancher demande le contact). Clôture immédiate si la cible est
+   * atteinte depuis 1 min au moins, sinon après 1 min de coupure. Vrai si la charge est close.
    */
   public synchronized boolean offline(boolean link, boolean usb, long now) {
     if (num("cl.active", 0) != 1 || link || usb) {
@@ -243,7 +245,7 @@ public final class ChargeLog {
     }
   }
 
-  /** Énergie depuis le relevé précédent (mWh) et coût (millionièmes d'euro). */
+  /** Énergie depuis le relevé précédent (mWh) et coût (millionièmes de la monnaie). */
   private void energy(long now, int powerW, Tariff t, java.util.TimeZone tz) {
     if (powerW > num("cl.pMax", -1)) {
       put("cl.pMax", powerW); // puissance max, même relevée seule (0.11.1)
@@ -259,7 +261,7 @@ public final class ChargeLog {
             t != null && t.isHc(now - dt / 2, tz != null ? tz : java.util.TimeZone.getDefault());
         put(hcNow ? "cl.mwhHc" : "cl.mwhHp", num(hcNow ? "cl.mwhHc" : "cl.mwhHp", 0) + mwh);
         if (t != null) {
-          double price = t.hphc ? (hcNow ? t.hc : t.hp) : t.base;
+          double price = t.price(hcNow);
           put("cl.ucost", num("cl.ucost", 0) + Math.round(mwh * price * (1 + t.lossPct / 100.0)));
           store.put("cl.tar", t.describe());
         }

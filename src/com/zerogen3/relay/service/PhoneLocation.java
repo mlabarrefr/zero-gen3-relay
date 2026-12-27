@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Looper;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Logger;
+import com.zerogen3.relay.ui.I18n;
 
 /**
  * Position du téléphone (relais en plein régime seulement) et choix de la position : téléphone si
@@ -31,6 +32,7 @@ public final class PhoneLocation {
 
   /** Pas de distance minimale : téléphone immobile, la position reste fraîche (0.9.26). */
   static final float MIN_DIST_M = 0;
+
   static final String[] PROVIDERS = {
     LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER
   };
@@ -118,7 +120,12 @@ public final class PhoneLocation {
     speedMs = speed;
     if (!firstLogged) {
       firstLogged = true;
-      log.log("Position du téléphone : " + label(src) + ", précision " + Math.round(accM) + " m");
+      log.log(
+          I18n.t("Position du téléphone : ", "Phone position: ")
+              + label(src)
+              + I18n.t(", précision ", ", accuracy ")
+              + Math.round(accM)
+              + " m");
     }
     return true;
   }
@@ -129,8 +136,16 @@ public final class PhoneLocation {
       return;
     }
     refusedLogged[i] = true;
-    String why = hasAcc ? "précision " + Math.round(accM) + " m" : "précision inconnue";
-    log.log("Position " + label(src) + " refusée : " + why + " (50 m au plus)");
+    String why =
+        hasAcc
+            ? I18n.t("précision ", "accuracy ") + Math.round(accM) + " m"
+            : I18n.t("précision inconnue", "unknown accuracy");
+    log.log(
+        "Position "
+            + label(src)
+            + I18n.t(" refusée : ", " refused: ")
+            + why
+            + I18n.t(" (50 m au plus)", " (50 m at most)"));
   }
 
   private static int index(String src) {
@@ -147,7 +162,9 @@ public final class PhoneLocation {
     if (SRC_GPS.equals(src)) {
       return "GPS";
     }
-    return SRC_NETWORK.equals(src) ? "réseau" : "via les autres applis";
+    return SRC_NETWORK.equals(src)
+        ? I18n.t("réseau", "network")
+        : I18n.t("via les autres applis", "via other apps");
   }
 
   /** Reprend la dernière position connue de chaque source si elle a moins de 20 s. */
@@ -157,7 +174,11 @@ public final class PhoneLocation {
         Location l = manager.getLastKnownLocation(PROVIDERS[i]);
         if (l != null && now - l.getTime() < FRESH_MS) {
           offer(
-              l.getLatitude(), l.getLongitude(), l.hasAccuracy(), l.getAccuracy(), SOURCES[i],
+              l.getLatitude(),
+              l.getLongitude(),
+              l.hasAccuracy(),
+              l.getAccuracy(),
+              SOURCES[i],
               l.getTime());
         }
       } catch (SecurityException | IllegalArgumentException e) {
@@ -180,9 +201,16 @@ public final class PhoneLocation {
         manager.requestLocationUpdates(PROVIDERS[i], MIN_TIME_MS, MIN_DIST_M, listeners[i], looper);
         ok++;
       } catch (SecurityException e) {
-        log.log("Position " + SOURCES[i] + " non autorisée (localisation)");
+        log.log(
+            "Position "
+                + SOURCES[i]
+                + I18n.t(" non autorisée (localisation)", " not allowed (location)"));
       } catch (Exception e) {
-        log.log("Position " + SOURCES[i] + " indisponible : " + e.getMessage());
+        log.log(
+            "Position "
+                + SOURCES[i]
+                + I18n.t(" indisponible : ", " unavailable: ")
+                + e.getMessage());
       }
     }
     on = ok > 0;

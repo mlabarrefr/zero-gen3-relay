@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.provider.DocumentsContract;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Backup;
+import com.zerogen3.relay.ui.I18n;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -156,11 +157,11 @@ public final class BackupStore {
               "application/octet-stream",
               name);
       if (doc == null) {
-        throw new IOException("création du fichier refusée");
+        throw new IOException(I18n.t("création du fichier refusée", "file creation refused"));
       }
       OutputStream o = r.openOutputStream(doc);
       if (o == null) {
-        throw new IOException("écriture refusée");
+        throw new IOException(I18n.t("écriture refusée", "write refused"));
       }
       try {
         o.write(bytes(c));
@@ -221,7 +222,7 @@ public final class BackupStore {
   public static byte[] readUri(Context c, Uri u) throws IOException {
     InputStream in = c.getContentResolver().openInputStream(u);
     if (in == null) {
-      throw new IOException("lecture refusée");
+      throw new IOException(I18n.t("lecture refusée", "read refused"));
     }
     try {
       return readStream(in, 64 * 1024 * 1024);
@@ -268,7 +269,8 @@ public final class BackupStore {
     if (old != null && hasTls(s)) {
       for (File f : old) {
         if (f.isFile() && !f.delete()) {
-          throw new IOException("ancien certificat non supprimé");
+          throw new IOException(
+              I18n.t("ancien certificat non supprimé", "old certificate not deleted"));
         }
       }
     }
@@ -279,7 +281,7 @@ public final class BackupStore {
       }
       File parent = dest.getParentFile();
       if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
-        throw new IOException("dossier non créé");
+        throw new IOException(I18n.t("dossier non créé", "folder not created"));
       }
       FileOutputStream o = new FileOutputStream(dest);
       try {
