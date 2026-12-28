@@ -1,6 +1,8 @@
-# Zero Gen3 Relay – v0.12.4
+<p align="center"><img src="docs/icon.png" width="128" alt="Zero Gen3 Relay icon"></p>
 
-**[English](#english) · [Français](#français)**
+<h1 align="center">Zero Gen3 Relay – v0.12.4</h1>
+
+<p align="center"><b><a href="#english">English</a> · <a href="#français">Français</a></b></p>
 
 ## English
 
