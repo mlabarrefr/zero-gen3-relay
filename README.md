@@ -25,6 +25,8 @@ That phone does nothing else, and it has no screen lock, so that it can wake up 
 
 This lowers the risk, it does not remove it: whoever holds the phone holds an unlocked device. Do not use your main Google account on it, keep no photos, messages or email there, and change your hotspot password if it is stolen.
 
+**Used almost every day.** I ride with this app every time I take the bike, a 2025 Zero S, which is nearly every day. My own rides are the tests: what does not work on the road ends up in the [backlog](BACKLOG.md), then in the next version.
+
 ### Screenshots
 
 <p align="center"><img src="docs/screenshots/bike-dash.jpg" width="600" alt="Guidance on the bike dash"><br><sub>Guidance on the bike dash</sub></p>
@@ -88,7 +90,7 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 
 ### Requirements
 
-- A **Zero Gen3** motorcycle. Tested on a single Zero S Gen3.
+- A **Zero Gen3** motorcycle. Tested on a single bike, a 2025 Zero S.
 - An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike. **No SIM card** (see [How it works](#how-it-works)).
 - A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. Tested on an iPhone 17 Pro (iOS 27.3.1). The app can also run alone on a single Android phone.
 
@@ -220,6 +222,8 @@ Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour 
 
 Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un appareil déverrouillé. Ne pas y utiliser votre compte Google principal, n'y garder ni photos, ni messages, ni e-mails, et changer le mot de passe de votre partage de connexion en cas de vol.
 
+**Utilisée presque tous les jours.** Je me sers de l'appli chaque fois que je prends la moto, une Zero S de 2025, donc presque tous les jours. Mes propres trajets servent de tests : ce qui ne marche pas sur la route finit dans le [backlog](BACKLOG.fr.md), puis dans la version suivante.
+
 ### Captures d’écran
 
 <p align="center"><img src="docs/screenshots/bike-dash.jpg" width="600" alt="Guidage sur le tableau de bord de la moto"><br><sub>Guidage sur le tableau de bord de la moto</sub></p>
@@ -283,7 +287,7 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 
 ### Prérequis
 
-- Une moto **Zero Gen3**. Testé sur une seule Zero S Gen3.
+- Une moto **Zero Gen3**. Testé sur une seule moto, une Zero S de 2025.
 - Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto. **Sans carte SIM** (voir [Principe](#principe)).
 - Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. Testé sur un iPhone 17 Pro (iOS 27.3.1). L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
 
