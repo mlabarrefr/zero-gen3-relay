@@ -97,7 +97,7 @@ public final class BikeState {
   // Origine de la position (PhoneLocation.SRC_… : gps, network, passive, bike ; "" si aucune)
   public String limPos = "";
 
-  /** Journal détaillé de la limite de vitesse (réglage, Admin → Moto). */
+  /** Journal détaillé de la limite de vitesse (réglage, GPS et guidage). */
   public boolean limVerbose;
 
   public boolean limitOnDash = true, avoidTolls = true, avoidHighways = true;
@@ -105,7 +105,7 @@ public final class BikeState {
   /** Vitesse GPS à côté de la limite sur le tableau de bord (0.9.31, décochée par défaut). */
   public boolean speedOnDash;
 
-  /** Pluie sur le trajet (0.9.28, Admin → Moto) : calcul fait par l'iPhone. */
+  /** Pluie sur le trajet (0.9.28, réglage GPS et guidage) : calcul fait par l'iPhone. */
   public boolean routeRain = true;
 
   /** Batterie à l'arrivée sur l'écran GPS (0.11.11, décochée par défaut) : calcul de la page. */
@@ -113,6 +113,13 @@ public final class BikeState {
 
   // Relais et téléphone
   public String relayIps = "", version = "", appMode = "", client = "", dashUnit = "kmh";
+
+  /** Langue du relais et du tableau de bord (0.12.4) : fr ou en. */
+  public String dashLang = "";
+
+  /** Délai de l'arrêt automatique du guidage, en secondes (réglage de la page, 0.12.4). */
+  public int autoStopSec = 60;
+
   public int phoneBatt = -1;
   public float phoneTempC;
   public boolean phonePlugged;
@@ -254,6 +261,8 @@ public final class BikeState {
     kv(s, "appMode", appMode);
     kv(s, "client", client);
     kv(s, "dashUnit", dashUnit);
+    kv(s, "dashLang", dashLang);
+    kv(s, "autoStopSec", autoStopSec);
     kv(s, "navWaiting", navWaiting);
     kv(s, "navRetried", navRetried);
     kv(s, "dzOn", dzOn);

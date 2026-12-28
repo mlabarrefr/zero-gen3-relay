@@ -18,6 +18,10 @@ public class MainActivity extends RelayActivity {
 
   @Override
   protected long tick() {
+    if (screen != null && screen.outdated()) {
+      recreate(); // langue choisie sur le téléphone associé (0.12.4)
+      return 0;
+    }
     return screen != null && screen.refresh() ? REFRESH_MS : STARTING_MS;
   }
 

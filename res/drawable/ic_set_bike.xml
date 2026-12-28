@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Moto : même dessin que l'icône de l'appli -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:pivotX="61" android:pivotY="74" android:scaleX="0.232" android:scaleY="0.232"
+        android:translateX="-49" android:translateY="-61.7">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M17 56C22 55 29 57 34 60C38 62 42 64 47 64C50 64 51 62 53 59c6 -6 13 -7 20 -5l8 8l-4 7v20c0 3 -2 5 -5 5H48c-3 0 -5 -2 -5 -5V72l-3 -3C35 68 30 66 25 63C20 61 16 59 17 56z" />
+        <path android:pathData="M16 86a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M82 86a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M28 86L44 76"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M94 86L84 58"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M84 58L81 50h-8"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="7"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

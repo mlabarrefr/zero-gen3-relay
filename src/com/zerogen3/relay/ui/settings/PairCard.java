@@ -16,10 +16,10 @@ import com.zerogen3.relay.ui.Ui;
 final class PairCard extends Card {
   private final TextView pairTxt;
   private final TextView unpair;
+  private boolean paired;
 
-  PairCard(Activity a, LinearLayout col, boolean local) {
+  PairCard(Activity a, LinearLayout col) {
     super(a, col);
-    hideIf(local);
     root.addView(
         Ui.withTip(
             a,
@@ -71,15 +71,28 @@ final class PairCard extends Card {
   }
 
   @Override
+  String summary() {
+    return paired
+        ? t("Téléphone associé", "Phone paired")
+        : t("Aucun téléphone associé", "No paired phone");
+  }
+
+  @Override
+  boolean alert() {
+    return !paired;
+  }
+
+  @Override
   void update(RelayService s, Snapshot n) {
     String pi = s.pairedInfo();
+    paired = pi.length() > 0;
     pairTxt.setText(
-        pi.length() == 0
-            ? t(
+        paired
+            ? pi
+            : t(
                 "Aucun : le premier appareil qui saisira le code sera associé.",
-                "None: the first device that enters the code will be paired.")
-            : pi);
-    pairTxt.setTextColor(pi.length() == 0 ? Ui.WARN : Ui.TXT);
-    unpair.setVisibility(pi.length() == 0 ? View.GONE : View.VISIBLE);
+                "None: the first device that enters the code will be paired."));
+    pairTxt.setTextColor(paired ? Ui.TXT : Ui.WARN);
+    unpair.setVisibility(paired ? View.VISIBLE : View.GONE);
   }
 }

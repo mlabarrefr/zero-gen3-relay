@@ -3,45 +3,42 @@ package com.zerogen3.relay.ui.settings;
 import static com.zerogen3.relay.ui.I18n.t;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ui.Ui;
+import com.zerogen3.relay.ui.WizardActivity;
 
-/** Installation guidée : étapes avec coche et bouton, repliée quand tout est prêt. */
+/** Installation guidée : étapes avec coche et bouton, puis l'assistant. */
 final class SetupCard extends Card {
-  private final TextView head;
   private final LinearLayout rows;
   private final SetupStep[] steps;
-  private boolean open = true;
-  private boolean userToggled;
+  private int done;
+  private int total;
 
   SetupCard(Activity a, LinearLayout col, boolean local, boolean iphone) {
     super(a, col);
-    LinearLayout ph = Ui.hbox(a);
-    head = text(t("Installation", "Setup"), 16, true, Ui.TXT);
-    ph.addView(head, half());
-    final TextView chev = text("▾", 16, false, Ui.MUT);
-    ph.addView(chev);
-    ph.setOnClickListener(
-        new View.OnClickListener() {
-          @Override
-          public void onClick(View v) {
-            open = !open;
-            userToggled = true;
-            rows.setVisibility(open ? View.VISIBLE : View.GONE);
-            chev.setText(open ? "▾" : "▸");
-          }
-        });
-    root.addView(ph);
     rows = Ui.vbox(a);
     root.addView(rows);
     steps = SetupSteps.all(a, local, iphone);
     for (int i = 0; i < steps.length; i++) {
       addStep(i + 1, steps[i]);
     }
+    root.addView(
+        Ui.button(
+            a,
+            t("Relancer l'assistant", "Run setup again"),
+            false,
+            new View.OnClickListener() {
+              @Override
+              public void onClick(View v) {
+                activity.startActivity(new Intent(activity, WizardActivity.class));
+                activity.finish();
+              }
+            }));
   }
 
   private void addStep(int n, final SetupStep p) {
@@ -86,24 +83,24 @@ final class SetupCard extends Card {
 
   @Override
   void update(RelayService s, Snapshot n) {
-    int ok = 0;
-    int total = 0;
+    done = 0;
+    total = 0;
     for (SetupStep p : steps) {
       boolean d = show(p);
       if (!p.optional()) {
         total++;
-        ok += d ? 1 : 0;
+        done += d ? 1 : 0;
       }
     }
-    boolean all = ok == total;
-    head.setText(
-        all
-            ? t("Installation : tout est prêt ✓", "Setup: all ready ✓")
-            : t("Installation : ", "Setup: ") + ok + "/" + total);
-    head.setTextColor(all ? Ui.OK : Ui.TXT);
-    if (!userToggled) {
-      open = !all;
-      rows.setVisibility(open ? View.VISIBLE : View.GONE);
-    }
+  }
+
+  @Override
+  String summary() {
+    return done + "/" + total + (alert() ? "" : t(" : tout est prêt", ": all ready"));
+  }
+
+  @Override
+  boolean alert() {
+    return done < total;
   }
 }

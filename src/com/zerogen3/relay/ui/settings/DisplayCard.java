@@ -5,11 +5,13 @@ import static com.zerogen3.relay.ui.I18n.t;
 import android.app.Activity;
 import android.widget.LinearLayout;
 import com.zerogen3.relay.RelayService;
-import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.ui.I18n;
 import com.zerogen3.relay.ui.Ui;
 
-/** Affichage de ce téléphone : langue, thème, unités, taille, luminosité. */
+/**
+ * Affichage en mode autonome : langue, thème, unités, taille. Piloté par un téléphone client, tout
+ * se règle dans la page (0.12.4).
+ */
 final class DisplayCard extends Card {
   DisplayCard(final Activity a, LinearLayout col) {
     super(a, col);
@@ -46,7 +48,6 @@ final class DisplayCard extends Card {
         new String[] {"100", "115", "130"},
         I18n.size(a),
         "size");
-    dim();
   }
 
   private void addTitle() {
@@ -63,27 +64,6 @@ final class DisplayCard extends Card {
 
   private void choice(String title, String[] labels, String[] values, String current, String key) {
     root.addView(Ui.choice(activity, title, labels, values, current, setter(key)));
-  }
-
-  private void dim() {
-    root.addView(
-        Ui.toggle(
-            activity,
-            t(
-                "Luminosité minimale (économise la batterie, limite la chaleur)",
-                "Minimum brightness (saves battery, less heat)"),
-            Checks.dimWanted(activity),
-            new Ui.Pick() {
-              @Override
-              public void on(String v) {
-                Checks.setDim(activity, "1".equals(v));
-                RelayService s = service();
-                if (s != null) {
-                  s.applyBrightness();
-                }
-                activity.recreate();
-              }
-            }));
   }
 
   /** Enregistre un réglage d'affichage et redessine l'écran. */

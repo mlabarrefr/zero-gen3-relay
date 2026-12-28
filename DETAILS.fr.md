@@ -33,6 +33,18 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.12.4 – Réglages regroupés, plus de doublons entre la page et le relais
+
+- Page, Réglages en 8 rubriques au lieu de 6 : Affichage ; GPS et guidage ; Zones de danger ; Moto ; Énergie et coûts ; Sauvegarde ; Codes d'accès ; Diagnostic.
+- GPS et guidage (nouvelle) : pluie sur le trajet, batterie à l'arrivée, limite de vitesse et vitesse GPS sur le tableau de bord, limites hors ligne, journal détaillé des limites, arrêt automatique du guidage (avant : dans l'appli du relais).
+- Codes d'accès (nouvelle) : code d'accès au relais et code de secours (avant : dans Diagnostic). Codes défaut : dans Moto. Mode démo : dans Diagnostic.
+- Langue et distance : choisies sur le téléphone associé ; le relais, son journal et le tableau de bord suivent, sans redémarrage. Avant : réglées aussi dans l'appli du relais. API : `lang`, `unit` et `autoStopSec` dans `/api/setting`, `dashLang` et `autoStopSec` dans `/api/state`.
+- Appli du relais, Réglages en rubriques repliables, une seule ouverte à la fois : accès et téléphone associé, installation, sauvegarde, ce téléphone et la moto, journal. Un résumé sous le titre, en orange s'il y a quelque chose à faire ; l'accès ou l'installation s'ouvre alors tout seul.
+- Retirés de l'appli du relais : langue, thème, distance, température, taille, « Libérer la moto », arrêt automatique. Son thème suit le téléphone. En mode autonome, langue, thème, unités, taille et « Libérer » restent dans l'appli.
+- Icône de la moto redessinée, comme celle de l'appli.
+- Corrigé : bouton ✕ d'une zone hors ligne coupé à droite sur un petit écran ou en grande taille.
+- Tests : `FollowTest`.
+
 ### v0.12.3 – Vitesse GPS, codes défaut automatiques, journal allégé
 
 - Vitesse GPS sur le tableau de bord : gardée à part de la position. Une position Wi-Fi ou antennes, sans vitesse, n'efface plus la dernière reçue ; position précise à 50 m acceptée (25 m avant) ; « GPS - » au-delà de 6 s sans vitesse. Constaté sur la moto le 28/12 : « GPS - » en permanence.

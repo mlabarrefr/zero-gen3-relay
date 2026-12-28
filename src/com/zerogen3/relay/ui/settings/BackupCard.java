@@ -27,6 +27,7 @@ final class BackupCard extends Card {
   private final TextView extPick;
   private final TextView extChange;
   private final TextView extStop;
+  private boolean bad;
 
   BackupCard(final Activity a, LinearLayout col) {
     super(a, col);
@@ -115,6 +116,16 @@ final class BackupCard extends Card {
   }
 
   @Override
+  String summary() {
+    return bad ? t("À vérifier", "To check") : sdTxt.getText().toString();
+  }
+
+  @Override
+  boolean alert() {
+    return bad;
+  }
+
+  @Override
   void update(RelayService s, Snapshot n) {
     SharedPreferences bp = Checks.prefs(activity);
     long bkAt = bp.getLong(BackupStore.K_AT, 0);
@@ -122,13 +133,15 @@ final class BackupCard extends Card {
     boolean bkDir = BackupStore.dir(activity) != null;
     sdTxt.setText(status(bkDir, bkErr, bkAt));
     boolean old = System.currentTimeMillis() - bkAt > OLD_DAYS * BackupStore.DAY;
-    sdTxt.setTextColor(!bkDir || bkErr != null || old ? Ui.ERR : Ui.MUT);
+    boolean sdBad = !bkDir || bkErr != null || old;
+    sdTxt.setTextColor(sdBad ? Ui.ERR : Ui.MUT);
     show(sdPick, !bkDir);
     show(sdChange, bkDir);
     boolean on = ExternalCopy.on(activity);
-    boolean bad = ExternalCopy.badSince(activity) > 0;
+    boolean extBad = ExternalCopy.badSince(activity) > 0;
+    bad = sdBad || extBad;
     extTxt.setText(external(on));
-    extTxt.setTextColor(bad ? Ui.ERR : Ui.MUT);
+    extTxt.setTextColor(extBad ? Ui.ERR : Ui.MUT);
     boolean pick = !on || ExternalCopy.denied(activity);
     show(extPick, pick);
     show(extChange, !pick);

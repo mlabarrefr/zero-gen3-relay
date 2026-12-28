@@ -33,6 +33,18 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.12.4 – Settings regrouped, no more duplicates between the page and the relay
+
+- Page, Settings in 8 sections instead of 6: Display; GPS and guidance; Danger zones; Bike; Energy and costs; Backup; Access codes; Diagnostics.
+- GPS and guidance (new): rain on the route, battery on arrival, speed limit and GPS speed on the dash, offline limits, detailed speed-limit log, automatic guidance stop (before: in the relay app).
+- Access codes (new): relay access code and recovery code (before: in Diagnostics). Fault codes: in Bike. Demo mode: in Diagnostics.
+- Language and distance: chosen on the paired phone; the relay, its log and the dash follow, without a restart. Before: also set in the relay app. API: `lang`, `unit` and `autoStopSec` in `/api/setting`, `dashLang` and `autoStopSec` in `/api/state`.
+- Relay app, Settings in folding sections, only one open at a time: access and paired phone, setup, backup, this phone and the bike, log. A summary under the title, in orange when something needs doing; access or setup then opens by itself.
+- Removed from the relay app: language, theme, distance, temperature, size, “Release the bike”, automatic stop. Its theme follows the phone. In standalone mode, language, theme, units, size and “Release” stay in the app.
+- Bike icon redrawn, like the one of the app.
+- Fixed: ✕ button of an offline area cut off on the right on a small screen or in a large size.
+- Tests: `FollowTest`.
+
 ### v0.12.3 – GPS speed, automatic fault codes, lighter log
 
 - GPS speed on the dash: kept apart from the position. A Wi-Fi or cell position, without a speed, no longer erases the last one received; a position accurate to 50 m is accepted (25 m before); “GPS -” after 6 s without a speed. Seen on the bike on 28/12: “GPS -” all the time.

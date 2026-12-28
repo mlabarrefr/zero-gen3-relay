@@ -52,8 +52,9 @@ public final class I18n {
     return p(c).getString("lang", AUTO);
   }
 
+  /** Thème : réglable en mode autonome seulement ; sur un relais, celui du téléphone (0.12.4). */
   public static String theme(Context c) {
-    return p(c).getString("theme", AUTO);
+    return Checks.MODE_LOCAL.equals(Checks.mode(c)) ? p(c).getString("theme", AUTO) : AUTO;
   }
 
   public static String unit(Context c) {
@@ -69,6 +70,20 @@ public final class I18n {
   public static String size(Context c) {
     String v = p(c).getString("size", "100");
     return "85".equals(v) ? "100" : "150".equals(v) || "175".equals(v) ? "130" : v;
+  }
+
+  /**
+   * Choix du téléphone associé (0.12.4), « lang » ou « unit » : gardé s'il est connu et différent
+   * du choix en cours ; vrai s'il a changé.
+   */
+  public static boolean follow(Context c, String key, String v) {
+    boolean lang = "lang".equals(key);
+    boolean known = lang ? FR.equals(v) || EN.equals(v) : KMH.equals(v) || MPH.equals(v);
+    if (!known || v.equals(lang ? (en ? EN : FR) : (mph ? MPH : KMH))) {
+      return false;
+    }
+    set(c, key, v);
+    return true;
   }
 
   public static void set(Context c, String key, String v) {

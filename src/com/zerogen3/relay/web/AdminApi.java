@@ -7,7 +7,9 @@ import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
+import com.zerogen3.relay.service.AutoStop;
 import com.zerogen3.relay.service.BackupStore;
+import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.ExternalCopy;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.Poller;
@@ -125,6 +127,30 @@ final class AdminApi {
       svc.setLimVerbose("1".equals(p.get("limVerbose")));
     }
     navSettings(prefs, p);
+    if (p.containsKey("autoStopSec")) {
+      AutoStop.setDelay(svc, Json.num(p.get("autoStopSec"), 0), svc);
+    }
+    display(p);
+  }
+
+  /**
+   * Langue et distance du téléphone associé (0.12.4) : le relais et le tableau de bord suivent. En
+   * mode autonome, elles se règlent dans l'appli.
+   */
+  private void display(Map<String, String> p) {
+    if (Checks.MODE_LOCAL.equals(Checks.mode(svc))) {
+      return;
+    }
+    boolean lang = I18n.follow(svc, "lang", p.get("lang"));
+    boolean unit = I18n.follow(svc, "unit", p.get("unit"));
+    if (lang || unit) {
+      svc.log(
+          I18n.t(
+                  "Langue et distance du téléphone : français, ",
+                  "Phone language and distance: English, ")
+              + (I18n.mph ? "miles" : "km"));
+      svc.displayChanged();
+    }
   }
 
   /** Réglages des trajets (0.11.1) notés dans le journal du relais. */

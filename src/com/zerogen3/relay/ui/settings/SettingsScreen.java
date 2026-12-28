@@ -7,23 +7,36 @@ import android.content.Intent;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import com.zerogen3.relay.R;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.ui.I18n;
 import com.zerogen3.relay.ui.MotoActivity;
 import com.zerogen3.relay.ui.SimActivity;
 import com.zerogen3.relay.ui.Ui;
-import com.zerogen3.relay.ui.WizardActivity;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
- * Vue de l'écran Réglages : en-tête et cartes (état, accès, association, certificat, arrêt
- * automatique, guidage, affichage, installation, zones de danger, sauvegarde, moto, journal).
+ * Vue de l'écran Réglages : en-tête, état, guidage en cours, puis rubriques repliables. Une seule
+ * est ouverte à la fois, comme dans la page (0.12.4).
  */
 public final class SettingsScreen {
+  /** Rubrique ouverte, gardée dans l'intention de l'écran. */
+  private static final String OPEN = "settingsGroup";
+
+  /** Rubriques qui s'ouvrent d'elles-mêmes tant qu'il reste quelque chose à y faire. */
+  private static final List<String> FIRST = Arrays.asList("setup", "access");
+
   private final Activity activity;
   private final boolean local;
   private final boolean iphone;
   private final ScrollView view;
-  private StatusCard status;
-  private Card[] cards;
+  private final StatusCard status;
+  private final NavCard nav;
+  private final List<Group> groups = new ArrayList<Group>();
+  private final boolean english = I18n.en;
+  private boolean ready;
 
   /** Construit l'écran ; local : relais sur ce téléphone ; iphone : client iPhone. */
   public SettingsScreen(Activity activity, boolean local, boolean iphone) {
@@ -36,7 +49,9 @@ public final class SettingsScreen {
     col.setPadding(dp(16), dp(20), dp(16), dp(24));
     view.addView(col);
     header(col);
-    cards(col);
+    status = new StatusCard(activity, col);
+    nav = new NavCard(activity, col);
+    groups(col);
   }
 
   /** Vue à afficher. */
@@ -67,61 +82,114 @@ public final class SettingsScreen {
                     ". The relay runs in the background: this screen is for setup and"
                         + " troubleshooting.");
     col.addView(Ui.text(activity, mode, 13, false, Ui.MUT));
-    col.addView(modeRow());
+    col.addView(modeButton());
   }
 
-  private LinearLayout modeRow() {
-    LinearLayout row = Ui.hbox(activity);
-    LinearLayout.LayoutParams left = Card.half();
-    left.setMargins(0, 0, dp(8), 0);
+  /** Écran moto (mode autonome) ou simulateur. */
+  private View modeButton() {
+    final Class<?> screen = local ? MotoActivity.class : SimActivity.class;
+    return Ui.button(
+        activity,
+        local ? t("Écran moto", "Bike screen") : t("Simulateur", "Simulator"),
+        true,
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View v) {
+            activity.startActivity(new Intent(activity, screen));
+            if (local) {
+              activity.finish();
+            }
+          }
+        });
+  }
+
+  /** Rubriques (0.12.4) : sur un relais, seulement ce qui ne se règle pas dans la page. */
+  private void groups(LinearLayout col) {
     if (local) {
-      row.addView(
-          Ui.button(activity, t("Écran moto", "Bike screen"), true, go(MotoActivity.class, true)),
-          left);
+      Group g = add(col, "display", R.drawable.ic_set_display, t("Affichage", "Display"));
+      g.with(new DisplayCard(activity, g.body()));
     } else {
-      row.addView(
-          Ui.button(activity, t("Simulateur", "Simulator"), true, go(SimActivity.class, false)),
-          left);
+      Group g =
+          add(
+              col,
+              "access",
+              R.drawable.ic_set_access,
+              t("Accès et téléphone associé", "Access and paired phone"));
+      Card access = new AccessCard(activity, g.body(), iphone);
+      g.with(new PairCard(activity, g.body()), access, new CertCard(activity, g.body()));
     }
-    row.addView(
-        Ui.button(
-            activity,
-            t("Relancer l'assistant", "Run setup again"),
-            false,
-            go(WizardActivity.class, true)),
-        Card.half());
-    return row;
+    Group setup = add(col, "setup", R.drawable.ic_set_setup, t("Installation", "Setup"));
+    setup.with(new SetupCard(activity, setup.body(), local, iphone));
+    if (local) {
+      Group g = add(col, "danger", R.drawable.ic_set_danger, t("Zones de danger", "Danger zones"));
+      g.with(new RadarsCard(activity, g.body()));
+    }
+    Group backup = add(col, "backup", R.drawable.ic_set_backup, t("Sauvegarde", "Backup"));
+    backup.with(new BackupCard(activity, backup.body()));
+    device(
+        add(
+            col,
+            "device",
+            R.drawable.ic_set_bike,
+            t("Ce téléphone et la moto", "This phone and the bike")));
+    Group log = add(col, "log", R.drawable.ic_set_log, t("Journal du relais", "Relay log"));
+    log.with(new LogCard(activity, log.body()));
   }
 
-  private View.OnClickListener go(final Class<?> screen, final boolean finish) {
-    return new View.OnClickListener() {
-      @Override
-      public void onClick(View v) {
-        activity.startActivity(new Intent(activity, screen));
-        if (finish) {
-          activity.finish();
-        }
+  private void device(Group g) {
+    Card dim = new DimCard(activity, g.body());
+    if (local) {
+      g.with(dim, new LinkCard(activity, g.body()), new BikeCard(activity, g.body()));
+    } else {
+      g.with(dim, new BikeCard(activity, g.body()));
+    }
+  }
+
+  private Group add(LinearLayout col, final String id, int icon, String title) {
+    final Group g = new Group(activity, col, id, icon, title);
+    g.onTap(
+        new View.OnClickListener() {
+          @Override
+          public void onClick(View v) {
+            open(g.open() ? "" : id);
+            view.post(
+                new Runnable() {
+                  @Override
+                  public void run() {
+                    view.smoothScrollTo(0, g.top());
+                  }
+                });
+          }
+        });
+    groups.add(g);
+    return g;
+  }
+
+  /** Une seule rubrique ouverte ; le choix est gardé si l'écran est redessiné (recreate). */
+  private void open(String id) {
+    activity.getIntent().putExtra(OPEN, id);
+    for (Group g : groups) {
+      g.show(g.id.equals(id));
+    }
+  }
+
+  /**
+   * Première lecture : la rubrique déjà ouverte, sinon l'installation ou l'accès s'il y a quelque
+   * chose à y faire.
+   */
+  private void openFirst() {
+    String id = activity.getIntent().getStringExtra(OPEN);
+    for (Group g : groups) {
+      if (id == null && g.alert() && FIRST.contains(g.id)) {
+        id = g.id;
       }
-    };
+    }
+    open(id == null ? "" : id);
   }
 
-  private void cards(LinearLayout col) {
-    status = new StatusCard(activity, col);
-    cards =
-        new Card[] {
-          status,
-          new AccessCard(activity, col, local, iphone),
-          new PairCard(activity, col, local),
-          new CertCard(activity, col, local),
-          new AutoStopCard(activity, col, local),
-          new NavCard(activity, col),
-          new DisplayCard(activity, col),
-          new SetupCard(activity, col, local, iphone),
-          new RadarsCard(activity, col, local),
-          new BackupCard(activity, col),
-          new BikeCard(activity, col),
-          new LogCard(activity, col)
-        };
+  /** Vrai si la langue a changé depuis la construction (choix du téléphone associé, 0.12.4). */
+  public boolean outdated() {
+    return english != I18n.en;
   }
 
   /** Mise à jour de toutes les cartes ; false si le service n'est pas encore démarré. */
@@ -132,8 +200,14 @@ public final class SettingsScreen {
       return false;
     }
     Snapshot snap = Snapshot.read(s.state(), s.energy().modeText());
-    for (Card c : cards) {
-      c.update(s, snap);
+    status.update(s, snap);
+    nav.update(s, snap);
+    for (Group g : groups) {
+      g.update(s, snap);
+    }
+    if (!ready) {
+      ready = true;
+      openFirst();
     }
     return true;
   }

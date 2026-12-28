@@ -85,7 +85,7 @@
   .wh div.on { color:var(--txt); font-weight:600; }
   .wz i { position:absolute; left:8px; right:8px; top:44px; height:44px; border:1.5px solid var(--ok); border-radius:var(--r10); pointer-events:none; }
   .bar { height:8px; border-radius:var(--r4); background:var(--track); overflow:hidden; } .bar > i { display:block; height:100%; width:0; background:var(--ok); }
-  .zsrc { font-size:var(--t11); font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:var(--r6); padding:1px 5px; margin-left:var(--s6); }
+  .zsrc { font-size:var(--t11); font-weight:600; color:var(--mut); border:1px solid var(--line); border-radius:var(--r6); padding:1px 5px;  }
   button.arm { border-color:var(--err) !important; color:var(--err) !important; }
   /* Boutons et icônes (0.10.5) : gris partout, couleurs du mode seulement sur l'accueil ; vert seulement pour les interrupteurs */
   #relayScr svg:not(.chv), #navScr svg:not(.chv), #admin svg:not(.chv), #jrnScr svg:not(.chv):not(.jk) { color:var(--txt) !important; }
@@ -189,7 +189,7 @@
   .ib::after { content:""; position:absolute; inset:-11px; }
   .tipb { font-size:var(--t13); color:var(--mut); background:var(--line); border-radius:var(--r10); padding:var(--s8) var(--s10); }
   .zr { display:flex; align-items:center; gap:var(--s8); font-size:var(--t15); padding:var(--s6) 0; border-top:1px solid var(--line); }
-  .zr > span { flex:1; }
+  .zr > span { flex:1; min-width:0; }
   .zr > button { width:40px; min-height:36px; padding:0; flex:0 0 40px; }
   /* Jauge : pastilles « Relais » et « GPS » en bas des coins ; si l'écran (ou la taille choisie) laisse moins de 345 px, elles passent sous la jauge */
   #gaugeBox { position:relative; display:flex; justify-content:center; align-items:center; height:250px; }
@@ -225,7 +225,6 @@
   #lockCode { font-size:var(--t30); font-weight:700; letter-spacing:4px; margin:var(--s6) 0; }
   #limDot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--mut); }
   #limSub { margin-left:var(--s14); }
-  #limVerbCard { padding:var(--s10) var(--s16); }
   #traceRow { padding-left:var(--s16); }
   #bkPw { flex:1; font-size:var(--t20); letter-spacing:2px; }
   #capHead { cursor:pointer; }
@@ -287,7 +286,7 @@
   /* Classes communes (0.11.14) : une valeur, un nom ; g = écart, t = taille de texte, w = graisse, mt et mb = marges */
   .ab { align-items:baseline; } .ac { align-items:center; } .auto { width:auto; } .blk, .rl > .blk { display:block; } .btw { display:flex; justify-content:space-between; } .col { display:flex; flex-direction:column; } .f0 { flex:0 0 auto; } .f1 { flex:1; } .full { width:100%; } .fx { display:flex; } .ilin { display:inline-flex; align-items:center; } .lin { display:flex; align-items:center; } .mw0 { min-width:0; } .wrp { flex-wrap:wrap; }
   .cErr { color:var(--err); } .cMut { color:var(--mut); } .cTxt { color:var(--txt); } .lh15 { line-height:1.5; } .lh125 { line-height:1.25; } .t12 { font-size:var(--t12); } .t13 { font-size:var(--t13); } .t14, label.t14 { font-size:var(--t14); } .t15 { font-size:var(--t15); } .t16 { font-size:var(--t16); } .t18 { font-size:var(--t18); } .t19 { font-size:var(--t19); } .t20 { font-size:var(--t20); } .t22 { font-size:var(--t22); } .t28 { font-size:var(--t28); } .tc { text-align:center; } .tr { text-align:right; } .w4 { font-weight:400; } .w5 { font-weight:500; } .w6 { font-weight:600; } .w7 { font-weight:700; }
-  .g2 { gap:var(--s2); } .g4 { gap:var(--s4); } .g6 { gap:var(--s6); } .g8 { gap:var(--s8); } .g10 { gap:var(--s10); } .g12 { gap:var(--s12); } .gLeg { gap:var(--s4) var(--s12); } .m0 { margin:0; } .mb10 { margin-bottom:var(--s10); } .mla { margin-left:auto; } .mt4 { margin-top:var(--s4); } .mt6 { margin-top:var(--s6); } .mt8 { margin-top:var(--s8); } .mt10 { margin-top:var(--s10); } .mt12 { margin-top:var(--s12); }
+  .g2 { gap:var(--s2); } .g4 { gap:var(--s4); } .g6 { gap:var(--s6); } .g8 { gap:var(--s8); } .g10 { gap:var(--s10); } .g12 { gap:var(--s12); } .gLeg { gap:var(--s4) var(--s12); } .m0 { margin:0; } .mb10 { margin-bottom:var(--s10); } .mla { margin-left:auto; } .mt4 { margin-top:var(--s4); } .mt6 { margin-top:var(--s6); } .mt10 { margin-top:var(--s10); } .mt12 { margin-top:var(--s12); }
 </style>
 </head>
 <body>
@@ -525,19 +524,18 @@ __SPLASH__
   </div>
   <!-- Affichage : réglages propres à ce téléphone -->
   <div class="card col g8">
-    <div class="k" data-en="Display (this phone only)">Affichage (ce téléphone uniquement)</div>
+    <div class="k" data-en="General">Général</div>
     <div class="col" id="dispPrefs">
       <div class="dsp"><label for="dspLang" data-en="Language">Langue</label><button class="ib nv" type="button" data-tip="tipAuto" aria-label="Info">i</button><select id="dspLang" class="nv"><option value="auto">Auto</option><option value="fr">Français</option><option value="en">English</option></select></div>
-      <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The text on the bike's dashboard follows the relay's own settings.">« Auto » suit le téléphone. Le texte du tableau de bord de la moto suit les réglages du relais.</div>
+      <div id="tipAuto" class="tipb" hidden data-en="“Auto” follows the phone. The relay and the bike's dashboard use the language and distance chosen here.">« Auto » suit le téléphone. Le relais et le tableau de bord de la moto suivent la langue et la distance choisies ici.</div>
       <div class="dsp"><label for="dspTheme" data-en="Theme">Thème</label><select id="dspTheme" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
-      <div class="dsp"><label for="dspMap" data-en="Map style">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
-      <div class="dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
       <div class="dsp"><label for="dspUnit" data-en="Distance">Distance</label><select id="dspUnit" class="nv"><option value="kmh">km, km/h</option><option value="mph">miles, mph</option></select></div>
       <div class="dsp"><label for="dspTemp" data-en="Temperature">Température</label><select id="dspTemp" class="nv"><option value="c">°C</option><option value="f">°F</option></select></div>
       <div class="dsp"><label for="dspSize" data-en="Display size">Taille d'affichage</label><select id="dspSize" class="nv"><option value="100" data-en="Normal">Normale</option><option value="115" data-en="Large">Grande</option><option value="130" data-en="Extra large">Très grande</option></select></div>
       <div id="scaleDiag" class="sub"></div>
-      <label class="lin g8 mt6"><input id="demoOn" class="nv auto" type="checkbox"> <span class="t14 w6" data-en="Demo mode">Mode démo</span></label>
-      <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div>
+      <div class="k mt6" data-en="Map">Carte</div>
+      <div class="dsp"><label for="dspMap" data-en="Map style">Fond de carte</label><select id="dspMap" class="nv"><option value="std">Standard</option><option value="hot" data-en="Humanitarian">Humanitaire</option><option value="topo">Relief</option></select></div>
+      <div class="dsp" id="toneRow"><label for="dspTone" data-en="Map shade">Teinte de la carte</label><select id="dspTone" class="nv"><option value="auto">Auto</option><option value="light" data-en="Light">Clair</option><option value="dark" data-en="Dark">Sombre</option></select></div>
     </div>
     <div id="dispApp" class="sub" hidden data-en="Language, theme, units and size are set in the app: ⚙ → Display.">Langue, thème, unités et taille se règlent dans l'appli : ⚙ → Affichage.</div>
   </div>
@@ -606,10 +604,12 @@ __SPLASH__
       <div class="t14" id="gfJobTxt"></div><div class="bar"><i id="gfBar"></i></div>
       <div id="gfJobSub" class="sub"></div><button id="bGfStop" class="sec nv" data-en="Cancel">Annuler</button></div>
     <div class="col g6" id="zonePick" hidden></div>
-</div>
-  <div class="card" id="limVerbCard">
-    <label class="sw t14 cMut" for="limVerb"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
-    <div id="tipVerb" class="tipb mt8" hidden data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div></div>
+    <label class="sw" for="limVerb"><span data-en="Detailed speed-limit log">Journal détaillé des limites</span><button class="ib nv" type="button" data-tip="tipVerb" aria-label="Info">i</button><input id="limVerb" type="checkbox"></label>
+    <div id="tipVerb" class="tipb" hidden data-en="Each request in the log: server, duration, number of roads, limit.">Chaque requête au journal : serveur, durée, nombre de voies, limite.</div>
+  </div>
+  <div class="card col g6" id="stopCard"><div class="rowk"><div class="k" data-en="End of guidance">Fin du guidage</div><button class="ib nv" type="button" data-tip="tipStop" aria-label="Info">i</button></div>
+    <div id="tipStop" class="tipb" hidden data-en="Google Maps is stopped on the relay when it is no longer powered (ignition off) and has lost the phone hotspot for this long.">Google Maps est arrêté sur le relais quand il n'est plus alimenté (contact coupé) et a perdu le partage de connexion du téléphone depuis ce délai.</div>
+    <div><div class="dsp"><label for="stopSel" data-en="Automatic stop, ignition off">Arrêt automatique, contact coupé</label><select id="stopSel"><option value="15">15 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option></select></div></div></div>
   <div class="card col g10">
     <div class="k" data-en="Dashboard display test (15 s)">Test affichage sur le tableau de bord (15 s)</div>
     <div><div class="dsp wide"><label for="tMan" data-en="Icon">Pictogramme</label><select id="tMan"></select></div></div>
@@ -620,7 +620,7 @@ __SPLASH__
     <label class="sw" for="tripsOn"><span data-en="Record trips">Enregistrer les trajets</span><input id="tripsOn" type="checkbox"></label>
     <label class="sw" for="traceOn" id="traceRow"><span data-en="Record the GPS track">Enregistrer la trace GPS</span><input id="traceOn" type="checkbox"></label>
     <div class="sub t12" data-en="The track (positions of each trip) stays on the relay, until you export it. It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) reste sur le relais, jusqu’à son export. Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
-  <div class="card col g8"><div class="k" data-en="Route">Itinéraire</div>
+  <div class="card col g8"><div class="k" data-en="Before leaving">Avant de partir</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
     <div id="tipRain" class="tipb" hidden data-en="Below the map, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 8 h), fetched by this phone.">Sous la carte, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 8 h), demandée par ce téléphone.</div>
     <label class="sw" for="arrBatt"><span data-en="Battery on arrival">Batterie à l’arrivée</span><button class="ib nv" type="button" data-tip="tipArr" aria-label="Info">i</button><input id="arrBatt" type="checkbox"></label>
@@ -679,6 +679,8 @@ __SPLASH__
     <div id="tipCap" class="tipb" hidden data-en="Records the bike bytes not yet decoded (status and live frames, never the VIN) with the context (%, charge, speed, outside temperature). Leave it on for a ride and a charge, then export.">Enregistre les octets de la moto pas encore décodés (trames état et live, jamais le VIN) avec le contexte (%, charge, vitesse, température extérieure). À laisser pendant un trajet et une charge, puis exporter.</div>
     <label class="lin g8 t14"><input class="auto" id="capOn" type="checkbox"> <span data-en="Capture">Capturer</span> <span id="capN" class="sub"></span></label>
     <div class="row"><button id="bCapExp" class="sec" data-en="Export (CSV)">Exporter (CSV)</button><button id="bCapClr" class="sec" data-en="Clear">Effacer</button></div></div>
+  <div class="card col g8" id="demoCard"><label class="sw" for="demoOn"><span data-en="Demo mode">Mode démo</span><input id="demoOn" class="nv" type="checkbox"></label>
+    <div class="sub" data-en="Simulated data on this phone only; nothing is sent to the relay.">Données simulées sur ce téléphone seulement ; rien n'est envoyé au relais.</div></div>
   <div class="card"><div class="k" data-en="Relay log">Journal du relais</div><div class="row my8"><button id="bLog" class="sec nv" data-en="Refresh the log">Actualiser le journal</button><button id="bLogExp" class="sec nv" data-en="Export the log">Exporter le journal</button></div><div id="log"></div></div>
 </section>
 </div>
@@ -776,14 +778,16 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('themeColor').setAttribute('content', dark ? '#0E1113' : '#F3F5F6');
 }
-// ---------- Réglages en accordéon : 6 rubriques, une seule ouverte à la fois, toutes fermées à l'arrivée ----------
+// ---------- Réglages en accordéon : 8 rubriques (0.12.4), une seule ouverte à la fois, toutes fermées à l'arrivée ----------
 const ACC = [
   ['aff', 'Affichage', 'Display', '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.7-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>', ['dispPrefs']],
-  ['moto', 'Moto', 'Bike', '<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M7.5 14h5l3-5h-4M16 6h2l1 10"/>', ['tripsOn', 'admLink', 'dashCard', 'zonesCard', 'limVerbCard', 'routeRain']],
+  ['gps', 'GPS et guidage', 'GPS and guidance', '<path d="M12 3 5 20l7-4 7 4z"/>', ['routeRain', 'dashCard', 'zonesCard', 'stopCard']],
   ['dz', 'Zones de danger', 'Danger zones', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', ['dzOn']],
+  ['moto', 'Moto', 'Bike', '<g transform="translate(12 12.3) scale(.232) translate(-61 -74)"><path fill="currentColor" stroke="none" d="M17 56C22 55 29 57 34 60C38 62 42 64 47 64C50 64 51 62 53 59c6-6 13-7 20-5l8 8-4 7v20c0 3-2 5-5 5H48c-3 0-5-2-5-5V72l-3-3C35 68 30 66 25 63C20 61 16 59 17 56z"/><g stroke-width="9"><circle cx="28" cy="86" r="12"/><circle cx="94" cy="86" r="12"/><path d="M28 86 44 76M94 86 84 58"/><path stroke-width="7" d="M84 58 81 50h-8"/></g></g>', ['admLink', 'tripsOn', 'flCard']],
   ['nrj', 'Énergie et coûts', 'Energy and costs', '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>', ['tarSel']],
   ['bk', 'Sauvegarde', 'Backup', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>', ['bkPw']],
-  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['flCard', 'lockCode', 'rcCard', 'tMan', 'bCapture', 'capOn', 'bLog']]
+  ['sec', 'Codes d’accès', 'Access codes', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', ['lockCode', 'rcCard']],
+  ['diag', 'Diagnostic', 'Diagnostics', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', ['tMan', 'bCapture', 'capOn', 'bLog', 'demoOn']]
 ];
 // en-tête d'accordéon : icône, titre, résumé éventuel, chevron (une seule logique pour Réglages et Relais, 0.12.1)
 const accHead = (fr, en, path, sum) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
@@ -816,10 +820,13 @@ function openAcc(id) {
   if (id) {
     $('acc-' + id).scrollIntoView();
   }
-  if (id === 'moto') {
+  if (id === 'gps') {
     loadZones();
   }
-  if (id === 'diag') {
+  if (id === 'moto') {
+    if (S && S.faultNew) {
+      $('flCard').scrollIntoView();   // nouveau code : la carte est montrée
+    }
     flSeen();
   }
 }
@@ -880,9 +887,24 @@ function themeChanged() {
   mapRedraw();
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', themeChanged);
+// Langue et distance de ce téléphone données au relais, donc au tableau de bord (0.12.4) : un envoi par choix
+let dashSent = '';
+const dashFree = (s) => !DEMO && !offline && !!s && !!s.dashLang && !standalone();
+async function dashSync(s) {
+  const lang = EN ? 'en' : 'fr', unit = MPH ? 'mph' : 'kmh', want = lang + unit;
+  if (!dashFree(s) || s.dashLang + s.dashUnit === want || dashSent === want) {
+    return;
+  }
+  dashSent = want;
+  try {
+    await api('/api/setting', { lang, unit });
+  } catch (e) {
+    dashSent = e.http ? want : '';   // relais injoignable : nouvel essai au prochain état
+  }
+}
 function setPref(k, v) {
   pref[k] = v; store.set({ lang: 'zgLang', theme: 'zgTheme', unit: 'zgUnit', temp: 'zgTemp', size: 'zgSize', map: 'zgMap', tone: 'zgTone' }[k], v); applySize();
-  applyTheme(); applyLang(); showDisp(); showLink(); if (S) render(S); mapRedraw();
+  applyTheme(); applyLang(); showDisp(); showLink(); if (S) render(S); mapRedraw(); dashSync(S);
 }
 // réglages d'affichage : liste → préférence (0.11.12)
 const DISP_SELS = [['dspLang', 'lang'], ['dspTheme', 'theme'], ['dspUnit', 'unit'], ['dspTemp', 'temp'], ['dspSize', 'size'], ['dspMap', 'map'], ['dspTone', 'tone']];
@@ -985,7 +1007,7 @@ const demo = { connected: true, released: false, model: 'Zero Motorcycles S', li
   dzOn: true, dzPn: true, dzHaz: true, dzCam: false, dzLen: [4000, 2000, 500, 250], inDanger: true,
   radarsCount: 3309, radarsState: 'old', radarsFileDate: '30/12/2025', radarsCheckedAt: Date.now() - 200 * 86400000, radarsMsg: '',
   measure: false, keepaliveSec: 8, mFramesMin: 9, mBytesMin: 1206, mCreditsMin: 9, mRepliesMin: 0, mFramesTotal: 41,
-  sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh', tripsOn: true, traceOn: true, tripActive: false };
+  sensorsAt: Date.now() - 86400000, sensorsGpsMax: 1.69, perf: null, dashUnit: 'kmh', autoStopSec: 60, tripsOn: true, traceOn: true, tripActive: false };
 const demoJrn = (() => { const H = 3600000, now = Date.now(), t = [], c = [];
   [[26.4, 82, 61, 41, 7.5, true], [12.1, 61, 52, 22, 9, true], [2.3, 52, 51, 8, 9, true], [31.8, 90, 66, 36, 6, true], [18.5, 66, 51, 35, null, false]].forEach((x, i) => {
     const end = now - (5 - i) * 20 * H; t.push({ start: end - x[3] * 60000, end, km: x[0], from: x[1], to: x[2], min: x[3], temp: x[4], ok: x[5], used: x[5] && x[0] >= 5 && x[1] - x[2] >= 3 }); });
@@ -1036,6 +1058,17 @@ const demoRelay = { version: PAGE_VER, appMode: 'relay', client: 'iphone', power
 const demoHist = [{ label: '1 place de l’Exemple, 00000 Ville-exemple', lat: 44.8413, lon: -0.5700, t: Date.now() - 86400000 },
   { label: 'Plage de test, 00000 Bourg-exemple', lat: 44.5893, lon: -1.2125, t: Date.now() - 5 * 86400000 }];
 const demoFaults = { phase: '', at: Date.now() - 2 * 86400000, codes: [25, 41], connected: true };
+// réglage simulé en mode démo : nombres, longueurs des zones, sinon interrupteurs
+const DEMO_NUMS = new Map([['navKeepalive', 'keepaliveSec'], ['autoStopSec', 'autoStopSec']]);
+function demoSet(k, v) {
+  if (DEMO_NUMS.has(k)) {
+    Object.assign(demo, { [DEMO_NUMS.get(k)]: +v });
+  } else if (k.startsWith('dzLen')) {
+    demo.dzLen.splice(+k.slice(5), 1, +v);
+  } else {
+    Object.assign(demo, { [k === 'navMeasure' ? 'measure' : k]: v === '1' });
+  }
+}
 async function demoApi(path, form) {
   await new Promise(r => setTimeout(r, 300));
   if (path === '/api/state') return demo;
@@ -1064,7 +1097,10 @@ async function demoApi(path, form) {
     return demoPerf(path, form);
   }
   if (path === '/api/radars/update') { demo.radarsState = 'ok'; demo.radarsCheckedAt = Date.now(); return { ok: true, msg: tr('Démo : déjà à jour (fichier du 30/12/2025, 3309 radars)', 'Demo: already up to date') }; }
-  if (path === '/api/setting') { for (const k in form) { if (k === 'navKeepalive') demo.keepaliveSec = +form[k]; else if (k.startsWith('dzLen')) demo.dzLen[+k.slice(5)] = +form[k]; else if (k === 'navMeasure') demo.measure = form[k] === '1'; else demo[k] = form[k] === '1'; } return { ok: true }; }
+  if (path === '/api/setting') {
+    Object.entries(form).forEach(([k, v]) => demoSet(k, v));
+    return { ok: true };
+  }
   return { ok: true };
 }
 // démo de la mesure de performance : calibrage, prêt, essai, résultats, puis fin (environ 6 s par étape)
@@ -1328,6 +1364,8 @@ function render(s) {
     `Measurement (last minute): ${s.mFramesMin} frames · ${s.mBytesMin} bytes · ${s.mCreditsMin} credits returned · ${s.mRepliesMin} replies · total ${s.mFramesTotal} frames · keep-alive ${s.keepaliveSec} s`);
   if (document.activeElement !== $('navMeasure')) $('navMeasure').checked = !!s.measure;
   $('keepSel').value = String(s.keepaliveSec || 8);
+  $('stopCard').hidden = standalone();   // arrêt automatique : sur un relais seulement
+  $('stopSel').value = String(s.autoStopSec || 60);
 }
 
 // Charge (0.11.7) : un éclair part du zéro et s'allonge jusqu'au niveau de charge, queue plus fine ; la barre se dilate à sa pointe
@@ -1631,6 +1669,7 @@ function onState(s) {
     store.set('lastState', JSON.stringify(keepKnown(s, k, lastOk)));
     logSync();
     lockSync();
+    dashSync(s);
   }
 }
 // valeurs que le relais ne connaît pas encore (moto non connectée depuis son démarrage) : dernières connues
@@ -2433,7 +2472,7 @@ function zoneShow(z) {
     const tag = document.createElement('span');
     tag.className = 'zsrc';
     tag.textContent = gf ? 'Geofabrik' : 'Overpass';
-    row.firstChild.append(tag);
+    row.firstChild.append(' ', tag);   // espace : l'étiquette passe à la ligne si besoin
     box.append(row);
   });
   (z.jobs || []).forEach((j) => {
@@ -2985,7 +3024,7 @@ $('link').hidden = LOCAL;
 $('navNowBig').textContent = tr('Aucun guidage en cours', 'No guidance running');
 $('navTxt').textContent = tr('Guidage', 'Guidance');
 // réglages d'affichage : dans l'appli Android, ils viennent de l'appli (⚙)
-$('dispPrefs').hidden = INAPP; $('dispApp').hidden = !INAPP;
+$('dispPrefs').hidden = $('demoCard').hidden = INAPP; $('dispApp').hidden = !INAPP;
 // réglages d'affichage : gardés sur ce téléphone seulement, donc actifs hors ligne (classe nv, 0.11.1)
 DISP_SELS.forEach(([id, k]) => $(id).addEventListener('change', (e) => setPref(k, e.target.value)));
 showDisp();
@@ -4265,23 +4304,14 @@ $('bkGet').onclick = async () => {
     }
   } catch (e) { notify(tr('Récupération impossible : ', 'Could not get it: ') + e.message, 'err'); }
 };
-function openAdminBk() {
-  $('bAdmin').click();
-  setTimeout(() => openAcc('bk'), 30);
-}
-function openAdminDiag() {
+// Réglages ouverts sur une rubrique, et sur une de ses cartes s'il le faut
+function openSet(id, card) {
   $('bAdmin').click();
   setTimeout(() => {
-    openAcc('diag');
-    $('flCard').scrollIntoView();
-  }, 30);
-}
-function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
-function openZones() {
-  $('bAdmin').click();
-  setTimeout(() => {
-    openAcc('moto');
-    $('zonesCard').scrollIntoView();
+    openAcc(id);
+    if (card) {
+      $(card).scrollIntoView();
+    }
   }, 30);
 }
 // pastille d'accueil pendant un traitement Geofabrik : étape seulement (0.10.2)
@@ -4302,7 +4332,7 @@ function updPills() {
   if (!$('stuck').hidden) L.push({ id: 'mute', c: 'r', ic: 'mute', t: tr('Moto muette', 'Bike not answering'), go: () => $('link').click() });
   const gf = gfPill(S && S.gf);
   if (gf) {
-    L.push({ id: 'gf', c: 'g', ic: 'wait', t: gf, go: openZones });
+    L.push({ id: 'gf', c: 'g', ic: 'wait', t: gf, go: () => openSet('gps', 'zonesCard') });
   }
   const p = typeof pending === 'function' ? pending() : null;
   if (p) { const left = pendLeft(p);
@@ -4314,15 +4344,15 @@ function updPills() {
   if (S && S.connected && S.lastStatus && !S.plugged && S.tripActive && !S.ready && $('offBan').hidden) L.push({ id: 'rdy', c: 'o', ic: 'wait', t: tr('Moto pas prête', 'Bike not ready'), detail: tr('Contact mis, mais la moto ne se déclare pas prête à rouler.', 'Ignition on, but the bike does not report ready to ride.') });
   if (S && !DEMO && S.bkDir !== undefined && (!S.bkDir || S.bkErr || (S.bkAt > 0 && Date.now() - S.bkAt > 7 * 864e5)) && $('offBan').hidden)
     L.push({ id: 'bk', c: 'o', ic: 'wait', t: !S.bkDir ? tr('Sauvegarde non configurée', 'Backup not set up') : S.bkErr ? tr('Sauvegarde en échec', 'Backup failed') : tr('Sauvegarde ancienne', 'Old backup'),
-      go: openAdminBk });
+      go: () => openSet('bk') });
   if (S && !DEMO && S.copyBad && $('offBan').hidden) {
-    L.push({ id: 'bkx', c: 'o', ic: 'wait', t: tr('Copie externe en échec', 'External copy failed'), go: openAdminBk });
+    L.push({ id: 'bkx', c: 'o', ic: 'wait', t: tr('Copie externe en échec', 'External copy failed'), go: () => openSet('bk') });
   }
   if (S && !DEMO && S.faultNew && $('offBan').hidden) {
-    L.push({ id: 'flt', c: 'o', ic: 'wait', t: faultPill(S.faultNew.split(',').map(Number)), go: openAdminDiag });
+    L.push({ id: 'flt', c: 'o', ic: 'wait', t: faultPill(S.faultNew.split(',').map(Number)), go: () => openSet('moto', 'flCard') });
   }
-  if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => { $('bAdmin').click(); setTimeout(() => openAcc('aff'), 30); } });
-  if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });
+  if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => openSet('diag', 'demoCard') });
+  if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: tr('Radars à mettre à jour', 'Update speed cameras'), go: () => openSet('dz') });
   if (pillOpen && !L.some(x => x.id === pillOpen && x.detail)) pillOpen = null;
   const box = $('pills');
   box.innerHTML = L.map(x => `<button class="pl ${x.c} nv" role="listitem" data-id="${x.id}"${x.detail ? ` aria-expanded="${pillOpen === x.id}"` : ''}>${PIC[x.ic]}<span>${esc(x.t)}</span>${x.detail ? PIC.chev : ''}</button>`).join('')
@@ -5016,6 +5046,7 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 new MutationObserver(navSync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 navSync();
 $('keepSel').addEventListener('change', (e) => apiPoll('/api/setting', { navKeepalive: e.target.value }));
+$('stopSel').addEventListener('change', (e) => apiPoll('/api/setting', { autoStopSec: e.target.value }));
 settingToggle('navMeasure', 'navMeasure', poll);
 
 

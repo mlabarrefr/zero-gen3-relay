@@ -26,9 +26,8 @@ final class RadarsCard extends Card {
 
   private final TextView radarsTxt;
 
-  RadarsCard(final Activity a, LinearLayout col, boolean local) {
+  RadarsCard(final Activity a, LinearLayout col) {
     super(a, col);
-    hideIf(!local); // piloté par un téléphone client : tout se fait dans la page (0.12.2)
     root.addView(
         Ui.withTip(
             a,

@@ -1,7 +1,6 @@
 package com.zerogen3.relay.ui.settings;
 
 import android.app.Activity;
-import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
@@ -24,11 +23,14 @@ abstract class Card {
     // carte statique par défaut
   }
 
-  /** Masque la carte (mode « sur ce téléphone »). */
-  final void hideIf(boolean hidden) {
-    if (hidden) {
-      root.setVisibility(View.GONE);
-    }
+  /** Résumé sous le titre de la rubrique (0.12.4) ; vide : rien. */
+  String summary() {
+    return "";
+  }
+
+  /** Vrai : résumé en orange, quelque chose est à faire. */
+  boolean alert() {
+    return false;
   }
 
   final TextView text(String s, int sp, boolean bold, int color) {

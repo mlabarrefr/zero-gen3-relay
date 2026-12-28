@@ -104,7 +104,7 @@ checkstyle|src/com/zerogen3/relay/service/Checks.java|MultipleVariableDeclaratio
 checkstyle|src/com/zerogen3/relay/service/Checks.java|VariableDeclarationUsageDistanceCheck	1
 checkstyle|src/com/zerogen3/relay/ui/AppLock.java|MultipleVariableDeclarationsCheck	1
 checkstyle|src/com/zerogen3/relay/ui/I18n.java|MethodNameCheck	2
-checkstyle|src/com/zerogen3/relay/ui/I18n.java|MissingJavadocMethodCheck	6
+checkstyle|src/com/zerogen3/relay/ui/I18n.java|MissingJavadocMethodCheck	5
 checkstyle|src/com/zerogen3/relay/ui/I18n.java|MultipleVariableDeclarationsCheck	1
 checkstyle|src/com/zerogen3/relay/ui/LockActivity.java|MemberNameCheck	1
 checkstyle|src/com/zerogen3/relay/ui/LockActivity.java|MethodLengthCheck	1
@@ -138,13 +138,13 @@ checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocMethodCheck	8
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MissingJavadocTypeCheck	2
 checkstyle|src/com/zerogen3/relay/web/WebServer.java|MultipleVariableDeclarationsCheck	3
 eslint|page.html|complexity	8
-eslint|page.html|curly	82
+eslint|page.html|curly	78
 eslint|page.html|max-lines-per-function	1
-eslint|page.html|max-statements-per-line	131
+eslint|page.html|max-statements-per-line	128
 eslint|page.html|no-empty	4
 eslint|page.html|no-unsanitized/method	1
 eslint|page.html|no-unsanitized/property	24
-eslint|page.html|security/detect-object-injection	16
+eslint|page.html|security/detect-object-injection	11
 eslint|sw.src.js|curly	3
 eslint|sw.src.js|max-statements-per-line	3
 pmd|src/com/zerogen3/relay/MapsDecoder.java|ArrayIsStoredDirectly	1
@@ -317,8 +317,7 @@ spotbugs|src/com/zerogen3/relay/ui/WakeActivity.java|DE_MIGHT_IGNORE	1
 spotbugs|src/com/zerogen3/relay/ui/WakeActivity.java|REC_CATCH_EXCEPTION	1
 spotbugs|src/com/zerogen3/relay/ui/WizardActivity.java|PA_PUBLIC_PRIMITIVE_ATTRIBUTE	2
 spotbugs|src/com/zerogen3/relay/ui/WizardActivity.java|SIC_INNER_SHOULD_BE_STATIC_ANON	3
-spotbugs|src/com/zerogen3/relay/ui/settings/AutoStopCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	1
-spotbugs|src/com/zerogen3/relay/ui/settings/BikeCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	2
+spotbugs|src/com/zerogen3/relay/ui/settings/BikeCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	1
 spotbugs|src/com/zerogen3/relay/ui/settings/CertCard.java|SIC_INNER_SHOULD_BE_STATIC_ANON	2
 spotbugs|src/com/zerogen3/relay/ui/settings/NavCard.java|UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR	1
 spotbugs|src/com/zerogen3/relay/ui/settings/RadarsCard.java|REC_CATCH_EXCEPTION	1

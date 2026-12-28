@@ -17,6 +17,9 @@ public final class AutoStop {
 
   static final int DEFAULT_SEC = 60;
 
+  /** Clé du réglage. */
+  private static final String KEY = "autoStopSec";
+
   private final Context context;
   private final BikeState st;
   private final ExecutorService net;
@@ -36,13 +39,33 @@ public final class AutoStop {
 
   /** Délai réglé (s), 60 par défaut. */
   public int delaySec() {
-    int v = Checks.prefs(context).getInt("autoStopSec", DEFAULT_SEC);
+    return delaySec(context);
+  }
+
+  private static int delaySec(Context context) {
+    int v = Checks.prefs(context).getInt(KEY, DEFAULT_SEC);
+    return offered(v) ? v : DEFAULT_SEC;
+  }
+
+  /** Délai choisi sur la page (0.12.4) ; une valeur non proposée est ignorée. */
+  public static void setDelay(Context context, int sec, Logger log) {
+    if (!offered(sec) || sec == delaySec(context)) {
+      return;
+    }
+    Checks.prefs(context).edit().putInt(KEY, sec).apply();
+    log.log(
+        I18n.t("Arrêt automatique du guidage : délai ", "Automatic guidance stop: delay ")
+            + sec
+            + " s");
+  }
+
+  private static boolean offered(int sec) {
     for (int c : CHOICES) {
-      if (c == v) {
-        return v;
+      if (c == sec) {
+        return true;
       }
     }
-    return DEFAULT_SEC;
+    return false;
   }
 
   /** Appelé toutes les 5 s. */

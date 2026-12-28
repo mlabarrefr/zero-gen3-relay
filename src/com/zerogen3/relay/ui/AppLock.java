@@ -9,9 +9,9 @@ import com.zerogen3.relay.model.Access;
 /**
  * Accès à l'appli du relais (protection en cas de vol) : libre si l'iPhone associé a fait une
  * requête valide depuis moins de 60 s, ou si aucun téléphone n'est associé (première installation)
- * ; sinon le code affiché sur l'iPhone (Admin → Diagnostic) est demandé. Après saisie, l'appli
- * reste ouverte tant qu'on s'en sert (2 min sans écran de l'appli → nouveau verrouillage). Le
- * relais (Bluetooth, guidage, réveil, journaux) tourne sans le code.
+ * ; sinon le code affiché sur l'iPhone (Réglages → Codes d'accès) est demandé. Après saisie,
+ * l'appli reste ouverte tant qu'on s'en sert (2 min sans écran de l'appli → nouveau verrouillage).
+ * Le relais (Bluetooth, guidage, réveil, journaux) tourne sans le code.
  */
 final class AppLock {
   static final long SEEN_MS = 60000, IDLE_MS = 120000;

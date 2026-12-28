@@ -84,6 +84,8 @@ final class StateApi {
     st.appMode = Checks.mode(svc);
     st.client = Checks.client(svc);
     st.dashUnit = I18n.mph ? "mph" : "kmh";
+    st.dashLang = I18n.en ? I18n.EN : I18n.FR;
+    st.autoStopSec = svc.autoStop().delaySec();
     st.measure = svc.guidance().measure();
     st.keepaliveSec = svc.guidance().keepaliveSec();
     st.sensorsAt = SensorProbe.measuredAt(svc);

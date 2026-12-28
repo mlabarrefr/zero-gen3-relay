@@ -1,11 +1,13 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 28 December 2026, version 0.12.3. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 28 December 2026, version 0.12.4. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
 - External copy (0.12.2): sending to Google Drive tried successfully on 28 December. Still to be seen: the automatic update the next day and after a restart of the XCover 5.
 - GPS speed on the dash (0.12.3): “GPS 47” instead of “GPS -”. Log to be read for the accuracy inside the top case.
+- Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
+- Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
 - iPhone hotspot: 2 or 3 rides with the ignition on first, then the hotspot. When turned on from Control Center, it seems to be visible for a short time only.
 - End of charge (0.11.10 rule): the 21 December charge, replayed, closes at 17:53:01, about 106 min instead of 150. Case not captured: the bike may have resumed briefly before dropping the link.
@@ -14,9 +16,6 @@ What is left to do, as of 28 December 2026, version 0.12.3. What is already deli
 
 ## 2. Small changes (approval needed before coding)
 
-- Settings found in both the relay app and the page (requested on 28 December, mockup in progress): language, theme, distance, temperature, size, release the bike. Keep them on the page only; the relay and the dash follow. Exception: standalone mode.
-- Page settings to be regrouped (requested on 28 December, mockup in progress): “GPS and guidance” section with offline limits, speed-limit log, rain on the route and battery on arrival; the other sections to be tidied up.
-- Bike icon in the settings: looks like a scooter or a bicycle, to be redrawn (requested on 28 December, three proposals).
 - External copy: help text under “Choose a file…”, saying that Google Drive must be installed, enabled and signed in to an account on the relay.
 - Forced Wi-Fi search when USB power comes on, only if the iPhone hotspot tests still fail: immediate search and reconnection; nothing after 20 s, Wi-Fi turned off and on once; then one search every 30 s for 2 min. Nothing if Wi-Fi is connected, or turned off by the user. Steps in the log, without any network name. To check first: Android 14 limits on background searches, turning Wi-Fi off accepted on the XCover 5.
 - Google Maps in English (test of 26 December on hand-written texts, real format to be confirmed): “300 yd” read as 300 m, “1,000 ft” read as 0 m, “1,250 km” read as 1.25 km. Fix in `MapsDecoder.java`, a frozen file: approval needed.
@@ -81,7 +80,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 ### 8. Page rewrite, then fewer quality alerts
 
 - Page split by role (proposed, postponed); remove duplicates between “last known status” and offline mode.
-- Then reduce the quality check alerts (baseline 1,596).
+- Then reduce the quality check alerts (baseline 1,581).
 
 ## 4. Ideas, no decision yet
 
@@ -110,6 +109,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 
 | Subject | Decision | Reason |
 |---|---|---|
+| Language, distance and automatic stop (0.12.4) | Chosen on the page only; the relay and the dash follow. Standalone mode: in the app | One place for each setting |
 | iPhone ↔ relay link | Keep the iPhone hotspot (Wi-Fi) | Already in place; Bluetooth would need Bluefy or a dedicated iPhone app |
 | Crash detection | Not in our app: Liberty Rider stays on the iPhone | No public interface to control it; it already starts automatically |
 | Key also required from the iPhone sharing its hotspot (27 December) | Ruled out: still let in without a code | Theft followed by reading the data is unlikely; risk of locking yourself out. To be reviewed if many other people use the app |

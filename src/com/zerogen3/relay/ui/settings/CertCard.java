@@ -21,9 +21,8 @@ import com.zerogen3.relay.web.Tls;
 final class CertCard extends Card {
   private final TextView certTxt;
 
-  CertCard(final Activity a, LinearLayout col, boolean local) {
+  CertCard(final Activity a, LinearLayout col) {
     super(a, col);
-    hideIf(local);
     root.addView(Ui.label(a, t("CERTIFICAT HTTPS", "HTTPS CERTIFICATE")));
     certTxt = text("", 13, false, Ui.TXT);
     certTxt.setTypeface(Typeface.MONOSPACE);

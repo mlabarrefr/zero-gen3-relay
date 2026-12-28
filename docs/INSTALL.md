@@ -16,7 +16,7 @@ The relay creates its own certificate, so that your phone recognises its page an
 
 1. Open **Safari** (not another browser) and type the address shown by the relay, for example `http://172.20.10.14:8080`.
 2. Tap **Download the certificate (iPhone)**, then **Allow**, then **Close**.
-3. Compare the fingerprint on this page with the one on the relay: relay app → ⚙ Settings → **HTTPS certificate**. If they differ, do not go on.
+3. Compare the fingerprint on this page with the one on the relay: relay app → ⚙ Settings → Access and paired phone → **HTTPS certificate**. If they differ, do not go on.
 4. Open the iPhone **Settings** app. At the top, tap **Profile Downloaded** → **Install**, enter the iPhone passcode, then confirm. Line missing? General → **VPN & Device Management** → the relay profile.
 5. **Often forgotten:** Settings → General → About → at the very bottom, **Certificate Trust Settings** → turn on **Zero Gen3 Relay CA** → Continue.
 
@@ -25,7 +25,7 @@ The relay creates its own certificate, so that your phone recognises its page an
 Not tested yet on a real client phone. Menu names change from brand to brand.
 
 1. Open **Chrome** and type the address shown by the relay.
-2. Tap **Download the certificate (Android)**, and compare the fingerprint with the one on the relay (Settings → HTTPS certificate).
+2. Tap **Download the certificate (Android)**, and compare the fingerprint with the one on the relay (⚙ Settings → Access and paired phone → HTTPS certificate).
 3. Open the phone's **Settings** → Security → Encryption & credentials → **Install a certificate** → **CA certificate** → Install anyway. On Samsung, look in “Other security settings”.
 4. Pick the downloaded file. Android may require a screen lock.
 
@@ -74,7 +74,7 @@ To do while stationary, in this order. Each test relies on the previous one.
 
 For a first ride, choose a road you know and set the destination before leaving.
 
-**Without a bike:** Settings → Display → demo mode shows the whole page with made-up data. Nothing is sent to the relay.
+**Without a bike:** Settings → Diagnostics → demo mode shows the whole page with made-up data. Nothing is sent to the relay.
 
 ## 4. Troubleshooting
 
@@ -85,10 +85,10 @@ For a first ride, choose a road you know and set the destination before leaving.
 | “Not private” on the `https` link | Certificate not installed, or not turned on (iPhone) | Section 1, step 5 on iPhone, step 3 on Android |
 | The icon opens a page with the Safari bar | “Open as Web App” turned off | Delete the icon and create it again |
 | Test 4 is greyed out | Bike not connected, or guidance running | Turn the ignition on, or stop guidance |
-| Test 4 works, but nothing with test 5 | The relay does not read Google Maps notifications | Relay → Settings → permissions → notification access. Android 13 or later: see “Restricted setting” in the assistant or in the README |
+| Test 4 works, but nothing with test 5 | The relay does not read Google Maps notifications | Relay app → ⚙ Settings → Setup → notification access. Android 13 or later: see “Restricted setting” in the assistant or in the README |
 | The bike is never found | Official Zero app connected, or pairing to redo | Close the Zero app, then step 3 of the README |
 
-The **relay log** records each connection step: page → Settings → Diagnostics, or relay app → Settings. Read it before sharing it: it may hold your network address and device names.
+The **relay log** records each connection step: page → Settings → Diagnostics, or relay app → Settings → Relay log. Read it before sharing it: it may hold your network address and device names.
 
 ## 5. Back up
 

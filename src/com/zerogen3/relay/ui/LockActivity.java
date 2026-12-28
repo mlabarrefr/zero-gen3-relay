@@ -58,10 +58,10 @@ public class LockActivity extends Activity {
             this,
             I18n.t(
                 "Le téléphone associé n'est pas connecté. Saisir le code d'accès qu'il affiche"
-                    + " (Réglages → Diagnostic), ou votre code de secours. L'écran s'ouvre aussi"
+                    + " (Réglages → Codes d'accès), ou votre code de secours. L'écran s'ouvre aussi"
                     + " tout seul dès qu'il se reconnecte.",
                 "The paired phone is not connected. Enter the access code it shows"
-                    + " (Settings → Diagnostics), or your recovery code. This screen also opens by"
+                    + " (Settings → Access codes), or your recovery code. This screen also opens by"
                     + " itself as soon as it reconnects."),
             14,
             false,

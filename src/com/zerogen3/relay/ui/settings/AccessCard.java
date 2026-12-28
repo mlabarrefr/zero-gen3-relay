@@ -23,11 +23,11 @@ final class AccessCard extends Card {
   private final TextView installTxt;
   private final TextView pinTxt;
   private final LinearLayout wifiBox;
+  private boolean wifi;
 
-  AccessCard(Activity a, LinearLayout col, boolean local, boolean iphone) {
+  AccessCard(Activity a, LinearLayout col, boolean iphone) {
     super(a, col);
     this.iphone = iphone;
-    hideIf(local);
     addTitle();
     urlTxt = urlView();
     root.addView(urlTxt);
@@ -158,8 +158,19 @@ final class AccessCard extends Card {
   }
 
   @Override
+  String summary() {
+    return wifi ? "" : t("Pas de Wi-Fi", "No Wi-Fi");
+  }
+
+  @Override
+  boolean alert() {
+    return !wifi;
+  }
+
+  @Override
   void update(RelayService s, Snapshot n) {
     String first = n.firstIp;
+    wifi = first.length() > 0;
     urlTxt.setText(first.length() == 0 ? "—" : "https://" + first + ":" + RelayService.PORT_TLS);
     installTxt.setText(
         first.length() == 0
