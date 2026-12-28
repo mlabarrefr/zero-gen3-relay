@@ -93,7 +93,8 @@ The **relay log** records each connection step: page → Settings → Diagnostic
 ## 5. Back up
 
 - **SD card:** relay app → ⚙ Settings → **Backup** → **Choose folder**. Everything is then automatic. But the card goes with the relay if it is stolen.
-- **External copy (optional):** same card, **Choose a file**, then Google Drive or another online service, and save. The relay rewrites this file once a day at most, when it has internet. Check once, from another device, that the file has arrived: the relay hands it to the service but cannot confirm the upload.
+- **External copy (optional), before you start:** the Google Drive app (or the app of the service you choose) must be installed, enabled and signed in to an account on the relay phone. Otherwise it does not appear in the Android picker.
+- **External copy:** same card, **Choose a file**, then Google Drive or another online service, and save. To do only once: after that, the relay rewrites this file by itself, once a day at most, when it has internet. Check once, from another device, that the file has arrived: the relay hands it to the service but cannot confirm the upload.
 - **Password:** page → Settings → Backup → **Copy**. Keep it somewhere other than on the relay: without it, nothing can be restored.
 - **Google account:** use one kept for the relay, with your own number or email for recovery.
 - **Restore:** relay app → Settings → Backup → **Restore…**, choose the file, then enter the password.

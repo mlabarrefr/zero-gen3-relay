@@ -93,7 +93,8 @@ Le **journal du relais** note chaque étape de connexion : page → Réglages �
 ## 5. Sauvegarder
 
 - **Carte SD :** appli du relais → ⚙ Réglages → **Sauvegarde** → **Choisir le dossier**. Ensuite, tout est automatique. Mais la carte part avec le relais s'il est volé.
-- **Copie externe (facultatif) :** même carte, **Choisir un fichier**, puis Google Drive ou un autre service en ligne, et enregistrer. Le relais réécrit ce fichier une fois par jour au plus, s'il a internet. Vérifier une fois, depuis un autre appareil, que le fichier est bien arrivé : le relais le remet au service, mais ne peut pas confirmer l'envoi.
+- **Copie externe (facultatif), avant de commencer :** l'appli Google Drive (ou celle du service choisi) doit être installée, activée et connectée à un compte sur le téléphone relais. Sinon, elle n'apparaît pas dans le sélecteur d'Android.
+- **Copie externe :** même carte, **Choisir un fichier**, puis Google Drive ou un autre service en ligne, et enregistrer. À faire une seule fois : ensuite, le relais réécrit ce fichier tout seul, une fois par jour au plus, s'il a internet. Vérifier une fois, depuis un autre appareil, que le fichier est bien arrivé : le relais le remet au service, mais ne peut pas confirmer l'envoi.
 - **Mot de passe :** page → Réglages → Sauvegarde → **Copier**. Le garder ailleurs que sur le relais : sans lui, aucune restauration possible.
 - **Compte Google :** en utiliser un réservé au relais, avec votre numéro ou votre e-mail personnel en récupération.
 - **Restaurer :** appli du relais → Réglages → Sauvegarde → **Restaurer…**, choisir le fichier, puis saisir le mot de passe.
