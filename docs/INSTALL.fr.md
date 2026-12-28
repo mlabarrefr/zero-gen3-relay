@@ -1,6 +1,6 @@
 # Guide d'installation : certificat, icône, tests
 
-Complément du [README](../README.md). À lire après l'étape 1 du README : l'appli est installée sur le téléphone relais, votre partage de connexion est actif et le relais, sans carte SIM, y est connecté. Avec un iPhone, le relais a aussi son **adresse fixe** (`172.20.10.14`, README, étape 1, point 4) : la régler avant de créer l'icône. **[English version](INSTALL.md)**
+Complément du [README](../README.md). À lire après l'étape 1 du README : l'appli est installée sur le téléphone relais, votre partage de connexion est actif et le relais, sans carte SIM, y est connecté. Avec un iPhone, le relais a aussi son **adresse fixe**, celle que vous avez choisie (README, étape 1, point 4) : la régler avant de créer l'icône. **[English version](INSTALL.md)**
 
 « Votre téléphone » est celui avec lequel vous pilotez le relais (iPhone ou Android).
 

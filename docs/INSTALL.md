@@ -1,6 +1,6 @@
 # Installation guide: certificate, icon, tests
 
-Goes with the [README](../README.md). Read it after step 1 of the README: the app is installed on the relay phone, your hotspot is on and the relay, without a SIM card, is connected to it. With an iPhone, the relay also has its **fixed address** (`172.20.10.14`, README, step 1, item 4): set it before creating the icon. **[Version française](INSTALL.fr.md)**
+Goes with the [README](../README.md). Read it after step 1 of the README: the app is installed on the relay phone, your hotspot is on and the relay, without a SIM card, is connected to it. With an iPhone, the relay also has its **fixed address**, the one you chose (README, step 1, item 4): set it before creating the icon. **[Version française](INSTALL.fr.md)**
 
 “Your phone” is the one you control the relay with (iPhone or Android).
 
