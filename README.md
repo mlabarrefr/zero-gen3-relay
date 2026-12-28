@@ -20,7 +20,7 @@ That phone does nothing else, and it has no screen lock, so that it can wake up 
 
 - **Link with your phone:** encrypted (HTTPS), one paired phone at a time. An iPhone sharing its own hotspot is let in directly; any other device needs the code.
 - **Relay app:** once your phone is paired, the app asks for a code whenever that phone is not connected.
-- **Data:** trips, charges and positions stay in the app's private storage. This project has no server and no account. Some features query outside services with an address or a position (maps, speed limits, weather).
+- **Data:** trips, charges and positions stay in the app's private storage. This project has no server and no account. What outside services receive: [Network and trust](#network-and-trust).
 - **Backups:** encrypted with a password (AES-256), on the relay's SD card. An optional copy can go to an online service such as Google Drive, so that it survives a theft.
 
 This lowers the risk, it does not remove it: whoever holds the phone holds an unlocked device. Do not use your main Google account on it, keep no photos, messages or email there, and change your hotspot password if it is stolen.
@@ -58,13 +58,13 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 
 - **The relay is the server.** This Android phone stays on the bike. Bluetooth Low Energy links it to the bike, and USB powers it. It runs the app and Google Maps, keeps the logs, and serves the web page itself.
 - **Your phone is the client.** It opens that page in its browser, with nothing to install from a store. Added to the home screen, the page also opens offline, with the last known data.
-- **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. **This address must stay the same:** the home screen icon points to it. With an iPhone, you choose it and set it once on the relay, during setup. The page is not on the internet, and no server is needed in between.
+- **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. This address must stay the same: see [step 1 of the installation](#1-on-the-relay-phone-android). The page is not on the internet, and no server is needed in between.
 
 > 📵 **No SIM card in the relay.** It needs neither a SIM card nor a data plan: its internet access comes from your phone's hotspot. Leave the SIM slot empty, or turn mobile data off. Otherwise the relay also gets a mobile network address: it may show that one instead of the hotspot address, and the automatic guidance stop may not work.
 
 ### A relay first, not a phone app
 
-This project is built around **a phone that stays on the bike all the time**. It is powered by the bike, so it knows when the ignition is turned on or off. It connects by itself, records trips and charges, and keeps them, even when your own phone is not there. Your phone is only the screen: it can come and go. Without it, the relay usually has no internet either: the logs still fill up, but guidance, weather and address search need a connection.
+This project is built around **a phone that stays on the bike all the time**. USB power tells it when the ignition is turned on or off. It connects by itself, and records trips and charges even when your own phone is not there. Without your phone's hotspot, it has no internet: the logs still fill up, but guidance, weather and address search need a connection.
 
 The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It works for bike status, address search and guidance on the dash, but it is not what the project was designed for. With the phone in your pocket, not powered by the bike:
 
@@ -96,12 +96,7 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 
 ### Installation
 
-Two phones are involved:
-
-| | Role | Phone |
-|---|---|---|
-| **Relay** | Rides with the bike, plugged into USB, without a SIM card. Runs the app and Google Maps. | Android only |
-| **Your phone** | Shares its internet and controls the relay from the browser. Nothing to install from a store. | iPhone or Android |
+Two phones are involved: the **relay** (Android only) and **your phone** (iPhone or Android). Their roles: [How it works](#how-it-works).
 
 **[Detailed guide: certificate, home screen icon, tests, troubleshooting](docs/INSTALL.md)**
 
@@ -123,7 +118,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 
 5. The last screen shows the **address to open** and a **4-digit code**.
 
-> **Why a fixed address?** Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
+> **Why a fixed address?** The home screen icon points to it. Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. In version 0.12.4, the assistant only ticks this step with the address of the example; with another one, everything works all the same. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
 >
 > Android hotspot: the assistant has no such step, because the values depend on the phone. If the address changes, create the icon again with the new one.
 
@@ -166,7 +161,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 |---|---|
 | The page does not open | Hotspot on, relay connected to it, address still the same (relay Settings) |
 | “Not secure” or certificate error | iPhone: step 2a.4. Android: step 2b.3 |
-| The relay does not find the hotspot | iPhone: the hotspot can be visible for a short time only, especially when turned on from Control Center. **Ignition on first**, wait about 10 seconds, then turn the hotspot on (or off and on again). Still nothing? Open Settings → Personal Hotspot and stay on that screen. On the relay, check that auto reconnect is on for this network |
+| The relay does not find the hotspot | **Ignition on first**, wait about 10 seconds, then turn the hotspot on. Details: [guide, section 4](docs/INSTALL.md#4-troubleshooting) |
 | No directions on the dash | Notification access on the relay (step 1), destination sent from the page |
 
 ### Known limits
@@ -217,7 +212,7 @@ Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour 
 
 - **Liaison avec votre téléphone :** chiffrée (HTTPS), un seul téléphone associé à la fois. L'iPhone qui partage sa propre connexion est admis directement ; tout autre appareil doit saisir le code.
 - **Appli du relais :** une fois votre téléphone associé, l'appli demande un code dès que ce téléphone n'est pas connecté.
-- **Données :** trajets, charges et positions restent dans l'espace privé de l'appli. Le projet n'a ni serveur ni compte. Certaines fonctions interrogent des services extérieurs avec une adresse ou une position (cartes, limites de vitesse, météo).
+- **Données :** trajets, charges et positions restent dans l'espace privé de l'appli. Le projet n'a ni serveur ni compte. Ce que reçoivent les services extérieurs : [Réseau et confiance](#réseau-et-confiance).
 - **Sauvegardes :** chiffrées avec un mot de passe (AES-256), sur la carte SD du relais. Une copie facultative peut aller dans un service en ligne comme Google Drive, pour survivre à un vol.
 
 Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un appareil déverrouillé. Ne pas y utiliser votre compte Google principal, n'y garder ni photos, ni messages, ni e-mails, et changer le mot de passe de votre partage de connexion en cas de vol.
@@ -235,7 +230,7 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 </tr>
 <tr>
 <td align="center" width="50%"><img src="docs/screenshots/gps-weather-fr.png" width="260" alt="Destination, météo"><br><sub>Destination, météo</sub></td>
-<td align="center" width="50%"><img src="docs/screenshots/gps-departure-fr.png" width="260" alt="Départ décalé"><br><sub>Départ décalé</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/gps-departure-fr.png" width="260" alt="Départ différé"><br><sub>Départ différé</sub></td>
 </tr>
 <tr>
 <td align="center" width="50%"><img src="docs/screenshots/logs-fr.png" width="260" alt="Journaux : mois"><br><sub>Journaux : mois</sub></td>
@@ -255,13 +250,13 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 
 - **Le relais est le serveur.** Ce téléphone Android reste sur la moto. Il lui est relié en Bluetooth Low Energy, et alimenté par elle en USB. Il fait tourner l'appli et Google Maps, garde les journaux et fournit lui-même la page web.
 - **Votre téléphone est le client.** Il ouvre cette page dans son navigateur, sans rien installer depuis un magasin d'applications. Ajoutée à l'écran d'accueil, la page s'ouvre aussi hors ligne, avec les dernières données connues.
-- **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. **Cette adresse ne doit pas changer :** l'icône de l'écran d'accueil pointe dessus. Avec un iPhone, vous la choisissez et la fixez une fois sur le relais, à l'installation. La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
+- **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. Cette adresse ne doit pas changer : voir l'[étape 1 de l'installation](#1-sur-le-téléphone-relais-android). La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
 
 > 📵 **Pas de carte SIM dans le relais.** Il n'a besoin ni de carte SIM ni de forfait : son accès à internet vient du partage de connexion de votre téléphone. Laisser l'emplacement SIM vide, ou couper les données mobiles. Sinon, le relais reçoit aussi une adresse du réseau mobile : il peut l'afficher à la place de celle du partage, et l'arrêt automatique du guidage peut ne pas fonctionner.
 
 ### Un relais avant tout, pas une appli de téléphone
 
-Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. Alimenté par elle, il sait quand le contact est mis ou coupé. Il se connecte seul, enregistre les trajets et les charges, et les garde, même quand votre téléphone n'est pas là. Votre téléphone n'est que l'écran : il peut aller et venir. Sans lui, le relais n'a en général plus internet non plus : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
+Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. L'alimentation USB lui dit quand le contact est mis ou coupé. Il se connecte seul, et enregistre les trajets et les charges même quand votre téléphone n'est pas là. Sans le partage de connexion de votre téléphone, il n'a pas internet : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
 
 L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle convient pour l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais ce n'est pas l'usage prévu au départ. Téléphone dans la poche, non alimenté par la moto :
 
@@ -293,12 +288,7 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 
 ### Installation
 
-Deux téléphones sont utilisés :
-
-| | Rôle | Téléphone |
-|---|---|---|
-| **Relais** | Reste avec la moto, branché en USB, sans carte SIM. Fait tourner l'appli et Google Maps. | Android seulement |
-| **Votre téléphone** | Partage sa connexion et pilote le relais depuis le navigateur. Rien à installer depuis un magasin d'applications. | iPhone ou Android |
+Deux téléphones sont utilisés : le **relais** (Android seulement) et **votre téléphone** (iPhone ou Android). Leurs rôles : [Principe](#principe).
 
 **[Guide détaillé : certificat, icône sur l'écran d'accueil, tests, dépannage](docs/INSTALL.fr.md)**
 
@@ -320,7 +310,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 
 5. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
 
-> **Pourquoi une adresse fixe ?** Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
+> **Pourquoi une adresse fixe ?** L'icône de l'écran d'accueil pointe dessus. Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Dans la version 0.12.4, l'assistant ne coche cette étape qu'avec l'adresse de l'exemple ; avec une autre, tout fonctionne quand même. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
 >
 > Partage depuis un Android : l'assistant n'a pas cette étape, car les valeurs dépendent du téléphone. Si l'adresse change, recréer l'icône avec la nouvelle.
 
@@ -363,7 +353,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 |---|---|
 | La page ne s'ouvre pas | Partage de connexion actif, relais connecté, adresse toujours la même (Réglages du relais) |
 | « Non sécurisé » ou erreur de certificat | iPhone : étape 2a.4. Android : étape 2b.3 |
-| Le relais ne trouve pas le partage de connexion | iPhone : le partage peut n'être visible que peu de temps, surtout s'il est activé depuis le centre de contrôle. **Mettre d'abord le contact**, attendre une dizaine de secondes, puis activer le partage (ou le couper et le rallumer). Toujours rien ? Ouvrir Réglages → Partage de connexion et rester sur cet écran. Sur le relais, vérifier que la reconnexion automatique est activée pour ce réseau |
+| Le relais ne trouve pas le partage de connexion | **Mettre d'abord le contact**, attendre une dizaine de secondes, puis activer le partage. Détails : [guide, section 4](docs/INSTALL.fr.md#4-en-cas-de-problème) |
 | Rien sur le tableau de bord | Accès aux notifications sur le relais (étape 1), destination envoyée depuis la page |
 
 ### Limites connues
@@ -394,7 +384,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 
 Sans Gradle : outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), puis `./build.sh`. Le générateur de la page a aussi besoin des icônes [Tabler](https://github.com/tabler/tabler-icons) (série « outline ») : indiquer leur dossier en haut de `tools_page.py`. La compilation lance un contrôle qualité bloquant (`qa/qa.sh`) ; `SKIP_QA=1 ./build.sh` le saute. Une clé de signature est créée à la première compilation : garder `relay.jks` et `relay.jks.pass` en lieu sûr et ne jamais les mettre dans le dépôt. Sans cette clé, aucune mise à jour ne s'installe sur une appli existante.
 
-Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md). Ce qui reste à faire : [BACKLOG.fr.md](BACKLOG.fr.md). Règles de code : [CONVENTIONS.md](CONVENTIONS.md).
+Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md). Ce qui reste à faire : [BACKLOG.fr.md](BACKLOG.fr.md). Règles de code (en français) : [CONVENTIONS.md](CONVENTIONS.md).
 
 ## Credits / Crédits
 

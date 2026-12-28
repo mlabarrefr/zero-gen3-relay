@@ -2,7 +2,9 @@
 
 Technical details and changes in each version. An older feature may have changed since: the most recent version is the reference. Overview, installation and build: see [README.md](README.md). **[Version française](DETAILS.fr.md)**
 
-## What it does
+## First versions (0.2 to 0.4)
+
+Kept as a record of the design choices. Several points have changed since, for example access over HTTPS and an Android client. How it works today: [README.md](README.md).
 
 - **Bike link**: permanent BLE connection, with automatic reconnection. It reads the status (Status + LiveData) **every 5 s** when powered and not guiding (60 s on battery or during guidance), and the riding mode and maximum charge on connection, then every 5 min outside guidance (maximum charge: only when the bike is stationary).
 - **Page for the iPhone**: `http://<Android IP>:8080`, to open in Safari (no need for Bluefy). Access protected by a 4-digit code, shown on the Android phone and in its notification.
@@ -31,7 +33,7 @@ Technical details and changes in each version. An older feature may have changed
 
 ## Version history
 
-Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
+Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
 
 ### v0.12.4 – Settings regrouped, no more duplicates between the page and the relay
 

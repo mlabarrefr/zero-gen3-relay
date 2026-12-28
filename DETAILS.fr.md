@@ -2,7 +2,9 @@
 
 Détail technique et changements de chaque version. Une fonction ancienne a pu changer ensuite : la version la plus récente fait foi. Présentation, installation et compilation : voir [README.md](README.md). **[English version](DETAILS.md)**
 
-## Ce qu'il fait
+## Premières versions (0.2 à 0.4)
+
+Gardées comme trace des choix de conception. Plusieurs points ont changé depuis, par exemple l'accès en HTTPS et le client Android. Fonctionnement actuel : [README.md](README.md).
 
 - **Liaison moto** : connexion BLE permanente, avec reconnexion automatique. Il interroge l'état (Status + LiveData) **toutes les 5 s** sur alimentation hors guidage (60 s sur batterie ou pendant le guidage), le mode de conduite et la charge max à la connexion puis toutes les 5 min hors guidage (charge max : moto à l'arrêt seulement).
 - **Page pour l'iPhone** : `http://<IP de l'Android>:8080`, à ouvrir dans Safari (pas besoin de Bluefy). Accès protégé par un code à 4 chiffres, affiché sur l'Android et dans sa notification.
@@ -31,7 +33,7 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 ## Historique des versions
 
-La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
+La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
 
 ### v0.12.4 – Réglages regroupés, plus de doublons entre la page et le relais
 
