@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 28 December 2026, version 0.12.4. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 28 December 2026, version 0.12.4. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -30,13 +30,7 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 
 ## 3. Next versions (in order)
 
-### 1. Tyre pressure
-
-- Bluetooth valve sensors, listened to without connecting. Choose a model with a known format, sold with an app and without a display: ZEEPIN TP630, BR, DJTPMS, or a family decoded by ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
-- Otherwise reverse engineering: manufacturer's app on the Android phone, raw advertisements recorded with nRF Connect, one value changed at a time (pressure, temperature).
-- To check: listening to the sensors without disturbing the link with the bike.
-
-### 2. Performance: other measurements
+### 1. Performance: other measurements
 
 Standing start delivered in 0.11.0 (how it works: see DETAILS). The measurements below remain, each with its own re-arming rule:
 
@@ -54,37 +48,43 @@ Standing start delivered in 0.11.0 (how it works: see DETAILS). The measurements
 - Conditions to add to each run: wind (Open-Meteo), head or tail according to the heading, slope from the GPS altitude, not very accurate. Run marked “not comparable” above a threshold to be set.
 - Target accuracy: around ±0.1 s, to be checked on a real run (GPS 0.9 Hz, accelerometer 199 Hz on the XCover 5).
 
-### 3. Battery: capacity used for calculations
+### 2. Battery: capacity used for calculations
 
 - When the capacity worked out from the bike's energy counter gets within ±5 %, decide which one to use for range and Wh/km. Today: capacity measured on charges, otherwise the nominal 14.4 kWh.
 - Limits: not known whether the counter is on the battery side or the motor side; battery % estimated by the bike.
 
-### 4. Trips: analysis by type and temperature
+### 3. Trips: analysis by type and temperature
 
 - Grouping by average speed, brackets to be set (e.g. town < 35 km/h, mixed 35-60, road 60-90, highway > 90).
 - Grouping by temperature bracket, to be set (e.g. every 5 °C).
 - Cross table: number of trips, average Wh/km, estimated range; trips without a temperature left out.
 
-### 5. Forecasts on arrival: battery and time
+### 4. Forecasts on arrival: battery and time
 
 Already delivered: battery estimated before sending, from the OpenStreetMap route (0.11.11); planned and actual durations written to the log (0.11.7). Remaining:
 
 - Battery on arrival from the Google Maps route, while sending and on the GPS screen; “Arr. 32 %” on the dash for 20 to 30 s at departure.
-- Next forecasts corrected by the difference observed; relies on the analysis of version 4. Battery is read to the nearest percent: only reliable over several percent.
+- Next forecasts corrected by the difference observed; relies on the analysis of version 3. Battery is read to the nearest percent: only reliable over several percent.
 - Arrival time corrected for the motorcycle: “Arrival 17:32 · bike about 17:26”. Median of actual ÷ Maps duration, per bracket (peak or off-peak, short or long distance), from 5 trips per bracket; trips left out if the arrival was not detected or the duration is abnormal.
 
-### 6. Google API option
+### 5. Google API option
 
 - Optional Google API key: exact route (Routes API) and up to 3 “via” points. Hides the choice of map background when active.
 
-### 7. Change riding mode from the page
+### 6. Change riding mode from the page
 
 - Switch from one mode to another; mode values are still set in the Zero app. Condition: check that the bike accepts the write (frames 16, 18 and 21 are forbidden today).
 
-### 8. Page rewrite, then fewer quality alerts
+### 7. Page rewrite, then fewer quality alerts
 
 - Page split by role (proposed, postponed); remove duplicates between “last known status” and offline mode.
 - Then reduce the quality check alerts (baseline 1,581).
+
+### 8. Tyre pressure
+
+- Bluetooth valve sensors, listened to without connecting. Choose a model with a known format, sold with an app and without a display: ZEEPIN TP630, BR, DJTPMS, or a family decoded by ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
+- Otherwise reverse engineering: manufacturer's app on the Android phone, raw advertisements recorded with nRF Connect, one value changed at a time (pressure, temperature).
+- To check: listening to the sensors without disturbing the link with the bike.
 
 ## 4. Ideas, no decision yet
 

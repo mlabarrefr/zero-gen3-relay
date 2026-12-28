@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
@@ -30,13 +30,7 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré e
 
 ## 3. Prochaines versions (dans l'ordre)
 
-### 1. Pression des pneus
-
-- Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle au format connu, version avec appli et sans écran : ZEEPIN TP630, BR, DJTPMS, ou une famille décodée par ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
-- Sinon rétro-ingénierie : appli du fabricant sur l'Android, relevé des annonces brutes avec nRF Connect, une valeur changée à la fois (pression, température).
-- À vérifier : écoute des capteurs sans perturber la liaison moto.
-
-### 2. Performance : autres mesures
+### 1. Performance : autres mesures
 
 Départ arrêté livré en 0.11.0 (fonctionnement dans DETAILS). Restent les mesures ci-dessous, avec leur propre réarmement :
 
@@ -54,37 +48,43 @@ Départ arrêté livré en 0.11.0 (fonctionnement dans DETAILS). Restent les mes
 - Conditions à ajouter à chaque essai : vent (Open-Meteo) de face ou de dos selon le cap, pente d'après l'altitude GPS, peu précise. Essai marqué « non comparable » au-delà d'un seuil à fixer.
 - Précision visée : de l'ordre de ±0,1 s, à vérifier sur un vrai essai (GPS 0,9 Hz, accéléromètre 199 Hz sur le XCover 5).
 
-### 3. Batterie : capacité retenue pour les calculs
+### 2. Batterie : capacité retenue pour les calculs
 
 - Quand la capacité d'après le compteur de la moto passe sous ±5 %, décider laquelle utiliser pour la portée et les Wh/km. Aujourd'hui : capacité mesurée sur les charges, sinon nominale 14,4 kWh.
 - Limites : compteur côté batterie ou côté moteur inconnu ; % de batterie estimé par la moto.
 
-### 4. Trajets : analyse par type et température
+### 3. Trajets : analyse par type et température
 
 - Regroupement selon la vitesse moyenne, tranches à fixer (ex. ville < 35 km/h, mixte 35-60, route 60-90, voie rapide > 90).
 - Regroupement par tranche de température, à fixer (ex. de 5 en 5 °C).
 - Tableau croisé : nombre de trajets, Wh/km moyen, autonomie estimée ; trajets sans température écartés.
 
-### 5. Prévisions à l'arrivée : batterie et heure
+### 4. Prévisions à l'arrivée : batterie et heure
 
 Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStreetMap (0.11.11) ; durées prévue et réelle notées au journal (0.11.7). Reste :
 
 - Batterie à l'arrivée d'après le trajet de Google Maps, dans le suivi d'envoi et sur l'écran GPS ; « Arr. 32 % » 20 à 30 s au départ sur le tableau de bord.
-- Correction des prévisions suivantes par l'écart constaté ; s'appuie sur l'analyse de la version 4. Batterie lue au pourcent près : fiable seulement sur plusieurs pourcents.
+- Correction des prévisions suivantes par l'écart constaté ; s'appuie sur l'analyse de la version 3. Batterie lue au pourcent près : fiable seulement sur plusieurs pourcents.
 - Heure d'arrivée corrigée pour la moto : « Arrivée 17:32 · moto 17:26 environ ». Médiane du rapport durée réelle ÷ durée Maps, par tranche (heures de pointe ou creuses, courte ou longue distance), à partir de 5 trajets par tranche ; trajets écartés si arrivée non détectée ou durée anormale.
 
-### 6. Option API Google
+### 5. Option API Google
 
 - Clé API Google facultative : tracé fidèle (Routes API) et jusqu'à 3 « passer par ». Masque le choix du fond de carte quand elle est active.
 
-### 7. Changer de mode de conduite depuis la page
+### 6. Changer de mode de conduite depuis la page
 
 - Passer d'un mode à un autre ; les valeurs des modes restent réglées dans l'appli Zero. Condition : vérifier que la moto accepte l'écriture (trames 16, 18 et 21 interdites aujourd'hui).
 
-### 8. Refonte de la page, puis réduction des alertes qualité
+### 7. Refonte de la page, puis réduction des alertes qualité
 
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne.
 - Ensuite baisse des alertes du contrôle qualité (référence 1 581).
+
+### 8. Pression des pneus
+
+- Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle au format connu, version avec appli et sans écran : ZEEPIN TP630, BR, DJTPMS, ou une famille décodée par ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
+- Sinon rétro-ingénierie : appli du fabricant sur l'Android, relevé des annonces brutes avec nRF Connect, une valeur changée à la fois (pression, température).
+- À vérifier : écoute des capteurs sans perturber la liaison moto.
 
 ## 4. Idées sans décision
 
