@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="Zero Gen3 Relay icon"></p>
 
-<h1 align="center">Zero Gen3 Relay – v0.12.4</h1>
+<h1 align="center">Zero Gen3 Relay – v0.12.5</h1>
 
 <p align="center"><b><a href="#english">English</a> · <a href="#français">Français</a></b></p>
 
@@ -84,7 +84,7 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs. Month calendar, year view, CSV export.
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
-- **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
+- **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. The latest GPS tracks are kept too (2 MB at most). You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
 - **Fault codes:** read every 5 minutes while the bike is connected, or on request. A new code shows on the home page. The bike does answer, but a reply containing an actual code has not been checked yet.
 - French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
 
@@ -110,7 +110,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
 
-   **Location: “Allow all the time” is needed.** Android 10 or later: Settings → Apps → Zero Gen3 Relay → Permissions → Location → **Allow all the time**, with precise location on. With “Allow only while using the app”, the relay can lose its position as soon as its app is no longer on screen: no GPS speed on the dash, arrival not detected. In version 0.12.4, the step turns green with either choice: check it yourself.
+   **Location: “Allow all the time” is needed.** Android 10 or later: Settings → Apps → Zero Gen3 Relay → Permissions → Location → **Allow all the time**, with precise location on. With “Allow only while using the app”, the relay can lose its position as soon as its app is no longer on screen: no GPS speed on the dash, arrival not detected. Since version 0.12.5, the step turns green only with this choice.
 4. **iPhone: do not skip the “Fixed address” step.** In the relay's Wi-Fi settings, edit the iPhone's network → Advanced options → IP settings: **Static**. You choose the address: it only has to be free on your hotspot's network. The values below are **examples**, to adapt to your network:
 
    | Setting | What to enter | Example |
@@ -278,7 +278,7 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté. Calendrier du mois, vue année, export CSV.
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
-- **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
+- **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Les tracés GPS les plus récents sont gardés aussi (2 Mo au maximum). Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
 - **Codes défaut :** lus toutes les 5 minutes moto connectée, ou à la demande. Un nouveau code s'affiche sur l'accueil. La moto répond bien, mais une réponse contenant un vrai code n'a pas encore été vérifiée.
 - Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
 
@@ -304,7 +304,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
 
-   **Localisation : « Toujours autoriser » est nécessaire.** Android 10 ou plus récent : Paramètres → Applications → Zero Gen3 Relay → Autorisations → Position → **Toujours autoriser**, avec la position exacte activée. Avec « Seulement si l'appli est utilisée », le relais peut perdre sa position dès que son appli n'est plus à l'écran : pas de vitesse GPS sur le tableau de bord, arrivée non détectée. Dans la version 0.12.4, l'étape passe au vert avec les deux choix : à vérifier vous-même.
+   **Localisation : « Toujours autoriser » est nécessaire.** Android 10 ou plus récent : Paramètres → Applications → Zero Gen3 Relay → Autorisations → Position → **Toujours autoriser**, avec la position exacte activée. Avec « Seulement si l'appli est utilisée », le relais peut perdre sa position dès que son appli n'est plus à l'écran : pas de vitesse GPS sur le tableau de bord, arrivée non détectée. Depuis la version 0.12.5, l'étape ne passe au vert qu'avec ce choix.
 4. **iPhone : ne pas sauter l'étape « Adresse fixe ».** Dans les réglages Wi-Fi du relais, modifier le réseau de l'iPhone → Options avancées → Paramètres IP : **Statique**. C'est vous qui choisissez l'adresse : elle doit seulement être libre sur le réseau de votre partage de connexion. Les valeurs ci-dessous sont des **exemples**, à adapter à votre réseau :
 
    | Réglage | À saisir | Exemple |

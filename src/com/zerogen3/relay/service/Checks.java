@@ -184,10 +184,39 @@ public final class Checks {
     return CLIENT_IPHONE.equals(client(c));
   }
 
+  /**
+   * Localisation prête : permission « Toujours autoriser » et position activée. « Seulement si
+   * l'appli est utilisée » ne suffit pas (0.12.5) : téléphone verrouillé ou Google Maps à l'écran,
+   * Android ne donne plus la position.
+   */
   public static boolean locationOk(Context c) {
+    return fineLocation(c) && backgroundLocation(c) && providerOn(c);
+  }
+
+  /** Permission de localisation accordée, au moins quand l'appli est à l'écran. */
+  public static boolean fineLocation(Context c) {
     return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-            == PackageManager.PERMISSION_GRANTED
-        && providerOn(c);
+        == PackageManager.PERMISSION_GRANTED;
+  }
+
+  /** « Toujours autoriser » : choix séparé depuis Android 10, ajouté par Android lui-même. */
+  public static boolean backgroundLocation(Context c) {
+    return Build.VERSION.SDK_INT < 29
+        || c.checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")
+            == PackageManager.PERMISSION_GRANTED;
+  }
+
+  /** État de la localisation pour le journal, à chaque mise du contact (0.12.5) ; sans position. */
+  public static String locationText(Context c) {
+    String how =
+        !fineLocation(c)
+            ? I18n.t("refusée", "denied")
+            : backgroundLocation(c)
+                ? I18n.t("toujours autorisée", "allowed all the time")
+                : I18n.t("seulement si l'appli est utilisée", "only while using the app");
+    return I18n.t("Localisation : ", "Location: ")
+        + how
+        + (providerOn(c) ? "" : I18n.t(" ; position désactivée", "; location off"));
   }
 
   private static boolean providerOn(Context c) {

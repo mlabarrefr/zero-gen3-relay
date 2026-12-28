@@ -4,6 +4,8 @@ const CACHE = 'zgr-page-v__PAGE_VER__';
 // Tuiles des fonds de carte (0.9.30) : seulement celles affichées, gardées 7 jours, 1 500 au plus (les plus anciennes
 // effacées), jamais de préchargement (règles d'usage d'OSM et d'openmaps.fr). Cache distinct, gardé d'une version à l'autre.
 const TILES = 'zgr-tiles';
+// Tracés des trajets, écrits par la page (0.12.5) : gardés aussi d'une version à l'autre
+const TRACES = 'zgr-traces';
 const TILE_HOSTS = /^(tile\.openstreetmap\.org|[abc]\.tile\.openstreetmap\.fr|tile\.openmaps\.fr)$/;
 const TILE_MAX = 1500;
 const TILE_FRESH_MS = 7 * 24 * 3600 * 1000;
@@ -20,7 +22,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/', { cache: 'reload' }))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES && k !== TRACES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 async function tileTrim(c) {
   const ks = await c.keys();

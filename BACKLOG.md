@@ -1,11 +1,13 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 28 December 2026, version 0.12.4. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 28 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
 - External copy (0.12.2): sending to Google Drive tried successfully on 28 December. Still to be seen: the automatic update the next day and after a restart of the XCover 5.
 - GPS speed on the dash: still “GPS -” on the evening of 28 December (0.12.4), no position received from the GPS chip. Location was allowed “while using the app”: to be checked on the next ride with “Allow all the time”, and “Measure the sends” for the accuracy inside the tank storage compartment.
+- Location (0.12.5): step green with “Allow all the time” on the XCover 5, orange with the other choice; line “Location: allowed all the time” in the log when the ignition is turned on.
+- Trip maps away from the relay (0.12.5): tracks visible on the iPhone, map background with internet.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -16,7 +18,7 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 
 ## 2. Small changes (approval needed before coding)
 
-- Location “Allow all the time” (28 December, 0.12.5): step green only with this choice, in the assistant and in the Setup section, saying where to set it; permission written to the log each time the ignition is turned on.
+- More precise track during guidance (28 December): today one point a minute, about 900 m between two points. Record the relay's GPS position every 10 s, without asking the bike for anything more. To be done once this GPS is confirmed on the bike.
 - iPhone assistant, address of your choice (28 December): show the values (IP, gateway, prefix, DNS) as examples, and turn green with any fixed address, not only `172.20.10.14`. To check first: whether Android lets the app know that the address is fixed.
 - iPhone assistant, fixed address needed (28 December): no longer say “recommended” or “optional step”; keep a way to skip it if the connection fails.
 - SIM card in the relay (28 December): ignore the mobile network address. Today it can be shown instead of the hotspot address, and prevent the automatic guidance stop.
@@ -78,7 +80,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 ### 7. Page rewrite, then fewer quality alerts
 
 - Page split by role (proposed, postponed); remove duplicates between “last known status” and offline mode.
-- Then reduce the quality check alerts (baseline 1,581).
+- Then reduce the quality check alerts (baseline 1,580).
 
 ### 8. Tyre pressure
 
@@ -113,6 +115,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 
 | Subject | Decision | Reason |
 |---|---|---|
+| Tracks kept on the phone (0.12.5) | The latest ones, 2 MB at most; GPX export always from the relay | A size limit adapts to the length of the trips; about 3 KB for 20 km |
 | Language, distance and automatic stop (0.12.4) | Chosen on the page only; the relay and the dash follow. Standalone mode: in the app | One place for each setting |
 | iPhone ↔ relay link | Keep the iPhone hotspot (Wi-Fi) | Already in place; Bluetooth would need Bluefy or a dedicated iPhone app |
 | Crash detection | Not in our app: Liberty Rider stays on the iPhone | No public interface to control it; it already starts automatically |

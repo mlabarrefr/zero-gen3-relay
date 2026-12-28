@@ -1,11 +1,13 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 28/12/2026, version 0.12.5. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
 - Copie externe (0.12.2) : envoi vers Google Drive essayé avec succès le 28/12. Reste à voir : la mise à jour automatique le lendemain et après un redémarrage du XCover 5.
 - Vitesse GPS sur le tableau de bord : toujours « GPS - » le 28/12 au soir (0.12.4), aucune position de la puce GPS reçue. Localisation autorisée « lorsque l'appli est utilisée » : à revoir au prochain trajet avec « Toujours autoriser », et « Mesurer les envois » pour la précision dans le coffre réservoir.
+- Localisation (0.12.5) : étape verte avec « Toujours autoriser » sur le XCover 5, orange avec l'autre choix ; ligne « Localisation : toujours autorisée » au journal à la mise du contact.
+- Cartes des trajets loin du relais (0.12.5) : tracés visibles sur l'iPhone, fond de carte avec internet.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
@@ -16,7 +18,7 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré e
 
 ## 2. Petites évolutions (accord avant de coder)
 
-- Localisation « Toujours autoriser » (28/12, 0.12.5) : étape verte seulement avec ce choix, dans l'assistant et la rubrique Installation, avec l'endroit où le régler ; autorisation notée au journal à chaque mise du contact.
+- Tracé plus précis pendant un guidage (28/12) : aujourd'hui un point par minute, soit environ 900 m entre deux points. Noter la position du GPS du relais toutes les 10 s, sans rien demander de plus à la moto. À faire une fois ce GPS confirmé sur la moto.
 - Assistant iPhone, adresse au choix (28/12) : présenter les valeurs (IP, passerelle, préfixe, DNS) comme des exemples, et passer au vert avec n'importe quelle adresse fixe, pas seulement `172.20.10.14`. À vérifier avant : Android permet-il à l'appli de savoir si l'adresse est fixe.
 - Assistant iPhone, adresse fixe nécessaire (28/12) : ne plus écrire « recommandé » ni « étape facultative » ; garder la possibilité de passer si la connexion échoue.
 - Carte SIM dans le relais (28/12) : ignorer l'adresse du réseau mobile. Aujourd'hui, elle peut être affichée à la place de celle du partage, et empêcher l'arrêt automatique du guidage.
@@ -78,7 +80,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 ### 7. Refonte de la page, puis réduction des alertes qualité
 
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 581).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 580).
 
 ### 8. Pression des pneus
 
@@ -113,6 +115,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 
 | Sujet | Décision | Raison |
 |---|---|---|
+| Tracés gardés sur le téléphone (0.12.5) | Les plus récents, 2 Mo au maximum ; export GPX toujours depuis le relais | Une limite en taille s'adapte à la longueur des trajets ; environ 3 Ko pour 20 km |
 | Langue, distance et arrêt automatique (0.12.4) | Choisis sur la page seulement ; le relais et le tableau de bord suivent. Mode autonome : dans l'appli | Un seul endroit pour chaque réglage |
 | Liaison iPhone ↔ relais | On garde le partage de connexion de l'iPhone (Wi-Fi) | Déjà en place ; le Bluetooth demanderait Bluefy ou une appli iPhone dédiée |
 | Détection de chute | Pas dans notre appli : Liberty Rider reste sur l'iPhone | Pas d'interface publique pour la piloter ; son démarrage automatique existe déjà |

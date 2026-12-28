@@ -23,12 +23,17 @@ import java.util.TimeZone;
 public final class TraceStore {
   static final Charset UTF8 = StandardCharsets.UTF_8;
   static final int MAX_POINTS = 20000;
+
+  /** Un point toutes les 10 s (0.12.5), avec 1 s de marge sur le rythme de 5 s des relevés. */
+  static final long EVERY_MS = 9000;
+
   private static final java.util.regex.Pattern NAME =
       java.util.regex.Pattern.compile("trace-\\d+\\.csv");
 
   private final File dir;
   private long curStart;
   private int curPoints;
+  private long lastAt;
 
   /** Traces rangées dans ce dossier (créé si besoin). */
   public TraceStore(File dir) {
@@ -39,11 +44,17 @@ public final class TraceStore {
     return new File(dir, "trace-" + start + ".csv");
   }
 
-  /** Ajoute une position au trajet commencé à start (ms) ; 20 000 points au plus par trajet. */
+  /**
+   * Ajoute une position au trajet commencé à start (ms) ; un point toutes les 10 s, 20 000 au plus.
+   */
   public synchronized void add(long start, long at, double lat, double lon, double kmh) {
     if (start != curStart) {
       curStart = start;
       curPoints = 0;
+      lastAt = 0;
+    }
+    if (lastAt > 0 && Math.abs(at - lastAt) < EVERY_MS) {
+      return;
     }
     if (curPoints >= MAX_POINTS || (!dir.isDirectory() && !dir.mkdirs())) {
       return;
@@ -52,6 +63,7 @@ public final class TraceStore {
     try (Writer w = new OutputStreamWriter(new FileOutputStream(file(start), true), UTF8)) {
       w.write(l);
       curPoints++;
+      lastAt = at;
     } catch (IOException e) {
       curPoints = MAX_POINTS; // stockage indisponible : on n'insiste pas pour ce trajet
     }

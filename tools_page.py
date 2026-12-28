@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 U = "utf-8"
-SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/tabler/package/icons/outline")
+SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "../tabler/package/icons/outline")
 NAMES = [
     "gauge",
     "engine",

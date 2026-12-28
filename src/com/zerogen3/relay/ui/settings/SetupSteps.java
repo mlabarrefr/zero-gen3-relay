@@ -2,14 +2,13 @@ package com.zerogen3.relay.ui.settings;
 
 import static com.zerogen3.relay.ui.I18n.t;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.SensorProbe;
+import com.zerogen3.relay.ui.LocationStep;
 
 /** Les étapes d'installation de l'écran Réglages (mêmes que Checks.setupMissing). */
 final class SetupSteps {
@@ -45,9 +44,7 @@ final class SetupSteps {
   }
 
   private SetupStep location() {
-    return new SetupStep(
-        t("Localisation", "Location"),
-        t("Exigée par Android pour le Bluetooth", "Required by Android for Bluetooth")) {
+    return new SetupStep(t("Localisation", "Location"), LocationStep.why()) {
       @Override
       boolean done() {
         return Checks.locationOk(activity);
@@ -55,16 +52,7 @@ final class SetupSteps {
 
       @Override
       void fix() {
-        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED) {
-          activity.requestPermissions(
-              new String[] {
-                Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION
-              },
-              1);
-        } else {
-          open(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-        }
+        LocationStep.fix(activity);
       }
     };
   }

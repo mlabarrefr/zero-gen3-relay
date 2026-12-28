@@ -99,7 +99,7 @@ checkstyle|src/com/zerogen3/relay/service/BackupStore.java|SingleLineJavadocChec
 checkstyle|src/com/zerogen3/relay/service/BackupStore.java|SummaryJavadocCheck	1
 checkstyle|src/com/zerogen3/relay/service/Checks.java|CyclomaticComplexityCheck	1
 checkstyle|src/com/zerogen3/relay/service/Checks.java|EmptyCatchBlockCheck	3
-checkstyle|src/com/zerogen3/relay/service/Checks.java|MissingJavadocMethodCheck	17
+checkstyle|src/com/zerogen3/relay/service/Checks.java|MissingJavadocMethodCheck	16
 checkstyle|src/com/zerogen3/relay/service/Checks.java|MultipleVariableDeclarationsCheck	2
 checkstyle|src/com/zerogen3/relay/service/Checks.java|VariableDeclarationUsageDistanceCheck	1
 checkstyle|src/com/zerogen3/relay/ui/AppLock.java|MultipleVariableDeclarationsCheck	1

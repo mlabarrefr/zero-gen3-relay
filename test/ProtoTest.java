@@ -43,7 +43,7 @@ public class ProtoTest {
     ok(r!=null && r.distM==250 && r.next.equals("Avenue de test") && r.etaMin==18 && r.destM==12000, "notification Maps FR décodée");
     r = MapsDecoder.parse("1,2 km · Rocade", "1 h 05 min · 85 km", null);
     ok(r!=null && r.distM==1200 && r.etaMin==65 && r.destM==85000, "1,2 km / 1 h 05 min / 85 km");
-    MapsDecoder md = new MapsDecoder(new java.io.FileInputStream("/home/claude/relay/assets/mapsimagemapping.dat"));
+    MapsDecoder md = new MapsDecoder(new java.io.FileInputStream("assets/mapsimagemapping.dat"));
     int hits=0; for(int i=0;i<md.size();i++){ if(md.maneuverFor(md.printAt(i))==md.maneuverAt(i)) hits++; }
     ok(md.size()>40 && hits==md.size(), "table d'icônes chargée ("+md.size()+" empreintes), chacune se reconnaît elle-même");
     // 7. texte trop long tronqué sans couper un caractère

@@ -2,7 +2,6 @@ package com.zerogen3.relay.ui;
 
 import static com.zerogen3.relay.ui.I18n.t;
 
-import android.Manifest;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -506,9 +505,7 @@ public class WizardActivity extends RelayActivity {
     perm(
         c,
         t("Localisation", "Location"),
-        t(
-            "Exigée par Android pour le Bluetooth, et pour les limites de vitesse",
-            "Required by Android for Bluetooth, and for speed limits"),
+        LocationStep.why(),
         new Check() {
           public boolean ok() {
             return Checks.locationOk(WizardActivity.this);
@@ -516,17 +513,7 @@ public class WizardActivity extends RelayActivity {
         },
         new Runnable() {
           public void run() {
-            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-              requestPermissions(
-                  new String[] {
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                  },
-                  1);
-            } else {
-              startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-            }
+            LocationStep.fix(WizardActivity.this);
           }
         });
     sensors(c);

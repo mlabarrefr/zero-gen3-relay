@@ -35,6 +35,17 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
 
+### v0.12.5 – Cartes des trajets hors ligne, « Toujours autoriser » vérifié
+
+- Journaux → Trajets : les tracés les plus récents sont copiés sur le téléphone, 2 Mo au maximum, donc visibles loin du relais. Copie en arrière-plan après chaque changement des journaux, jamais pendant un guidage ni une mesure ; les plus anciens s'effacent quand la limite est atteinte. Nouvel essai après 1 min si elle est interrompue. En HTTPS seulement ; rien en démo.
+- Tracé non gardé, loin du relais : « Tracé non gardé sur ce téléphone : carte disponible quand le relais est à portée ». L'export GPX demande toujours le relais. Le fond de carte demande internet, sauf les zones déjà affichées et encore gardées.
+- Supprimer un trajet ou dissocier le téléphone efface aussi la copie. Texte d'aide de « Enregistrer la trace GPS » complété.
+- Trace GPS : un point toutes les 10 s au lieu de 5 s hors guidage (un par minute pendant un guidage, sans changement). Vitesse de chaque point calculée sur une durée fixe (15 s au plus de chaque côté), et non plus sur 3 points.
+- Tracé de plus de 800 points, soit environ 2 h 10 à un point toutes les 10 s : une ligne sous la carte signale qu'il est simplifié. L'export GPX garde tous les points.
+- Localisation : étape verte seulement avec « Toujours autoriser » et la position activée, dans l'assistant et la rubrique Installation. Le bouton ouvre la fiche de l'appli si ce choix manque. État noté au journal à chaque mise du contact, sans position.
+- Corrigé : consigne en anglais avant une mesure, « tank storage compartment » au lieu de « top box ».
+- Tests : `TripMetricsTest` complété.
+
 ### v0.12.4 – Réglages regroupés, plus de doublons entre la page et le relais
 
 - Page, Réglages en 8 rubriques au lieu de 6 : Affichage ; GPS et guidage ; Zones de danger ; Moto ; Énergie et coûts ; Sauvegarde ; Codes d'accès ; Diagnostic.

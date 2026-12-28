@@ -11,6 +11,7 @@ import java.net.InetAddress; import java.nio.file.*; import java.util.*;
 public class WebTest {
   static final java.util.Map<String, String> RCM = new java.util.HashMap<String, String>();
   static final com.zerogen3.relay.model.Access.Store RC = new com.zerogen3.relay.model.Access.Store() { public String get(String k) { return RCM.get(k); } public void put(String k, String v) { if (v == null) RCM.remove(k); else RCM.put(k, v); } };
+  static final int[] TRK = {40, 2000, 0};   // trace de test : points, pas (ms), lectures (0.12.5)
   static final String[] JX = {""};   // champs ajoutés aux trajets de test (0.11.12)
   static final String[] FL = {"", "", "0", "true"}; static final int[] FLN = {0};
   static final String[] UPD = {"idle", "", ""};   // mise à jour (0.11.3) : étape, message, version reçue
@@ -118,6 +119,9 @@ public class WebTest {
         if (path.equals("/api/x/addtrip")) { synchronized(st){ st.jrnVer++; } JN[0]++; return WebServer.Resp.json(200,"{\"ok\":true}"); }
         if (path.equals("/api/journal")) { JCALLS[0]++; StringBuilder t=new StringBuilder(); for(int i=0;i<JN[0];i++){ if(i>0)t.append(','); t.append("{\"start\":"+(1765000000000L+i*3600000L)+",\"end\":"+(1765001800000L+i*3600000L)+",\"km\":20.0,\"from\":80,\"to\":65,\"min\":30,\"temp\":8.0,\"ok\":true,\"used\":true,\"whKm\":"+(100+i*10)+",\"vmax\":80,\"movingS\":1500,\"stopS\":300,\"trace\":true"+JX[0]+"}"); }
           return WebServer.Resp.json(200,"{\"trips\":["+t+"],\"charges\":[],\"capMeasured\":0,\"capN\":0,\"capNominal\":14.4}"); }
+        if (path.equals("/api/x/trk")) { TRK[0]=Integer.parseInt(p.get("n")); TRK[1]=Integer.parseInt(p.get("ms")); return WebServer.Resp.json(200,"{\"ok\":true}"); }   // 0.12.5
+        if (path.equals("/api/x/trips")) { synchronized(st){ st.jrnVer++; st.navActive="1".equals(p.get("nav")); } JN[0]=Integer.parseInt(p.get("n")); return WebServer.Resp.json(200,"{\"ok\":true}"); }
+        if (path.equals("/api/x/tcalls")) return WebServer.Resp.json(200,"{\"n\":"+TRK[2]+"}");
         if (path.equals("/api/x/jcalls")) return WebServer.Resp.json(200,"{\"n\":"+JCALLS[0]+"}");
         if (path.equals("/api/backup")) return WebServer.Resp.json(200, "{\"pw\":\"K7mP4xQ9rT\",\"dir\":" + st.bkDir + ",\"at\":" + st.bkAt + ",\"file\":\"\",\"err\":" + BikeState.q(st.bkErr) + ",\"ext\":" + EXT[0] + "}");
         if (path.equals("/api/backup/file")) { try { Backup.Snapshot sn = new Backup.Snapshot(); sn.app = "test"; sn.prefs.put("mode", "relay"); return new WebServer.Resp(200, "application/octet-stream", Backup.write(sn, "K7mP4xQ9rT")); } catch (Exception e) { return null; } }
@@ -139,7 +143,7 @@ public class WebTest {
           return WebServer.Resp.json(200, "{\"set\":" + com.zerogen3.relay.model.Recovery.isSet(RC) + ",\"at\":" + com.zerogen3.relay.model.Recovery.setAt(RC) + "}");
         }
         if (path.equals("/api/update")) return WebServer.Resp.json(200, "{\"phase\":\"" + UPD[0] + "\",\"msg\":\"" + UPD[1] + "\",\"to\":\"" + UPD[2] + "\",\"version\":\"0.11.3\",\"refusal\":null}");   // 0.11.3
-        if (path.equals("/api/journal/trace")) { StringBuilder g=new StringBuilder("<gpx><trk><trkseg>\n"); for(int k=0;k<40;k++){ g.append("<trkpt lat=\""+(45.0+k*0.0004)+"\" lon=\""+(1.0+k*0.0005)+"\"><time>"+java.time.Instant.ofEpochMilli(1765000000000L+k*2000L)+"</time></trkpt>\n"); } return WebServer.Resp.json(200, g.append("</trkseg></trk></gpx>").toString()); }   // 0.11.2
+        if (path.equals("/api/journal/trace")) { StringBuilder g=new StringBuilder("<gpx><trk><trkseg>\n"); TRK[2]++; if (TRK[0]==0) return WebServer.Resp.json(404,"{}"); for(int k=0;k<TRK[0];k++){ g.append("<trkpt lat=\""+(45.0+k*0.0004)+"\" lon=\""+(1.0+k*0.0005)+"\"><time>"+java.time.Instant.ofEpochMilli(1765000000000L+k*(long)TRK[1])+"</time></trkpt>\n"); } return WebServer.Resp.json(200, g.append("</trkseg></trk></gpx>").toString()); }   // 0.11.2
         if (path.equals("/api/tariff")) return WebServer.Resp.json(200, "{\"mode\":\"hphc\",\"base\":0.2001,\"hp\":0.2142,\"hc\":0.1589,\"r1s\":\"23:00\",\"r1e\":\"07:00\",\"r2s\":\"\",\"r2e\":\"\",\"loss\":0,\"cap\":14.4}");   // 0.11.1
         if (path.equals("/api/history")) return WebServer.Resp.json(200, "[]");
         if (path.equals("/api/radars/import")) {

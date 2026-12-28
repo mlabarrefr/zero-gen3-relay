@@ -86,9 +86,9 @@ public class TripMetricsTest {
     // trace GPX
     File dir = new File(System.getProperty("java.io.tmpdir"), "trace-test-" + System.nanoTime());
     TraceStore ts = new TraceStore(dir);
-    ts.add(1000, 1000, 44.8, -0.6, 50); ts.add(1000, 6000, 44.801, -0.601, 52);
+    ts.add(1000, 1000, 44.8, -0.6, 50); ts.add(1000, 6000, 44.9, -0.7, 51); ts.add(1000, 10900, 44.801, -0.601, 52); ts.add(1000, 16000, 44.9, -0.7, 51);
     String g = ts.gpx(1000);
-    t("GPX : 2 points", g != null && g.split("<trkpt ").length == 3 && g.contains("lat=\"44.801000\""), g);
+    t("GPX : un point toutes les 10 s", g != null && g.split("<trkpt ").length == 3 && g.contains("lat=\"44.801000\""), g);
     t("trace connue", ts.has(1000) && !ts.has(2000), "");
     ts.delete(1000);
     t("trace supprimée", !ts.has(1000) && ts.gpx(1000) == null, "");

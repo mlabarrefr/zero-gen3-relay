@@ -506,7 +506,7 @@
       <div class="seg" id="segPerfEnd"><button data-v="n" data-en="Number of runs">Nombre d'essais</button><button data-v="t" data-en="Duration">Durée</button></div>
       <div class="seg" id="segPerfVal"></div>
       <div id="perfEndTxt" class="sub"></div></div>
-    <div class="card sub t13 lh15" data-en="Before starting: relay phone held firmly in the top box (if it moves, the measurements are wrong), bike still for 3 s for the calibration. Guidance is unavailable during the measurement.">Avant de démarrer : téléphone relais bloqué dans le coffre (s’il bouge, les mesures sont fausses), moto immobile 3 s pour le calibrage. Le guidage est indisponible pendant la mesure.</div>
+    <div class="card sub t13 lh15" data-en="Before starting: relay phone held firmly in the tank storage compartment (if it moves, the measurements are wrong), bike still for 3 s for the calibration. Guidance is unavailable during the measurement.">Avant de démarrer : téléphone relais bloqué dans le coffre (s’il bouge, les mesures sont fausses), moto immobile 3 s pour le calibrage. Le guidage est indisponible pendant la mesure.</div>
     <button id="bPerfGo" class="sec main" data-en="Start">Démarrer</button>
   </div>
   <div class="col g12" id="perfRunV" hidden>
@@ -619,7 +619,7 @@
   <div class="card col g8"><div class="k" data-en="Trips">Trajets</div>
     <label class="sw" for="tripsOn"><span data-en="Record trips">Enregistrer les trajets</span><input id="tripsOn" type="checkbox"></label>
     <label class="sw" for="traceOn" id="traceRow"><span data-en="Record the GPS track">Enregistrer la trace GPS</span><input id="traceOn" type="checkbox"></label>
-    <div class="sub t12" data-en="The track (positions of each trip) stays on the relay, until you export it. It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) reste sur le relais, jusqu’à son export. Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
+    <div class="sub t12" data-en="The track (positions of each trip) is recorded on the relay. The latest tracks are also kept on this phone (2 MB at most). It can prove speeding: turn it on knowingly.">La trace (positions de chaque trajet) est enregistrée sur le relais. Les tracés les plus récents sont aussi gardés sur ce téléphone (2 Mo au maximum). Elle peut prouver un excès de vitesse : à activer en connaissance de cause.</div></div>
   <div class="card col g8"><div class="k" data-en="Before leaving">Avant de partir</div>
     <label class="sw" for="routeRain"><span data-en="Rain on the route">Pluie sur le trajet</span><button class="ib nv" type="button" data-tip="tipRain" aria-label="Info">i</button><input id="routeRain" type="checkbox"></label>
     <div id="tipRain" class="tipb" hidden data-en="Below the map, before sending. Open-Meteo forecast (Météo-France AROME model, 15-minute steps over 8 h), fetched by this phone.">Sous la carte, avant l'envoi. Prévision Open-Meteo (modèle AROME de Météo-France, pas de 15 min sur 8 h), demandée par ce téléphone.</div>
@@ -734,7 +734,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.12.4';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.12.5';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -1180,6 +1180,7 @@ async function api(path, form, timeoutMs) {
 // réponse de l'API (HTTP ou WebSocket) : refus d'accès → écran du code, erreur → exception, sinon l'objet
 function apiResult(status, j) {
   if (status === 401) {
+    traceForget();   // téléphone dissocié (0.12.5)
     showGate(token ? tr('Ce téléphone n’est pas (ou plus) associé au relais : saisir le code.', 'This phone is not (or no longer) paired with the relay: enter the code.')
       : tr('Première connexion : saisir le code pour associer ce téléphone au relais.', 'First connection: enter the code to pair this phone with the relay.'));
     throw new Error('code');
@@ -1261,6 +1262,7 @@ function chgStale(s) {
 function render(s) {
   S = s;
   syncJrn(s.jrnVer);
+  traceTick(s);
   $('appKind').textContent = standalone() ? 'Zero Gen3 Relay Standalone' : 'Zero Gen3 Relay';
   $('link').hidden = LOCAL;
   $('bikeName').textContent = s.model || '—';
@@ -3579,39 +3581,135 @@ function capRows(J, cap) {
   return head + jrow(tr('Selon les charges', 'From charges'), byCharges)
     + jrow(tr('Selon le compteur moto', 'From bike counter'), capCounterTxt(J));
 }
-// carte d'un trajet (0.11.2), détail ouvert seulement : trace lue sur le relais, gardée en mémoire (jamais sur le téléphone)
-const traceMem = new Map();
+// carte d'un trajet (0.11.2), détail ouvert seulement : tracé gardé sur ce téléphone (0.12.5), sinon lu sur le relais
+const traceMem = new Map();   // départ → { long, pts }
 const SPEED_COLS = [[50, '#43B05C'], [90, '#FFB547'], [Infinity, '#FF6B6B']];
 const TRACE_MAX_PTS = 800;
+const TRACE_SPAN_MS = 15000;
 function tripMapBox(x) {
   const dot = (c) => `<b style="color:${c}">●</b>`;
   const leg = `<div class="sub fx wrp gLeg t12 mt6">`
     + `<span>${dot(SPEED_COLS[0][1])} ≤ ${speed(50)}</span><span>${dot(SPEED_COLS[1][1])} ${speed(50)} ${tr('à', 'to')} ${speed(90)}</span>`
     + `<span>${dot(SPEED_COLS[2][1])} &gt; ${speed(90)}</span><span>○ ${tr('départ', 'start')}</span></div>`;
-  return `<div class="blk mt6"><div class="trMap" data-start="${x.start}" style="height:${MAP_H}px"></div>${leg}</div>`;
+  const long = tr('Long trajet : tracé simplifié ; tous les points sont dans l’export GPX.', 'Long trip: simplified track; all points are in the GPX export.');
+  return `<div class="blk mt6"><div class="trMap" data-start="${x.start}" style="height:${MAP_H}px"></div>${leg}<div class="sub t12 mt4" data-long hidden>${long}</div></div>`;
 }
 function tripMapsLoad() {
   document.querySelectorAll('#jShB .trMap').forEach((box) => tripMapLoad(box, Number(box.dataset.start)));
 }
 async function tripMapLoad(box, start) {
-  const far = tr('Carte disponible quand le relais est à portée', 'Map available when the relay is in reach');
-  if (DEMO && !traceMem.has(start)) {
-    traceMem.set(start, traceSpeeds(demoTrace(start)));
+  if (!traceMem.has(start)) {
+    tripMapNote(box, tr('Chargement de la carte…', 'Loading the map…'));
+    try {
+      traceMem.set(start, await traceFind(start));
+    } catch (e) {
+      tripMapNote(box, tr('Tracé non gardé sur ce téléphone : carte disponible quand le relais est à portée', 'Track not kept on this phone: map available when the relay is in reach'));
+      return;
+    }
   }
-  if (traceMem.has(start)) {
-    tripMapDraw(box, traceMem.get(start));
-    return;
+  const t = traceMem.get(start);
+  tripMapDraw(box, t.pts);
+  box.parentNode.querySelector('[data-long]').hidden = !t.long;
+}
+// tracé d'un trajet : démo, copie de ce téléphone, puis relais ; exception s'il est introuvable
+async function traceFind(start) {
+  if (DEMO) {
+    return traceOf(demoTrace(start));
   }
-  tripMapNote(box, offline ? far : tr('Chargement de la carte…', 'Loading the map…'));
-  if (offline) {
-    return;
+  const kept = await traceRead(start);
+  if (!kept && offline) {
+    throw new Error('offline');
+  }
+  return kept || traceFetch(start);
+}
+const traceFetch = async (start) => traceOf(gpxPoints(await apiText('/api/journal/trace?start=' + start)));
+// ---------- Tracés gardés sur ce téléphone (0.12.5) : les plus récents, 2 Mo au plus ----------
+// une entrée par trajet, sa taille dans l'adresse : /trace/DEPART/OCTETS (aucune liste à tenir à jour)
+const TRACES = 'zgr-traces';   // nom repris dans sw.src.js
+const TRACE_KEEP = 2 * 1024 * 1024;
+const TRACE_RETRY_MS = 60000;
+const TRACE_ON = !DEMO && !LOCAL && 'caches' in window;
+let traceVer = '', traceBusy = false, traceNext = 0;
+async function traceKept(c) {
+  const out = new Map();
+  (await c.keys()).forEach((req) => {
+    const p = new URL(req.url).pathname.split('/');
+    out.set(Number(p[2]), { req, size: Number(p[3]) });
+  });
+  return out;
+}
+async function traceRead(start) {
+  if (!TRACE_ON) {
+    return null;
   }
   try {
-    const pts = traceSpeeds(gpxPoints(await apiText('/api/journal/trace?start=' + start)));
-    traceMem.set(start, pts);
-    tripMapDraw(box, pts);
+    const c = await caches.open(TRACES), k = (await traceKept(c)).get(start);
+    return k ? await (await c.match(k.req)).json() : null;
   } catch (e) {
-    tripMapNote(box, far);
+    return null;   // stockage refusé ou copie illisible : lecture sur le relais
+  }
+}
+function traceForget() {
+  traceMem.clear();
+  traceVer = '';
+  if (TRACE_ON) {
+    caches.delete(TRACES).catch(() => {});
+  }
+}
+// copie permise : relais à portée, ni guidage ni mesure
+const traceFree = () => !offline && !S._kt && !S.navActive && !S.navWaiting && !perfOn(S);
+const traceDue = (v) => traceVer !== v && Date.now() >= traceNext && store.get('jrnVer', '') === v;
+// après chaque changement des journaux ; interrompue (guidage, relais perdu), elle reprend une minute plus tard
+async function traceTick(s) {
+  const v = String(s.jrnVer);
+  if (!TRACE_ON || traceBusy || s._kt || !traceDue(v)) {
+    return;
+  }
+  traceBusy = true;
+  traceNext = Date.now() + TRACE_RETRY_MS;
+  try {
+    if (await traceSync(await caches.open(TRACES))) {
+      traceVer = v;
+      traceNext = 0;
+    }
+  } catch (e) {
+    // relais perdu ou stockage plein : nouvel essai dans une minute
+  } finally {
+    traceBusy = false;
+  }
+}
+// trajets supprimés effacés d'abord ; puis du plus récent au plus ancien, jusqu'à 2 Mo ; vrai si tout est à jour
+async function traceSync(c) {
+  const kept = await traceKept(c), want = ((stored('lastJrn') || {}).trips || []).filter((x) => x.trace).map((x) => x.start).sort((a, b) => b - a);
+  const drop = (l) => Promise.all(l.map((k) => c.delete(kept.get(k).req)));
+  await drop([...kept.keys()].filter((k) => !want.includes(k)));
+  let sum = 0;
+  for (let i = 0; i < want.length; i++) {
+    const k = kept.get(want.at(i));
+    if (!k && !traceFree()) {
+      return false;
+    }
+    sum += k ? k.size : await traceCopy(c, want.at(i), TRACE_KEEP - sum);
+    if (sum > TRACE_KEEP) {
+      await drop(want.slice(i).filter((x) => kept.has(x)));
+      break;
+    }
+  }
+  return true;
+}
+// copie un tracé s'il tient dans la place restante ; rend sa taille, 0 si le relais n'a pas de trace
+async function traceCopy(c, start, room) {
+  try {
+    const txt = JSON.stringify(await traceFetch(start));
+    if (txt.length <= room) {
+      await c.put(`/trace/${start}/${txt.length}`, new Response(txt));
+    }
+    return txt.length;
+  } catch (e) {
+    if (e.message === 'HTTP 404') {
+      return 0;
+    }
+    throw e;
   }
 }
 // texte brut d'une route du relais, 5 s au plus
@@ -3637,16 +3735,31 @@ function gpxPoints(txt) {
   }
   return out;
 }
-// vitesse de chaque point (moyenne sur ±3 points), puis 800 points au plus pour le dessin
+// points du trajet → tracé de la carte : 800 points au plus, long s'il a fallu en retirer
+const traceOf = (pts) => ({ long: pts.length > TRACE_MAX_PTS, pts: traceSpeeds(pts) });
+// voisin du point i vers d (−1 ou 1) : au moins un point, puis 15 s au plus (même durée quel que soit le rythme)
+function traceSide(pts, i, d) {
+  let k = i + d;
+  if (k < 0 || k >= pts.length) {
+    return pts.at(i);
+  }
+  while (k + d >= 0 && k + d < pts.length && Math.abs(pts.at(k + d)[2] - pts.at(i)[2]) <= TRACE_SPAN_MS) {
+    k += d;
+  }
+  return pts.at(k);
+}
+// [lat, lon, km/h] de chaque point gardé (position au mètre près)
 function traceSpeeds(pts) {
   const n = pts.length, step = Math.max(1, Math.ceil(n / TRACE_MAX_PTS)), out = [];
+  const add = (i) => {
+    const q = pts.at(i), a = traceSide(pts, i, -1), b = traceSide(pts, i, 1), h = (b[2] - a[2]) / 3600000;
+    out.push([+q[0].toFixed(5), +q[1].toFixed(5), h > 0 ? Math.round(geoKm(a, b) / h) : 0]);
+  };
   for (let i = 0; i < n; i += step) {
-    const a = pts[Math.max(0, i - 3)], b = pts[Math.min(n - 1, i + 3)], h = (b[2] - a[2]) / 3600000;
-    const q = pts.at(i);
-    out.push([q[0], q[1], h > 0 ? geoKm(a, b) / h : 0]);
+    add(i);
   }
   if (n > 1 && (n - 1) % step) {
-    out.push([pts[n - 1][0], pts[n - 1][1], out[out.length - 1][2]]);
+    add(n - 1);
   }
   return out;
 }

@@ -35,6 +35,17 @@ Kept as a record of the design choices. Several points have changed since, for e
 
 Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
 
+### v0.12.5 – Trip maps offline, “Allow all the time” checked
+
+- Logs → Trips: the latest tracks are copied to the phone, 2 MB at most, so they can be seen away from the relay. Copied in the background after each change in the logs, never during guidance or a measurement; the oldest ones are erased when the limit is reached. New try after 1 min if interrupted. Over HTTPS only; nothing in demo mode.
+- Track not kept, away from the relay: “Track not kept on this phone: map available when the relay is in reach”. The GPX export still needs the relay. The map background needs internet, except areas already shown and still kept.
+- Deleting a trip or unpairing the phone also erases the copy. Help text of “Record the GPS track” completed.
+- GPS track: one point every 10 s instead of 5 s outside guidance (one a minute during guidance, unchanged). Speed of each point computed over a fixed time (15 s at most on each side), no longer over 3 points.
+- Track of more than 800 points, about 2 h 10 at one point every 10 s: a line under the map says that it is simplified. The GPX export keeps all points.
+- Location: step green only with “Allow all the time” and location turned on, in the assistant and the Setup section. The button opens the app's settings if this choice is missing. State written to the log each time the ignition is turned on, without any position.
+- Fixed: English instruction before a measurement, “tank storage compartment” instead of “top box”.
+- Tests: `TripMetricsTest` extended.
+
 ### v0.12.4 – Settings regrouped, no more duplicates between the page and the relay
 
 - Page, Settings in 8 sections instead of 6: Display; GPS and guidance; Danger zones; Bike; Energy and costs; Backup; Access codes; Diagnostics.
