@@ -1,133 +1,130 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 28/12/2026, version 0.12.3.
-Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
-dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
-garde que ce qui reste à faire.
+What is left to do, as of 28 December 2026, version 0.12.3. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026. **[Version française](BACKLOG.fr.md)**
 
-## 1. À vérifier en réel
+## 1. To check on a real bike or phone
 
-- Copie externe (0.12.2) : l'accès au fichier Google Drive tient après un redémarrage du XCover 5, et Drive envoie bien le fichier sur le partage de l'iPhone.
-- Vitesse GPS sur le tableau de bord (0.12.3) : « GPS 47 » au lieu de « GPS - ». Journal à relire pour la précision dans le coffre.
-- Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
-- Partage de connexion de l'iPhone : 2 ou 3 sorties avec le contact d'abord, puis le partage. Activé depuis le centre de contrôle, il ne serait visible que peu de temps.
-- Fin de charge (règle de la 0.11.10) : la charge du 21/12 rejouée se clôt à 17:53:01, environ 106 min au lieu de 150. Cas non capturé : la moto aurait repris brièvement avant de couper le lien.
-- Écran vide et destinations perdues après une sortie de la démo, relais hors de portée (20/12) : non reproduit. Captures Accueil et GPS à faire si cela revient.
-- Client Android : installation et page jamais essayées sur un vrai téléphone.
+- External copy (0.12.2): access to the Google Drive file survives a restart of the XCover 5, and Drive does upload the file over the iPhone hotspot.
+- GPS speed on the dash (0.12.3): “GPS 47” instead of “GPS -”. Log to be read for the accuracy inside the top case.
+- Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
+- iPhone hotspot: 2 or 3 rides with the ignition on first, then the hotspot. When turned on from Control Center, it seems to be visible for a short time only.
+- End of charge (0.11.10 rule): the 21 December charge, replayed, closes at 17:53:01, about 106 min instead of 150. Case not captured: the bike may have resumed briefly before dropping the link.
+- Empty screen and lost destinations after leaving demo mode, relay out of reach (20 December): not reproduced. Take Home and GPS screenshots if it happens again.
+- Android client: installation and page never tried on a real phone.
 
-## 2. Petites évolutions (accord avant de coder)
+## 2. Small changes (approval needed before coding)
 
-- Copie externe : phrase d'aide sous « Choisir un fichier… » rappelant que Google Drive doit être installé, activé et connecté à un compte sur le relais.
-- Recherche du Wi-Fi forcée au branchement USB, seulement si les essais du partage de l'iPhone échouent encore : recherche et reconnexion immédiates ; rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est connecté ou coupé par l'utilisateur. Étapes au journal, sans nom de réseau. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5.
-- Google Maps en anglais (essai du 26/12 sur des textes écrits à la main, format réel à confirmer) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
-- Radars, Espagne en plus de la France : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
-- Zones de danger coupées automatiquement en Suisse et en Allemagne : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
-- Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
-- Tailles, arrondis et marges de la page : en réduire le nombre, écran par écran. Cela se verra : à décider.
+- External copy: help text under “Choose a file…”, saying that Google Drive must be installed, enabled and signed in to an account on the relay.
+- Forced Wi-Fi search when USB power comes on, only if the iPhone hotspot tests still fail: immediate search and reconnection; nothing after 20 s, Wi-Fi turned off and on once; then one search every 30 s for 2 min. Nothing if Wi-Fi is connected, or turned off by the user. Steps in the log, without any network name. To check first: Android 14 limits on background searches, turning Wi-Fi off accepted on the XCover 5.
+- Google Maps in English (test of 26 December on hand-written texts, real format to be confirmed): “300 yd” read as 300 m, “1,000 ft” read as 0 m, “1,250 km” read as 1.25 km. Fix in `MapsDecoder.java`, a frozen file: approval needed.
+- Speed cameras, Spain in addition to France: official DGT data; tick boxes to choose countries, update per country. Today an imported file replaces the French data: it will have to be added instead. To check first: format, licence and download address.
+- Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
+- Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
+- Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
 
-## 3. Prochaines versions (dans l'ordre)
+## 3. Next versions (in order)
 
-### 1. Pression des pneus
+### 1. Tyre pressure
 
-- Capteurs Bluetooth sur valve, écoute sans connexion. Choisir un modèle au format connu, version avec appli et sans écran : ZEEPIN TP630, BR, DJTPMS, ou une famille décodée par ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
-- Sinon rétro-ingénierie : appli du fabricant sur l'Android, relevé des annonces brutes avec nRF Connect, une valeur changée à la fois (pression, température).
-- À vérifier : écoute des capteurs sans perturber la liaison moto.
+- Bluetooth valve sensors, listened to without connecting. Choose a model with a known format, sold with an app and without a display: ZEEPIN TP630, BR, DJTPMS, or a family decoded by ZeroLogs (TPMSII, SYTPMS, WODHMIEY / iTPMS, FOBO, HRTPMS, TC.TPMS).
+- Otherwise reverse engineering: manufacturer's app on the Android phone, raw advertisements recorded with nRF Connect, one value changed at a time (pressure, temperature).
+- To check: listening to the sensors without disturbing the link with the bike.
 
-### 2. Performance : autres mesures
+### 2. Performance: other measurements
 
-Départ arrêté livré en 0.11.0 (fonctionnement dans DETAILS). Restent les mesures ci-dessous, avec leur propre réarmement :
+Standing start delivered in 0.11.0 (how it works: see DETAILS). The measurements below remain, each with its own re-arming rule:
 
-| Mesure | km/h | mph | Réarmement |
+| Measurement | km/h | mph | Re-arming |
 |---|---|---|---|
-| Reprise ville | 50-90 km/h | 30-50 mph | Vitesse stable sous le seuil 2 s |
-| Reprise route | 80-120 km/h | 50-75 mph | Vitesse stable sous le seuil 2 s |
-| Distance courte | 0-200 m | 1/8 mile (201 m) | 0 km/h |
+| Roll-on, town | 50-90 km/h | 30-50 mph | Steady speed below the threshold for 2 s |
+| Roll-on, road | 80-120 km/h | 50-75 mph | Steady speed below the threshold for 2 s |
+| Short distance | 0-200 m | 1/8 mile (201 m) | 0 km/h |
 | Distance | 0-400 m | 1/4 mile (402 m) | 0 km/h |
-| Kilomètre départ arrêté | 0-1000 m | 0-1 mile (1 609 m) | 0 km/h |
-| Freinage | 100-0 et 50-0 km/h | 60-0 et 30-0 mph | Au-delà de 100 ou 50 km/h |
-| Libre | pendant le relevé | pendant le relevé | — |
+| Standing kilometre | 0-1000 m | 0-1 mile (1,609 m) | 0 km/h |
+| Braking | 100-0 and 50-0 km/h | 60-0 and 30-0 mph | Above 100 or 50 km/h |
+| Free | during the recording | during the recording | — |
 
-- Distances : temps et vitesse au passage de la ligne. Freinage maximal en G enregistré avec l'essai.
-- Conditions à ajouter à chaque essai : vent (Open-Meteo) de face ou de dos selon le cap, pente d'après l'altitude GPS, peu précise. Essai marqué « non comparable » au-delà d'un seuil à fixer.
-- Précision visée : de l'ordre de ±0,1 s, à vérifier sur un vrai essai (GPS 0,9 Hz, accéléromètre 199 Hz sur le XCover 5).
+- Distances: time and speed when crossing the line. Maximum braking in G stored with the run.
+- Conditions to add to each run: wind (Open-Meteo), head or tail according to the heading, slope from the GPS altitude, not very accurate. Run marked “not comparable” above a threshold to be set.
+- Target accuracy: around ±0.1 s, to be checked on a real run (GPS 0.9 Hz, accelerometer 199 Hz on the XCover 5).
 
-### 3. Batterie : capacité retenue pour les calculs
+### 3. Battery: capacity used for calculations
 
-- Quand la capacité d'après le compteur de la moto passe sous ±5 %, décider laquelle utiliser pour la portée et les Wh/km. Aujourd'hui : capacité mesurée sur les charges, sinon nominale 14,4 kWh.
-- Limites : compteur côté batterie ou côté moteur inconnu ; % de batterie estimé par la moto.
+- When the capacity worked out from the bike's energy counter gets within ±5 %, decide which one to use for range and Wh/km. Today: capacity measured on charges, otherwise the nominal 14.4 kWh.
+- Limits: not known whether the counter is on the battery side or the motor side; battery % estimated by the bike.
 
-### 4. Trajets : analyse par type et température
+### 4. Trips: analysis by type and temperature
 
-- Regroupement selon la vitesse moyenne, tranches à fixer (ex. ville < 35 km/h, mixte 35-60, route 60-90, voie rapide > 90).
-- Regroupement par tranche de température, à fixer (ex. de 5 en 5 °C).
-- Tableau croisé : nombre de trajets, Wh/km moyen, autonomie estimée ; trajets sans température écartés.
+- Grouping by average speed, brackets to be set (e.g. town < 35 km/h, mixed 35-60, road 60-90, highway > 90).
+- Grouping by temperature bracket, to be set (e.g. every 5 °C).
+- Cross table: number of trips, average Wh/km, estimated range; trips without a temperature left out.
 
-### 5. Prévisions à l'arrivée : batterie et heure
+### 5. Forecasts on arrival: battery and time
 
-Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStreetMap (0.11.11) ; durées prévue et réelle notées au journal (0.11.7). Reste :
+Already delivered: battery estimated before sending, from the OpenStreetMap route (0.11.11); planned and actual durations written to the log (0.11.7). Remaining:
 
-- Batterie à l'arrivée d'après le trajet de Google Maps, dans le suivi d'envoi et sur l'écran GPS ; « Arr. 32 % » 20 à 30 s au départ sur le tableau de bord.
-- Correction des prévisions suivantes par l'écart constaté ; s'appuie sur l'analyse de la version 4. Batterie lue au pourcent près : fiable seulement sur plusieurs pourcents.
-- Heure d'arrivée corrigée pour la moto : « Arrivée 17:32 · moto 17:26 environ ». Médiane du rapport durée réelle ÷ durée Maps, par tranche (heures de pointe ou creuses, courte ou longue distance), à partir de 5 trajets par tranche ; trajets écartés si arrivée non détectée ou durée anormale.
+- Battery on arrival from the Google Maps route, while sending and on the GPS screen; “Arr. 32 %” on the dash for 20 to 30 s at departure.
+- Next forecasts corrected by the difference observed; relies on the analysis of version 4. Battery is read to the nearest percent: only reliable over several percent.
+- Arrival time corrected for the motorcycle: “Arrival 17:32 · bike about 17:26”. Median of actual ÷ Maps duration, per bracket (peak or off-peak, short or long distance), from 5 trips per bracket; trips left out if the arrival was not detected or the duration is abnormal.
 
-### 6. Option API Google
+### 6. Google API option
 
-- Clé API Google facultative : tracé fidèle (Routes API) et jusqu'à 3 « passer par ». Masque le choix du fond de carte quand elle est active.
+- Optional Google API key: exact route (Routes API) and up to 3 “via” points. Hides the choice of map background when active.
 
-### 7. Changer de mode de conduite depuis la page
+### 7. Change riding mode from the page
 
-- Passer d'un mode à un autre ; les valeurs des modes restent réglées dans l'appli Zero. Condition : vérifier que la moto accepte l'écriture (trames 16, 18 et 21 interdites aujourd'hui).
+- Switch from one mode to another; mode values are still set in the Zero app. Condition: check that the bike accepts the write (frames 16, 18 and 21 are forbidden today).
 
-### 8. Refonte de la page, puis réduction des alertes qualité
+### 8. Page rewrite, then fewer quality alerts
 
-- Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 596).
+- Page split by role (proposed, postponed); remove duplicates between “last known status” and offline mode.
+- Then reduce the quality check alerts (baseline 1,596).
 
-## 4. Idées sans décision
+## 4. Ideas, no decision yet
 
-| Idée | Condition |
+| Idea | Condition |
 |---|---|
-| Autonomie calculée par la moto (trame 23 : ville, route, ville et route, voie rapide, ville et voie rapide) | Lecture à essayer |
-| Zones de danger : infos de Waze (l'existant suffit sinon) | À tester (faisabilité) |
-| Bornes de recharge sur le trajet (Open Charge Map) | Internet |
-| Bouton « Rentrer », pictogramme sur l'écran GPS | — |
-| Import d'itinéraire GPX avec points de passage | — |
-| Télémétrie pour la vidéo : CSV ou GPX par trajet (vitesse, % de batterie, puissance, régénération), pour Telemetry Overlay ou équivalent | Positions enregistrées : même réserve que pour les mesures de performance (infraction, RGPD) ; vidéo calée sur l'heure du téléphone relais |
-| Santé de la batterie sur plusieurs mois, rappels d'entretien au kilométrage | — |
-| Plusieurs pilotes (pas plusieurs motos) : séparer les trajets de chacun | Voir comment appairer 2 téléphones et identifier le porteur |
-| Alerte 90 jours avant l'expiration de l'autorité HTTPS (10 ans) | — |
-| Renouvellement de l'autorité HTTPS sans coupure | iOS accepte plusieurs autorités ; à tester le moment venu |
-| Déplacement de la moto, détection de mouvement | Peu probable : le relais seul sert peu |
+| Range worked out by the bike (frame 23: city, road, city and road, highway, city and highway) | Reading to be tried |
+| Danger zones: Waze data (otherwise the current source is enough) | To be tested (feasibility) |
+| Charging stations along the route (Open Charge Map) | Internet |
+| “Go home” button, pictogram on the GPS screen | — |
+| Import of a GPX route with waypoints | — |
+| Telemetry for video: CSV or GPX per trip (speed, battery %, power, regeneration), for Telemetry Overlay or similar | Stored positions: same caution as for performance runs (offence, GDPR); video synced to the relay phone's clock |
+| Battery health over several months, service reminders by mileage | — |
+| Several riders (not several bikes): keep each rider's trips apart | See how to pair 2 phones and identify the rider |
+| Alert 90 days before the HTTPS authority expires (10 years) | — |
+| Renewing the HTTPS authority without interruption | iOS accepts several authorities; to be tested when the time comes |
+| Bike moved, motion detection | Unlikely: of little use with the relay alone |
 
-## 5. Repères techniques (trame live de la moto)
+## 5. Technical notes (live frame of the bike)
 
-- 0-3 compteur (÷10 = km) ; 4-7 énergie en kWh ; 8-9 « efficacité » ; 10-11 vitesse (÷100 = km/h) ; 12-15 angle d'inclinaison (÷10 = degrés) ; 16-17 puissance en kW, sans décimale ; 18-21 couple en N·m ; 22-25 régénération au lever de gaz et 26-29 au freinage, en N·m ; 30-33 longitude et 34-37 latitude (radians × 10⁸), jamais écrites dans le journal ni la capture ; 38 % de batterie. Format d'après l'étude de l'appli ZeroLogs 0.40.0, aucun code repris.
-- Relevés des 14, 21, 23 et 28/12 : efficacité et angle toujours à 0 sur cette moto ; aucune température de batterie ou de moteur ; octet 71 de l'état à `a5` surtout en début de connexion, rôle inconnu.
-- Énergie récupérée : somme des puissances négatives, en kWh ; les octets 22-29 sont des couples et ne s'additionnent pas en énergie. Relevé toutes les 5 s : un pic peut être manqué, et la puissance sans décimale sous-estime la ville.
-- Charge du 21/12 : 90 % affichés dès 17:34, mais 2 kW encore pendant environ 15 min ; en fin de charge, le % ne suit pas l'énergie reçue.
+- 0-3 odometer (÷10 = km); 4-7 energy in kWh; 8-9 “efficiency”; 10-11 speed (÷100 = km/h); 12-15 lean angle (÷10 = degrees); 16-17 power in kW, no decimals; 18-21 torque in N·m; 22-25 regeneration when closing the throttle and 26-29 when braking, in N·m; 30-33 longitude and 34-37 latitude (radians × 10⁸), never written to the log or the capture; 38 battery %. Format from a study of the ZeroLogs 0.40.0 app, no code reused.
+- Readings of 14, 21, 23 and 28 December: efficiency and lean angle always 0 on this bike; no battery or motor temperature; byte 71 of the status frame at `a5`, mostly at the start of a connection, purpose unknown.
+- Recovered energy: sum of the negative powers, in kWh; bytes 22-29 are torques and do not add up to an energy. Read every 5 s: a peak can be missed, and power without decimals underestimates town riding.
+- Charge of 21 December: 90 % shown from 17:34, but still 2 kW for about 15 min; at the end of a charge, the % does not follow the energy received.
 
-## 6. Décisions prises et pistes écartées
+## 6. Decisions made and options ruled out
 
-| Sujet | Décision | Raison |
+| Subject | Decision | Reason |
 |---|---|---|
-| Liaison iPhone ↔ relais | On garde le partage de connexion de l'iPhone (Wi-Fi) | Déjà en place ; le Bluetooth demanderait Bluefy ou une appli iPhone dédiée |
-| Détection de chute | Pas dans notre appli : Liberty Rider reste sur l'iPhone | Pas d'interface publique pour la piloter ; son démarrage automatique existe déjà |
-| Clé exigée aussi de l'iPhone qui partage sa connexion (27/12) | Écarté : il reste admis sans code | Vol suivi d'une lecture des données peu probable ; risque de se bloquer dehors. À revoir si l'appli est utilisée par beaucoup d'autres personnes |
-| Connexion mobile de la moto | Non utilisable par le relais | Le modem de la moto ne parle qu'au service de Zero |
-| Appels et SMS de l'iPhone sur le tableau de bord | Écarté | iOS ne laisse pas une page web lire les notifications |
-| Distance avant de choisir la destination | Dépassé : depuis la 0.9.19, distance et durée estimées affichées avec le tracé ; la valeur retenue reste celle de Google Maps | Valhalla (serveur FOSSGIS gratuit, profil voiture) ; service d'itinéraire Google payant |
-| Inclinaison, G latéraux, chrono de tour | Écarté | Laissé à des applis dédiées |
-| Caméra embarquée | Écarté | Téléphone dans le coffre, chauffe et consommation |
-| Téléphone relais | Galaxy XCover 5 (Bluetooth 5.0, Android 14) à la place du Galaxy J5 | Le J5 (Bluetooth 4.1, Android 7.1.1) est refusé par la moto (statut 5), appli Zero comprise |
-| Limites de vitesse hors ligne (0.9.33) | Zones par code ISO 3166-2, téléchargées par le relais auprès d'Overpass ; complété en 0.9.37 par Geofabrik (voir « Sources des zones hors ligne ») | Geofabrik sur le relais : 284 Mo à chaque mise à jour et lecteur PBF à écrire ; essai Overpass d'abord (FR-33 : 26 270 tronçons) |
-| Recherche d'adresse (0.9.35) | 100 km autour de la position, puis sans limite à la relance (code postal ajouté), un seul bouton, aucun pays imposé | La plupart des trajets font moins de 100 km ; près d'une frontière (France et Espagne), un filtre par pays exclurait des destinations |
-| Messages de retour (0.9.35) | Bandeau en haut, un seul à la fois, sur la page et les écrans Android | Choix C, préféré à un encadré sous le champ, pour la cohérence de toute l'appli |
-| Navigation (0.10.4, 0.10.5, 0.12.1) | Barre du bas Accueil · GPS · Journaux · Relais · Réglages sur tous les écrans (Relais, plus technique, en avant-dernier depuis la 0.12.1) ; « … » et boutons « ← Accueil » supprimés ; pas d'arrêt du guidage sur l'accueil ; ronds Relais et GPS de l'accueil conservés | Accès direct aux écrans principaux ; les ronds font partie du design |
-| Source des mises à jour de l'APK (16/12) | Fichier envoyé depuis la page puis installé ; Google Drive et GitHub écartés | Solution la plus simple : rien à publier ni à configurer |
-| Trames Bluetooth envoyées à la moto (17/12) | Lectures (trames vides) seulement, plus le guidage (31) déjà en place. Jamais : 9, 14, 28, 29 (firmware), 15 (CMD_CH), 17 (charge programmée), 20 (horloge), 27 (enregistrement), 33 (déblocage de fonctions), ni 16, 18, 21 avec un contenu (écritures) | La moto ne vérifie pas qui écrit ; une mauvaise écriture peut l'empêcher de démarrer (zerologs.bike, liste de l'appli ZeroLogs) |
-| Couleurs (0.10.5) | Couleurs du mode seulement sur l'accueil ; icônes et boutons gris ; rouge pour les actions risquées ; vert pour les interrupteurs | Une seule couleur d'interface ; la couleur de la moto garde son sens |
-| Nom (0.10.5) | « Zero Gen3 Relay » partout, « Zero Gen3 Relay Standalone » en mode autonome | Même nom que l'appli Android |
-| Détail des trajets et de la capacité (0.10.4) | Affichés sur appui, refermés par un second appui | Cartes courtes par défaut |
-| Mesure des capteurs (0.10.3) | Étape « Capteurs » de l'installation, dans l'appli relais seulement : GPS seul 10 s, accéléromètre et gyroscope 5 s chacun ; hors guidage, téléphone immobile | Faite une fois au setup ; durées courtes suffisantes pour la fréquence |
-| Liaison iPhone ↔ relais (0.10.0, complète en 0.10.2) | Un seul WebSocket : état poussé, requêtes de l'API, informations du relais et zones poussées quand leur écran est ouvert ; HTTP en secours et pour les fichiers | Plus de connexions et déconnexions répétées ; un seul chemin d'accès (mêmes contrôles que l'API) |
-| Sources des zones hors ligne (0.9.37) | Choix sur le téléphone : Geofabrik ou Overpass, avec mises en garde. Geofabrik (0.9.38) : lien collé, téléchargé par le relais avec progression, ou fichier choisi sur le téléphone client (en Wi-Fi, sans forfait) ; pas de recherche automatique de la région ; relais sur batterie : simple information | Overpass en panne 4 fois sur 4 le 13/12 ; Geofabrik fiable mais région entière (298 Mo pour l'Aquitaine) ; relais jamais sur un Wi-Fi, d'où l'envoi depuis le téléphone |
+| iPhone ↔ relay link | Keep the iPhone hotspot (Wi-Fi) | Already in place; Bluetooth would need Bluefy or a dedicated iPhone app |
+| Crash detection | Not in our app: Liberty Rider stays on the iPhone | No public interface to control it; it already starts automatically |
+| Key also required from the iPhone sharing its hotspot (27 December) | Ruled out: still let in without a code | Theft followed by reading the data is unlikely; risk of locking yourself out. To be reviewed if many other people use the app |
+| Mobile connection of the bike | Cannot be used by the relay | The bike's modem only talks to the Zero service |
+| iPhone calls and texts on the dash | Ruled out | iOS does not let a web page read notifications |
+| Distance before choosing the destination | Superseded: since 0.9.19, estimated distance and duration are shown with the route; the Google Maps value remains the reference | Valhalla (free FOSSGIS server, car profile); the Google routing service is paid |
+| Lean angle, lateral G, lap timer | Ruled out | Left to dedicated apps |
+| On-board camera | Ruled out | Phone in the top case, heat and power use |
+| Relay phone | Galaxy XCover 5 (Bluetooth 5.0, Android 14) instead of the Galaxy J5 | The J5 (Bluetooth 4.1, Android 7.1.1) is refused by the bike (status 5), including with the Zero app |
+| Offline speed limits (0.9.33) | Areas by ISO 3166-2 code, downloaded by the relay from Overpass; Geofabrik added in 0.9.37 (see “Sources of offline areas”) | Geofabrik on the relay: 284 MB for each update and a PBF reader to write; Overpass tried first (FR-33: 26,270 road segments) |
+| Address search (0.9.35) | 100 km around the position, then no limit on the second try (postcode added), a single button, no country imposed | Most trips are under 100 km; near a border (France and Spain), a country filter would leave destinations out |
+| Feedback messages (0.9.35) | Banner at the top, one at a time, on the page and the Android screens | Choice C, preferred to a box under the field, for consistency across the app |
+| Navigation (0.10.4, 0.10.5, 0.12.1) | Bottom bar Home · GPS · Logs · Relay · Settings on every screen (Relay, more technical, second to last since 0.12.1); “…” and “← Home” buttons removed; no way to stop guidance from the home page; round Relay and GPS buttons kept on the home page | Direct access to the main screens; the round buttons are part of the design |
+| Source of APK updates (16 December) | File sent from the page, then installed; Google Drive and GitHub ruled out | Simplest solution: nothing to publish or set up |
+| Bluetooth frames sent to the bike (17 December) | Reads only (empty frames), plus the guidance frame (31) already in place. Never: 9, 14, 28, 29 (firmware), 15 (CMD_CH), 17 (scheduled charge), 20 (clock), 27 (registration), 33 (feature unlock), nor 16, 18, 21 with content (writes) | The bike does not check who writes; a bad write can stop it from starting (zerologs.bike, list from the ZeroLogs app) |
+| Colours (0.10.5) | Mode colours on the home page only; grey icons and buttons; red for risky actions; green for switches | A single interface colour; the bike's colour keeps its meaning |
+| Name (0.10.5) | “Zero Gen3 Relay” everywhere, “Zero Gen3 Relay Standalone” in standalone mode | Same name as the Android app |
+| Trip and capacity details (0.10.4) | Shown on a tap, closed by a second tap | Short cards by default |
+| Sensor measurement (0.10.3) | “Sensors” step of the setup, in the relay app only: GPS alone 10 s, accelerometer and gyroscope 5 s each; outside guidance, phone still | Done once during setup; short durations are enough to measure the rate |
+| iPhone ↔ relay link (0.10.0, complete in 0.10.2) | A single WebSocket: status pushed, API requests, relay information and areas pushed when their screen is open; HTTP as a fallback and for files | No more repeated connections and disconnections; a single access path (same checks as the API) |
+| Sources of offline areas (0.9.37) | Choice made on the phone: Geofabrik or Overpass, with warnings. Geofabrik (0.9.38): link pasted, downloaded by the relay with progress, or file chosen on the client phone (over Wi-Fi, no mobile data); no automatic search for the region; relay on battery: information only | Overpass down 4 times out of 4 on 13 December; Geofabrik reliable but whole region (298 MB for Aquitaine); relay never on a home Wi-Fi, hence sending from the phone |
