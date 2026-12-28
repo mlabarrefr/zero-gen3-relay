@@ -5,7 +5,7 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré e
 ## 1. À vérifier en réel
 
 - Copie externe (0.12.2) : envoi vers Google Drive essayé avec succès le 28/12. Reste à voir : la mise à jour automatique le lendemain et après un redémarrage du XCover 5.
-- Vitesse GPS sur le tableau de bord : toujours « GPS - » le 28/12 au soir (0.12.4), aucune position de la puce GPS reçue. Localisation autorisée « lorsque l'appli est utilisée » : à revoir au prochain trajet avec « Toujours autoriser », et « Mesurer les envois » pour la précision dans le coffre.
+- Vitesse GPS sur le tableau de bord : toujours « GPS - » le 28/12 au soir (0.12.4), aucune position de la puce GPS reçue. Localisation autorisée « lorsque l'appli est utilisée » : à revoir au prochain trajet avec « Toujours autoriser », et « Mesurer les envois » pour la précision dans le coffre réservoir.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
@@ -121,7 +121,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 | Appels et SMS de l'iPhone sur le tableau de bord | Écarté | iOS ne laisse pas une page web lire les notifications |
 | Distance avant de choisir la destination | Dépassé : depuis la 0.9.19, distance et durée estimées affichées avec le tracé ; la valeur retenue reste celle de Google Maps | Valhalla (serveur FOSSGIS gratuit, profil voiture) ; service d'itinéraire Google payant |
 | Inclinaison, G latéraux, chrono de tour | Écarté | Laissé à des applis dédiées |
-| Caméra embarquée | Écarté | Téléphone dans le coffre, chauffe et consommation |
+| Caméra embarquée | Écarté | Téléphone dans le coffre réservoir, chauffe et consommation |
 | Téléphone relais | Galaxy XCover 5 (Bluetooth 5.0, Android 14) à la place du Galaxy J5 | Le J5 (Bluetooth 4.1, Android 7.1.1) est refusé par la moto (statut 5), appli Zero comprise |
 | Limites de vitesse hors ligne (0.9.33) | Zones par code ISO 3166-2, téléchargées par le relais auprès d'Overpass ; complété en 0.9.37 par Geofabrik (voir « Sources des zones hors ligne ») | Geofabrik sur le relais : 284 Mo à chaque mise à jour et lecteur PBF à écrire ; essai Overpass d'abord (FR-33 : 26 270 tronçons) |
 | Recherche d'adresse (0.9.35) | 100 km autour de la position, puis sans limite à la relance (code postal ajouté), un seul bouton, aucun pays imposé | La plupart des trajets font moins de 100 km ; près d'une frontière (France et Espagne), un filtre par pays exclurait des destinations |

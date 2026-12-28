@@ -5,7 +5,7 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 ## 1. To check on a real bike or phone
 
 - External copy (0.12.2): sending to Google Drive tried successfully on 28 December. Still to be seen: the automatic update the next day and after a restart of the XCover 5.
-- GPS speed on the dash: still “GPS -” on the evening of 28 December (0.12.4), no position received from the GPS chip. Location was allowed “while using the app”: to be checked on the next ride with “Allow all the time”, and “Measure the sends” for the accuracy inside the top case.
+- GPS speed on the dash: still “GPS -” on the evening of 28 December (0.12.4), no position received from the GPS chip. Location was allowed “while using the app”: to be checked on the next ride with “Allow all the time”, and “Measure the sends” for the accuracy inside the tank storage compartment.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -121,7 +121,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 | iPhone calls and texts on the dash | Ruled out | iOS does not let a web page read notifications |
 | Distance before choosing the destination | Superseded: since 0.9.19, estimated distance and duration are shown with the route; the Google Maps value remains the reference | Valhalla (free FOSSGIS server, car profile); the Google routing service is paid |
 | Lean angle, lateral G, lap timer | Ruled out | Left to dedicated apps |
-| On-board camera | Ruled out | Phone in the top case, heat and power use |
+| On-board camera | Ruled out | Phone in the tank storage compartment, heat and power use |
 | Relay phone | Galaxy XCover 5 (Bluetooth 5.0, Android 14) instead of the Galaxy J5 | The J5 (Bluetooth 4.1, Android 7.1.1) is refused by the bike (status 5), including with the Zero app |
 | Offline speed limits (0.9.33) | Areas by ISO 3166-2 code, downloaded by the relay from Overpass; Geofabrik added in 0.9.37 (see “Sources of offline areas”) | Geofabrik on the relay: 284 MB for each update and a PBF reader to write; Overpass tried first (FR-33: 26,270 road segments) |
 | Address search (0.9.35) | 100 km around the position, then no limit on the second try (postcode added), a single button, no country imposed | Most trips are under 100 km; near a border (France and Spain), a country filter would leave destinations out |

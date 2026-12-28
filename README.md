@@ -6,7 +6,7 @@
 
 ## English
 
-Android relay for Zero Gen3 motorcycles. A small Android phone rides in the top case, talks to the bike over Bluetooth Low Energy and sends Google Maps directions to the bike's own dash. You control it from your phone's browser: nothing to install from an app store.
+Android relay for Zero Gen3 motorcycles. A small Android phone rides in the tank storage compartment, talks to the bike over Bluetooth Low Energy and sends Google Maps directions to the bike's own dash. You control it from your phone's browser: nothing to install from an app store.
 
 > Personal project, not affiliated with or endorsed by Zero Motorcycles. Provided as is. Use it at your own risk, and set your destination before you ride.
 
@@ -16,7 +16,7 @@ It started with a simple question: how do you get GPS directions on that beautif
 
 I have an iPhone, and I did not want to buy a Mac and pay for an Apple developer membership just to build an app for myself. So a relay became the obvious answer: a small device that stays on the bike, talks to it, and serves a web page. The iPhone only needs its browser.
 
-And the cheapest relay with Bluetooth, Wi-Fi, a GPS and Google Maps already inside is an Android phone: €25–30, left in the top case for good.
+And the cheapest relay with Bluetooth, Wi-Fi, a GPS and Google Maps already inside is an Android phone: €25–30, left in the tank storage compartment for good.
 
 That phone does nothing else, and it has no screen lock, so that it can wake up and start Google Maps by itself. Which raises the next question: what if it gets stolen? That is why protecting your data is part of the design:
 
@@ -200,7 +200,7 @@ Technical details and version history: [DETAILS.md](DETAILS.md). What is left to
 
 ## Français
 
-Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le top case, dialogue avec la moto en Bluetooth basse consommation et envoie le guidage Google Maps sur le tableau de bord d'origine. Tout se pilote depuis le navigateur de votre téléphone : rien à installer depuis un magasin d'applications.
+Relais Android pour motos Zero Gen3. Un petit téléphone Android voyage dans le coffre réservoir, dialogue avec la moto en Bluetooth basse consommation et envoie le guidage Google Maps sur le tableau de bord d'origine. Tout se pilote depuis le navigateur de votre téléphone : rien à installer depuis un magasin d'applications.
 
 > Projet personnel, sans lien avec Zero Motorcycles ni approbation de sa part. Fourni tel quel, à utiliser sous votre responsabilité. Saisissez votre destination avant de rouler.
 
@@ -210,7 +210,7 @@ Tout part d'une question simple : comment avoir un GPS sur ce bel écran ?
 
 J'ai un iPhone, et je ne voulais pas acheter un Mac ni payer un abonnement développeur Apple juste pour me faire une application. La solution d'un relais s'est donc imposée : un petit appareil qui reste sur la moto, dialogue avec elle et fournit une page web. L'iPhone n'a besoin que de son navigateur.
 
-Et le relais le moins cher, avec Bluetooth, Wi-Fi, GPS et Google Maps déjà dedans, c'est un téléphone Android : 25 à 30 €, laissé en permanence dans le coffre de la moto.
+Et le relais le moins cher, avec Bluetooth, Wi-Fi, GPS et Google Maps déjà dedans, c'est un téléphone Android : 25 à 30 €, laissé en permanence dans le coffre réservoir de la moto.
 
 Ce téléphone ne sert qu'à cela, et il n'a pas de verrouillage d'écran, pour pouvoir se réveiller et lancer Google Maps tout seul. D'où la question suivante : et si on le vole ? La protection de vos données fait donc partie de la conception :
 
