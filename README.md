@@ -53,9 +53,16 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 ### How it works
 
 ```
-Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetooth LE──▶  Bike dash
-                                          Google Maps runs here
+Your phone             Android relay             Bike
+web client  ◀─Wi-Fi─▶  web server     ◀──BLE──▶  dash, data
++ hotspot     HTTPS    + Google Maps  ◀──USB───  power
 ```
+
+- **The relay is the server.** This Android phone stays on the bike. Bluetooth Low Energy links it to the bike, and USB powers it. It runs the app and Google Maps, keeps the logs, and serves the web page itself.
+- **Your phone is the client.** It opens that page in its browser, with nothing to install from a store. Added to the home screen, the page also opens offline, with the last known data.
+- **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. With an iPhone, this address is fixed once during setup. The page is not on the internet, and no server is needed in between.
+
+> 📵 **No SIM card in the relay.** It needs neither a SIM card nor a data plan: its internet access comes from your phone's hotspot. Leave the SIM slot empty, or turn mobile data off. Otherwise the relay also gets a mobile network address: it may show that one instead of the hotspot address, and the automatic guidance stop may not work.
 
 ### A relay first, not a phone app
 
@@ -86,7 +93,7 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 ### Requirements
 
 - A **Zero Gen3** motorcycle. Tested on a single Zero S Gen3.
-- An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike.
+- An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike. **No SIM card** (see [How it works](#how-it-works)).
 - A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. Tested on an iPhone 17 Pro (iOS 27.3.1). The app can also run alone on a single Android phone.
 
 ### Installation
@@ -95,7 +102,7 @@ Two phones are involved:
 
 | | Role | Phone |
 |---|---|---|
-| **Relay** | Rides with the bike, plugged into USB. Runs the app and Google Maps. | Android only |
+| **Relay** | Rides with the bike, plugged into USB, without a SIM card. Runs the app and Google Maps. | Android only |
 | **Your phone** | Shares its internet and controls the relay from the browser. Nothing to install from a store. | iPhone or Android |
 
 **[Detailed guide: certificate, home screen icon, tests, troubleshooting](docs/INSTALL.md)**
@@ -232,9 +239,16 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 ### Principe
 
 ```
-Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  ──Bluetooth LE──▶  Tableau de bord
-                                                  Google Maps tourne ici
+Votre téléphone                    Relais Android             Moto
+client web              ◀─Wi-Fi─▶  serveur web     ◀──BLE──▶  tableau de bord, données
++ partage de connexion    HTTPS    + Google Maps   ◀──USB───  alimentation
 ```
+
+- **Le relais est le serveur.** Ce téléphone Android reste sur la moto. Il lui est relié en Bluetooth Low Energy, et alimenté par elle en USB. Il fait tourner l'appli et Google Maps, garde les journaux et fournit lui-même la page web.
+- **Votre téléphone est le client.** Il ouvre cette page dans son navigateur, sans rien installer depuis un magasin d'applications. Ajoutée à l'écran d'accueil, la page s'ouvre aussi hors ligne, avec les dernières données connues.
+- **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. Avec un iPhone, cette adresse est fixée une fois pour toutes à l'installation. La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
+
+> 📵 **Pas de carte SIM dans le relais.** Il n'a besoin ni de carte SIM ni de forfait : son accès à internet vient du partage de connexion de votre téléphone. Laisser l'emplacement SIM vide, ou couper les données mobiles. Sinon, le relais reçoit aussi une adresse du réseau mobile : il peut l'afficher à la place de celle du partage, et l'arrêt automatique du guidage peut ne pas fonctionner.
 
 ### Un relais avant tout, pas une appli de téléphone
 
@@ -265,7 +279,7 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 ### Prérequis
 
 - Une moto **Zero Gen3**. Testé sur une seule Zero S Gen3.
-- Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto.
+- Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto. **Sans carte SIM** (voir [Principe](#principe)).
 - Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. Testé sur un iPhone 17 Pro (iOS 27.3.1). L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
 
 ### Installation
@@ -274,7 +288,7 @@ Deux téléphones sont utilisés :
 
 | | Rôle | Téléphone |
 |---|---|---|
-| **Relais** | Reste avec la moto, branché en USB. Fait tourner l'appli et Google Maps. | Android seulement |
+| **Relais** | Reste avec la moto, branché en USB, sans carte SIM. Fait tourner l'appli et Google Maps. | Android seulement |
 | **Votre téléphone** | Partage sa connexion et pilote le relais depuis le navigateur. Rien à installer depuis un magasin d'applications. | iPhone ou Android |
 
 **[Guide détaillé : certificat, icône sur l'écran d'accueil, tests, dépannage](docs/INSTALL.fr.md)**

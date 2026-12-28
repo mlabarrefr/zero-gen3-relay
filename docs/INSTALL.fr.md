@@ -1,6 +1,6 @@
 # Guide d'installation : certificat, icône, tests
 
-Complément du [README](../README.md). À lire après l'étape 1 du README : l'appli est installée sur le téléphone relais, votre partage de connexion est actif et le relais y est connecté. **[English version](INSTALL.md)**
+Complément du [README](../README.md). À lire après l'étape 1 du README : l'appli est installée sur le téléphone relais, votre partage de connexion est actif et le relais, sans carte SIM, y est connecté. **[English version](INSTALL.md)**
 
 « Votre téléphone » est celui avec lequel vous pilotez le relais (iPhone ou Android).
 
@@ -81,7 +81,7 @@ Pour un premier trajet, choisir une route connue et régler la destination avant
 | Constat | Cause probable | Solution |
 |---|---|---|
 | Le relais ne rejoint pas le partage de l'iPhone au départ | Le partage peut n'être visible que peu de temps, surtout s'il est activé depuis le centre de contrôle | Mettre d'abord le contact, attendre une dizaine de secondes, puis activer le partage (ou le couper et le rallumer). Sinon, rester sur Réglages → Partage de connexion jusqu'à la connexion. Sur le relais, vérifier que la reconnexion automatique est activée pour ce réseau |
-| Aucune page à l'adresse `http` | Votre téléphone et le relais ne sont pas sur le même réseau | Vérifier le partage de connexion et l'adresse affichée par le relais |
+| Aucune page à l'adresse `http` | Votre téléphone et le relais ne sont pas sur le même réseau | Vérifier le partage de connexion et l'adresse affichée par le relais. Carte SIM dans le relais : la retirer ou couper les données mobiles |
 | « Connexion non privée » sur le lien `https` | Certificat non installé, ou pas activé (iPhone) | Section 1, étape 5 sur iPhone, étape 3 sur Android |
 | L'icône ouvre une page avec la barre de Safari | « Ouvrir comme app web » désactivé | Supprimer l'icône et la recréer |
 | Le test n° 4 est grisé | Moto non connectée, ou guidage en cours | Mettre le contact, ou arrêter le guidage |
