@@ -52,11 +52,7 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 
 ### How it works
 
-```
-Your phone             Android relay             Bike
-web client  ◀─Wi-Fi─▶  web server     ◀──BLE──▶  dash, data
-+ hotspot     HTTPS    + Google Maps  ◀──USB───  power
-```
+<p align="center"><img src="docs/how-it-works-en.png" width="800" alt="Your phone (web client, hotspot) talks to the Android relay (web server, Google Maps, no SIM card) over Wi-Fi in HTTPS. The relay talks to the bike over Bluetooth and is powered by it over USB."></p>
 
 - **The relay is the server.** This Android phone stays on the bike. Bluetooth Low Energy links it to the bike, and USB powers it. It runs the app and Google Maps, keeps the logs, and serves the web page itself.
 - **Your phone is the client.** It opens that page in its browser, with nothing to install from a store. Added to the home screen, the page also opens offline, with the last known data.
@@ -251,11 +247,7 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 
 ### Principe
 
-```
-Votre téléphone                    Relais Android             Moto
-client web              ◀─Wi-Fi─▶  serveur web     ◀──BLE──▶  tableau de bord, données
-+ partage de connexion    HTTPS    + Google Maps   ◀──USB───  alimentation
-```
+<p align="center"><img src="docs/how-it-works-fr.png" width="800" alt="Votre téléphone (client web, partage de connexion) échange avec le relais Android (serveur web, Google Maps, sans carte SIM) en Wi-Fi et HTTPS. Le relais échange avec la moto en Bluetooth et est alimenté par elle en USB."></p>
 
 - **Le relais est le serveur.** Ce téléphone Android reste sur la moto. Il lui est relié en Bluetooth Low Energy, et alimenté par elle en USB. Il fait tourner l'appli et Google Maps, garde les journaux et fournit lui-même la page web.
 - **Votre téléphone est le client.** Il ouvre cette page dans son navigateur, sans rien installer depuis un magasin d'applications. Ajoutée à l'écran d'accueil, la page s'ouvre aussi hors ligne, avec les dernières données connues.
