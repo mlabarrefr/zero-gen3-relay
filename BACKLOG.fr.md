@@ -16,6 +16,9 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.4. Ce qui est déjà livré e
 
 ## 2. Petites évolutions (accord avant de coder)
 
+- Assistant iPhone, adresse au choix (28/12) : présenter les valeurs (IP, passerelle, préfixe, DNS) comme des exemples, et passer au vert avec n'importe quelle adresse fixe, pas seulement `172.20.10.14`. À vérifier avant : Android permet-il à l'appli de savoir si l'adresse est fixe.
+- Assistant iPhone, adresse fixe nécessaire (28/12) : ne plus écrire « recommandé » ni « étape facultative » ; garder la possibilité de passer si la connexion échoue.
+- Carte SIM dans le relais (28/12) : ignorer l'adresse du réseau mobile. Aujourd'hui, elle peut être affichée à la place de celle du partage, et empêcher l'arrêt automatique du guidage.
 - Copie externe : phrase d'aide sous « Choisir un fichier… » rappelant que Google Drive doit être installé, activé et connecté à un compte sur le relais.
 - Recherche du Wi-Fi forcée au branchement USB, seulement si les essais du partage de l'iPhone échouent encore : recherche et reconnexion immédiates ; rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est connecté ou coupé par l'utilisateur. Étapes au journal, sans nom de réseau. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5.
 - Google Maps en anglais (essai du 26/12 sur des textes écrits à la main, format réel à confirmer) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.

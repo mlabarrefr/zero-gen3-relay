@@ -16,6 +16,9 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 
 ## 2. Small changes (approval needed before coding)
 
+- iPhone assistant, address of your choice (28 December): show the values (IP, gateway, prefix, DNS) as examples, and turn green with any fixed address, not only `172.20.10.14`. To check first: whether Android lets the app know that the address is fixed.
+- iPhone assistant, fixed address needed (28 December): no longer say “recommended” or “optional step”; keep a way to skip it if the connection fails.
+- SIM card in the relay (28 December): ignore the mobile network address. Today it can be shown instead of the hotspot address, and prevent the automatic guidance stop.
 - External copy: help text under “Choose a file…”, saying that Google Drive must be installed, enabled and signed in to an account on the relay.
 - Forced Wi-Fi search when USB power comes on, only if the iPhone hotspot tests still fail: immediate search and reconnection; nothing after 20 s, Wi-Fi turned off and on once; then one search every 30 s for 2 min. Nothing if Wi-Fi is connected, or turned off by the user. Steps in the log, without any network name. To check first: Android 14 limits on background searches, turning Wi-Fi off accepted on the XCover 5.
 - Google Maps in English (test of 26 December on hand-written texts, real format to be confirmed): “300 yd” read as 300 m, “1,000 ft” read as 0 m, “1,250 km” read as 1.25 km. Fix in `MapsDecoder.java`, a frozen file: approval needed.
