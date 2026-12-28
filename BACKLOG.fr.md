@@ -4,7 +4,7 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.3. Ce qui est déjà livré e
 
 ## 1. À vérifier en réel
 
-- Copie externe (0.12.2) : l'accès au fichier Google Drive tient après un redémarrage du XCover 5, et Drive envoie bien le fichier sur le partage de l'iPhone.
+- Copie externe (0.12.2) : envoi vers Google Drive essayé avec succès le 28/12. Reste à voir : la mise à jour automatique le lendemain et après un redémarrage du XCover 5.
 - Vitesse GPS sur le tableau de bord (0.12.3) : « GPS 47 » au lieu de « GPS - ». Journal à relire pour la précision dans le coffre.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
 - Partage de connexion de l'iPhone : 2 ou 3 sorties avec le contact d'abord, puis le partage. Activé depuis le centre de contrôle, il ne serait visible que peu de temps.
@@ -14,6 +14,9 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.3. Ce qui est déjà livré e
 
 ## 2. Petites évolutions (accord avant de coder)
 
+- Réglages en double entre l'appli du relais et la page (demandé le 28/12, maquette en cours) : langue, thème, distance, température, taille, libérer la moto. Ne les garder que dans la page ; le relais et le tableau de bord suivent. Exception : mode autonome.
+- Réglages de la page à regrouper (demandé le 28/12, maquette en cours) : rubrique « GPS et guidage » avec limites hors ligne, journal des limites, pluie sur le trajet et batterie à l'arrivée ; reste des rubriques à remettre en ordre.
+- Icône de la moto dans les réglages : ressemble à une trottinette ou à un vélo, à redessiner (demandé le 28/12, trois propositions).
 - Copie externe : phrase d'aide sous « Choisir un fichier… » rappelant que Google Drive doit être installé, activé et connecté à un compte sur le relais.
 - Recherche du Wi-Fi forcée au branchement USB, seulement si les essais du partage de l'iPhone échouent encore : recherche et reconnexion immédiates ; rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est connecté ou coupé par l'utilisateur. Étapes au journal, sans nom de réseau. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5.
 - Google Maps en anglais (essai du 26/12 sur des textes écrits à la main, format réel à confirmer) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.

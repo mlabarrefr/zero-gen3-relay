@@ -4,7 +4,7 @@ What is left to do, as of 28 December 2026, version 0.12.3. What is already deli
 
 ## 1. To check on a real bike or phone
 
-- External copy (0.12.2): access to the Google Drive file survives a restart of the XCover 5, and Drive does upload the file over the iPhone hotspot.
+- External copy (0.12.2): sending to Google Drive tried successfully on 28 December. Still to be seen: the automatic update the next day and after a restart of the XCover 5.
 - GPS speed on the dash (0.12.3): “GPS 47” instead of “GPS -”. Log to be read for the accuracy inside the top case.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
 - iPhone hotspot: 2 or 3 rides with the ignition on first, then the hotspot. When turned on from Control Center, it seems to be visible for a short time only.
@@ -14,6 +14,9 @@ What is left to do, as of 28 December 2026, version 0.12.3. What is already deli
 
 ## 2. Small changes (approval needed before coding)
 
+- Settings found in both the relay app and the page (requested on 28 December, mockup in progress): language, theme, distance, temperature, size, release the bike. Keep them on the page only; the relay and the dash follow. Exception: standalone mode.
+- Page settings to be regrouped (requested on 28 December, mockup in progress): “GPS and guidance” section with offline limits, speed-limit log, rain on the route and battery on arrival; the other sections to be tidied up.
+- Bike icon in the settings: looks like a scooter or a bicycle, to be redrawn (requested on 28 December, three proposals).
 - External copy: help text under “Choose a file…”, saying that Google Drive must be installed, enabled and signed in to an account on the relay.
 - Forced Wi-Fi search when USB power comes on, only if the iPhone hotspot tests still fail: immediate search and reconnection; nothing after 20 s, Wi-Fi turned off and on once; then one search every 30 s for 2 min. Nothing if Wi-Fi is connected, or turned off by the user. Steps in the log, without any network name. To check first: Android 14 limits on background searches, turning Wi-Fi off accepted on the XCover 5.
 - Google Maps in English (test of 26 December on hand-written texts, real format to be confirmed): “300 yd” read as 300 m, “1,000 ft” read as 0 m, “1,250 km” read as 1.25 km. Fix in `MapsDecoder.java`, a frozen file: approval needed.
