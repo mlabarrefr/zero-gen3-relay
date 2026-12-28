@@ -104,8 +104,17 @@ public class GuidanceTest {
     sp.offer(45, -0.5, true, 8, 58 / 3.6f, "gps", t0 + 2);
     t("58 km/h 1 s après la mise à jour : attendre 2 s (50)", v.gpsForDash(21000) == 50);
     t("58 km/h 2 s après : affiché", v.gpsForDash(22000) == 58);
-    sp.offer(45, -0.5, true, 30, 60 / 3.6f, "gps", t0 + 3);
-    t("précision 30 m (> 25) : vitesse inconnue « – »", v.gpsForDash(24500) == -1);
+    sp.offer(45, -0.5, true, 20, -1, "network", t0 + 3);
+    t("position Wi-Fi sans vitesse : 58 gardé (0.12.3)", v.gpsForDash(24500) == 58);
+    sp.offer(45, -0.5, true, 40, 70 / 3.6f, "gps", t0 + 4);
+    t("précision 40 m : acceptée (0.12.3)", v.gpsForDash(27000) == 70);
+    sp.offer(45, -0.5, true, 60, 90 / 3.6f, "gps", t0 + 5);
+    t("précision 60 m : refusée, 70 gardé", v.gpsForDash(30000) == 70);
+    t("6 s après la dernière vitesse : encore affichée", sp.speed().kmh(t0 + 6004) == 70);
+    t("au-delà de 6 s : inconnue", sp.speed().kmh(t0 + 6005) == -1);
+    String line = sp.speed().takeLine(t0 + 10);
+    t("ligne de mesure : " + line, line.equals("Mesure vitesse GPS (1 min) : 5 positions GPS, précision 8 à 60 m, 1 d'autres sources, 5 avec vitesse, valeur 70 km/h"));
+    t("compteurs remis à zéro", sp.speed().takeLine(t0 + 9000).equals("Mesure vitesse GPS (1 min) : 0 positions GPS, 0 d'autres sources, 0 avec vitesse, valeur -"));
     // ----- ligne du tableau de bord -----
     t("« Limit. 50 · GPS 47 »", SpeedLine.label(50, 47, false, false).equals("Limit. 50 · GPS 47"));
     t("trop long : « Lim. 130 · GPS 130 »", SpeedLine.label(130, 130, false, false).equals("Lim. 130 · GPS 130"));

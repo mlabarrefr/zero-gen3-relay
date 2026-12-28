@@ -32,7 +32,7 @@ public final class Guidance {
   /** Arrivée : à 50 m ou moins de la destination. */
   static final int ARRIVAL_M = 50;
 
-  /** Position GPS gardée pour l'arrivée et la vitesse : précise à 25 m, de moins de 5 s. */
+  /** Position GPS gardée pour l'arrivée : précise à 25 m, de moins de 5 s. */
   static final float FIX_ACC_M = 25;
 
   static final long FIX_AGE_MS = 5000;
@@ -354,16 +354,18 @@ public final class Guidance {
     if (!speedOnDash()) {
       return SpeedLimit.NO_GPS;
     }
-    int v =
-        location == null
-            ? -1
-            : location.fix().speedKmh(System.currentTimeMillis(), FIX_AGE_MS, FIX_ACC_M);
+    int v = location == null ? -1 : location.speed().kmh(System.currentTimeMillis());
     boolean changed = (v >= 0) != (gpsShown >= 0) || Math.abs(v - gpsShown) > 1;
     if (changed && now - gpsAt >= POLL_MS) {
       gpsShown = v;
       gpsAt = now;
     }
     return gpsShown;
+  }
+
+  /** Résumé des positions reçues, pour la mesure des envois (0.12.3). */
+  String gpsLine() {
+    return location == null ? null : location.speed().takeLine(System.currentTimeMillis());
   }
 
   /** Délai avant le prochain examen : 2 s au plus si la vitesse GPS ou l'arrivée sont suivies. */

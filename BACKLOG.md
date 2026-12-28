@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 27/12/2026, version 0.12.2.
+Copie du backlog partagé (document « Zero Gen3 Relay – Backlog »), à jour au 28/12/2026, version 0.12.3.
 Ordre de réalisation validé le 11/12/2026. Ce qui est livré est dans les notes de version ; les tests à
 dérouler sur le XCover 5 et l'iPhone sont dans le document « Zero Gen3 Relay – Tests » ; ce backlog ne
 garde que ce qui reste à faire.
@@ -15,12 +15,13 @@ garde que ce qui reste à faire.
 - 0.12.0 livrée le 27/12 : Journaux en calendrier (mois, année), détail dans un panneau, export par type et période, 2 000 entrées par type avec alerte à 1 750.
 - 0.12.1 livrée le 27/12 : écran Relais en cartes repliables, onglet Relais en avant-dernier, page d'installation selon le téléphone (iPhone ou Android), aide « Paramètre restreint » dans l'assistant.
 - 0.12.2 livrée le 27/12 : copie externe facultative de la sauvegarde (Google Drive…), radars facultatifs, carte radars retirée de l'appli du relais sauf en mode autonome.
+- 0.12.3 livrée le 28/12 : vitesse GPS du tableau de bord, codes défaut lus toutes les 5 min avec pastille, mesure des envois allégée, texte de l'erreur 133.
 - À vérifier en réel (0.12.2) : l'accès au fichier Google Drive tient après un redémarrage du XCover 5, et Drive envoie bien le fichier sur le partage de l'iPhone.
 - En attente d'essais (27/12) : l'iPhone, activé depuis le centre de contrôle, ne serait visible que peu de temps. Essayer 2 ou 3 sorties avec le contact d'abord, puis le partage. À coder seulement si les échecs continuent. Reconnexion automatique déjà activée sur le XCover. Recherche du Wi-Fi forcée au branchement USB du relais (demandé le 27/12, à valider avant de coder) : si le relais n'est pas en Wi-Fi, recherche et reconnexion immédiates ; toujours rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est déjà connecté ou coupé par l'utilisateur. Étapes et délais au journal, sans nom de réseau, pour savoir si le blocage vient de l'Android ou du partage de l'iPhone. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5, « Reconnexion automatique » activée pour le réseau de l'iPhone.
 - Google Maps en anglais (test du 26/12 sur des textes écrits à la main, format réel à confirmer sur le relais) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
 - Radars, Espagne en plus de la France (demandé le 26/12, à valider avant de coder) : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne (demandé le 26/12, à valider avant de coder) : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
-- À vérifier en réel : la moto répond-elle à la trame 12 (codes défaut), et ses numéros sont-ils ceux du manuel Zero SR, SR/F, SR/S 2022 ? À comparer avec le menu Données → Erreurs de la moto.
+- À vérifier en réel : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto. Code 8 (échec de mise à jour) cohérent avec un souvenir de l'utilisateur.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
 - À vérifier en réel : fin de charge (règle de la 0.11.10). Charge du 21/12 rejouée avec les trames de la capture : close à 17:53:01, environ 106 min au lieu de 150. La moto avait signalé l'arrêt à 17:52:08, puis sans doute repris brièvement avant de couper le lien (cas non capturé).
 - À vérifier : écran vide et destinations perdues après une sortie de la démo, relais hors de portée (20/12) : non reproduit ; captures Accueil et GPS à faire si cela revient.

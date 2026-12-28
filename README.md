@@ -1,4 +1,4 @@
-# Zero Gen3 Relay – v0.12.2
+# Zero Gen3 Relay – v0.12.3
 
 **[English](#english) · [Français](#français)**
 
@@ -57,6 +57,17 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
                                           Google Maps runs here
 ```
 
+### A relay first, not a phone app
+
+This project is built around **a phone that stays on the bike all the time**. It is powered by the bike, so it knows when the ignition is turned on or off. It connects by itself, records trips and charges, and keeps them, even when your own phone is not there. Your phone is only the screen: it can come and go. Without it, the relay usually has no internet either: the logs still fill up, but guidance, weather and address search need a connection.
+
+The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It works for bike status, address search and guidance on the dash, but it is not what the project was designed for. With the phone in your pocket, not powered by the bike:
+
+- **Ignition:** not detected, so trips are not recorded automatically.
+- **Charges:** followed only while the phone stays within Bluetooth range.
+- **Speed limit, danger zones and GPS speed on the dash:** not available, because the phone's GPS is only used when it is powered.
+- **Bike status:** refreshed once a minute instead of every 5 seconds.
+
 ### Features
 
 - **Navigation on the dash:** turn arrows, distance, street name, distance to destination and arrival time, taken from Google Maps notifications.
@@ -67,7 +78,7 @@ Your phone (browser)  ──Wi-Fi / HTTPS──▶  Android relay  ──Bluetoo
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
 - **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
-- **Fault codes:** read on request. Not confirmed on a real bike yet.
+- **Fault codes:** read every 5 minutes while the bike is connected, or on request. A new code shows on the home page. The bike does answer, but a reply containing an actual code has not been checked yet.
 - French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
 
 > ⚠️ **Speed camera alerts and the law.** The rules differ from country to country. Switzerland bans these alerts, and Germany bans drivers from using them. Showing a zone instead of a position may not be enough there. Check the law where you ride, and turn danger zones off if in doubt (Settings → Danger zones). This is not legal advice.
@@ -225,6 +236,17 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
                                                   Google Maps tourne ici
 ```
 
+### Un relais avant tout, pas une appli de téléphone
+
+Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. Alimenté par elle, il sait quand le contact est mis ou coupé. Il se connecte seul, enregistre les trajets et les charges, et les garde, même quand votre téléphone n'est pas là. Votre téléphone n'est que l'écran : il peut aller et venir. Sans lui, le relais n'a en général plus internet non plus : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
+
+L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle convient pour l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais ce n'est pas l'usage prévu au départ. Téléphone dans la poche, non alimenté par la moto :
+
+- **Contact :** non détecté, donc pas d'enregistrement automatique des trajets.
+- **Charges :** suivies seulement tant que le téléphone reste à portée Bluetooth.
+- **Limite de vitesse, zones de danger et vitesse GPS sur le tableau de bord :** indisponibles, car le GPS du téléphone n'est utilisé que s'il est alimenté.
+- **État de la moto :** actualisé une fois par minute au lieu de toutes les 5 secondes.
+
 ### Fonctions
 
 - **Guidage sur le tableau de bord :** flèches, distance, rue, distance restante et heure d'arrivée, d'après les notifications de Google Maps.
@@ -235,7 +257,7 @@ Votre téléphone (navigateur)  ──Wi-Fi / HTTPS──▶  Relais Android  �
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
 - **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
-- **Codes défaut :** lus à la demande. Pas encore confirmé sur une vraie moto.
+- **Codes défaut :** lus toutes les 5 minutes moto connectée, ou à la demande. Un nouveau code s'affiche sur l'accueil. La moto répond bien, mais une réponse contenant un vrai code n'a pas encore été vérifiée.
 - Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
 
 > ⚠️ **Alertes radars et loi.** Les règles changent selon le pays. La Suisse interdit ces alertes, et l'Allemagne interdit au conducteur de les utiliser. Afficher une zone plutôt qu'une position peut ne pas y suffire. Vérifiez la loi du pays où vous roulez et, dans le doute, désactivez les zones de danger (Réglages → Zones de danger). Ceci n'est pas un avis juridique.

@@ -38,6 +38,10 @@ public final class NavMeasure {
     boolean on = guidance.measure();
     ble.measure = on;
     int[] sent = guidance.takeCounts();
+    String gps = guidance.gpsLine();
+    if (on && guiding && gps != null) {
+      log.log(gps);
+    }
     if (on && guiding) {
       log.log(line(f - frames, sent, b - bytes, c - credits, rp - replies, nc - noCredit));
     }

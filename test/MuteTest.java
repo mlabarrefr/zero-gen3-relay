@@ -25,11 +25,11 @@ public class MuteTest {
     Runnable check = (Runnable) c.newInstance(b);
     // trame 1 : réponse de la moto, pas de crédit
     set(b, "navCreditSeen", false); set(b, "navAwaiting", true);
-    b.navReplied(2);
+    b.navReplied();
     check.run();
     // trame 2 : réponse, pas de crédit
     set(b, "navCreditSeen", false); set(b, "navAwaiting", true);
-    b.navReplied(2);
+    b.navReplied();
     check.run();
     t("2 trames avec réponse sans crédit : pas d'alerte " + log, log.isEmpty() && (Integer) get(b, "navCreditMisses") == 0);
     t("aucune trame comptée sans crédit", (Integer) get(b, "statNavNoCredit") == 0);
@@ -39,7 +39,7 @@ public class MuteTest {
     t("trame sans crédit ni réponse : 1 manque, pas encore d'alerte", (Integer) get(b, "navCreditMisses") == 1 && log.isEmpty());
     // trame 4 : réponse → compteur remis à zéro
     set(b, "navCreditSeen", false); set(b, "navAwaiting", true);
-    b.navReplied(2);
+    b.navReplied();
     check.run();
     t("réponse suivante : manques remis à zéro", (Integer) get(b, "navCreditMisses") == 0);
     set(b, "measure", true); set(b, "navCreditSeen", false); check.run();

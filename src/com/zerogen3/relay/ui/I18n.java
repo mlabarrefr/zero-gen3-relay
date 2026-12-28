@@ -119,9 +119,7 @@ public final class I18n {
     LINK.put("Moto introuvable, nouvel essai", "Bike not found, retrying");
     LINK.put("Connexion à la moto…", "Connecting to the bike…");
     LINK.put("Moto hors de portée, nouvel essai", "Bike out of range, retrying");
-    LINK.put(
-        "Connexion refusée par la moto (erreur 133), nouvel essai",
-        "Connection refused by the bike (error 133), retrying");
+    LINK.put("Moto injoignable, nouvel essai", "Bike unreachable, retrying");
     LINK.put(
         "Service FEFB absent (ce n'est pas une Zero Gen3 ?)",
         "FEFB service missing (not a Zero Gen3?)");

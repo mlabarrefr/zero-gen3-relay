@@ -2,6 +2,7 @@ package com.zerogen3.relay.service;
 
 import android.content.Context;
 import android.os.Handler;
+import android.os.SystemClock;
 import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
@@ -31,6 +32,7 @@ public final class Poller implements Runnable {
     public PhoneControl phone;
     public Guidance guidance;
     public NavMeasure measure;
+    public FaultReader faults;
     public SpeedLimits limits;
     public DangerZones danger;
     public HttpsServers https;
@@ -69,6 +71,7 @@ public final class Poller implements Runnable {
     }
     parts.autoStop.check(guiding);
     record(ready);
+    parts.faults.tick(ready, SystemClock.elapsedRealtime());
     parts.phone.keepScreen(guiding || waiting || MapsBridge.mapsGuiding());
     if (tick % PER_MINUTE == 0) {
       parts.measure.tick(guiding);

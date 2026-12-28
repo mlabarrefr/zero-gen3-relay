@@ -33,6 +33,15 @@ Détail technique et changements de chaque version. Une fonction ancienne a pu c
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Ce qu'il fait ».
 
+### v0.12.3 – Vitesse GPS, codes défaut automatiques, journal allégé
+
+- Vitesse GPS sur le tableau de bord : gardée à part de la position. Une position Wi-Fi ou antennes, sans vitesse, n'efface plus la dernière reçue ; position précise à 50 m acceptée (25 m avant) ; « GPS - » au-delà de 6 s sans vitesse. Constaté sur la moto le 28/12 : « GPS - » en permanence.
+- Codes défaut : lecture automatique 30 s après la connexion à la moto, puis toutes les 5 min, guidage compris, si la moto a déjà répondu une fois. Sans réponse après 3 essais : arrêt jusqu'à la connexion suivante. Une ligne au journal seulement si la liste change.
+- Pastille orange sur l'accueil pour un nouveau code ; un appui ouvre la liste, ce qui la retire. Un code disparu puis revenu est signalé de nouveau. API : `/api/faults/seen` (POST), `faultNew` dans `/api/state`.
+- « Mesurer les envois » : plus de ligne à chaque réponse de la moto (80 % du journal du 28/12) ; un résumé par minute, et une ligne sur la vitesse GPS (positions reçues, précision, valeur), sans aucune position.
+- Erreur Bluetooth 133 : « Moto injoignable, nouvel essai » au lieu de « Connexion refusée par la moto ». Le statut 133 reste noté au journal.
+- Tests : `FaultWatchTest`, `GuidanceTest` complété.
+
 ### v0.12.2 – Copie externe de la sauvegarde, radars facultatifs
 
 - Appli du relais → Réglages → Sauvegarde : copie externe facultative. Le sélecteur d'Android crée un fichier dans un service en ligne (Google Drive…), une seule fois ; le relais garde l'accès à ce seul fichier et le réécrit. Un fichier rangé sur le téléphone lui-même est refusé.

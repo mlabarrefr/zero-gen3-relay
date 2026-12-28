@@ -33,6 +33,15 @@ Technical details and changes in each version. An older feature may have changed
 
 Most recent version first. Versions 0.2 to 0.4 are described in “What it does”.
 
+### v0.12.3 – GPS speed, automatic fault codes, lighter log
+
+- GPS speed on the dash: kept apart from the position. A Wi-Fi or cell position, without a speed, no longer erases the last one received; a position accurate to 50 m is accepted (25 m before); “GPS -” after 6 s without a speed. Seen on the bike on 28/12: “GPS -” all the time.
+- Fault codes: read automatically 30 s after connecting to the bike, then every 5 min, guidance included, if the bike has already answered once. No answer after 3 tries: stopped until the next connection. One log line only if the list changes.
+- Orange pill on the home page for a new code; a tap opens the list, which removes it. A code that went away and came back is shown again. API: `/api/faults/seen` (POST), `faultNew` in `/api/state`.
+- “Measure the sends”: no more line for each bike reply (80 % of the 28/12 log); one summary a minute, and one line about the GPS speed (positions received, accuracy, value), without any position.
+- Bluetooth error 133: “Bike unreachable, retrying” instead of “Connection refused by the bike”. Status 133 is still in the log.
+- Tests: `FaultWatchTest`, `GuidanceTest` extended.
+
 ### v0.12.2 – External copy of the backup, optional speed cameras
 
 - Relay app → Settings → Backup: optional external copy. The Android picker creates a file in an online service (Google Drive…), once; the relay keeps access to that single file and rewrites it. A file stored on the phone itself is refused.

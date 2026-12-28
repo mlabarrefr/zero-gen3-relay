@@ -554,7 +554,7 @@
   <div class="card col g8" id="flCard"><div class="k" data-en="Bike fault codes">Codes défaut de la moto</div>
     <div class="col g6" id="flOut" role="status"></div><div id="flAt" class="sub"></div>
     <button id="bFl" class="sec" data-en="Read the codes">Lire les codes</button>
-    <div class="sub" data-en="Read only. Codes are cleared on the bike: Data menu → Errors. Meanings from the Zero SR, SR/F and SR/S 2022 manual, to be checked on your bike.">Lecture seule. Les codes s'effacent sur la moto : menu Données → Erreurs. Textes d'après le manuel Zero SR, SR/F et SR/S 2022, à vérifier sur votre moto.</div></div>
+    <div class="sub" data-en="Read only, also done automatically every 5 min while connected. Codes are cleared on the bike: Data menu → Errors. Meanings from the Zero SR, SR/F and SR/S 2022 manual, to be checked on your bike.">Lecture seule, faite aussi automatiquement toutes les 5 min moto connectée. Les codes s'effacent sur la moto : menu Données → Erreurs. Textes d'après le manuel Zero SR, SR/F et SR/S 2022, à vérifier sur votre moto.</div></div>
   <div class="card"><div class="rowk"><div class="k" data-en="Relay access code">Code d'accès au relais</div><button class="ib nv" type="button" data-tip="tipLock" aria-label="Info">i</button></div>
     <div id="lockCode" hidden></div>
     <div id="lockNote" class="sub t12"></div>
@@ -732,7 +732,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';   // page affichée dans l'appli Android elle-même
 const INAPP = /ZeroGen3RelayApp/.test(navigator.userAgent) || Q.get('app') === '1';
 const ANDROID = /Android/.test(navigator.userAgent);
-const PAGE_VER = '0.12.2';   // version de la page (client iPhone), écrite à la génération
+const PAGE_VER = '0.12.3';   // version de la page (client iPhone), écrite à la génération
 const ONRELAY = ['8080', '8443'].includes(location.port);
 let DEMO_SET = false; try { DEMO_SET = localStorage.getItem('zgDemo') === '1'; } catch (e) {}
 const DEMO = !ONRELAY || DEMO_SET;   // démonstration : page ouverte hors du relais, ou mode démo choisi sur cet iPhone (rien n'est envoyé au relais)
@@ -818,6 +818,9 @@ function openAcc(id) {
   }
   if (id === 'moto') {
     loadZones();
+  }
+  if (id === 'diag') {
+    flSeen();
   }
 }
 buildAcc();
@@ -957,7 +960,7 @@ function fillManeuvers() {
 const LINK_EN = { 'Moto libérée (reprise à la demande)': 'Bike released (resume on request)', 'Pas de Bluetooth sur ce téléphone': 'No Bluetooth on this phone',
   'Bluetooth désactivé': 'Bluetooth is off', 'Recherche de la moto (ZERO_…)': 'Searching for the bike (ZERO_…)', 'Moto introuvable, nouvel essai': 'Bike not found, retrying',
   'Connexion à la moto…': 'Connecting to the bike…', 'Moto hors de portée, nouvel essai': 'Bike out of range, retrying',
-  'Connexion refusée par la moto (erreur 133), nouvel essai': 'Connection refused by the bike (error 133), retrying',
+  'Moto injoignable, nouvel essai': 'Bike unreachable, retrying',
   "Service FEFB absent (ce n'est pas une Zero Gen3 ?)": 'FEFB service missing (not a Zero Gen3?)',
   'Appairage requis : saisir le code affiché sur le tableau de bord': 'Pairing required: enter the code shown on the dashboard',
   'Appairage échoué ou refusé': 'Pairing failed or refused', 'Arrêt : batterie du téléphone faible': 'Stopped: phone battery low',
@@ -2992,7 +2995,7 @@ $('bGps').onclick = () => { const open = $('gpsBox').hidden; $('gpsBox').hidden 
 async function apiPoll(path, form) { try { await api(path, form || {}); } catch (e) { failNote(e); } poll(); }
 $('bState').onclick = () => apiPoll(S && S.released ? '/api/resume' : '/api/refresh');
 $('bAdmin').onclick = () => { showScreen('admin'); openAcc(null); loadTar(); showLockCode(); lockFresh = false; if (!offline) { lockSync(); } loadBk(); rcLoad(); flLoad(); };
-// ---------- Codes défaut de la moto (0.11.12) : lus seulement sur appui, rien n'est écrit sur la moto ----------
+// ---------- Codes défaut de la moto (0.11.12) : lus aussi toutes les 5 min par le relais (0.12.3), rien n'est écrit sur la moto ----------
 // sens des codes, reformulé d'après le manuel Zero SR, SR/F, SR/S 2022 (18 et 19 absents ; 65 à 99 : concessionnaire)
 const FAULTS = [
   [[1], 'Accélérateur : signal trop élevé', 'Throttle: signal too high'],
@@ -3057,6 +3060,23 @@ function faultTxt(c) {
     return tr(f[1], f[2]);
   }
   return c >= 65 && c <= 99 ? tr('Défaut de la moto : voir un concessionnaire', 'Bike fault: see a dealer') : tr('Code absent du manuel : voir un concessionnaire', 'Code not in the manual: see a dealer');
+}
+// pastille de l'accueil : codes apparus depuis la dernière consultation (0.12.3)
+function faultPill(l) {
+  return l.length > 1 ? l.length + tr(' nouveaux codes défaut', ' new fault codes') : tr('Code défaut ', 'Fault code ') + l[0] + tr(' : ', ': ') + faultTxt(l[0]);
+}
+// liste affichée à l'écran : le relais ne signale plus ces codes
+async function flSeen() {
+  if (DEMO || !S || !S.faultNew) {
+    return;
+  }
+  try {
+    await api('/api/faults/seen', {});
+    S.faultNew = '';
+    updPills();
+  } catch (e) {
+    return;   // relais injoignable : la pastille reste
+  }
 }
 function flLine(cls, code, txt) {
   const e = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span');
@@ -4249,6 +4269,13 @@ function openAdminBk() {
   $('bAdmin').click();
   setTimeout(() => openAcc('bk'), 30);
 }
+function openAdminDiag() {
+  $('bAdmin').click();
+  setTimeout(() => {
+    openAcc('diag');
+    $('flCard').scrollIntoView();
+  }, 30);
+}
 function openAdminDz() { $('bAdmin').click(); setTimeout(() => openAcc('dz'), 30); }
 function openZones() {
   $('bAdmin').click();
@@ -4290,6 +4317,9 @@ function updPills() {
       go: openAdminBk });
   if (S && !DEMO && S.copyBad && $('offBan').hidden) {
     L.push({ id: 'bkx', c: 'o', ic: 'wait', t: tr('Copie externe en échec', 'External copy failed'), go: openAdminBk });
+  }
+  if (S && !DEMO && S.faultNew && $('offBan').hidden) {
+    L.push({ id: 'flt', c: 'o', ic: 'wait', t: faultPill(S.faultNew.split(',').map(Number)), go: openAdminDiag });
   }
   if (DEMO_SET && ONRELAY) L.push({ id: 'demo', c: 'o', ic: 'wait', t: tr('Mode démo', 'Demo mode'), go: () => { $('bAdmin').click(); setTimeout(() => openAcc('aff'), 30); } });
   if (!$('radWarn').hidden) L.push({ id: 'rad', c: 'o', ic: 'radar', t: tr('Radars à mettre à jour', 'Update speed cameras'), go: openAdminDz });

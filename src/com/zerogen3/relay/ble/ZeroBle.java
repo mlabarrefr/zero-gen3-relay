@@ -109,18 +109,10 @@ public final class ZeroBle extends BluetoothGattCallback {
       };
 
   /** Réponse de la moto à une trame de guidage : preuve de vie, comme un crédit rendu (0.9.31). */
-  void navReplied(int type) {
+  void navReplied() {
     navAwaiting = false;
     navCreditSeen = true;
     navCreditMisses = 0;
-    if (measure) {
-      l.onLog(
-          I18n.t(
-                  "Mesure : réponse de la moto à la trame de guidage (type ",
-                  "Measurement: bike reply to the guidance frame (type ")
-              + type
-              + ")");
-    }
   }
 
   /**
@@ -503,7 +495,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                     released
                         ? "Moto libérée (reprise à la demande)"
                         : status == 133
-                            ? "Connexion refusée par la moto (erreur 133), nouvel essai"
+                            ? "Moto injoignable, nouvel essai"
                             : "Moto hors de portée, nouvel essai",
                     false);
               }
@@ -881,7 +873,7 @@ public final class ZeroBle extends BluetoothGattCallback {
                 }
                 if (navAwaiting) {
                   statNavReplies++;
-                  navReplied(f.type);
+                  navReplied();
                 }
                 l.onFrame(f);
                 misses = 0;

@@ -138,6 +138,7 @@ final class StateApi {
     st.tripActive = journal.tripActive();
     st.capOn = rec.captureOn();
     st.capLines = rec.capture().lines();
+    st.faultNew = svc.faults().fresh();
   }
 
   private void backup(BikeState st) {
