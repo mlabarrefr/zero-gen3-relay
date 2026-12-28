@@ -60,7 +60,7 @@ web client  ◀─Wi-Fi─▶  web server     ◀──BLE──▶  dash, data
 
 - **The relay is the server.** This Android phone stays on the bike. Bluetooth Low Energy links it to the bike, and USB powers it. It runs the app and Google Maps, keeps the logs, and serves the web page itself.
 - **Your phone is the client.** It opens that page in its browser, with nothing to install from a store. Added to the home screen, the page also opens offline, with the last known data.
-- **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. With an iPhone, this address is fixed once during setup. The page is not on the internet, and no server is needed in between.
+- **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. **This address must stay the same:** the home screen icon points to it. With an iPhone, you set it once on the relay, during setup. The page is not on the internet, and no server is needed in between.
 
 > 📵 **No SIM card in the relay.** It needs neither a SIM card nor a data plan: its internet access comes from your phone's hotspot. Leave the SIM slot empty, or turn mobile data off. Otherwise the relay also gets a mobile network address: it may show that one instead of the hotspot address, and the automatic guidance stop may not work.
 
@@ -114,7 +114,17 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept.
 2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
-4. The last screen shows the **address to open** and a **4-digit code**.
+4. **iPhone: do not skip the “Fixed address” step.** In the relay's Wi-Fi settings, edit the iPhone's network → Advanced options → IP settings: **Static**, then:
+
+   | IP address | Gateway | Prefix length | DNS 1 |
+   |---|---|---|---|
+   | `172.20.10.14` | `172.20.10.1` | `28` | `172.20.10.1` |
+
+5. The last screen shows the **address to open** and a **4-digit code**.
+
+> **Why a fixed address?** Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. No connection with these values? Go back to “DHCP” and open the address shown by the relay.
+>
+> Android hotspot: the assistant has no such step, because the values depend on the phone. If the address changes, create the icon again with the new one.
 
 > **Android 13 or later: “Restricted setting” message?** Android blocks notification access for apps installed outside a store. Close the message, then open Settings → Apps → Zero Gen3 Relay → ⋮ → **Allow restricted settings**, and try again. The ⋮ menu only appears after the message has been shown once. The assistant repeats these steps on its permissions screen.
 
@@ -246,7 +256,7 @@ client web              ◀─Wi-Fi─▶  serveur web     ◀──BLE──▶
 
 - **Le relais est le serveur.** Ce téléphone Android reste sur la moto. Il lui est relié en Bluetooth Low Energy, et alimenté par elle en USB. Il fait tourner l'appli et Google Maps, garde les journaux et fournit lui-même la page web.
 - **Votre téléphone est le client.** Il ouvre cette page dans son navigateur, sans rien installer depuis un magasin d'applications. Ajoutée à l'écran d'accueil, la page s'ouvre aussi hors ligne, avec les dernières données connues.
-- **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. Avec un iPhone, cette adresse est fixée une fois pour toutes à l'installation. La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
+- **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. **Cette adresse ne doit pas changer :** l'icône de l'écran d'accueil pointe dessus. Avec un iPhone, on la fixe une fois sur le relais, à l'installation. La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
 
 > 📵 **Pas de carte SIM dans le relais.** Il n'a besoin ni de carte SIM ni de forfait : son accès à internet vient du partage de connexion de votre téléphone. Laisser l'emplacement SIM vide, ou couper les données mobiles. Sinon, le relais reçoit aussi une adresse du réseau mobile : il peut l'afficher à la place de celle du partage, et l'arrêt automatique du guidage peut ne pas fonctionner.
 
@@ -300,7 +310,17 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter.
 2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
-4. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
+4. **iPhone : ne pas sauter l'étape « Adresse fixe ».** Dans les réglages Wi-Fi du relais, modifier le réseau de l'iPhone → Options avancées → Paramètres IP : **Statique**, puis :
+
+   | Adresse IP | Passerelle | Longueur du préfixe | DNS 1 |
+   |---|---|---|---|
+   | `172.20.10.14` | `172.20.10.1` | `28` | `172.20.10.1` |
+
+5. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
+
+> **Pourquoi une adresse fixe ?** Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Pas de connexion avec ces valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
+>
+> Partage depuis un Android : l'assistant n'a pas cette étape, car les valeurs dépendent du téléphone. Si l'adresse change, recréer l'icône avec la nouvelle.
 
 > **Android 13 ou plus récent : message « Paramètre restreint » ?** Android bloque l'accès aux notifications des applis installées hors d'un magasin. Fermer le message, puis ouvrir Paramètres → Applications → Zero Gen3 Relay → ⋮ → **Autoriser les paramètres restreints**, et réessayer. Le menu ⋮ n'apparaît qu'après avoir vu ce message une fois. L'assistant rappelle ces étapes sur son écran des autorisations.
 
