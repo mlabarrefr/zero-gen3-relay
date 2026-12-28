@@ -86,6 +86,7 @@ Pour un premier trajet, choisir une route connue et régler la destination avant
 | L'icône ouvre une page avec la barre de Safari | « Ouvrir comme app web » désactivé | Supprimer l'icône et la recréer |
 | Le test n° 4 est grisé | Moto non connectée, ou guidage en cours | Mettre le contact, ou arrêter le guidage |
 | Test n° 4 réussi, mais rien au n° 5 | Le relais ne lit pas les notifications de Google Maps | Appli du relais → ⚙ Réglages → Installation → accès aux notifications. Android 13 et plus : voir « Paramètre restreint » dans l'assistant ou dans le README |
+| « GPS - » sur le tableau de bord, ou arrivée non détectée | Localisation autorisée seulement quand l'appli du relais est à l'écran | Sur le relais : Paramètres → Applications → Zero Gen3 Relay → Autorisations → Position → **Toujours autoriser**, puis redémarrer le téléphone |
 | La moto n'est jamais trouvée | Appli Zero officielle connectée, ou appairage à refaire | Fermer l'appli Zero, puis étape 3 du README |
 
 Le **journal du relais** note chaque étape de connexion : page → Réglages → Diagnostic, ou appli du relais → Réglages → Journal du relais. Le relire avant de le partager : il peut contenir l'adresse de votre réseau et le nom des appareils.

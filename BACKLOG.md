@@ -5,7 +5,7 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 ## 1. To check on a real bike or phone
 
 - External copy (0.12.2): sending to Google Drive tried successfully on 28 December. Still to be seen: the automatic update the next day and after a restart of the XCover 5.
-- GPS speed on the dash (0.12.3): “GPS 47” instead of “GPS -”. Log to be read for the accuracy inside the top case.
+- GPS speed on the dash: still “GPS -” on the evening of 28 December (0.12.4), no position received from the GPS chip. Location was allowed “while using the app”: to be checked on the next ride with “Allow all the time”, and “Measure the sends” for the accuracy inside the top case.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -16,6 +16,7 @@ What is left to do, as of 28 December 2026, version 0.12.4. What is already deli
 
 ## 2. Small changes (approval needed before coding)
 
+- Location “Allow all the time” (28 December, 0.12.5): step green only with this choice, in the assistant and in the Setup section, saying where to set it; permission written to the log each time the ignition is turned on.
 - iPhone assistant, address of your choice (28 December): show the values (IP, gateway, prefix, DNS) as examples, and turn green with any fixed address, not only `172.20.10.14`. To check first: whether Android lets the app know that the address is fixed.
 - iPhone assistant, fixed address needed (28 December): no longer say “recommended” or “optional step”; keep a way to skip it if the connection fails.
 - SIM card in the relay (28 December): ignore the mobile network address. Today it can be shown instead of the hotspot address, and prevent the automatic guidance stop.

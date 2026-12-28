@@ -109,6 +109,8 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept.
 2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
+
+   **Location: “Allow all the time” is needed.** Android 10 or later: Settings → Apps → Zero Gen3 Relay → Permissions → Location → **Allow all the time**, with precise location on. With “Allow only while using the app”, the relay can lose its position as soon as its app is no longer on screen: no GPS speed on the dash, arrival not detected. In version 0.12.4, the step turns green with either choice: check it yourself.
 4. **iPhone: do not skip the “Fixed address” step.** In the relay's Wi-Fi settings, edit the iPhone's network → Advanced options → IP settings: **Static**. You choose the address: it only has to be free on your hotspot's network. The values below are **examples**, to adapt to your network:
 
    | Setting | What to enter | Example |
@@ -301,6 +303,8 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter.
 2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
+
+   **Localisation : « Toujours autoriser » est nécessaire.** Android 10 ou plus récent : Paramètres → Applications → Zero Gen3 Relay → Autorisations → Position → **Toujours autoriser**, avec la position exacte activée. Avec « Seulement si l'appli est utilisée », le relais peut perdre sa position dès que son appli n'est plus à l'écran : pas de vitesse GPS sur le tableau de bord, arrivée non détectée. Dans la version 0.12.4, l'étape passe au vert avec les deux choix : à vérifier vous-même.
 4. **iPhone : ne pas sauter l'étape « Adresse fixe ».** Dans les réglages Wi-Fi du relais, modifier le réseau de l'iPhone → Options avancées → Paramètres IP : **Statique**. C'est vous qui choisissez l'adresse : elle doit seulement être libre sur le réseau de votre partage de connexion. Les valeurs ci-dessous sont des **exemples**, à adapter à votre réseau :
 
    | Réglage | À saisir | Exemple |

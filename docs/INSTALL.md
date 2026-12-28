@@ -86,6 +86,7 @@ For a first ride, choose a road you know and set the destination before leaving.
 | The icon opens a page with the Safari bar | “Open as Web App” turned off | Delete the icon and create it again |
 | Test 4 is greyed out | Bike not connected, or guidance running | Turn the ignition on, or stop guidance |
 | Test 4 works, but nothing with test 5 | The relay does not read Google Maps notifications | Relay app → ⚙ Settings → Setup → notification access. Android 13 or later: see “Restricted setting” in the assistant or in the README |
+| “GPS -” on the dash, or arrival not detected | Location allowed only while the relay app is on screen | On the relay: Settings → Apps → Zero Gen3 Relay → Permissions → Location → **Allow all the time**, then restart the phone |
 | The bike is never found | Official Zero app connected, or pairing to redo | Close the Zero app, then step 3 of the README |
 
 The **relay log** records each connection step: page → Settings → Diagnostics, or relay app → Settings → Relay log. Read it before sharing it: it may hold your network address and device names.
