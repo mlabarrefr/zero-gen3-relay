@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 28 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 29 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -29,6 +29,7 @@ What is left to do, as of 28 December 2026, version 0.12.5. What is already deli
 - Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
 - Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
 - Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
+- “On this phone” mode (a single Android phone, 29 December): never tested, the phone going to sleep may be a problem. To be decided after a tester's feedback: keep it, keep it only with the phone plugged into USB in the tank storage compartment, or remove it and keep relay mode only.
 
 ## 3. Next versions (in order)
 

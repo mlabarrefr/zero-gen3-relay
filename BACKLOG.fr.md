@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 28/12/2026, version 0.12.5. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 29/12/2026, version 0.12.5. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
@@ -29,6 +29,7 @@ Ce qui reste à faire, au 28/12/2026, version 0.12.5. Ce qui est déjà livré e
 - Zones de danger coupées automatiquement en Suisse et en Allemagne : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
 - Tailles, arrondis et marges de la page : en réduire le nombre, écran par écran. Cela se verra : à décider.
+- Mode « Sur ce téléphone » (un seul téléphone Android, 29/12) : jamais testé, la mise en veille du téléphone peut poser problème. À décider après le retour d'un testeur : le garder, le garder seulement avec le téléphone branché en USB dans le coffre réservoir, ou le retirer au profit du seul mode relais.
 
 ## 3. Prochaines versions (dans l'ordre)
 
