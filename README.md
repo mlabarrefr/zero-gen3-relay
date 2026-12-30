@@ -78,7 +78,7 @@ This project is built around **a phone that stays on the bike all the time**. US
 
 A dedicated relay avoids this: powered by the bike, without a screen lock, it stays awake and does nothing else.
 
-Zero's own app had guidance on the dash too, as a beta feature, [discontinued in version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (December 2023). Zero gives no reason there. My guess, not a fact, but I have seen it with apps I designed in the past: a phone in a pocket, which locks itself, is not reliable enough for this. Energy saving makes it worse: depending on the brand, it can cut Bluetooth Low Energy in the background. It gave me plenty of headaches when I was designing IoT apps.
+Zero's own app had guidance on the dash too, as a beta feature, [discontinued in version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (December 2023). Zero gives no reason there. My guess, not a fact, but I have seen it with apps I designed with my teams in the past: a phone in a pocket, which locks itself, is not reliable enough for this. Energy saving makes it worse: depending on the brand, it can cut Bluetooth Low Energy in the background. It gave us plenty of headaches on IoT apps.
 
 ### Features
 
@@ -289,7 +289,7 @@ Le projet est conçu autour d'**un téléphone qui reste en permanence sur la mo
 
 Un relais dédié évite cela : alimenté par la moto, sans verrouillage d'écran, il reste éveillé et ne fait rien d'autre.
 
-L'appli de Zero proposait aussi le guidage sur le tableau de bord, en version bêta, [arrêtée dans la version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (décembre 2023). Zero n'en donne pas la raison. C'est mon hypothèse, pas un fait, mais je l'ai constaté sur des applis que j'ai conçues par le passé : un téléphone dans la poche, qui se verrouille, n'est pas assez fiable pour cela. L'économie d'énergie aggrave les choses : selon la marque, elle peut couper le Bluetooth basse consommation en arrière-plan. Cela m'a donné bien des maux de tête quand je concevais des applis IoT.
+L'appli de Zero proposait aussi le guidage sur le tableau de bord, en version bêta, [arrêtée dans la version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (décembre 2023). Zero n'en donne pas la raison. C'est mon hypothèse, pas un fait, mais je l'ai constaté sur des applis que j'ai conçues avec mes équipes par le passé : un téléphone dans la poche, qui se verrouille, n'est pas assez fiable pour cela. L'économie d'énergie aggrave les choses : selon la marque, elle peut couper le Bluetooth basse consommation en arrière-plan. Cela nous a donné bien des maux de tête sur des applis IoT.
 
 ### Fonctions
 
