@@ -35,6 +35,15 @@ Kept as a record of the design choices. Several points have changed since, for e
 
 Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
 
+### v0.12.7 – Google Maps in English, fixed address of your choice
+
+- Google Maps distances (`MapsDistance`): yards read (“300 yd” = 274 m), thousands separator understood (“1,000 ft” = 304 m, instead of 0), non-breaking spaces accepted. Distances in French are read as before.
+- A comma or a dot followed by three digits is read as a thousands separator (“1,250 km” = 1,250 km), except after a zero (“0.250 km” = 250 m). Real format of Maps in English still to be confirmed on a notification.
+- iPhone assistant, fixed address: step green with any fixed address, not only `172.20.10.14`. The address is considered fixed if Android reports no DHCP server (`WifiAddress`). Without an answer from Android, the assistant asks to check “Static”.
+- Assistant and Settings: address, gateway, prefix and DNS shown as examples.
+- Message of the automatic guidance stop fully translated into English.
+- Tests: `MapsDistanceTest` added.
+
 ### v0.12.6 – Relay first, “On this phone” as a test mode
 
 - Assistant: “Relay for another phone” first, marked “Recommended”, with the reminder of the dedicated phone (separate Google account, no SIM card, no screen lock).

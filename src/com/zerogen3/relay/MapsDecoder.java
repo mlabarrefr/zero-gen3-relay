@@ -1,5 +1,6 @@
 package com.zerogen3.relay;
 
+import com.zerogen3.relay.model.MapsDistance;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,8 +44,6 @@ public final class MapsDecoder {
         return r;
     }
 
-    private static final java.util.regex.Pattern DIST = java.util.regex.Pattern.compile("^\\d+([.,]\\d+)?\\s?(m|km|mi|ft)$", java.util.regex.Pattern.CASE_INSENSITIVE);
-
     /**
      * Lecture de secours quand la notification n'a pas de titre standard (mise en page personnalisée, vu sur Galaxy J5 / Android 7) :
      * textes de la mise en page dans l'ordre d'affichage. Distance = premier texte « 250 m » / « 1,2 km » ; rue = texte suivant
@@ -56,7 +55,7 @@ public final class MapsDecoder {
         for (int i = 0; i < texts.size(); i++) {
             String t = texts.get(i) == null ? "" : texts.get(i).trim();
             if (t.length() == 0) continue;
-            if (di < 0 && DIST.matcher(t).matches()) { di = i; continue; }
+            if (di < 0 && MapsDistance.matches(t)) { di = i; continue; }
             if (sub == null && t.contains(" · ") && t.toLowerCase(Locale.ROOT).matches(".*\\d+\\s?(min|h).*")) { sub = t; continue; }
             if (di >= 0 && street == null && !isButton(t)) street = t;
         }
@@ -81,11 +80,7 @@ public final class MapsDecoder {
     }
 
     public static int distance(String s) {
-        String[] p = s.trim().split("\\s+");
-        float d = Float.parseFloat(p[0].replace(',', '.').replace(' ', ' ').trim());
-        String u = p.length > 1 ? p[1].toLowerCase(Locale.ROOT) : "m";
-        if (u.equals("km")) d *= 1000; else if (u.equals("mi")) d *= 1609.34f; else if (u.equals("ft")) d *= 0.3048f;
-        return (int) d;
+        return MapsDistance.meters(s);
     }
 
     /** « 18 min », « 1 h 30 min », « 1,5 h »… (heures absolues non gérées : retourne ce qui est lisible). */

@@ -35,6 +35,15 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
 
+### v0.12.7 – Google Maps en anglais, adresse fixe au choix
+
+- Distances de Google Maps (`MapsDistance`) : yards lus (« 300 yd » = 274 m), séparateur de milliers compris (« 1,000 ft » = 304 m, au lieu de 0), espaces insécables acceptées. Les distances en français sont lues comme avant.
+- Une virgule ou un point suivi de trois chiffres est lu comme un séparateur de milliers (« 1,250 km » = 1 250 km), sauf après un zéro (« 0,250 km » = 250 m). Format réel de Maps en anglais encore à confirmer sur une notification.
+- Assistant iPhone, adresse fixe : étape verte avec n'importe quelle adresse fixe, pas seulement `172.20.10.14`. L'adresse est jugée fixe si Android n'indique aucun serveur DHCP (`WifiAddress`). Sans réponse d'Android, l'assistant demande de vérifier « Statique ».
+- Assistant et Réglages : adresse, passerelle, préfixe et DNS présentés comme des exemples.
+- Message de l'arrêt automatique du guidage entièrement traduit en anglais.
+- Tests : `MapsDistanceTest` ajouté.
+
 ### v0.12.6 – Relais d'abord, « Sur ce téléphone » en mode de test
 
 - Assistant : « Relais pour un autre téléphone » en premier, marqué « Recommandé », avec le rappel du téléphone dédié (compte Google séparé, pas de carte SIM, pas de verrouillage d'écran).

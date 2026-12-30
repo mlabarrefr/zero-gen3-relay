@@ -109,22 +109,23 @@ final class AccessCard extends Card {
     return t(
         "Le partage de connexion de l'iPhone peut donner une adresse différente à chaque connexion."
             + " Pour la fixer (une seule fois) : Réglages Wi-Fi de l'Android → réseau de l'iPhone →"
-            + " Modifier → Options avancées → Paramètres IP : Statique, puis\n"
+            + " Modifier → Options avancées → Paramètres IP : Statique, puis (exemples, l'adresse"
+            + " est au choix)\n"
             + "• Adresse IP : 172.20.10.14\n"
             + "• Passerelle : 172.20.10.1\n"
             + "• Longueur du préfixe : 28\n"
             + "• DNS 1 : 172.20.10.1\n"
-            + "Les noms des menus varient selon les téléphones. L'adresse à ouvrir deviendra"
-            + " http://172.20.10.14:8080 ; l'enregistrer en favori sur l'iPhone.",
+            + "Les noms des menus varient selon les téléphones. L'adresse à ouvrir s'affiche"
+            + " ensuite ici ; recréer l'icône de l'iPhone avec elle.",
         "The iPhone's hotspot may give a different address at each connection. To fix it (once):"
             + " Android Wi-Fi settings → iPhone network → Modify → Advanced options → IP settings:"
-            + " Static, then\n"
+            + " Static, then (examples, the address is your choice)\n"
             + "• IP address: 172.20.10.14\n"
             + "• Gateway: 172.20.10.1\n"
             + "• Prefix length: 28\n"
             + "• DNS 1: 172.20.10.1\n"
-            + "Menu names vary between phones. The address to open becomes"
-            + " http://172.20.10.14:8080; bookmark it on the iPhone.");
+            + "Menu names vary between phones. The address to open is then shown"
+            + " here; create the iPhone icon again with it.");
   }
 
   private LinearLayout wifiBox() {

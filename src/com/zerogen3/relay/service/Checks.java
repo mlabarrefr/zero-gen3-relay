@@ -19,8 +19,8 @@ public final class Checks {
 
   public static final String MODE_LOCAL = "local", MODE_RELAY = "relay";
 
-  /** Adresse fixe conseillée sur le partage de connexion de l'iPhone (réseau 172.20.10.0/28). */
-  public static final String STATIC_IP = "172.20.10.14";
+  /** Exemple d'adresse fixe sur le partage de l'iPhone : chacun choisit la sienne (0.12.7). */
+  public static final String EXAMPLE_IP = "172.20.10.14";
 
   public static SharedPreferences prefs(Context c) {
     return c.getSharedPreferences("relay", Context.MODE_PRIVATE);
@@ -257,21 +257,17 @@ public final class Checks {
   }
 
   public static boolean onIphoneHotspot() {
-    for (String ip : ips().split(",\\s*")) {
-      if (ip.startsWith("172.20.10.")) {
-        return true;
-      }
-    }
-    return false;
+    return iphoneIp().length() > 0;
   }
 
-  public static boolean hasStaticIp() {
+  /** Adresse du relais sur le partage de l'iPhone ; vide s'il n'y est pas. */
+  public static String iphoneIp() {
     for (String ip : ips().split(",\\s*")) {
-      if (ip.equals(STATIC_IP)) {
-        return true;
+      if (ip.startsWith("172.20.10.")) {
+        return ip;
       }
     }
-    return false;
+    return "";
   }
 
   public static String firstIp() {

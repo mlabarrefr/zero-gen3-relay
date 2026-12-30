@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 30/12/2026, version 0.12.6. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 30/12/2026, version 0.12.7. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
@@ -10,6 +10,8 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.6. Ce qui est déjà livré e
 - Cartes des trajets loin du relais (0.12.5) : tracés visibles sur l'iPhone, fond de carte avec internet.
 - Assistant (0.12.6) : premier écran sur un vrai téléphone, avec la confirmation du mode de test.
 - Carte SIM dans le relais (0.12.6) : adresse du partage affichée, arrêt automatique du guidage. Nom de l'interface mobile à confirmer sur le XCover 5 et d'autres marques.
+- Adresse fixe (0.12.7) : étape verte avec l'adresse choisie sur le XCover 5, orange en « DHCP ».
+- Google Maps en anglais (0.12.7) : distances en pieds, yards et miles sur une vraie notification et sur le tableau de bord. Corrigé d'après des textes écrits à la main.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
@@ -21,9 +23,7 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.6. Ce qui est déjà livré e
 ## 2. Petites évolutions (accord avant de coder)
 
 - Tracé plus précis pendant un guidage (28/12) : aujourd'hui un point par minute, soit environ 900 m entre deux points. Noter la position du GPS du relais toutes les 10 s, sans rien demander de plus à la moto. À faire une fois ce GPS confirmé sur la moto.
-- Assistant iPhone, adresse au choix (28/12) : présenter les valeurs (IP, passerelle, préfixe, DNS) comme des exemples, et passer au vert avec n'importe quelle adresse fixe, pas seulement `172.20.10.14`. À vérifier avant : Android permet-il à l'appli de savoir si l'adresse est fixe.
 - Recherche du Wi-Fi forcée au branchement USB, seulement si les essais du partage de l'iPhone échouent encore : recherche et reconnexion immédiates ; rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est connecté ou coupé par l'utilisateur. Étapes au journal, sans nom de réseau. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5.
-- Google Maps en anglais (essai du 26/12 sur des textes écrits à la main, format réel à confirmer) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
 - Radars, Espagne en plus de la France : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
@@ -79,7 +79,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 ### 7. Refonte de la page, puis réduction des alertes qualité
 
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 580).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 567).
 
 ### 8. Pression des pneus
 

@@ -18,7 +18,7 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
   - `service/` : service Android qui orchestre, une classe par sujet (énergie, guidage, zones de danger…).
   - `ui/` : écrans Android (vues), sans logique métier.
   - `ui/settings/` : cartes de l'écran Réglages (une classe par carte).
-  - Dossier racine : `RelayService` (crée et relie les composants), `NavListener` et `MapsDecoder` (détection Maps, jamais modifiée ; Android lie l'accès aux notifications au nom de la classe), `MapsAccess` (accès public à NavListener depuis les autres dossiers).
+  - Dossier racine : `RelayService` (crée et relie les composants), `NavListener` et `MapsDecoder` (détection Maps, modifiée seulement avec un accord explicite : lecture des distances confiée à `MapsDistance` en 0.12.7 ; Android lie l'accès aux notifications au nom de la classe), `MapsAccess` (accès public à NavListener depuis les autres dossiers).
   - L'icône d'accueil garde le nom d'origine `.LauncherActivity` (alias dans le manifeste), pour que l'icône déjà posée reste valable.
 - **Erreurs** : pas de `catch` vide sans commentaire qui dit pourquoi l'erreur est ignorée ; ressources fermées avec `try (…)`.
 - **Textes** : tout texte affiché en français et en anglais (`t("…", "…")`).

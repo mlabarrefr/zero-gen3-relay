@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="Zero Gen3 Relay icon"></p>
 
-<h1 align="center">Zero Gen3 Relay – v0.12.6</h1>
+<h1 align="center">Zero Gen3 Relay – v0.12.7</h1>
 
 <p align="center"><b><a href="#english">English</a> · <a href="#français">Français</a></b></p>
 
@@ -129,7 +129,7 @@ Only one Android phone? “On this phone” in step 1 lets you try the app (then
 
 5. The last screen shows the **address to open** and a **4-digit code**.
 
-> **Why a fixed address?** The home screen icon points to it. Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. For now, the assistant only ticks this step with the address of the example; with another one, everything works all the same. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
+> **Why a fixed address?** The home screen icon points to it. Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. Any address will do: since version 0.12.7, the assistant ticks this step as soon as the address is fixed. If Android does not say so, check that “Static” is selected. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
 >
 > Android hotspot: the assistant has no such step, because the values depend on the phone. If the address changes, create the icon again with the new one.
 
@@ -189,6 +189,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 - On a single phone (“On this phone”), for tests only: guidance and tracking may stop if the phone locks.
 - Speed limits depend on OpenStreetMap, which is incomplete.
 - Turn arrows depend on Google Maps notification icons, which Google can change.
+- Distances from Google Maps in English (feet, yards, miles) are read since version 0.12.7, but not checked yet on a real ride.
 - Heat and constant charging wear the relay phone's battery: limit its charge to 80% if it allows it.
 - Google Maps no longer gets updates on Android 8 and 9: guidance may stop working there. Never tested on these versions.
 - Installation on Android 15 or later has not been checked.
@@ -340,7 +341,7 @@ Un seul téléphone Android ? « Sur ce téléphone », à l'étape 1, permet d'
 
 5. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
 
-> **Pourquoi une adresse fixe ?** L'icône de l'écran d'accueil pointe dessus. Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Pour l'instant, l'assistant ne coche cette étape qu'avec l'adresse de l'exemple ; avec une autre, tout fonctionne quand même. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
+> **Pourquoi une adresse fixe ?** L'icône de l'écran d'accueil pointe dessus. Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Toute adresse convient : depuis la version 0.12.7, l'assistant coche cette étape dès que l'adresse est fixe. Si Android ne l'indique pas, vérifier que « Statique » est choisi. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
 >
 > Partage depuis un Android : l'assistant n'a pas cette étape, car les valeurs dépendent du téléphone. Si l'adresse change, recréer l'icône avec la nouvelle.
 
@@ -400,6 +401,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 - Sur un seul téléphone (« Sur ce téléphone »), pour des tests uniquement : le guidage et le suivi peuvent s'arrêter si le téléphone se verrouille.
 - Les limites de vitesse dépendent d'OpenStreetMap, qui est incomplet.
 - Les flèches dépendent des icônes des notifications de Google Maps, que Google peut changer.
+- Les distances de Google Maps en anglais (pieds, yards, miles) sont lues depuis la version 0.12.7, mais pas encore vérifiées en roulant.
 - La chaleur et la charge permanente usent la batterie du téléphone relais : limiter sa charge à 80 % s'il le permet.
 - Google Maps n'est plus mis à jour sur Android 8 et 9 : le guidage peut cesser d'y fonctionner. Jamais testé sur ces versions.
 - Installation non vérifiée sur Android 15 et plus récents.

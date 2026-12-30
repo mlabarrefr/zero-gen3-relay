@@ -102,7 +102,7 @@ public final class AutoStop {
                   "Contact coupé et partage de connexion perdu : arrêt du guidage dans ",
                   "Ignition off and hotspot lost: guidance stops in ")
               + delaySec()
-              + " s si rien ne revient");
+              + I18n.t(" s si rien ne revient", " s if nothing comes back"));
       return;
     }
     if (now - lostSince >= delaySec() * 1000L && !stopping) {

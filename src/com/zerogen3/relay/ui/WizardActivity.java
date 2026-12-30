@@ -18,6 +18,7 @@ import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Backup;
 import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.SensorProbe;
+import com.zerogen3.relay.service.WifiAddress;
 import com.zerogen3.relay.ui.settings.SensorSteps;
 import java.util.ArrayList;
 import java.util.List;
@@ -495,20 +496,26 @@ public class WizardActivity extends RelayActivity {
         t(
             "Options avancées → Paramètres IP : Statique.",
             "Advanced options → IP settings: Static."),
-        t("Adresse IP : ", "IP address: ") + Checks.STATIC_IP,
-        t("Passerelle : 172.20.10.1", "Gateway: 172.20.10.1"),
-        t("Longueur du préfixe réseau : 28", "Network prefix length: 28"),
-        t("DNS 1 : 172.20.10.1", "DNS 1: 172.20.10.1"),
+        t(
+                "Adresse IP : celle de votre choix, libre sur ce réseau. Exemple : ",
+                "IP address: the one you choose, free on this network. Example: ")
+            + Checks.EXAMPLE_IP,
+        t(
+            "Passerelle : l'adresse de l'iPhone. Exemple : 172.20.10.1",
+            "Gateway: the iPhone's address. Example: 172.20.10.1"),
+        t("Longueur du préfixe réseau. Exemple : 28", "Network prefix length. Example: 28"),
+        t(
+            "DNS 1 : en général, comme la passerelle. Exemple : 172.20.10.1",
+            "DNS 1: usually the same as the gateway. Example: 172.20.10.1"),
         t("Enregistrer, puis se reconnecter si besoin.", "Save, then reconnect if needed."));
     c.addView(
         Ui.text(
             this,
             t(
-                "Les noms des menus varient selon les téléphones. Valeurs relevées par des"
-                    + " utilisateurs : si la connexion échoue, revenir en « DHCP » et passer cette"
-                    + " étape.",
-                "Menu names vary between phones. Values reported by users: if the connection fails,"
-                    + " go back to “DHCP” and skip this step."),
+                "Les noms des menus varient selon les téléphones. Si la connexion échoue, revenir"
+                    + " en « DHCP » et passer cette étape.",
+                "Menu names vary between phones. If the connection fails, go back to “DHCP” and"
+                    + " skip this step."),
             12,
             false,
             Ui.MUT));
@@ -517,18 +524,28 @@ public class WizardActivity extends RelayActivity {
     live.add(
         new Runnable() {
           public void run() {
-            boolean ok = Checks.hasStaticIp();
-            String ip = Checks.firstIp();
-            mark(
-                st,
-                ok,
-                ok
-                    ? t("Adresse fixe active : ", "Fixed address active: ") + Checks.STATIC_IP
-                    : t("Adresse actuelle : ", "Current address: ")
-                        + (ip.length() > 0 ? ip : t("aucune", "none"))
-                        + t(" (adresse fixe nécessaire)", " (fixed address required)"));
+            int kind = WifiAddress.kind(WizardActivity.this);
+            mark(st, kind == WifiAddress.FIXED && Checks.onIphoneHotspot(), addressState(kind));
           }
         });
+  }
+
+  /** État de l'étape « Adresse fixe » : n'importe quelle adresse convient (0.12.7). */
+  private String addressState(int kind) {
+    String ip = Checks.iphoneIp();
+    if (ip.length() == 0) {
+      return t("Pas connecté au partage de l'iPhone", "Not connected to the iPhone's hotspot");
+    }
+    if (kind == WifiAddress.FIXED) {
+      return t("Adresse fixe active : ", "Fixed address active: ") + ip;
+    }
+    String now = t("Adresse actuelle : ", "Current address: ") + ip;
+    return kind == WifiAddress.AUTOMATIC
+        ? now + t(" (donnée par l'iPhone, à fixer)", " (given by the iPhone, to be fixed)")
+        : now
+            + t(
+                " (Android n'indique pas si elle est fixe : vérifier « Statique »)",
+                " (Android does not say if it is fixed: check “Static”)");
   }
 
   private void pagePerms() {
@@ -822,7 +839,7 @@ public class WizardActivity extends RelayActivity {
     live.add(
         new Runnable() {
           public void run() {
-            String ip = iphone() && Checks.hasStaticIp() ? Checks.STATIC_IP : Checks.firstIp();
+            String ip = iphone() && Checks.onIphoneHotspot() ? Checks.iphoneIp() : Checks.firstIp();
             url.setText(
                 ip.length() == 0
                     ? t("— (pas de Wi-Fi)", "— (no Wi-Fi)")
