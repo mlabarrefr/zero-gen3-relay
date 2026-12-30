@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 29 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 30 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -29,7 +29,9 @@ What is left to do, as of 29 December 2026, version 0.12.5. What is already deli
 - Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
 - Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
 - Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
-- “On this phone” mode (a single Android phone, 29 December): never tested, the phone going to sleep may be a problem. To be decided after a tester's feedback: keep it, keep it only with the phone plugged into USB in the tank storage compartment, or remove it and keep relay mode only.
+- “On this phone” mode (30 December): a test mode only. In the assistant: “Relay for another phone” first; “On this phone” second, marked “Test mode”, with a confirmation; reminder that the relay is a dedicated phone (separate Google account, no SIM card, no screen lock); in French, formal wording for the question. Never tested, the phone going to sleep may be a problem.
+- Riding modes offline (29 December): when the page goes “Offline”, the buttons that show the other modes are greyed out. To be kept usable, the data is already on the phone.
+- Delayed departure (29 December): write “without traffic” next to “Arrival around”; the duration is the same at any time.
 
 ## 3. Next versions (in order)
 
@@ -116,6 +118,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 
 | Subject | Decision | Reason |
 |---|---|---|
+| “On this phone” mode (30 December) | A test mode only; the intended use is a dedicated phone on the bike | The app is a relay, as its name says; mode never tested on a real ride |
 | Tracks kept on the phone (0.12.5) | The latest ones, 2 MB at most; GPX export always from the relay | A size limit adapts to the length of the trips; about 3 KB for 20 km |
 | Language, distance and automatic stop (0.12.4) | Chosen on the page only; the relay and the dash follow. Standalone mode: in the app | One place for each setting |
 | iPhone ↔ relay link | Keep the iPhone hotspot (Wi-Fi) | Already in place; Bluetooth would need Bluefy or a dedicated iPhone app |

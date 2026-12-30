@@ -68,7 +68,7 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 
 This project is built around **a phone that stays on the bike all the time**. USB power tells it when the ignition is turned on or off. It connects by itself, and records trips and charges even when your own phone is not there. Without your phone's hotspot, it has no internet: the logs still fill up, but guidance, weather and address search need a connection.
 
-The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It is meant for bike status, address search and guidance on the dash, but it is **not what the project was designed for, and it has never been tested on a real ride**. The phone going to sleep may be a problem. With the phone in your pocket, not powered by the bike:
+The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It is meant for bike status, address search and guidance on the dash, but it is **a test mode only: not what the project was designed for, and never tested on a real ride**. The phone going to sleep may be a problem. With the phone in your pocket, not powered by the bike:
 
 - **Ignition:** not detected, so trips are not recorded automatically.
 - **Charges:** followed only while the phone stays within Bluetooth range.
@@ -104,7 +104,7 @@ Two phones are involved: the **relay** (Android only) and **your phone** (iPhone
 
 > ⚠️ **Do not install the relay on your everyday phone.** The app is not designed for a phone that holds your main Google account, your messages and your photos. The relay phone has no screen lock and stays on the bike. The app needs notification access, which covers all the notifications of the phone, even if it only reads those of Google Maps and Waze. Play Protect may even block the installation. Use a spare Android phone, with a Google account created for it.
 
-Only one Android phone? “On this phone” exists in step 1 (then skip step 2), but this mode has never been tested, and is at your own risk: [A relay first, not a phone app](#a-relay-first-not-a-phone-app).
+Only one Android phone? “On this phone” exists in step 1 (then skip step 2), but it is a **test mode only**, never tested on a real ride, and at your own risk: [A relay first, not a phone app](#a-relay-first-not-a-phone-app).
 
 #### 1. On the relay phone (Android)
 
@@ -273,7 +273,7 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 
 Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. L'alimentation USB lui dit quand le contact est mis ou coupé. Il se connecte seul, et enregistre les trajets et les charges même quand votre téléphone n'est pas là. Sans le partage de connexion de votre téléphone, il n'a pas internet : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
 
-L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle vise l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais **le projet n'est pas conçu pour cet usage, jamais testé en roulant**. La mise en veille du téléphone peut poser problème. Téléphone dans la poche, non alimenté par la moto :
+L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle vise l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais c'est **un mode de test uniquement : le projet n'est pas conçu pour cet usage, jamais testé en roulant**. La mise en veille du téléphone peut poser problème. Téléphone dans la poche, non alimenté par la moto :
 
 - **Contact :** non détecté, donc pas d'enregistrement automatique des trajets.
 - **Charges :** suivies seulement tant que le téléphone reste à portée Bluetooth.
@@ -309,7 +309,7 @@ Deux téléphones sont utilisés : le **relais** (Android seulement) et **votre 
 
 > ⚠️ **N'installez pas le relais sur votre téléphone de tous les jours.** L'appli n'est pas conçue pour un téléphone qui contient votre compte Google principal, vos messages et vos photos. Le téléphone relais n'a pas de verrouillage d'écran et reste sur la moto. L'appli a besoin de l'accès aux notifications, qui couvre toutes celles du téléphone, même si elle ne lit que celles de Google Maps et de Waze. Play Protect peut même bloquer l'installation. Utilisez un téléphone Android de côté, avec un compte Google créé pour lui.
 
-Un seul téléphone Android ? « Sur ce téléphone » existe à l'étape 1 (sauter alors l'étape 2), mais ce mode n'a jamais été testé, et reste à vos risques : [Un relais avant tout, pas une appli de téléphone](#un-relais-avant-tout-pas-une-appli-de-téléphone).
+Un seul téléphone Android ? « Sur ce téléphone » existe à l'étape 1 (sauter alors l'étape 2), mais c'est un **mode de test uniquement**, jamais testé en roulant, et à vos risques : [Un relais avant tout, pas une appli de téléphone](#un-relais-avant-tout-pas-une-appli-de-téléphone).
 
 #### 1. Sur le téléphone relais (Android)
 
