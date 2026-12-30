@@ -101,7 +101,7 @@ public final class LimitZone {
   public static LimitZone read(InputStream in) throws IOException {
     try (DataInputStream d = new DataInputStream(new GZIPInputStream(in))) {
       if (d.readInt() != MAGIC) {
-        throw new IOException(Lang.tr("fichier de zone inconnu", "unknown zone file"));
+        throw new IOException(Lang.tr("unknownZoneFile"));
       }
       final String code = d.readUTF();
       final String name = d.readUTF();
@@ -109,14 +109,14 @@ public final class LimitZone {
       int n = d.readInt();
       int nc = d.readInt();
       if (n < 0 || nc < 0 || nc % 2 != 0 || n > 10_000_000 || nc > 100_000_000) {
-        throw new IOException(Lang.tr("fichier de zone abîmé", "damaged zone file"));
+        throw new IOException(Lang.tr("damagedZoneFile"));
       }
       byte[] kmh = new byte[n];
       d.readFully(kmh);
       int[] start = ints(d, n + 1);
       int[] coords = ints(d, nc);
       if (start[0] != 0 || start[n] != nc / 2) {
-        throw new IOException(Lang.tr("fichier de zone abîmé", "damaged zone file"));
+        throw new IOException(Lang.tr("damagedZoneFile"));
       }
       return new LimitZone(code, name, kmh, start, coords, at);
     }

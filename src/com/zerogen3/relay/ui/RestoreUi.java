@@ -39,7 +39,7 @@ public final class RestoreUi {
     try {
       a.startActivityForResult(i, REQ_FILE);
     } catch (Exception e) {
-      note(a, t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
+      note(a, t("filePickerUnavailable"), Banner.ERR);
     }
   }
 
@@ -54,7 +54,7 @@ public final class RestoreUi {
     try {
       a.startActivityForResult(i, REQ_DIR);
     } catch (Exception e) {
-      note(a, t("Sélecteur de dossiers indisponible", "Folder picker unavailable"), Banner.ERR);
+      note(a, t("folderPickerUnavailable"), Banner.ERR);
     }
   }
 
@@ -68,7 +68,7 @@ public final class RestoreUi {
     try {
       a.startActivityForResult(i, REQ_COPY);
     } catch (Exception e) {
-      note(a, t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
+      note(a, t("filePickerUnavailable"), Banner.ERR);
     }
   }
 
@@ -77,10 +77,10 @@ public final class RestoreUi {
     try {
       ExternalCopy.choose(a, u);
     } catch (Exception e) {
-      note(a, t("Fichier refusé : ", "File refused: ") + e.getMessage(), Banner.ERR);
+      note(a, t("fileRefused") + e.getMessage(), Banner.ERR);
       return;
     }
-    note(a, t("Première copie en cours…", "First copy in progress…"), Banner.INFO);
+    note(a, t("firstCopyProgress"), Banner.INFO);
     final Handler h = new Handler();
     new Thread(
             new Runnable() {
@@ -102,13 +102,7 @@ public final class RestoreUi {
   private static void copied(Activity a, boolean ok) {
     note(
         a,
-        ok
-            ? t(
-                "Copie remise. Vérifiez une fois son arrivée depuis un autre appareil.",
-                "Copy handed over. Check once from another device that it has arrived.")
-            : t(
-                "Copie en échec : détail dans le journal du relais.",
-                "Copy failed: details in the relay log."),
+        ok ? t("copyHandedOverCheck") : t("copyFailedDetailsRelay"),
         ok ? Banner.OK : Banner.ERR);
   }
 
@@ -128,7 +122,7 @@ public final class RestoreUi {
     if (req == REQ_DIR) {
       try {
         BackupStore.setDir(a, u);
-        note(a, t("Dossier de sauvegarde choisi", "Backup folder selected"), Banner.OK);
+        note(a, t("backupFolderSelected"), Banner.OK);
         new Thread(
                 new Runnable() {
                   public void run() {
@@ -137,7 +131,7 @@ public final class RestoreUi {
                 })
             .start();
       } catch (Exception e) {
-        note(a, t("Dossier refusé : ", "Folder refused: ") + e.getMessage(), Banner.ERR);
+        note(a, t("folderRefused") + e.getMessage(), Banner.ERR);
       }
       return true;
     }
@@ -148,20 +142,14 @@ public final class RestoreUi {
   private static void askPassword(final Activity a, final Uri u, final Done done) {
     final EditText pw = new EditText(a);
     pw.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-    pw.setHint(t("Mot de passe de sauvegarde (10 caractères)", "Backup password (10 characters)"));
+    pw.setHint(t("backupPassword10Characters"));
     new AlertDialog.Builder(a)
-        .setTitle(t("Restaurer la sauvegarde", "Restore the backup"))
-        .setMessage(
-            t(
-                "Le mot de passe est affiché sur le téléphone client dans Admin → Sauvegarde. La"
-                    + " configuration"
-                    + " actuelle de ce téléphone sera remplacée.",
-                "The password is shown on the client phone in Admin → Backup. This phone's current"
-                    + " configuration will be replaced."))
+        .setTitle(t("restoreBackup"))
+        .setMessage(t("passwordShownClientPhone"))
         .setView(pw)
-        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setNegativeButton(t("cancel"), null)
         .setPositiveButton(
-            t("Restaurer", "Restore"),
+            t("restore"),
             new DialogInterface.OnClickListener() {
               public void onClick(DialogInterface d, int w) {
                 run(a, u, pw.getText().toString().trim(), done);
@@ -172,7 +160,7 @@ public final class RestoreUi {
 
   private static void run(final Activity a, final Uri u, final String pw, final Done done) {
     final Handler h = new Handler();
-    note(a, t("Restauration…", "Restoring…"), Banner.INFO);
+    note(a, t("restoring"), Banner.INFO);
     new Thread(
             new Runnable() {
               public void run() {
@@ -185,12 +173,12 @@ public final class RestoreUi {
                   Thread.sleep(1500);
                   s = BackupStore.restore(a, file, pw);
                   a.startService(new Intent(a, RelayService.class));
-                  msg = t("Sauvegarde restaurée", "Backup restored");
+                  msg = t("backupRestored");
                 } catch (Backup.BadPassword e) {
                   msg = e.getMessage();
                 } catch (Exception e) {
                   a.startService(new Intent(a, RelayService.class));
-                  msg = t("Restauration impossible : ", "Restore failed: ") + e.getMessage();
+                  msg = t("restoreFailed") + e.getMessage();
                 }
                 final String fm = msg;
                 final Backup.Snapshot fs = s;

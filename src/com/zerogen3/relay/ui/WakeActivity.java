@@ -57,12 +57,7 @@ public class WakeActivity extends Activity {
                   } catch (Exception e) {
                     RelayService s = RelayService.instance;
                     if (s != null) {
-                      s.log(
-                          I18n.t(
-                                  "Réveil : écran demandé impossible à ouvrir (",
-                                  "Wake-up: could not open the requested screen (")
-                              + e.getMessage()
-                              + ")");
+                      s.log(I18n.t("wakeUpCouldNotOpen") + e.getMessage() + ")");
                     }
                   }
                 }

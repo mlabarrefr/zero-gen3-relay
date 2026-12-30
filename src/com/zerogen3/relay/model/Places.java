@@ -126,7 +126,7 @@ public final class Places {
   public static List<Place> fromNominatim(Reader in) throws IOException {
     Object v = OsmJson.parse(in);
     if (!(v instanceof List)) {
-      throw new IOException(Lang.tr("réponse inattendue", "unexpected reply"));
+      throw new IOException(Lang.tr("unexpectedReply"));
     }
     List<Place> out = new ArrayList<Place>();
     for (Object o : (List<?>) v) {

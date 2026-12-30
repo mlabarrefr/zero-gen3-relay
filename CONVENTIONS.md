@@ -53,6 +53,13 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 - Référence : 9 478 alertes le 10/12/2026 (ancien code), 1 768 après le refactoring MVC de la 0.9.17, 1 766 en 0.9.19, 1 761 en 0.9.23. Elle doit continuer à baisser.
 - Outils attendus dans `$QA_HOME` (défaut `/opt/qa`). `SKIP_QA=1 ./build.sh` saute le contrôle (déconseillé, à signaler).
 
+## Textes (0.13.0)
+- Aucun texte affiché dans le code, même provisoire : une clé, `tr('cle')` ou `data-i="cle"` dans la page, `t("cle")` dans l'appli du relais. Le texte va dans `assets/lang`, dans chaque langue : `page.xx.json` ou `app.xx.json`.
+- Une valeur dans une phrase : `{0}`, `{1}`… dans le texte, jamais une phrase coupée en morceaux (l'ordre des mots change d'une langue à l'autre). Singulier et pluriel : deux clés.
+- Nombres et dates : format de la langue (`nf`, `Dates`, `Lang.locale()`), jamais écrit en dur.
+- Ajouter une langue : les deux fichiers et `install-xx.html`. Contrôle bloquant : `qa/textes.py` ; les rares exceptions (noms propres, états échangés, exemples) sont dans `qa/textes-permis.txt`.
+- Changement interne sans effet visible demandé : photos avant et après avec `test/page/ecrans.py`.
+
 ## Styles de la page (0.11.14)
 - Aucun `style="…"` ni `cssText` fixe : une classe existante d'abord, sinon une nouvelle. Seule une valeur calculée par le script reste en ligne.
 - Tailles de texte, arrondis et espaces : uniquement les variables `--t…`, `--r…`, `--s…`.

@@ -120,12 +120,7 @@ public final class PhoneLocation {
     accuracy = accM;
     if (!firstLogged) {
       firstLogged = true;
-      log.log(
-          I18n.t("Position du téléphone : ", "Phone position: ")
-              + label(src)
-              + I18n.t(", précision ", ", accuracy ")
-              + Math.round(accM)
-              + " m");
+      log.log(I18n.t("phonePosition") + label(src) + I18n.t("accuracy") + Math.round(accM) + " m");
     }
     return true;
   }
@@ -137,15 +132,8 @@ public final class PhoneLocation {
     }
     refusedLogged[i] = true;
     String why =
-        hasAcc
-            ? I18n.t("précision ", "accuracy ") + Math.round(accM) + " m"
-            : I18n.t("précision inconnue", "unknown accuracy");
-    log.log(
-        "Position "
-            + label(src)
-            + I18n.t(" refusée : ", " refused: ")
-            + why
-            + I18n.t(" (50 m au plus)", " (50 m at most)"));
+        hasAcc ? I18n.t("accuracyWord") + Math.round(accM) + " m" : I18n.t("unknownAccuracy");
+    log.log("Position " + label(src) + I18n.t("refusedColon") + why + I18n.t("n50MMost"));
   }
 
   private static int index(String src) {
@@ -162,9 +150,7 @@ public final class PhoneLocation {
     if (SRC_GPS.equals(src)) {
       return "GPS";
     }
-    return SRC_NETWORK.equals(src)
-        ? I18n.t("réseau", "network")
-        : I18n.t("via les autres applis", "via other apps");
+    return SRC_NETWORK.equals(src) ? I18n.t("network") : I18n.t("viaOtherApps");
   }
 
   /** Reprend la dernière position connue de chaque source si elle a moins de 20 s. */
@@ -201,16 +187,9 @@ public final class PhoneLocation {
         manager.requestLocationUpdates(PROVIDERS[i], MIN_TIME_MS, MIN_DIST_M, listeners[i], looper);
         ok++;
       } catch (SecurityException e) {
-        log.log(
-            "Position "
-                + SOURCES[i]
-                + I18n.t(" non autorisée (localisation)", " not allowed (location)"));
+        log.log("Position " + SOURCES[i] + I18n.t("notAllowedLocation"));
       } catch (Exception e) {
-        log.log(
-            "Position "
-                + SOURCES[i]
-                + I18n.t(" indisponible : ", " unavailable: ")
-                + e.getMessage());
+        log.log("Position " + SOURCES[i] + I18n.t("unavailable") + e.getMessage());
       }
     }
     on = ok > 0;

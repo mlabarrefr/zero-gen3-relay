@@ -3,6 +3,7 @@ package com.zerogen3.relay.service;
 import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.Places;
 import com.zerogen3.relay.model.Places.Place;
 import com.zerogen3.relay.ui.I18n;
@@ -59,7 +60,7 @@ public final class AddressSearch {
       @Override
       public List<Place> call() throws Exception {
         if (!Geocoder.isPresent()) {
-          throw new Exception(I18n.t("service absent", "service missing"));
+          throw new Exception(I18n.t("serviceMissing"));
         }
         Geocoder g = new Geocoder(ctx, Locale.getDefault());
         List<Address> res =
@@ -88,7 +89,7 @@ public final class AddressSearch {
     return new Callable<List<Place>>() {
       @Override
       public List<Place> call() throws Exception {
-        byte[] body = Http.get(Places.nominatimUrl(q, box, I18n.en ? "en" : "fr"));
+        byte[] body = Http.get(Places.nominatimUrl(q, box, Lang.now()));
         try (Reader r = new InputStreamReader(new ByteArrayInputStream(body), "UTF-8")) {
           return Places.fromNominatim(r);
         }
@@ -104,7 +105,7 @@ public final class AddressSearch {
       return t.get(DEADLINE_MS, TimeUnit.MILLISECONDS);
     } catch (java.util.concurrent.TimeoutException e) {
       t.cancel(true);
-      throw new Exception(I18n.t("pas de réponse en 8 s", "no answer within 8 s"), e);
+      throw new Exception(I18n.t("noAnswerWithin8"), e);
     } catch (java.util.concurrent.ExecutionException e) {
       Throwable c = e.getCause();
       throw new Exception(c != null ? c.getMessage() : e.getMessage(), e);

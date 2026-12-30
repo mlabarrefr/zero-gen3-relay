@@ -53,10 +53,7 @@ public final class AutoStop {
       return;
     }
     Checks.prefs(context).edit().putInt(KEY, sec).apply();
-    log.log(
-        I18n.t("Arrêt automatique du guidage : délai ", "Automatic guidance stop: delay ")
-            + sec
-            + " s");
+    log.log(I18n.t("automaticGuidanceStopDelay") + sec + " s");
   }
 
   private static boolean offered(int sec) {
@@ -83,10 +80,8 @@ public final class AutoStop {
     if (!mapsGuiding || plugged || wifi) {
       if (lostSince > 0 && mapsGuiding) {
         log.log(
-            I18n.t("Arrêt automatique annulé : ", "Automatic stop cancelled: ")
-                + (plugged
-                    ? I18n.t("alimentation revenue", "power is back")
-                    : I18n.t("partage de connexion revenu", "hotspot is back")));
+            I18n.t("automaticStopCancelled")
+                + (plugged ? I18n.t("powerBack") : I18n.t("hotspotBack")));
       }
       lostSince = 0;
       return;
@@ -97,24 +92,13 @@ public final class AutoStop {
   private void countDown(long now) {
     if (lostSince == 0) {
       lostSince = now;
-      log.log(
-          I18n.t(
-                  "Contact coupé et partage de connexion perdu : arrêt du guidage dans ",
-                  "Ignition off and hotspot lost: guidance stops in ")
-              + delaySec()
-              + I18n.t(" s si rien ne revient", " s if nothing comes back"));
+      log.log(I18n.t("ignitionOffHotspotLost") + delaySec() + I18n.t("sIfNothingComes"));
       return;
     }
     if (now - lostSince >= delaySec() * 1000L && !stopping) {
       stopping = true;
       lostSince = 0;
-      log.log(
-          I18n.t(
-                  "Arrêt automatique du guidage : plus d'alimentation ni de partage de connexion"
-                      + " depuis ",
-                  "Guidance stopped automatically: no power and no hotspot for ")
-              + delaySec()
-              + " s");
+      log.log(I18n.t("guidanceStoppedAutomaticallyNo") + delaySec() + " s");
       net.execute(
           new Runnable() {
             @Override

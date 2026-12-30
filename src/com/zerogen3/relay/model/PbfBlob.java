@@ -34,13 +34,13 @@ final class PbfBlob {
       return false;
     }
     if (hl <= 0 || hl > MAX_HEADER) {
-      throw new IOException("fichier OSM (.osm.pbf) attendu");
+      throw new IOException(Lang.tr("osmFileOsmPbf"));
     }
     byte[] h = new byte[hl];
     in.readFully(h);
     int blobSize = header(new Pb(h, 0, hl));
     if (blobSize <= 0 || blobSize > MAX_BLOB) {
-      throw new IOException("bloc OSM invalide");
+      throw new IOException(Lang.tr("invalidOsmBlock"));
     }
     byte[] blob = new byte[blobSize];
     in.readFully(blob);
@@ -84,9 +84,7 @@ final class PbfBlob {
       }
     }
     if (data == null) {
-      throw new IOException(
-          Lang.tr(
-              "bloc OSM : compression non prise en charge", "OSM block: unsupported compression"));
+      throw new IOException(Lang.tr("osmBlockUnsupportedCompression"));
     }
     if (zlib) {
       unzip(blob, data, rawSize);
@@ -105,7 +103,7 @@ final class PbfBlob {
 
   private void unzip(byte[] blob, Pb data, int rawSize) throws IOException {
     if (rawSize <= 0 || rawSize > MAX_BLOB) {
-      throw new IOException("bloc OSM invalide");
+      throw new IOException(Lang.tr("invalidOsmBlock"));
     }
     room(rawSize);
     Inflater inf = new Inflater();
@@ -120,10 +118,10 @@ final class PbfBlob {
         n += k;
       }
       if (n != rawSize) {
-        throw new IOException("bloc OSM incomplet");
+        throw new IOException(Lang.tr("incompleteOsmBlock"));
       }
     } catch (DataFormatException e) {
-      throw new IOException("bloc OSM illisible", e);
+      throw new IOException(Lang.tr("unreadableOsmBlock"), e);
     } finally {
       inf.end();
     }

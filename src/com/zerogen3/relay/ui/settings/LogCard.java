@@ -24,15 +24,7 @@ final class LogCard extends Card {
   LogCard(Activity a, LinearLayout col) {
     super(a, col);
     root.addView(buttons());
-    root.addView(
-        text(
-            t(
-                "15 dernières lignes, la plus récente en haut. « Partager » envoie le journal"
-                    + " complet (mail, messagerie…).",
-                "Last 15 lines, newest first. “Share” sends the full log (mail, messaging…)."),
-            12,
-            false,
-            Ui.MUT));
+    root.addView(text(t("last15LinesNewest"), 12, false, Ui.MUT));
     logView = text("", 11, false, Ui.MUT);
     logView.setTypeface(Typeface.MONOSPACE);
     logView.setTextIsSelectable(true);
@@ -44,7 +36,7 @@ final class LogCard extends Card {
     TextView share =
         Ui.button(
             activity,
-            t("Partager", "Share"),
+            t("share"),
             true,
             new View.OnClickListener() {
               @Override
@@ -55,7 +47,7 @@ final class LogCard extends Card {
     TextView copy =
         Ui.button(
             activity,
-            t("Copier", "Copy"),
+            t("copy"),
             false,
             new View.OnClickListener() {
               @Override
@@ -75,9 +67,9 @@ final class LogCard extends Card {
     }
     Intent i = new Intent(Intent.ACTION_SEND);
     i.setType("text/plain");
-    i.putExtra(Intent.EXTRA_SUBJECT, t("Journal Zero Gen3 Relay", "Zero Gen3 Relay log"));
+    i.putExtra(Intent.EXTRA_SUBJECT, t("zeroGen3RelayLog"));
     i.putExtra(Intent.EXTRA_TEXT, s.logText());
-    activity.startActivity(Intent.createChooser(i, t("Partager le journal", "Share the log")));
+    activity.startActivity(Intent.createChooser(i, t("shareLog")));
   }
 
   private void copy() {
@@ -87,7 +79,7 @@ final class LogCard extends Card {
     }
     ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
     cm.setPrimaryClip(ClipData.newPlainText("Zero Gen3 Relay", s.logText()));
-    banner(t("Journal copié", "Log copied"), Banner.OK);
+    banner(t("logCopied"), Banner.OK);
   }
 
   @Override

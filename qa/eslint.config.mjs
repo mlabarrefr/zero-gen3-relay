@@ -11,7 +11,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "script",
-      globals: { ...globals.browser, ...globals.serviceworker, __ICONS__: "readonly", __PREFIX__: "readonly" },
+      globals: { ...globals.browser, ...globals.serviceworker, __ICONS__: "readonly", __PREFIX__: "readonly", __PACK__: "readonly" },
     },
     rules: {
       "no-unsanitized/method": "error",

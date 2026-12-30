@@ -17,9 +17,9 @@ import android.os.HandlerThread;
 import android.os.Looper;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Dates;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.RateStats;
 import com.zerogen3.relay.model.SensorReport;
-import com.zerogen3.relay.ui.I18n;
 
 /**
  * Étape « Capteurs » de l'installation (0.10.3) : fréquence maximale du GPS seul (10 s à partir de
@@ -57,14 +57,14 @@ public final class SensorProbe {
   /** Lance la mesure ; renvoie un message de refus, ou null si elle démarre. */
   public static synchronized String start(Context c) {
     if (current != null) {
-      return t("Mesure déjà en cours", "Measurement already running");
+      return t("measurementAlreadyRunning");
     }
     if (guiding()) {
-      return t("Guidage en cours : mesure impossible", "Guidance running: cannot measure");
+      return t("guidanceRunningCannotMeasure");
     }
     SensorProbe p = new SensorProbe(c);
     if (p.lm == null || !p.lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-      return t("GPS désactivé : activer la localisation", "GPS off: turn location on");
+      return t("gpsOffTurnLocation");
     }
     current = p;
     p.startGps();
@@ -92,7 +92,7 @@ public final class SensorProbe {
     if (at == 0) {
       return "";
     }
-    return t("Mesuré le ", "Measured on ") + Dates.day(at) + " : " + p.getString(K_BRIEF, "");
+    return t("measured") + Dates.day(at) + " : " + p.getString(K_BRIEF, "");
   }
 
   /** Date de la dernière mesure (ms), 0 si jamais mesuré. */
@@ -135,18 +135,18 @@ public final class SensorProbe {
 
         @Override
         public void onProviderDisabled(String provider) {
-          stop(t("GPS désactivé pendant la mesure", "GPS turned off during measurement"));
+          stop(t("gpsTurnedOffDuring"));
         }
       };
 
   private void startGps() {
-    String wait = t("Attente de la première position GPS", "Waiting for the first GPS fix");
+    String wait = t("waitingFirstGpsFix");
     setPhase(wait, FIX_WAIT_MS);
     try {
       lm.requestLocationUpdates(
           LocationManager.GPS_PROVIDER, 0, 0, gpsListener, Looper.getMainLooper());
     } catch (SecurityException e) {
-      stop(t("Localisation non autorisée", "Location not allowed"));
+      stop(t("locationNotAllowed"));
       return;
     }
     main.postDelayed(noFix, FIX_WAIT_MS);
@@ -156,27 +156,19 @@ public final class SensorProbe {
       new Runnable() {
         @Override
         public void run() {
-          stop(
-              t(
-                  "Pas de position GPS en 60 s : à faire en extérieur",
-                  "No GPS fix in 60 s: do it outdoors"));
+          stop(t("noGpsFix60"));
         }
       };
 
   private void onFix(Location l) {
     if (guiding() || (l.hasSpeed() && l.getSpeed() > MAX_SPEED_MS)) {
-      stop(
-          guiding()
-              ? t("Guidage lancé : mesure arrêtée", "Guidance started: measurement stopped")
-              : t(
-                  "Téléphone en mouvement (plus de 5 km/h) : mesure arrêtée",
-                  "Phone moving (over 5 km/h): measurement stopped"));
+      stop(guiding() ? t("guidanceStartedMeasurementStoppedLabel") : t("phoneMovingOver5"));
       return;
     }
     if (fixAt == 0) {
       fixAt = System.currentTimeMillis();
       main.removeCallbacks(noFix);
-      setPhase(t("Mesure du GPS", "Measuring GPS"), GPS_MS);
+      setPhase(t("measuringGps"), GPS_MS);
       main.postDelayed(gpsDone, GPS_MS);
     }
     rep.gps.add(l.getElapsedRealtimeNanos());
@@ -216,10 +208,7 @@ public final class SensorProbe {
       Handler on = new Handler(sensorThread.getLooper());
       sm.registerListener(sl, s, SensorManager.SENSOR_DELAY_FASTEST, on);
     }
-    String what =
-        accel
-            ? t("Mesure de l'accéléromètre", "Measuring accelerometer")
-            : t("Mesure du gyroscope", "Measuring gyroscope");
+    String what = accel ? t("measuringAccelerometer") : t("measuringGyroscope");
     setPhase(what, s == null ? 0 : SENSOR_MS);
     main.postDelayed(
         new Runnable() {
@@ -260,20 +249,21 @@ public final class SensorProbe {
   // ---------- Fin ----------
 
   private void finish() {
-    boolean en = I18n.en;
-    Checks.prefs(ctx).edit()
+    String lang = Lang.now();
+    Checks.prefs(ctx)
+        .edit()
         .putLong(K_AT, System.currentTimeMillis())
-        .putString(K_BRIEF, rep.brief(en))
+        .putString(K_BRIEF, rep.brief(lang))
         .putFloat(K_GPS_MAX, (float) rep.gps.maxS())
         .apply();
-    end(t("Capteurs : ", "Sensors: ") + rep.full(en));
+    end(t("sensors") + rep.full(lang));
   }
 
   private void stop(String why) {
     main.removeCallbacks(noFix);
     main.removeCallbacks(gpsDone);
     lm.removeUpdates(gpsListener);
-    end(t("Capteurs : ", "Sensors: ") + why);
+    end(t("sensors") + why);
   }
 
   private void end(String line) {

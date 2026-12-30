@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import com.zerogen3.relay.R;
 import com.zerogen3.relay.RelayService;
-import com.zerogen3.relay.ui.I18n;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.ui.MotoActivity;
 import com.zerogen3.relay.ui.SimActivity;
 import com.zerogen3.relay.ui.Ui;
@@ -35,7 +35,7 @@ public final class SettingsScreen {
   private final StatusCard status;
   private final NavCard nav;
   private final List<Group> groups = new ArrayList<Group>();
-  private final boolean english = I18n.en;
+  private final String shown = Lang.now();
   private boolean ready;
 
   /** Construit l'écran ; local : relais sur ce téléphone ; iphone : client iPhone. */
@@ -71,16 +71,8 @@ public final class SettingsScreen {
     String client = iphone ? "iPhone" : "Android";
     String mode =
         local
-            ? t(
-                "Mode : sur ce téléphone. Réglages, autorisations et journal.",
-                "Mode: on this phone. Settings, permissions and log.")
-            : t("Mode : relais pour ", "Mode: relay for ")
-                + client
-                + t(
-                    ". Le relais tourne en arrière-plan : cet écran sert à l'installation et au"
-                        + " dépannage.",
-                    ". The relay runs in the background: this screen is for setup and"
-                        + " troubleshooting.");
+            ? t("modePhoneSettingsPermissions")
+            : t("modeRelay") + client + t("relayRunsBackgroundScreen");
     col.addView(Ui.text(activity, mode, 13, false, Ui.MUT));
     col.addView(modeButton());
   }
@@ -90,7 +82,7 @@ public final class SettingsScreen {
     final Class<?> screen = local ? MotoActivity.class : SimActivity.class;
     return Ui.button(
         activity,
-        local ? t("Écran moto", "Bike screen") : t("Simulateur", "Simulator"),
+        local ? t("bikeScreen") : t("simulator"),
         true,
         new View.OnClickListener() {
           @Override
@@ -106,33 +98,23 @@ public final class SettingsScreen {
   /** Rubriques (0.12.4) : sur un relais, seulement ce qui ne se règle pas dans la page. */
   private void groups(LinearLayout col) {
     if (local) {
-      Group g = add(col, "display", R.drawable.ic_set_display, t("Affichage", "Display"));
+      Group g = add(col, "display", R.drawable.ic_set_display, t("displayLabel"));
       g.with(new DisplayCard(activity, g.body()));
     } else {
-      Group g =
-          add(
-              col,
-              "access",
-              R.drawable.ic_set_access,
-              t("Accès et téléphone associé", "Access and paired phone"));
+      Group g = add(col, "access", R.drawable.ic_set_access, t("accessPairedPhone"));
       Card access = new AccessCard(activity, g.body(), iphone);
       g.with(new PairCard(activity, g.body()), access, new CertCard(activity, g.body()));
     }
-    Group setup = add(col, "setup", R.drawable.ic_set_setup, t("Installation", "Setup"));
+    Group setup = add(col, "setup", R.drawable.ic_set_setup, t("setup"));
     setup.with(new SetupCard(activity, setup.body(), local, iphone));
     if (local) {
-      Group g = add(col, "danger", R.drawable.ic_set_danger, t("Zones de danger", "Danger zones"));
+      Group g = add(col, "danger", R.drawable.ic_set_danger, t("dangerZonesLabel"));
       g.with(new RadarsCard(activity, g.body()));
     }
-    Group backup = add(col, "backup", R.drawable.ic_set_backup, t("Sauvegarde", "Backup"));
+    Group backup = add(col, "backup", R.drawable.ic_set_backup, t("backupLabel"));
     backup.with(new BackupCard(activity, backup.body()));
-    device(
-        add(
-            col,
-            "device",
-            R.drawable.ic_set_bike,
-            t("Ce téléphone et la moto", "This phone and the bike")));
-    Group log = add(col, "log", R.drawable.ic_set_log, t("Journal du relais", "Relay log"));
+    device(add(col, "device", R.drawable.ic_set_bike, t("phoneBike")));
+    Group log = add(col, "log", R.drawable.ic_set_log, t("relayLog"));
     log.with(new LogCard(activity, log.body()));
   }
 
@@ -189,7 +171,7 @@ public final class SettingsScreen {
 
   /** Vrai si la langue a changé depuis la construction (choix du téléphone associé, 0.12.4). */
   public boolean outdated() {
-    return english != I18n.en;
+    return !shown.equals(Lang.now());
   }
 
   /** Mise à jour de toutes les cartes ; false si le service n'est pas encore démarré. */

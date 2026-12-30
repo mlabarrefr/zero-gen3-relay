@@ -30,17 +30,13 @@ public final class Recovery {
   /** Raison du refus d'un code, ou null s'il est accepté. */
   public static String refusal(String code) {
     if (code == null || !code.matches("\\d{" + MIN + "," + MAX + "}")) {
-      return Lang.tr("de ", "")
-          + MIN
-          + Lang.tr(" à ", " to ")
-          + MAX
-          + Lang.tr(" chiffres", " digits");
+      return Lang.tr("de") + MIN + Lang.tr("to") + MAX + Lang.tr("digits");
     }
     if (code.matches("(\\d)\\1+")) {
-      return Lang.tr("un seul chiffre répété", "a single repeated digit");
+      return Lang.tr("singleRepeatedDigit");
     }
     if (run(code, 1) || run(code, -1)) {
-      return "suite qui monte ou descend";
+      return Lang.tr("runGoingUpDown");
     }
     return null;
   }
@@ -69,19 +65,17 @@ public final class Recovery {
   /** Choix du code : null si enregistré, sinon la raison du refus. */
   public static synchronized String set(Access.Store store, String code, long now) {
     if (isSet(store)) {
-      return Lang.tr(
-          "code de secours déjà choisi : il ne peut plus changer",
-          "recovery code already chosen: it can no longer change");
+      return Lang.tr("recoveryCodeAlreadyChosen");
     }
     String no = refusal(code);
     if (no != null) {
-      return Lang.tr("code refusé : ", "code refused: ") + no;
+      return Lang.tr("codeRefused") + no;
     }
     byte[] salt = new byte[16];
     RANDOM.nextBytes(salt);
     String h = hash(code, salt);
     if (h == null) {
-      return "empreinte impossible";
+      return Lang.tr("codeCouldNotSaved");
     }
     store.put(SALT, Hex.of(salt));
     store.put(HASH, h);

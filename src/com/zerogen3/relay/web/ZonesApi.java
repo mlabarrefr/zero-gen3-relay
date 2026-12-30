@@ -35,7 +35,7 @@ final class ZonesApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(svc.zones().want(q.param("code", ""), q.param("name", "")));
+            return Json.said(svc.zones().want(q.param("code", ""), q.param("name", "")));
           }
         });
     r.post(
@@ -43,7 +43,7 @@ final class ZonesApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(svc.zones().drop(q.param("code", "")));
+            return Json.said(svc.zones().drop(q.param("code", "")));
           }
         });
   }
@@ -55,7 +55,7 @@ final class ZonesApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(svc.zones().geofabrik().download(q.param("url", "").trim()));
+            return Json.said(svc.zones().geofabrik().download(q.param("url", "").trim()));
           }
         });
     r.post(
@@ -63,7 +63,7 @@ final class ZonesApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return Json.msg(svc.zones().geofabrik().cancel());
+            return Json.said(svc.zones().geofabrik().cancel());
           }
         });
   }
@@ -72,23 +72,14 @@ final class ZonesApi {
   private WebServer.Resp near(Request q) {
     double[] p = position(q);
     if (p.length < 2) {
-      return Json.error(
-          400,
-          "position inconnue : réessayer dehors ou avec la localisation",
-          "unknown position: try again outdoors or with location on");
+      return Json.error(400, "unknownPositionTryAgain");
     }
     try {
       return WebServer.Resp.json(200, svc.zones().near(p[0], p[1]));
     } catch (Exception e) {
       // détail serveur par serveur au journal, message court sur la page (0.9.36)
-      svc.log(
-          I18n.t("Zones autour de moi : échec Overpass (", "Zones around me: Overpass failed (")
-              + e.getMessage()
-              + ")");
-      return Json.error(
-          502,
-          "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)",
-          "Overpass unavailable: try again later (details in the relay log)");
+      svc.log(I18n.t("zonesAroundMeOverpass") + e.getMessage() + ")");
+      return Json.error(502, "overpassUnavailableTryAgain");
     }
   }
 

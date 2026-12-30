@@ -107,10 +107,7 @@ public final class DangerZones {
       st.inDanger = now;
     }
     if (now != was) {
-      log.log(
-          now
-              ? I18n.t("Entrée dans une zone de danger", "Entering a danger zone")
-              : I18n.t("Sortie de la zone de danger", "Leaving the danger zone"));
+      log.log(now ? I18n.t("enteringDangerZone") : I18n.t("leavingDangerZone"));
       listener.dangerChanged();
     }
   }
@@ -153,20 +150,15 @@ public final class DangerZones {
       String query = Danger.overpassQuery(lat, lon, OSM_RADIUS_M, pn, hazard, cam);
       osmPoints = parse(post(query));
       if (osmFailed) {
-        log.log(
-            I18n.t(
-                "Zones de danger OpenStreetMap : de nouveau disponibles",
-                "OpenStreetMap danger zones: available again"));
+        log.log(I18n.t("openstreetmapDangerZonesAvailable"));
       }
       osmFailed = false;
     } catch (Exception e) {
       if (!osmFailed) {
         log.log(
-            I18n.t(
-                    "Zones de danger OpenStreetMap indisponibles : ",
-                    "OpenStreetMap danger zones unavailable: ")
+            I18n.t("openstreetmapDangerZonesUnavailable")
                 + e.getMessage()
-                + I18n.t(" (nouvel essai toutes les 60 s)", " (trying again every 60 s)"));
+                + I18n.t("tryingAgainEvery60"));
       }
       osmFailed = true;
     }

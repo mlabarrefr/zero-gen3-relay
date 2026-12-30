@@ -177,7 +177,7 @@ public final class WebServer {
     try {
       r = handler.upload(path, in, len, headers);
     } catch (Exception e) {
-      r = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
+      r = Json.error(500, "internalError");
     }
     if (r == null) {
       s.setSoTimeout(READ_TIMEOUT_MS);
@@ -227,7 +227,7 @@ public final class WebServer {
       try {
         deny = handler.authorize(method, path, headers, s.getInetAddress(), ssl != null);
       } catch (Exception e) {
-        deny = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
+        deny = Json.error(500, "internalError");
       }
       if (WsSession.wanted(method, path, headers)) {
         new WsSession(s, in, handler, headers, ssl != null).run(deny); // reste ouvert (0.10.0)
@@ -279,10 +279,10 @@ public final class WebServer {
       try {
         r = handler.handle(method, path, params, headers, s.getInetAddress(), ssl != null);
       } catch (Exception e) {
-        r = Resp.json(500, "{\"error\":\"erreur interne\",\"errorEn\":\"internal error\"}");
+        r = Json.error(500, "internalError");
       } // détail jamais renvoyé à la page
       if (r == null) {
-        r = Resp.json(404, "{\"error\":\"introuvable\",\"errorEn\":\"not found\"}");
+        r = Json.error(404, "notFound");
       }
       write(s, r);
       served = path;

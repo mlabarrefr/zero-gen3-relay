@@ -75,8 +75,7 @@ final class LogsApi {
           @Override
           public WebServer.Resp handle(Request q) {
             rec().capture().clear();
-            svc.log(
-                I18n.t("Capture des octets inconnus : effacée", "Unknown bytes capture: cleared"));
+            svc.log(I18n.t("unknownBytesCaptureCleared"));
             return Json.ok();
           }
         });
@@ -99,13 +98,13 @@ final class LogsApi {
       t.hc = price(p.get("hc"), t.hc);
       ranges(t, p);
       if (p.containsKey("loss")) {
-        t.lossPct = bounded(p.get("loss"), 0, MAX_LOSS, I18n.t("pertes", "losses"));
+        t.lossPct = bounded(p.get("loss"), 0, MAX_LOSS, I18n.t("losses"));
       }
       if (p.containsKey("cap")) {
-        t.capKwh = bounded(p.get("cap"), MIN_CAP, MAX_CAP, I18n.t("capacité", "capacity"));
+        t.capKwh = bounded(p.get("cap"), MIN_CAP, MAX_CAP, I18n.t("capacity"));
       }
     } catch (Exception e) {
-      return Json.error(400, I18n.t("valeur incorrecte : ", "invalid value: ") + e.getMessage());
+      return Json.refused(400, I18n.t("invalidValue") + e.getMessage());
     }
     rec().saveTariff(t);
     return WebServer.Resp.json(200, t.toJson());
@@ -119,10 +118,10 @@ final class LogsApi {
       t.r2e = Tariff.parseHm(p.get("r2e"));
     }
     if (t.hphc && (t.r1s < 0 || t.r1e < 0)) {
-      throw new IllegalArgumentException(I18n.t("plage 1", "slot 1"));
+      throw new IllegalArgumentException(I18n.t("slot1"));
     }
     if ((t.r2s < 0) != (t.r2e < 0)) {
-      throw new IllegalArgumentException(I18n.t("plage 2", "slot 2"));
+      throw new IllegalArgumentException(I18n.t("slot2"));
     }
   }
 
@@ -138,7 +137,7 @@ final class LogsApi {
     if (v != null && v.trim().isEmpty()) {
       return Tariff.UNSET;
     }
-    return v == null ? d : bounded(v, 0, MAX_PRICE, I18n.t("prix", "price"));
+    return v == null ? d : bounded(v, 0, MAX_PRICE, I18n.t("price"));
   }
 
   /** Suppression d'un trajet (0.10.4). */
@@ -156,10 +155,10 @@ final class LogsApi {
   private WebServer.Resp deleteTrip(String start) {
     long at = Json.num(start);
     if (at < 0 || !rec().journal().removeTrip(at)) {
-      return Json.error(404, "trajet introuvable", "trip not found");
+      return Json.error(404, "tripNotFound");
     }
     rec().forgetTrace(at);
-    svc.log(I18n.t("Journal : un trajet supprimé", "Logs: one trip deleted"));
+    svc.log(I18n.t("logsOneTripDeleted"));
     return WebServer.Resp.json(200, journalJson());
   }
 
@@ -169,14 +168,14 @@ final class LogsApi {
     if ("trips".equals(w)) {
       rec().forgetTraces();
     }
-    svc.log(I18n.t("Journal effacé : ", "Log cleared: ") + clearedName(w));
+    svc.log(I18n.t("logCleared") + clearedName(w));
     return WebServer.Resp.json(200, journalJson());
   }
 
   private static String clearedName(String w) {
     return "charges".equals(w)
         ? "charges"
-        : "perfs".equals(w) ? I18n.t("performances", "performance") : I18n.t("trajets", "trips");
+        : "perfs".equals(w) ? I18n.t("performanceWord") : I18n.t("tripsWord");
   }
 
   /** Charges et trajets enregistrés, capacité mesurée et nominale. */

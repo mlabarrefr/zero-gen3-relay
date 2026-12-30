@@ -13,7 +13,6 @@ import com.zerogen3.relay.service.Checks;
 import com.zerogen3.relay.service.ExternalCopy;
 import com.zerogen3.relay.service.Guidance;
 import com.zerogen3.relay.service.Poller;
-import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -115,8 +114,8 @@ final class AdminApi {
     if (p.containsKey("capture")) {
       svc.log(
           "1".equals(p.get("capture"))
-              ? I18n.t("Capture des octets inconnus : activée", "Unknown bytes capture: on")
-              : I18n.t("Capture des octets inconnus : désactivée", "Unknown bytes capture: off"));
+              ? I18n.t("unknownBytesCapture")
+              : I18n.t("unknownBytesCaptureOff"));
     }
     for (String k : BOOLEANS) {
       if (p.containsKey(k)) {
@@ -144,11 +143,7 @@ final class AdminApi {
     boolean lang = I18n.follow(svc, "lang", p.get("lang"));
     boolean unit = I18n.follow(svc, "unit", p.get("unit"));
     if (lang || unit) {
-      svc.log(
-          I18n.t(
-                  "Langue et distance du téléphone : français, ",
-                  "Phone language and distance: English, ")
-              + (I18n.mph ? "miles" : "km"));
+      svc.log(I18n.t("phoneLanguageDistanceEnglish") + (I18n.mph ? "miles" : "km"));
       svc.displayChanged();
     }
   }
@@ -157,16 +152,12 @@ final class AdminApi {
   private void logTrips(Map<String, String> p) {
     if (p.containsKey("tripsOn")) {
       svc.log(
-          I18n.t("Trajets : ", "Trips: ")
-              + ("1".equals(p.get("tripsOn"))
-                  ? I18n.t("enregistrés", "recorded")
-                  : I18n.t("non enregistrés", "not recorded")));
+          I18n.t("trips")
+              + ("1".equals(p.get("tripsOn")) ? I18n.t("recorded") : I18n.t("notRecorded")));
     }
     if (p.containsKey("traceOn")) {
       boolean on = "1".equals(p.get("traceOn"));
-      svc.log(
-          I18n.t("Trace GPS des trajets : ", "GPS track of trips: ")
-              + (on ? I18n.t("activée", "on") : I18n.t("désactivée", "off")));
+      svc.log(I18n.t("gpsTrackTrips") + (on ? I18n.t("onLabel") : I18n.t("offLabel")));
     }
   }
 
@@ -195,19 +186,14 @@ final class AdminApi {
     if (p.containsKey("navKeepalive")) {
       int k = Json.num(p.get("navKeepalive"), 8);
       prefs.edit().putInt("navKeepalive", k == 5 || k == 10 ? k : 8).apply();
-      svc.log(
-          I18n.t("Maintien du guidage : toutes les ", "Guidance repeated every ")
-              + g.keepaliveSec()
-              + " s");
+      svc.log(I18n.t("guidanceRepeatedEvery") + g.keepaliveSec() + " s");
     }
     if (p.containsKey("navMeasure")) {
       svc.ble().measure = g.measure();
       svc.log(
           g.measure()
-              ? I18n.t("Mesure des envois de guidage : activée", "Guidance sending measurement: on")
-              : I18n.t(
-                  "Mesure des envois de guidage : désactivée",
-                  "Guidance sending measurement: off"));
+              ? I18n.t("guidanceSendingMeasurement")
+              : I18n.t("guidanceSendingMeasurementOff"));
     }
     BikeState st = svc.state();
     synchronized (st) {
@@ -222,8 +208,7 @@ final class AdminApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            Bilingual m = svc.radars().update();
-            return Json.msg(m.fr, m.en);
+            return Json.msg(svc.radars().update());
           }
         });
     r.post(
@@ -233,13 +218,9 @@ final class AdminApi {
           public WebServer.Resp handle(Request q) {
             String raw = q.params.get("_raw");
             if (raw == null || raw.length() == 0) {
-              return Json.error(
-                  400,
-                  "fichier vide ou trop gros (4 Mo max)",
-                  "empty or too large file (4 MB max)");
+              return Json.error(400, "emptyTooLargeFile");
             }
-            Bilingual m = svc.radars().importFile(raw.getBytes(Charset.forName("ISO-8859-1")));
-            return Json.msg(m.fr, m.en);
+            return Json.msg(svc.radars().importFile(raw.getBytes(Charset.forName("ISO-8859-1"))));
           }
         });
   }
@@ -262,8 +243,7 @@ final class AdminApi {
             try {
               return new WebServer.Resp(200, "application/octet-stream", BackupStore.bytes(svc));
             } catch (Exception e) {
-              return Json.error(
-                  500, I18n.t("Sauvegarde impossible : ", "Backup failed: ") + e.getMessage());
+              return Json.refused(500, I18n.t("backupFailed") + e.getMessage());
             }
           }
         });

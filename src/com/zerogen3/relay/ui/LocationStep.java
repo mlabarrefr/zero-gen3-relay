@@ -13,11 +13,7 @@ public final class LocationStep {
 
   /** Raison de l'étape, et où trouver « Toujours autoriser ». */
   public static String why() {
-    return I18n.t(
-        "« Toujours autoriser » est nécessaire (GPS, arrivée, limites de vitesse) : Autorisations"
-            + " → Position → Toujours autoriser, position exacte activée",
-        "“Allow all the time” is required (GPS, arrival, speed limits): Permissions → Location →"
-            + " Allow all the time, with precise location on");
+    return I18n.t("allowAllTimeRequired");
   }
 
   /** Ouvre ce qui manque : demande d'Android, fiche de l'appli, ou position du téléphone. */

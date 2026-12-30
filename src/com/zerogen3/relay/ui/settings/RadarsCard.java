@@ -28,17 +28,7 @@ final class RadarsCard extends Card {
 
   RadarsCard(final Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(
-        Ui.withTip(
-            a,
-            Ui.label(a, t("ZONES DE DANGER", "DANGER ZONES")),
-            t(
-                "Source : données Radars France (data.gouv.fr, Ministère de l'Intérieur). Vous"
-                    + " restez responsable de la mise à jour : la ligne passe en rouge au-delà de 6"
-                    + " mois. Les réglages des zones se font sur la page (Admin).",
-                "Source: France speed camera data (data.gouv.fr, French Ministry of the"
-                    + " Interior). Keeping the data up to date is your responsibility: the line"
-                    + " turns red after 6 months. Zone settings are on the page (Admin).")));
+    root.addView(Ui.withTip(a, Ui.label(a, t("dangerZonesTitle")), t("sourceFranceSpeedCamera")));
     radarsTxt = text("", 13, false, Ui.MUT);
     root.addView(radarsTxt);
     root.addView(buttons());
@@ -49,7 +39,7 @@ final class RadarsCard extends Card {
     row.addView(
         Ui.button(
             activity,
-            t("Récupérer maintenant", "Download now"),
+            t("downloadNow"),
             true,
             new View.OnClickListener() {
               @Override
@@ -61,7 +51,7 @@ final class RadarsCard extends Card {
     row.addView(
         Ui.button(
             activity,
-            t("Importer un fichier", "Import a file"),
+            t("importFile"),
             false,
             new View.OnClickListener() {
               @Override
@@ -81,7 +71,7 @@ final class RadarsCard extends Card {
     try {
       activity.startActivityForResult(i, REQ_RADARS);
     } catch (Exception e) {
-      banner(t("Sélecteur de fichiers indisponible", "File picker unavailable"), Banner.ERR);
+      banner(t("filePickerUnavailable"), Banner.ERR);
     }
   }
 
@@ -92,17 +82,15 @@ final class RadarsCard extends Card {
     long rat = p.getLong("radarsCheckedAt", 0);
     radarsTxt.setText(
         "none".equals(rs)
-            ? t("Aucune donnée importée (facultatif)", "No data imported (optional)")
-            : t("Dernière vérification : ", "Last check: ")
+            ? t("noDataImportedOptional")
+            : t("lastCheck")
                 + Dates.day(rat)
-                + t(" · fichier du ", " · file dated ")
+                + t("fileDated")
                 + Dates.fromFr(p.getString("radarsFileDate", "?"))
                 + " · "
                 + p.getInt("radarsCount", 0)
                 + " radars"
-                + ("old".equals(rs)
-                    ? t("\nPlus de 6 mois : à mettre à jour", "\nOlder than 6 months: update it")
-                    : ""));
+                + ("old".equals(rs) ? t("olderThan6Months") : ""));
     radarsTxt.setTextColor("old".equals(rs) ? Ui.ERR : Ui.MUT);
   }
 
@@ -112,7 +100,7 @@ final class RadarsCard extends Card {
     if (s == null) {
       return;
     }
-    Banner.show(a, t("Récupération en cours…", "Downloading…"), Banner.INFO);
+    Banner.show(a, t("downloading"), Banner.INFO);
     new Thread(
             new Runnable() {
               @Override
@@ -138,18 +126,12 @@ final class RadarsCard extends Card {
                   InputStream in = a.getContentResolver().openInputStream(uri);
                   m = s.radars().importFile(Http.readAll(in, Http.HTTP_MAX)).own();
                 } catch (Exception e) {
-                  m = t("Lecture impossible : ", "Cannot read: ") + tooBig(e);
+                  m = t("cannotRead") + e.getMessage();
                 }
                 show(a, m);
               }
             })
         .start();
-  }
-
-  private static String tooBig(Exception e) {
-    return "trop gros".equals(e.getMessage())
-        ? t("fichier trop gros", "file too large")
-        : e.getMessage();
   }
 
   private static void show(Activity a, String m) {

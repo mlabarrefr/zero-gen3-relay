@@ -10,6 +10,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Lang;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -19,48 +20,6 @@ import java.util.Locale;
  * à la moto pendant un guidage — même sans moto connectée. Actualisé toutes les 500 ms.
  */
 public class SimActivity extends RelayActivity {
-  static final String[] MAN_FR = {
-    "Indéfini",
-    "Tout droit",
-    "Demi-tour à droite",
-    "Demi-tour à gauche",
-    "Voie de droite",
-    "Légèrement à droite",
-    "À droite",
-    "Fortement à droite",
-    "Voie du milieu",
-    "Voie de gauche",
-    "Légèrement à gauche",
-    "À gauche",
-    "Fortement à gauche",
-    "Entrée autoroute à droite",
-    "Entrée autoroute à gauche",
-    "Sortie autoroute à droite",
-    "Sortie autoroute à gauche",
-    "Autoroute : rester à droite",
-    "Autoroute : rester à gauche"
-  };
-  static final String[] MAN_EN = {
-    "Undefined",
-    "Straight on",
-    "U-turn right",
-    "U-turn left",
-    "Right lane",
-    "Slight right",
-    "Turn right",
-    "Sharp right",
-    "Middle lane",
-    "Left lane",
-    "Slight left",
-    "Turn left",
-    "Sharp left",
-    "Motorway entrance right",
-    "Motorway entrance left",
-    "Motorway exit right",
-    "Motorway exit left",
-    "Motorway: keep right",
-    "Motorway: keep left"
-  };
   static final String[] GLYPH = {
     "•", "↑", "↷", "↶", "↗", "↗", "↱", "↘", "↑", "↖", "↖", "↰", "↙", "↗", "↖", "↘", "↙", "↗", "↖"
   };
@@ -69,23 +28,23 @@ public class SimActivity extends RelayActivity {
   private LinearLayout screen;
 
   static String manName(int m) {
-    boolean en = I18n.en;
-    if (m >= 0 && m < MAN_FR.length) {
-      return en ? MAN_EN[m] : MAN_FR[m];
+    String[] all = I18n.t("maneuvers").split("\\|");
+    if (m >= 0 && m < all.length) {
+      return all[m];
     }
     if (m >= 19 && m <= 30) {
-      return (en ? "Roundabout, exit " : "Rond-point, sortie ") + (m - 18);
+      return I18n.t("roundaboutExit") + (m - 18);
     }
     if (m >= 31 && m <= 42) {
-      return (en ? "Roundabout (left), exit " : "Rond-point (gauche), sortie ") + (m - 30);
+      return I18n.t("roundaboutLeftExit") + (m - 30);
     }
     if (m == 43) {
-      return en ? "Depart" : "Départ";
+      return I18n.t("depart");
     }
     if (m == 44) {
-      return en ? "Arrive" : "Arrivée";
+      return I18n.t("arrive");
     }
-    return (en ? "Manoeuvre " : "Manœuvre ") + m;
+    return I18n.t("manoeuvre") + m;
   }
 
   static String glyph(int m) {
@@ -111,7 +70,7 @@ public class SimActivity extends RelayActivity {
           ? String.format(Locale.ROOT, "%.1f mi", mi)
           : Math.round(m * 3.28084 / 10) * 10 + " ft";
     }
-    return m >= 1000 ? String.format(Locale.FRANCE, "%.1f km", m / 1000.0) : m + " m";
+    return m >= 1000 ? String.format(Lang.locale(), "%.1f km", m / 1000.0) : m + " m";
   }
 
   @Override
@@ -125,31 +84,19 @@ public class SimActivity extends RelayActivity {
 
     LinearLayout head = Ui.hbox(this);
     head.addView(
-        Ui.text(
-            this, I18n.t("Simulateur du tableau de bord", "Dashboard simulator"), 20, true, Ui.TXT),
+        Ui.text(this, I18n.t("dashboardSimulator"), 20, true, Ui.TXT),
         new LinearLayout.LayoutParams(0, -2, 1));
     head.addView(
         Ui.pill(
             this,
-            I18n.t("Fermer", "Close"),
+            I18n.t("close"),
             new View.OnClickListener() {
               public void onClick(View v) {
                 finish();
               }
             }));
     col.addView(head);
-    col.addView(
-        Ui.text(
-            this,
-            I18n.t(
-                "Ce que le relais envoie (ou enverrait) à la moto pendant un guidage. Lancer un"
-                    + " guidage depuis le téléphone client pour le voir ici, même sans moto"
-                    + " connectée.",
-                "What the relay sends (or would send) to the bike during guidance. Start guidance"
-                    + " from the client phone to see it here, even without the bike connected."),
-            13,
-            false,
-            Ui.MUT));
+    col.addView(Ui.text(this, I18n.t("whatRelaySendsWould"), 13, false, Ui.MUT));
 
     status = Ui.text(this, "", 14, true, Ui.WARN);
     status.setPadding(0, dp(12), 0, dp(8));
@@ -185,17 +132,7 @@ public class SimActivity extends RelayActivity {
     screen.addView(foot);
     col.addView(screen);
 
-    col.addView(
-        Ui.text(
-            this,
-            I18n.t(
-                "Les lignes de texte sont reproduites telles qu'envoyées (19 caractères par ligne)."
-                    + " L'aspect réel du tableau de bord peut différer.",
-                "Text lines are shown as sent (19 characters per line). The real dashboard may look"
-                    + " different."),
-            12,
-            false,
-            Ui.MUT));
+    col.addView(Ui.text(this, I18n.t("textLinesShownSent"), 12, false, Ui.MUT));
     setContentView(sv);
   }
 
@@ -208,7 +145,7 @@ public class SimActivity extends RelayActivity {
   private void refresh() {
     RelayService s = RelayService.instance;
     if (s == null) {
-      status.setText(I18n.t("Relais arrêté", "Relay stopped"));
+      status.setText(I18n.t("relayStoppedLabel"));
       screen.setVisibility(View.GONE);
       return;
     }
@@ -228,23 +165,19 @@ public class SimActivity extends RelayActivity {
       sentAt = st.navLastSent;
     }
     if (!active || text == null) {
-      status.setText(I18n.t("Aucun guidage en cours", "No guidance in progress"));
+      status.setText(I18n.t("noGuidanceProgress"));
       status.setTextColor(Ui.MUT);
       screen.setVisibility(View.GONE);
       return;
     }
     screen.setVisibility(View.VISIBLE);
-    SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.FRANCE),
-        hms = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE);
+    SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.ROOT),
+        hms = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
     if (sent) {
-      status.setText(
-          I18n.t("Envoyé à la moto à ", "Sent to the bike at ") + hms.format(new Date(sentAt)));
+      status.setText(I18n.t("sentBike") + hms.format(new Date(sentAt)));
       status.setTextColor(Ui.OK);
     } else {
-      status.setText(
-          I18n.t(
-              "Aperçu : moto non connectée (rien n'est envoyé)",
-              "Preview: bike not connected (nothing is sent)"));
+      status.setText(I18n.t("previewBikeNotConnected"));
       status.setTextColor(Ui.WARN);
     }
     arrow.setText(glyph(mn));
@@ -252,11 +185,9 @@ public class SimActivity extends RelayActivity {
     man.setText(manName(mn));
     lines.setText(text.length() == 0 ? "—" : text);
     foot.setText(
-        (dest > 0 ? I18n.t("Reste ", "Remaining ") + distTxt(dest) : "")
+        (dest > 0 ? I18n.t("remaining") + distTxt(dest) : "")
             + (eta > 0
-                ? (dest > 0 ? " · " : "")
-                    + I18n.t("Arrivée ", "Arrival ")
-                    + hm.format(new Date(eta))
+                ? (dest > 0 ? " · " : "") + I18n.t("arrival") + hm.format(new Date(eta))
                 : ""));
   }
 

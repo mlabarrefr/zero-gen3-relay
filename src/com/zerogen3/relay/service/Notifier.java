@@ -34,16 +34,11 @@ public final class Notifier {
   public void update() {
     String t;
     synchronized (st) {
-      String head =
-          st.bikeStuck
-              ? I18n.t(
-                  "Moto muette : couper puis remettre le contact",
-                  "Bike silent: switch the ignition off and on")
-              : I18n.link(st.link);
+      String head = st.bikeStuck ? I18n.t("bikeSilentSwitchIgnition") : I18n.link(st.link);
       t =
           head
               + (st.connected && st.soc >= 0 ? " · " + st.soc + " %" : "")
-              + (st.navActive ? I18n.t(" · guidage", " · guidance") : "");
+              + (st.navActive ? I18n.t("guidance") : "");
     }
     NotificationManager nm =
         (NotificationManager) service.getSystemService(Context.NOTIFICATION_SERVICE);

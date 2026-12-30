@@ -106,7 +106,7 @@ public final class Danger {
     String t = decode(data);
     String[] lines = t.split("\r?\n");
     if (lines.length < 2) {
-      throw new IllegalArgumentException("fichier vide");
+      throw new IllegalArgumentException(Lang.tr("emptyFile"));
     }
     String head = lines[0];
     char sep = count(head, ';') >= count(head, ',') ? ';' : ',';
@@ -123,7 +123,7 @@ public final class Danger {
       }
     }
     if (iLat < 0 || iLon < 0) {
-      throw new IllegalArgumentException("colonnes Latitude / Longitude introuvables");
+      throw new IllegalArgumentException(Lang.tr("latitudeLongitudeColumnsNot"));
     }
     List<Pt> pts = new ArrayList<Pt>();
     int skipped = 0, noVma = 0;
@@ -157,7 +157,7 @@ public final class Danger {
       }
     }
     if (pts.isEmpty()) {
-      throw new IllegalArgumentException("aucun radar lisible");
+      throw new IllegalArgumentException(Lang.tr("noReadableSpeedCamera"));
     }
     return new Parsed(pts, skipped, noVma);
   }
@@ -211,8 +211,8 @@ public final class Danger {
   }
 
   /** Libellé affiché (iPhone et tableau de bord). */
-  public static String label(boolean en) {
-    return en ? "Danger zone" : "Zone de danger";
+  public static String label(String lang) {
+    return Lang.in(lang, "dangerZone");
   }
 
   /** Longueur lisible : « 4 km », « 500 m ». */

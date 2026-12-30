@@ -41,8 +41,8 @@ public final class PbfReader {
     }
 
     /**
-     * Région Geofabrik d'après l'adresse de mise à jour (« …/france/aquitaine/updates » ou
-     * « …/aquitaine-updates » → « aquitaine »), "" si absente.
+     * Région Geofabrik d'après l'adresse de mise à jour (« …/france/aquitaine/updates » ou «
+     * …/aquitaine-updates » → « aquitaine »), "" si absente.
      */
     public String region() {
       String u = baseUrl.replaceAll("/+$", "");
@@ -62,12 +62,12 @@ public final class PbfReader {
     try (DataInputStream in = open(f)) {
       PbfBlob b = new PbfBlob();
       if (!b.next(in) || !"OSMHeader".equals(b.type)) {
-        throw new IOException("fichier OSM (.osm.pbf) attendu");
+        throw new IOException(Lang.tr("osmFileOsmPbf"));
       }
       Header h = parseHeader(b.content());
       for (String feature : h.required) {
         if (!known(feature)) {
-          throw new IOException("fichier OSM non pris en charge (" + feature + ")");
+          throw new IOException(Lang.tr("unsupportedOsmFile") + feature + ")");
         }
       }
       return h;

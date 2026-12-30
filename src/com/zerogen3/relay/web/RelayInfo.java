@@ -8,8 +8,9 @@ import android.os.SystemClock;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Dates;
+import com.zerogen3.relay.model.Lang;
+import com.zerogen3.relay.model.Translated;
 import com.zerogen3.relay.service.Checks;
-import com.zerogen3.relay.ui.Bilingual;
 import com.zerogen3.relay.ui.I18n;
 
 /** Écran « Relais » de la page : téléphone, énergie, Bluetooth, installation, Google Maps. */
@@ -66,14 +67,16 @@ final class RelayInfo {
     BikeState.kv(out, "version", RelayService.VERSION);
     BikeState.kv(out, "appMode", Checks.mode(svc));
     BikeState.kv(out, "client", Checks.client(svc));
-    both(
+    BikeState.kv(
+        out,
         "powerMode",
-        new Bilingual.Text() {
-          @Override
-          public String get() {
-            return svc.energy().modeText();
-          }
-        });
+        Translated.of(
+            new Translated.Text() {
+              @Override
+              public String get() {
+                return svc.energy().modeText();
+              }
+            }));
     BikeState.kv(out, "phone", (Build.MANUFACTURER + " " + Build.MODEL).trim());
     BikeState.kv(out, "android", Build.VERSION.RELEASE);
     BikeState.kv(out, "sdk", Build.VERSION.SDK_INT);
@@ -89,7 +92,7 @@ final class RelayInfo {
   }
 
   private void bike(BikeState st) {
-    BikeState.kv(out, "bleLink", st.link);
+    BikeState.kv(out, "bleLink", Translated.spec(st.link));
     BikeState.kv(out, "bleConnected", st.connected);
     BikeState.kv(out, "bleStuck", st.bikeStuck);
     BikeState.kv(out, "bleReleased", st.released);
@@ -98,57 +101,61 @@ final class RelayInfo {
   }
 
   private void https() {
-    both(
+    BikeState.kv(
+        out,
         "paired",
-        new Bilingual.Text() {
-          @Override
-          public String get() {
-            return svc.pairedInfo();
-          }
-        });
-    both(
+        Translated.of(
+            new Translated.Text() {
+              @Override
+              public String get() {
+                return svc.pairedInfo();
+              }
+            }));
+    BikeState.kv(
+        out,
         "https",
-        new Bilingual.Text() {
-          @Override
-          public String get() {
-            return httpsText();
-          }
-        });
+        Translated.of(
+            new Translated.Text() {
+              @Override
+              public String get() {
+                return httpsText();
+              }
+            }));
     BikeState.kv(out, "legacyHttp", svc.legacyHttp());
   }
 
   private String httpsText() {
     java.security.cert.X509Certificate leaf = svc.https().tls().leaf();
     return leaf == null
-        ? I18n.t("en préparation", "starting")
-        : I18n.t("actif, certificat jusqu'au ", "on, certificate until ")
-            + Dates.day(leaf.getNotAfter().getTime());
-  }
-
-  /** Champ dans les deux langues : key en français, keyEn en anglais (0.11.16). */
-  private void both(String key, Bilingual.Text t) {
-    Bilingual v = Bilingual.of(t);
-    BikeState.kv(out, key, v.fr);
-    BikeState.kv(out, key + "En", v.en);
+        ? I18n.t("startingWord")
+        : I18n.t("certificateUntil") + Dates.day(leaf.getNotAfter().getTime());
   }
 
   private void setup() {
     int miss = Checks.setupMissing(svc).size();
     BikeState.kv(out, "setupOk", Checks.setupSteps() - miss);
     BikeState.kv(out, "setupTotal", Checks.setupSteps());
-    Bilingual list =
-        Bilingual.of(
-            new Bilingual.Text() {
+    Translated list =
+        Translated.of(
+            new Translated.Text() {
               @Override
               public String get() {
-                StringBuilder b = new StringBuilder();
-                for (String m : Checks.setupMissing(svc)) {
-                  b.append(b.length() > 0 ? "," : "").append(BikeState.q(m));
-                }
-                return b.toString();
+                return missing();
               }
             });
-    out.append("\"setupMissing\":[").append(list.fr);
-    out.append("],\"setupMissingEn\":[").append(list.en);
+    for (String l : Lang.known()) {
+      out.append("\"").append(Translated.field("setupMissing", l)).append("\":[");
+      out.append(list.in(l)).append("],");
+    }
+    out.setLength(out.length() - 2); // « ], » : fermé par l'appelant
+  }
+
+  /** Étapes manquantes, en chaînes JSON séparées par des virgules. */
+  private String missing() {
+    StringBuilder b = new StringBuilder();
+    for (String m : Checks.setupMissing(svc)) {
+      b.append(b.length() > 0 ? "," : "").append(BikeState.q(m));
+    }
+    return b.toString();
   }
 }

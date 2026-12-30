@@ -7,7 +7,8 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
-import com.zerogen3.relay.ui.Bilingual;
+import com.zerogen3.relay.model.Lang;
+import com.zerogen3.relay.model.Translated;
 import com.zerogen3.relay.ui.I18n;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -44,7 +45,7 @@ public final class AppUpdate {
 
   private final File apk;
   private volatile String phase = IDLE;
-  private volatile Bilingual message = Bilingual.NONE;
+  private volatile Translated message = Translated.NONE;
   private volatile String toVersion = "";
   private volatile long confirmAt;
 
@@ -61,17 +62,13 @@ public final class AppUpdate {
   public String refusal() {
     BikeState st = svc().state();
     if (st.connected && st.ready) {
-      return I18n.t(
-          "Moto prête à rouler : coupez le contact ou attendez la fin du trajet",
-          "Bike ready to ride: turn the ignition off or wait for the end of the trip");
+      return I18n.t("bikeReadyRideTurn");
     }
     if (st.navActive) {
-      return I18n.t("Indisponible pendant un guidage", "Unavailable during guidance");
+      return I18n.t("unavailableDuringGuidance");
     }
     if (svc().perf().on()) {
-      return I18n.t(
-          "Indisponible pendant une mesure de performance",
-          "Unavailable during a performance measurement");
+      return I18n.t("unavailableDuringPerformanceMeasurement");
     }
     return null;
   }
@@ -80,7 +77,7 @@ public final class AppUpdate {
   public String receive(InputStream in, long len) {
     String no = refusal();
     if (no == null && (len <= 0 || len > MAX_APK)) {
-      no = I18n.t("taille de fichier non valable", "invalid file size");
+      no = I18n.t("invalidFileSize");
     }
     if (no == null) {
       no = store(in, len);
@@ -92,13 +89,9 @@ public final class AppUpdate {
       no = install();
     }
     if (no != null) {
-      end(REFUSED, no, no);
+      end(REFUSED, Translated.same(no));
       if (!apk.delete()) {
-        svc()
-            .log(
-                I18n.t(
-                    "Mise à jour : fichier temporaire non effacé",
-                    "Update: temporary file not deleted"));
+        svc().log(I18n.t("updateTemporaryFileNot"));
       }
     }
     return no;
@@ -109,15 +102,9 @@ public final class AppUpdate {
     try (OutputStream o = new BufferedOutputStream(new FileOutputStream(apk))) {
       got = Http.copy(in, o, len, len, NO_TRANSFER);
     } catch (IOException e) {
-      return I18n.t("fichier incomplet : ", "incomplete file: ") + e.getMessage();
+      return I18n.t("incompleteFile") + e.getMessage();
     }
-    return got == len
-        ? null
-        : I18n.t("fichier incomplet : ", "incomplete file: ")
-            + got
-            + " / "
-            + len
-            + I18n.t(" octets", " bytes");
+    return got == len ? null : I18n.t("incompleteFile") + got + " / " + len + I18n.t("bytes");
   }
 
   /** Même paquet, même signature, version supérieure. */
@@ -129,25 +116,20 @@ public final class AppUpdate {
     try {
       cur = pm.getPackageInfo(svc().getPackageName(), PackageManager.GET_SIGNATURES);
     } catch (PackageManager.NameNotFoundException e) {
-      return I18n.t("version installée illisible", "installed version unreadable");
+      return I18n.t("installedVersionUnreadable");
     }
     if (next == null) {
-      return I18n.t("fichier APK illisible", "unreadable APK file");
+      return I18n.t("unreadableApkFile");
     }
     toVersion = next.versionName == null ? "" : next.versionName;
     if (!svc().getPackageName().equals(next.packageName)) {
-      return I18n.t("autre appli (", "another app (") + next.packageName + ")";
+      return I18n.t("anotherApp") + next.packageName + ")";
     }
     if (next.signatures == null || !Arrays.equals(next.signatures, cur.signatures)) {
-      return I18n.t(
-          "signature différente de la version installée",
-          "signature differs from the installed version");
+      return I18n.t("signatureDiffersInstalledVersion");
     }
     if (next.versionCode <= cur.versionCode) {
-      return "version "
-          + toVersion
-          + I18n.t(" pas plus récente que ", " not newer than ")
-          + cur.versionName;
+      return "version " + toVersion + I18n.t("notNewerThan") + cur.versionName;
     }
     return null;
   }
@@ -168,17 +150,11 @@ public final class AppUpdate {
                 .getIntentSender());
       }
     } catch (IOException | SecurityException e) {
-      return I18n.t("installation impossible : ", "installation failed: ") + e.getMessage();
+      return I18n.t("installationFailed") + e.getMessage();
     }
-    end(CONFIRM, "Confirmez sur l'écran du relais", "Confirm on the relay's screen");
+    end(CONFIRM, Translated.key("confirmRelaysScreen"));
     confirmAt = System.currentTimeMillis();
-    svc()
-        .log(
-            I18n.t("Mise à jour : ", "Update: ")
-                + toVersion
-                + I18n.t(
-                    " contrôlée, confirmation demandée sur le relais",
-                    " checked, confirmation requested on the relay"));
+    svc().log(I18n.t("update") + toVersion + I18n.t("checkedConfirmationRequestedRelay"));
     return null;
   }
 
@@ -199,64 +175,53 @@ public final class AppUpdate {
       return; // le relais est remplacé, puis relancé par BootReceiver
     }
     if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-      end(FAILED, "Mise à jour refusée sur le relais", "Update refused on the relay");
+      end(FAILED, Translated.key("updateRefusedRelay"));
     } else {
       end(
           FAILED,
-          "Échec de l'installation" + (why == null ? "" : " : " + why),
-          "Installation failed" + (why == null ? "" : ": " + why));
+          why == null
+              ? Translated.key("installationFailedLabel")
+              : Translated.key("installationFailed2", why));
     }
-    svc().log(I18n.t("Mise à jour : ", "Update: ") + message.own());
+    svc().log(I18n.t("update") + message.own());
     if (!apk.delete()) {
-      svc()
-          .log(
-              I18n.t(
-                  "Mise à jour : fichier temporaire non effacé",
-                  "Update: temporary file not deleted"));
+      svc().log(I18n.t("updateTemporaryFileNot"));
     }
   }
 
-  private void end(String ph, String fr, String english) {
-    message = new Bilingual(fr, english);
+  private void end(String ph, Translated text) {
+    message = text;
     phase = ph;
   }
 
   /** Confirmation sans réponse d'Android depuis CONFIRM_MS : échec, nouvel envoi possible. */
   private void expire() {
     if (CONFIRM.equals(phase) && System.currentTimeMillis() - confirmAt > CONFIRM_MS) {
-      end(
-          FAILED,
-          "Pas de réponse d'Android sur le relais : renvoyez le fichier",
-          "No answer from Android on the relay: send the file again");
-      svc()
-          .log(
-              I18n.t(
-                  "Mise à jour : pas de réponse d'Android en 3 min, demande abandonnée",
-                  "Update: no answer from Android within 3 min, request dropped"));
+      end(FAILED, Translated.key("noAnswerAndroidRelay"));
+      svc().log(I18n.t("updateNoAnswerAndroid"));
     }
   }
 
   /** État pour la page. */
   public String json() {
     expire();
-    Bilingual no =
-        Bilingual.of(
-            new Bilingual.Text() {
+    Translated no =
+        Translated.of(
+            new Translated.Text() {
               @Override
               public String get() {
                 return refusal();
               }
             });
     try {
-      return new org.json.JSONObject() // échappement JSON commun (0.11.10)
-          .put("phase", phase)
-          .put("msg", message.fr)
-          .put("msgEn", message.en)
-          .put("to", toVersion)
-          .put("version", RelayService.VERSION)
-          .put("refusal", no.fr == null ? org.json.JSONObject.NULL : no.fr)
-          .put("refusalEn", no.en == null ? org.json.JSONObject.NULL : no.en)
-          .toString();
+      org.json.JSONObject o = new org.json.JSONObject(); // échappement JSON commun (0.11.10)
+      o.put("phase", phase).put("to", toVersion).put("version", RelayService.VERSION);
+      for (String l : Lang.known()) {
+        String r = no.in(l);
+        o.put(Translated.field("msg", l), message.in(l));
+        o.put(Translated.field("refusal", l), r == null ? org.json.JSONObject.NULL : r);
+      }
+      return o.toString();
     } catch (org.json.JSONException e) {
       return "{}";
     }

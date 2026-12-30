@@ -44,7 +44,8 @@ with sync_playwright() as p:
     pg2.wait_for_timeout(400)
     pg2.screenshot(path=env.W + "/v0106-accueil.png")
     ck("ligne datée affichée", pg2.is_visible("#stale"), repr(pg2.inner_text("#stale")))
-    s = open(env.ROOT + "/assets/sw.js", encoding="utf8").read()
+    pack = json.loads(env.read(env.ROOT + "/assets/lang/page.fr.json"))
+    s = re.sub(r"__T_(\w+?)__", lambda m: pack[m[1]], env.read(env.ROOT + "/assets/sw.js"))
     pre = json.loads(re.search(r'const PREFIX = (".*?");\n', s).group(1))
     none = pg2.evaluate(
         "(src)=>{const location={host:'172.20.10.5:8443'};return eval(src)}",
@@ -57,6 +58,7 @@ with sync_playwright() as p:
     bg = pg3.evaluate("getComputedStyle(document.body).backgroundColor")
     ck("page de secours sur fond sombre", bg == "rgb(14, 17, 19)", bg)
     ck("bouton Réessayer", pg3.locator("button", has_text="Réessayer").count() == 1)
+    ck("adresse du relais dans le message", "(adresse 172.20.10.5:8443)" in pg3.inner_text("body"), pg3.inner_text("body")[:200])
     pg3.screenshot(path=env.W + "/v0106-secours.png")
     ck("aucune erreur JS", not errs, str(errs[:3]))
     b.close()

@@ -12,16 +12,16 @@ public final class SpeedLine {
    * « Limit. 50 · GPS 47 » (« Lim. » au-delà de 19 car.), vitesse seule « GPS : 47 km/h », « - » si
    * inconnue ; gps = SpeedLimit.NO_GPS : limite seule.
    */
-  public static String label(int kmh, int gps, boolean en, boolean mph) {
+  public static String label(int kmh, int gps, String lang, boolean mph) {
     if (gps == SpeedLimit.NO_GPS) {
-      return SpeedLimit.limitLabel(kmh, en, mph);
+      return SpeedLimit.limitLabel(kmh, lang, mph);
     }
     String g = gps < 0 ? "-" : unit(gps, mph);
     if (kmh == 0 || kmh < SpeedLimit.UNKNOWN) {
-      return (en ? "GPS: " : "GPS : ") + g + (mph ? " mph" : " km/h");
+      return Lang.in(lang, "gps") + g + (mph ? " mph" : " km/h");
     }
     String tail = (kmh == SpeedLimit.UNKNOWN ? "-" : unit(kmh, mph)) + " · GPS " + g;
-    String t = (en ? "Limit " : "Limit. ") + tail;
-    return t.length() <= SpeedLimit.LINE ? t : "Lim. " + tail;
+    String t = Lang.in(lang, "limitShort") + tail;
+    return t.length() <= SpeedLimit.LINE ? t : Lang.in(lang, "limitShorter") + tail;
   }
 }

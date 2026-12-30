@@ -50,13 +50,13 @@ public final class RateStats {
   }
 
   /** Fréquence lisible : 1,0 Hz ou 200 Hz (virgule en français). */
-  public static String hzText(double hz, boolean en) {
-    Locale l = en ? Locale.UK : Locale.FRANCE;
+  public static String hzText(double hz, String lang) {
+    Locale l = Lang.locale(lang);
     return (hz < 20 ? String.format(l, "%.1f", hz) : String.format(l, "%.0f", hz)) + " Hz";
   }
 
   /** Durée lisible en secondes, deux décimales : 0,99 s. */
-  public static String secText(double s, boolean en) {
-    return String.format(en ? Locale.UK : Locale.FRANCE, "%.2f", s);
+  public static String secText(double s, String lang) {
+    return String.format(Lang.locale(lang), "%.2f", s);
   }
 }

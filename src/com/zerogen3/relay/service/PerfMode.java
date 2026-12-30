@@ -18,6 +18,7 @@ import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Journal;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.PerfJson;
 import com.zerogen3.relay.model.PerfRun;
 import com.zerogen3.relay.model.PerfText;
@@ -28,8 +29,8 @@ import java.util.List;
 /**
  * Mesure de performance (0.11.0), départ arrêté : accéléromètre au rythme le plus rapide et GPS
  * seul sur un fil à part, calcul par PerfRun, textes sur le tableau de bord comme le guidage
- * (distances à 0, heure d'arrivée 00:00), essais notés dans le journal. Refusée pendant un
- * guidage ; arrêtée si un guidage démarre.
+ * (distances à 0, heure d'arrivée 00:00), essais notés dans le journal. Refusée pendant un guidage
+ * ; arrêtée si un guidage démarre.
  */
 public final class PerfMode {
   static final long TICK_MS = 250;
@@ -44,7 +45,7 @@ public final class PerfMode {
   private long sentAt;
   private int saved;
   private boolean mph;
-  private boolean en;
+  private String lang = Lang.FR;
   private String type = "";
 
   /** Mesure du relais : capteurs du téléphone, fil de calcul à part. */
@@ -75,21 +76,21 @@ public final class PerfMode {
     }
     Sensor acc = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
     if (acc == null || lm == null || !lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-      return t("GPS ou accéléromètre indisponible", "GPS or accelerometer unavailable");
+      return t("gpsAccelerometerUnavailable");
     }
     mph = I18n.mph;
-    en = I18n.en;
+    lang = Lang.now();
     type = test;
     run = new PerfRun(PerfText.thresholds(mph), runs, minutes * 60000000000L);
     saved = 0;
     shown = "";
     if (!listen(acc)) {
       stopNow();
-      return t("Localisation non autorisée", "Location not allowed");
+      return t("locationNotAllowed");
     }
     run.start(SystemClock.elapsedRealtimeNanos());
     handler.post(tick);
-    svc().log(PerfText.startLine(runs, minutes, en));
+    svc().log(PerfText.startLine(runs, minutes, lang));
     return null;
   }
 
@@ -97,7 +98,7 @@ public final class PerfMode {
   private String refusal(String test) {
     RelayService svc = svc();
     if (svc == null) {
-      return t("Relais arrêté", "Relay stopped");
+      return t("relayStoppedLabel");
     }
     BikeState st = svc.state();
     boolean guiding;
@@ -105,13 +106,13 @@ public final class PerfMode {
       guiding = st.navActive || st.navWaiting;
     }
     if (!"dep".equals(test)) {
-      return t("Test indisponible dans cette version", "Test not available in this version");
+      return t("testNotAvailableVersion");
     } else if (run != null) {
-      return t("Mesure déjà en cours", "Measurement already running");
+      return t("measurementAlreadyRunning");
     } else if (guiding) {
-      return t("Indisponible pendant un guidage", "Unavailable during guidance");
+      return t("unavailableDuringGuidance");
     } else if (!svc.ble().isReady()) {
-      return t("Moto non connectée", "Bike not connected");
+      return t("bikeNotConnected");
     }
     return sensorsRefusal(svc);
   }
@@ -120,9 +121,9 @@ public final class PerfMode {
   private static String sensorsRefusal(Context c) {
     double gpsMax = SensorProbe.gpsMaxS(c);
     if (SensorProbe.busy() || SensorProbe.measuredAt(c) == 0 || gpsMax < 0) {
-      return t("Faire d'abord la mesure des capteurs", "Measure the sensors first");
+      return t("measureSensorsFirst");
     } else if (gpsMax > GPS_MAX_S) {
-      return t("GPS trop lent (2 s au plus)", "GPS too slow (2 s at most)");
+      return t("gpsTooSlow2");
     }
     return null;
   }
@@ -145,7 +146,7 @@ public final class PerfMode {
     stopNow();
     RelayService svc = svc();
     if (svc != null) {
-      svc.log(t("Performance : ", "Performance: ") + why);
+      svc.log(t("performance") + why);
     }
   }
 
@@ -206,7 +207,7 @@ public final class PerfMode {
 
         @Override
         public void onProviderDisabled(String p) {
-          stop(t("GPS désactivé", "GPS turned off"));
+          stop(t("gpsTurnedOff"));
         }
       };
 
@@ -231,16 +232,16 @@ public final class PerfMode {
     long now = SystemClock.elapsedRealtimeNanos();
     r.tick(now);
     if (guiding()) {
-      stop(t("guidage lancé, mesure arrêtée", "guidance started, measurement stopped"));
+      stop(t("guidanceStartedMeasurementStopped"));
       return;
     }
     r.soc(svc().state().soc);
     saveNew(r);
     if (r.phase() == PerfRun.OFF) {
-      stop(t("mesure terminée", "measurement over"));
+      stop(t("measurementOver"));
       return;
     }
-    String text = PerfText.text(r, en, mph, now - r.waitAt());
+    String text = PerfText.text(r, lang, mph, now - r.waitAt());
     dash(r, text);
     publish(r, text);
     handler.postDelayed(tick, TICK_MS);
@@ -269,8 +270,8 @@ public final class PerfMode {
       Journal.Perf p = Journal.Perf.of(res.get(saved), lab.length, type, mph, mode, temp);
       saved++;
       svc.recorder().journal().addPerf(p);
-      String txt = PerfText.lines(p.times, lab, en).replace('\n', ' ');
-      svc.log(t("Performance : essai ", "Performance: run ") + saved + " · " + txt);
+      String txt = PerfText.lines(p.times, lab, lang).replace('\n', ' ');
+      svc.log(t("performanceRun") + saved + " · " + txt);
     }
   }
 

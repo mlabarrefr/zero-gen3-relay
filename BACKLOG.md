@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 30 December 2026, version 0.12.7. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 30 December 2026, version 0.13.0. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -12,6 +12,7 @@ What is left to do, as of 30 December 2026, version 0.12.7. What is already deli
 - SIM card in the relay (0.12.6): hotspot address shown, automatic guidance stop. Name of the mobile interface to be confirmed on the XCover 5 and other brands.
 - Fixed address (0.12.7): step green with the chosen address on the XCover 5, orange with “DHCP”.
 - Google Maps in imperial units (0.12.7): distances in feet, yards and miles on a real notification and on the dash. Fixed from hand-written texts.
+- Language files (0.13.0): after the update, page and relay app as before; switch the page to English then back to French; relay off, the change is refused with a message.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -27,6 +28,7 @@ What is left to do, as of 30 December 2026, version 0.12.7. What is already deli
 - Speed cameras, Spain in addition to France: official DGT data; tick boxes to choose countries, update per country. Today an imported file replaces the French data: it will have to be added instead. To check first: format, licence and download address.
 - Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
 - Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
+- Spanish, then German (30 Dec): two text files each, installation page, README. To check first: reading of Google Maps durations and words in German, length and accents on the dash, danger zones off by default in German, proofreading by a native speaker.
 - Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
 
 ## 3. Next versions (in order)
@@ -79,7 +81,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 ### 7. Page rewrite, then fewer quality alerts
 
 - Page split by role (proposed, postponed); remove duplicates between “last known status” and offline mode.
-- Then reduce the quality check alerts (baseline 1,567).
+- Then reduce the quality check alerts (baseline 1,555).
 
 ### 8. Tyre pressure
 

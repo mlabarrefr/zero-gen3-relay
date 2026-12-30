@@ -31,17 +31,18 @@ public final class Banner {
   static final long SHORT_MS = 4000;
   static final String TAG = "zgBanner";
   static final String[] ICONS = {"i", "✓", "!", "✕"};
-  static final String[] FAILS = {
-    "échec", "fichier refusé", "lecture impossible", "restauration impossible", "dossier refusé",
-    "failed", "file refused", "cannot read", "restore failed", "folder refused"
-  };
 
   private Banner() {}
+
+  /** Débuts des messages d'échec, dans la langue de l'appli. */
+  private static String[] failWords() {
+    return I18n.t("bannerFailWords").split("\\|");
+  }
 
   /** Ton d'un message texte : échec ou refus → erreur, sinon réussite. */
   public static int toneOf(String m) {
     String s = m == null ? "" : m.toLowerCase(Locale.ROOT);
-    for (String f : FAILS) {
+    for (String f : failWords()) {
       if (s.startsWith(f)) {
         return ERR;
       }
@@ -115,7 +116,7 @@ public final class Banner {
     x.setGravity(Gravity.CENTER);
     x.setMinWidth(Ui.dp(a, 40));
     x.setMinHeight(Ui.dp(a, 32));
-    x.setContentDescription(I18n.t("Fermer", "Close"));
+    x.setContentDescription(I18n.t("close"));
     x.setOnClickListener(
         new View.OnClickListener() {
           @Override

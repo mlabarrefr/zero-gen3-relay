@@ -51,7 +51,7 @@ final class WsFrames {
       return null;
     }
     if (b0 < 0) {
-      throw new IOException(I18n.t("fin du flux", "end of stream"));
+      throw new IOException(I18n.t("endStream"));
     }
     return new Frame(b0 & 0x0f, payload());
   }
@@ -66,10 +66,10 @@ final class WsFrames {
       if (len == 126) {
         len = (need() << 8) | need();
       } else if (len == 127) {
-        throw new IOException(I18n.t("trame trop longue", "frame too long"));
+        throw new IOException(I18n.t("frameTooLong"));
       }
       if (len > MAX_IN || (b1 & 0x80) == 0) {
-        throw new IOException(I18n.t("trame refusée", "frame refused"));
+        throw new IOException(I18n.t("frameRefused"));
       }
       byte[] mask = {(byte) need(), (byte) need(), (byte) need(), (byte) need()};
       byte[] d = new byte[len];
@@ -85,7 +85,7 @@ final class WsFrames {
   private int need() throws IOException {
     int b = in.read();
     if (b < 0) {
-      throw new IOException(I18n.t("fin du flux", "end of stream"));
+      throw new IOException(I18n.t("endStream"));
     }
     return b;
   }

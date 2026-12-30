@@ -125,12 +125,7 @@ public final class FaultReader {
     }
     if (tries == TRIES) {
       giveUp(MUTE);
-      log.log(
-          I18n.t(
-                  "Codes défaut : pas de réponse de la moto (",
-                  "Fault codes: no answer from the bike (")
-              + TRIES
-              + I18n.t(" essais)", " tries)"));
+      log.log(I18n.t("faultCodesNoAnswer") + TRIES + I18n.t("tries"));
       return;
     }
     tries++;
@@ -147,15 +142,10 @@ public final class FaultReader {
     String codes = FaultCodes.parse(f.payload);
     int n = Math.min(LOG_BYTES, f.payload.length);
     String raw =
-        " ("
-            + f.payload.length
-            + I18n.t(" octets : ", " bytes: ")
-            + Hex.of(Arrays.copyOf(f.payload, n))
-            + ")";
+        " (" + f.payload.length + I18n.t("bytesColon") + Hex.of(Arrays.copyOf(f.payload, n)) + ")";
     if (codes == null) {
       giveUp(BAD);
-      log.log(
-          I18n.t("Codes défaut : réponse non comprise", "Fault codes: reply not understood") + raw);
+      log.log(I18n.t("faultCodesReplyNot") + raw);
       return;
     }
     phase = "";
@@ -169,10 +159,7 @@ public final class FaultReader {
     if (auto && codes.equals(before)) {
       return; // rien de nouveau : pas de ligne au journal toutes les 5 min
     }
-    log.log(
-        I18n.t("Codes défaut : ", "Fault codes: ")
-            + (codes.isEmpty() ? I18n.t("aucun", "none") : codes)
-            + raw);
+    log.log(I18n.t("faultCodes") + (codes.isEmpty() ? I18n.t("none") : codes) + raw);
   }
 
   /** État pour la page : phase, dernière lecture (0 si jamais), codes, moto connectée. */

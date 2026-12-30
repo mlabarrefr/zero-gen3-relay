@@ -1,0 +1,64 @@
+  boutons standard : 
+  mise en page personnalisée : grande=
+ (guidage repéré)
+ (mise en page personnalisée)
+ (usage personnel)
+ textes dans la mise en page, format non reconnu
+ · en cours=
+$ (USD)
+/kWh)
+1 place de l’Exemple, 00000 Ville-exemple
+<button class="pl   nv" role="listitem" data-id=" "${x.detail ?
+Aucune notification Google Maps affichée
+CHF
+GPS
+Geofabrik
+Google Drive
+Google Maps
+LLLL yyyy
+Lecture impossible : 
+Notification Maps illisible : 
+Overpass
+Plage de test, 00000 Bourg-exemple
+Rue des Lilas
+Rue des Lilas\n\n
+Rue du Centre
+Région-exemple
+WAZE id=
+ZGRB1 démo
+Zero Gen3 Relay
+Zero Gen3 Relay  –     \n\n
+Zero Gen3 Relay Standalone
+Zero Motorcycles S
+\"][maxspeed];out tags geom;
+][\"ISO3166-2\"];out tags;
+__LANG_OPTS__
+__SPLASH__
+arrivée
+arrêter
+color-mix(in srgb,   45%, white)
+color-mix(in srgb,   70%, white)
+distance 0 sans durée lisible
+distance illisible dans le titre
+démo
+https://download.geofabrik.de/…-latest.osm.pbf
+label input[type=checkbox]
+miles, mph
+pas de rue
+pas de titre
+pas de titre ; 
+pas de titre, pas de texte lisible
+position:absolute; left: px; top: px; width: px; height: px; border-radius:50%; box-sizing:border-box; background: ; border:3px solid var(--card); box-shadow:0 0 0 2px
+réception
+samsung SM-G525F
+sk inl
+textes dans la mise en page, format non reconnu
+téléchargement
+use strict
+yyyy-MM-dd HH:mm:ss
+zone hors ligne
+£ (GBP)
+© OpenStreetMap · Tiles courtesy of HOT · OSM France
+échec
+— Notification Maps 
+€ (EUR)

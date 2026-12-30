@@ -1,7 +1,7 @@
 package com.zerogen3.relay.service;
 
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.ui.I18n;
-import java.util.Locale;
 
 /**
  * Vitesse GPS du tableau de bord (0.12.3) : gardée à part de la position. Une position sans vitesse
@@ -54,21 +54,13 @@ public final class GpsSpeed {
   private String accuracy() {
     return gps == 0
         ? ""
-        : String.format(
-            Locale.FRANCE,
-            I18n.t(", précision %d à %d m", ", accuracy %d to %d m"),
-            Math.round(accMin),
-            Math.round(accMax));
+        : String.format(Lang.locale(), I18n.t("accuracyM"), Math.round(accMin), Math.round(accMax));
   }
 
   private String line(long now) {
     return String.format(
-        Locale.FRANCE,
-        I18n.t(
-            "Mesure vitesse GPS (1 min) : %d positions GPS%s, %d d'autres sources,"
-                + " %d avec vitesse, valeur %s",
-            "GPS speed measurement (1 min): %d GPS positions%s, %d from other sources,"
-                + " %d with a speed, value %s"),
+        Lang.locale(),
+        I18n.t("gpsSpeedMeasurement1"),
         gps,
         accuracy(),
         others,

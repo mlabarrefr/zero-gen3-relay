@@ -15,7 +15,7 @@ final class NavCard extends Card {
 
   NavCard(Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("GUIDAGE EN COURS", "GUIDANCE ACTIVE")));
+    root.addView(Ui.label(a, t("guidanceActive")));
     navTxt = text("", 15, false, Ui.TXT);
     root.addView(navTxt);
   }
@@ -24,10 +24,7 @@ final class NavCard extends Card {
   void update(RelayService s, Snapshot n) {
     root.setVisibility(n.nav ? View.VISIBLE : View.GONE);
     if (n.nav) {
-      String shown =
-          n.navShown.length() > 0
-              ? t("\n\nSur la moto :\n", "\n\nOn the bike:\n") + n.navShown
-              : "";
+      String shown = n.navShown.length() > 0 ? t("bike") + n.navShown : "";
       navTxt.setText(n.navDist + " m · " + n.navNext + shown);
     }
   }

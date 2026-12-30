@@ -35,6 +35,17 @@ Kept as a record of the design choices. Several points have changed since, for e
 
 Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
 
+### v0.13.0 – Texts in language files
+
+- Nothing new on screen: this version prepares for more languages. French and English are still the only two.
+- All texts are out of the code: `assets/lang/page.xx.json` for the page (737 texts), `app.xx.json` for the relay app (761). The code only holds keys: `tr('odometer')`, `t("connected")`. Adding a language takes these two files and the installation page, without changing the code.
+- The relay keeps every language; the phone only receives one, already placed in the page (`PageLang`), offline copy included. Changing the language downloads the other file from the relay; out of reach of the relay, the change is refused with a message.
+- Language served: the one already chosen on this phone (`zgLang` cookie), otherwise the phone's own, otherwise English.
+- Blocking check (`qa/textes.py`): the build fails if a key is missing in a language, if a key is no longer used, or if a displayed text is written in the code.
+- Check made: 49 screens of the page, in French and English, in two sizes, compared before and after (`test/page/ecrans.py`); the 711 texts of the relay app compared one by one.
+- Fixed in English: names read aloud, simulated texts of the demo mode, some error messages (speed camera files, zones, backup), “page not saved yet” message, numbers and file sizes in the log (“1.5 MB”), pairing date and time.
+- Still in French: the Maps notification diagnostic lines, in the relay log.
+
 ### v0.12.7 – Imperial units, English translation, fixed address of your choice
 
 - Google Maps distances (`MapsDistance`): yards read (“300 yd” = 274 m), thousands separator understood (“1,000 ft” = 304 m, instead of 0), non-breaking spaces accepted. The problem came from the units, not the language: metric distances are read as before.

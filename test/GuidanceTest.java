@@ -51,7 +51,7 @@ public class GuidanceTest {
 
   public static void main(String[] a) throws Exception {
     long now = System.currentTimeMillis();
-    com.zerogen3.relay.ui.I18n.en = false;
+    com.zerogen3.relay.model.Lang.use("fr", java.util.Locale.FRANCE);
     // ----- arrivée -----
     PhoneLocation loc = new PhoneLocation(null, null, L);
     Guidance g = make(loc);
@@ -116,14 +116,14 @@ public class GuidanceTest {
     t("ligne de mesure : " + line, line.equals("Mesure vitesse GPS (1 min) : 5 positions GPS, précision 8 à 60 m, 1 d'autres sources, 5 avec vitesse, valeur 70 km/h"));
     t("compteurs remis à zéro", sp.speed().takeLine(t0 + 9000).equals("Mesure vitesse GPS (1 min) : 0 positions GPS, 0 d'autres sources, 0 avec vitesse, valeur -"));
     // ----- ligne du tableau de bord -----
-    t("« Limit. 50 · GPS 47 »", SpeedLine.label(50, 47, false, false).equals("Limit. 50 · GPS 47"));
-    t("trop long : « Lim. 130 · GPS 130 »", SpeedLine.label(130, 130, false, false).equals("Lim. 130 · GPS 130"));
-    t("vitesse inconnue : « Limit. 50 · GPS - »", SpeedLine.label(50, -1, false, false).equals("Limit. 50 · GPS -"));
-    t("limite inconnue : « Limit. - · GPS 47 »", SpeedLine.label(SpeedLimit.UNKNOWN, 47, false, false).equals("Limit. - · GPS 47"));
-    t("vitesse seule : « GPS : 47 km/h »", SpeedLine.label(0, 47, false, false).equals("GPS : 47 km/h"));
-    t("anglais, mph : « Limit 50 · GPS 30 »", SpeedLine.label(80, 48, true, true).equals("Limit 50 · GPS 30"));
-    t("option décochée : limite seule inchangée", SpeedLine.label(50, SpeedLimit.NO_GPS, false, false).equals("Limit. : 50 km/h"));
-    String lay = SpeedLimit.layout(50, 47, "Rue des Lilas", null, false, false);
+    t("« Limit. 50 · GPS 47 »", SpeedLine.label(50, 47, "fr", false).equals("Limit. 50 · GPS 47"));
+    t("trop long : « Lim. 130 · GPS 130 »", SpeedLine.label(130, 130, "fr", false).equals("Lim. 130 · GPS 130"));
+    t("vitesse inconnue : « Limit. 50 · GPS - »", SpeedLine.label(50, -1, "fr", false).equals("Limit. 50 · GPS -"));
+    t("limite inconnue : « Limit. - · GPS 47 »", SpeedLine.label(SpeedLimit.UNKNOWN, 47, "fr", false).equals("Limit. - · GPS 47"));
+    t("vitesse seule : « GPS : 47 km/h »", SpeedLine.label(0, 47, "fr", false).equals("GPS : 47 km/h"));
+    t("anglais, mph : « Limit 50 · GPS 30 »", SpeedLine.label(80, 48, "en", true).equals("Limit 50 · GPS 30"));
+    t("option décochée : limite seule inchangée", SpeedLine.label(50, SpeedLimit.NO_GPS, "fr", false).equals("Limit. : 50 km/h"));
+    String lay = SpeedLimit.layout(50, 47, "Rue des Lilas", null, "fr", false);
     t("mise en page « " + lay.replace("\n", " / ") + " »", lay.equals("Rue des Lilas\n\nLimit. 50 · GPS 47"));
     System.out.println("GuidanceTest : " + ok + " OK, " + ko + " échec(s)");
     if (ko > 0) System.exit(1);

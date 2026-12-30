@@ -71,14 +71,14 @@ public class PerfTest {
       check("essai " + (i + 1) + " G max ≈ 0,51", Math.abs(r[3] - 5 / G) < 0.15, String.format("%.2f", r[3]));
     }
     check("fin après 3 essais (affichage final ou arrêt)", pr.phase() == PerfRun.END || pr.phase() == PerfRun.OFF, String.valueOf(pr.phase()));
-    String end = PerfText.text(sim(3, 3, 1, 0.05, false, true), false, false, 0);
+    String end = PerfText.text(sim(3, 3, 1, 0.05, false, true), "fr", false, 0);
     check("texte de fin", end.startsWith("Meilleur 0-100\n") && end.contains(" · moy. "), end.replace('\n', '|'));
     PerfRun b = sim(1, 1, 2, 0, true);
     check("choc à l'arrêt : pas d'essai en trop", b.results().size() == 1, String.valueOf(b.results().size()));
     PerfRun c = new PerfRun(PerfText.thresholds(false), 3, 0);
     c.start(0);
-    check("calibrage", PerfText.text(c, false, false, 0).equals("Restez arrêté 3 s\nCalibrage en cours"), "");
-    check("calibrage (anglais)", PerfText.text(c, true, true, 0).equals("Stay still 3 s\nCalibrating"), "");
+    check("calibrage", PerfText.text(c, "fr", false, 0).equals("Restez arrêté 3 s\nCalibrage en cours"), "");
+    check("calibrage (anglais)", PerfText.text(c, "en", true, 0).equals("Stay still 3 s\nCalibrating"), "");
     for (String t : new String[] {"Restez arrêté 3 s", "Calibrage en cours", "Départ arrêté", "Prêt · essai 1/3", "Mesure en cours", "Arrêtez-vous", "pour l'essai 2/3", "Meilleur 0-100", "6,1 s · moy. 6,3 s", "Mesure terminée", "aucun essai valide", "Measurement over", "Standing start", "Ready · run 1/3"}) {
       if (t.length() > 19) { check("19 caractères au plus : " + t, false, String.valueOf(t.length())); }
     }

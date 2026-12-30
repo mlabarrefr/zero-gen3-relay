@@ -15,9 +15,7 @@ final class DimCard extends Card {
     root.addView(
         Ui.toggle(
             a,
-            t(
-                "Luminosité minimale (économise la batterie, limite la chaleur)",
-                "Minimum brightness (saves battery, less heat)"),
+            t("minimumBrightnessSavesBattery"),
             Checks.dimWanted(a),
             new Ui.Pick() {
               @Override

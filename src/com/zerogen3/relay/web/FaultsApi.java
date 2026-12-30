@@ -31,8 +31,7 @@ final class FaultsApi implements Route {
   @Override
   public WebServer.Resp handle(Request q) {
     if (q.post() && !svc.faults().ask()) {
-      return Json.error(
-          409, "Moto non connectée : mettre le contact", "Bike not connected: turn the key on");
+      return Json.error(409, "bikeNotConnectedTurn");
     }
     return WebServer.Resp.json(200, svc.faults().json());
   }

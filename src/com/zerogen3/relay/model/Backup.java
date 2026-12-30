@@ -135,10 +135,7 @@ public final class Backup {
     if (file == null
         || file.length < head + 16
         || !Arrays.equals(Arrays.copyOf(file, MAGIC.length), MAGIC)) {
-      throw new BadPassword(
-          Lang.tr(
-              "Ce fichier n'est pas une sauvegarde Zero Gen3 Relay",
-              "This file is not a Zero Gen3 Relay backup"));
+      throw new BadPassword(Lang.tr("fileNotZeroGen3"));
     }
     byte[] salt = Arrays.copyOfRange(file, MAGIC.length, MAGIC.length + SALT);
     byte[] iv = Arrays.copyOfRange(file, MAGIC.length + SALT, MAGIC.length + SALT + IV);
@@ -149,7 +146,7 @@ public final class Backup {
             | ((file[p + 2] & 0xff) << 8)
             | (file[p + 3] & 0xff);
     if (iter < 1000 || iter > 10000000) {
-      throw new BadPassword("Sauvegarde illisible");
+      throw new BadPassword(Lang.tr("unreadableBackup"));
     }
     try {
       Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
@@ -160,7 +157,7 @@ public final class Backup {
       c.updateAAD(MAGIC);
       return c.doFinal(file, head, file.length - head);
     } catch (GeneralSecurityException e) {
-      throw new BadPassword(Lang.tr("Mot de passe incorrect", "Wrong password"));
+      throw new BadPassword(Lang.tr("wrongPassword"));
     }
   }
 
@@ -218,7 +215,7 @@ public final class Backup {
     while ((n = z.read(buf)) > 0) {
       o.write(buf, 0, n);
       if (o.size() > 64 * 1024 * 1024) {
-        throw new IOException("Sauvegarde trop grosse");
+        throw new IOException(Lang.tr("backupTooLarge"));
       }
     }
     Json j = new Json(new String(o.toByteArray(), StandardCharsets.UTF_8));
@@ -258,7 +255,7 @@ public final class Backup {
         }
         j.expect('}');
       } else {
-        throw new IOException(Lang.tr("Champ inconnu : ", "Unknown field: ") + k);
+        throw new IOException(Lang.tr("unknownField") + k);
       }
       j.comma();
     }
@@ -329,7 +326,7 @@ public final class Backup {
     void expect(char c) throws IOException {
       ws();
       if (i >= s.length() || s.charAt(i) != c) {
-        throw new IOException("Sauvegarde illisible (position " + i + ")");
+        throw new IOException(Lang.tr("unreadableBackupPosition") + i + ")");
       }
       i++;
     }
@@ -349,7 +346,7 @@ public final class Backup {
       try {
         return Long.parseLong(s.substring(a, i));
       } catch (NumberFormatException e) {
-        throw new IOException("Nombre illisible");
+        throw new IOException(Lang.tr("unreadableNumber"));
       }
     }
 
@@ -373,7 +370,7 @@ public final class Backup {
           b.append(c);
         }
       }
-      throw new IOException(Lang.tr("Texte non terminé", "Unterminated text"));
+      throw new IOException(Lang.tr("unterminatedText"));
     }
   }
 
@@ -419,7 +416,7 @@ public final class Backup {
                     ? c - 'a' + 26
                     : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1;
         if (v < 0) {
-          throw new IOException("Base64 illisible");
+          throw new IOException(Lang.tr("unreadableBase64"));
         }
         acc = acc << 6 | v;
         bits += 6;

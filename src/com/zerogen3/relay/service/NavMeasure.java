@@ -2,9 +2,9 @@ package com.zerogen3.relay.service;
 
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.ui.I18n;
-import java.util.Locale;
 
 /**
  * Mesure des envois de guidage (case cochée) : résumé chaque minute, compteurs pour l'écran GPS.
@@ -63,12 +63,8 @@ public final class NavMeasure {
 
   private static String line(int count, int[] sent, int size, int... back) {
     return String.format(
-        Locale.FRANCE,
-        I18n.t(
-            "Mesure guidage (1 min) : %d trames (%d changements, %d maintiens), %d octets,"
-                + " %d crédits rendus, %d réponses, %d sans crédit",
-            "Guidance measurement (1 min): %d frames (%d changes, %d repeats), %d bytes,"
-                + " %d credits returned, %d replies, %d without credit"),
+        Lang.locale(),
+        I18n.t("guidanceMeasurement1Min"),
         count,
         sent[0],
         sent[1],

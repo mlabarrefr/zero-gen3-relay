@@ -3,6 +3,7 @@ package com.zerogen3.relay.web;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Access;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Translated;
 import com.zerogen3.relay.service.HttpsServers;
 import com.zerogen3.relay.ui.I18n;
 import java.net.InetAddress;
@@ -64,14 +65,7 @@ public final class Router implements WebServer.Handler {
   @Override
   public void served(String path, long tlsMs, long totalMs) {
     if (path.equals("/") || path.equals("/index.html")) {
-      svc.log(
-          I18n.t(
-                  "Page envoyée au téléphone client : connexion sécurisée ",
-                  "Page sent to the client phone: secure connection ")
-              + tlsMs
-              + " ms, total "
-              + totalMs
-              + " ms");
+      svc.log(I18n.t("pageSentClientPhone") + tlsMs + " ms, total " + totalMs + " ms");
     }
   }
 
@@ -122,15 +116,9 @@ public final class Router implements WebServer.Handler {
     clientLogged = true;
     boolean phone = hot && Access.HOTSPOT_PHONE.equals(ip);
     svc.log(
-        I18n.t(
-                "Appli du relais : téléphone client à l'adresse ",
-                "Relay app: client phone at address ")
+        I18n.t("relayAppClientPhone")
             + ip
-            + (phone
-                ? I18n.t(
-                    " (partage de connexion : accès sans code)",
-                    " (hotspot: access without a code)")
-                : I18n.t(" (accès par jeton)", " (access by token)")));
+            + (phone ? I18n.t("hotspotAccessWithoutCode") : I18n.t("accessToken")));
   }
 
   /** Relais sur le partage de connexion de l'iPhone (une adresse du réseau 172.20.10.0/28). */
@@ -144,7 +132,7 @@ public final class Router implements WebServer.Handler {
   }
 
   private static WebServer.Resp pairAllowed(String method) {
-    return "POST".equals(method) ? null : WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+    return "POST".equals(method) ? null : Json.error(405, "postExpected");
   }
 
   private static WebServer.Resp installOnly(String path) {
@@ -199,9 +187,7 @@ public final class Router implements WebServer.Handler {
       return null;
     }
     String no = svc.zones().geofabrik().receive(in, len, headers.get("x-file-name"));
-    return no == null
-        ? Json.msg("Fichier reçu : lecture en cours", "File received: being read")
-        : Json.error(409, no);
+    return no == null ? Json.msg(Translated.key("fileReceivedBeingRead")) : Json.refused(409, no);
   }
 
   /** Route trouvée pour la méthode et le chemin. */
@@ -233,7 +219,7 @@ public final class Router implements WebServer.Handler {
   private WebServer.Resp api(Request r) {
     int m = match(r.method, r.path);
     if (m == NOT_ALLOWED) {
-      return WebServer.Resp.json(405, "{\"error\":\"POST attendu\"}");
+      return Json.error(405, "postExpected");
     }
     if (m == NONE) {
       return null;
@@ -254,30 +240,23 @@ public final class Router implements WebServer.Handler {
     Access.Verdict v =
         access.pair(ip, r.headers.get("x-pin"), svc.pin(), System.currentTimeMillis(), out);
     if (v.ok()) {
-      svc.log(
-          I18n.t("Téléphone associé (adresse ", "Phone paired (address ")
-              + ip
-              + (had
-                  ? I18n.t(
-                      ") : l'ancienne association est remplacée",
-                      "): the previous pairing is replaced")
-                  : ")"));
+      svc.log(I18n.t("phonePairedAddress") + ip + (had ? I18n.t("previousPairingReplaced") : ")"));
       return WebServer.Resp.json(200, "{\"ok\":true,\"token\":" + BikeState.q(out[0]) + "}");
     }
     if (v.code == TOO_MANY && "verrou".equals(v.error)) {
       svc.log(
-          I18n.t("Association : trop d'essais depuis ", "Pairing: too many tries from ")
+          I18n.t("pairingTooManyTries")
               + ip
-              + I18n.t(", bloqué ", ", blocked for ")
+              + I18n.t("blocked")
               + (v.retryMs / 60000 + 1)
               + " min");
     } else if (v.code == 401) {
       svc.log(
-          I18n.t("Association refusée (", "Pairing refused (")
+          I18n.t("pairingRefused")
               + ip
-              + I18n.t(") : code faux (", "): wrong code (")
+              + I18n.t("wrongCodeParen")
               + access.failCount(ip)
-              + I18n.t(" échecs)", " failures)"));
+              + I18n.t("failures"));
     }
     return deny(v);
   }

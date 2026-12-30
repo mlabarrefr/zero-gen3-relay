@@ -51,10 +51,10 @@ public final class GeofabrikZones {
   /** Arrête le travail en cours (téléchargement ou lecture) ; message pour la page. */
   public String cancel() {
     if (!job.busy()) {
-      return I18n.t("rien en cours", "nothing running");
+      return I18n.t("nothingRunning");
     }
     job.cancel();
-    return I18n.t("annulation demandée", "cancel requested");
+    return I18n.t("cancelRequested");
   }
 
   /** État pour la page (carte Zones, et état poussé pour la pastille d'accueil, 0.10.2). */
@@ -64,9 +64,7 @@ public final class GeofabrikZones {
 
   /** Refus avant de commencer (déjà occupé), null si possible. */
   public String refusal() {
-    return job.busy()
-        ? I18n.t("un traitement Geofabrik est déjà en cours", "a Geofabrik job is running")
-        : null;
+    return job.busy() ? I18n.t("geofabrikJobRunning") : null;
   }
 
   // ---------- téléchargement par le relais ----------
@@ -74,14 +72,12 @@ public final class GeofabrikZones {
   /** Lance le téléchargement du lien puis la lecture (en arrière-plan) ; message pour la page. */
   public String download(final String url) {
     if (!GfNames.validUrl(url)) {
-      return I18n.t(
-          "Échec : lien Geofabrik attendu (https://download.geofabrik.de/…osm.pbf)",
-          "Failed: Geofabrik link expected (https://download.geofabrik.de/…osm.pbf)");
+      return I18n.t("failedGeofabrikLinkExpected");
     }
     final String stem = GfNames.stem(url);
     String no = refusal();
     if (no != null || !job.begin(DOWNLOAD, stem + ".osm.pbf")) {
-      return no != null ? no : I18n.t("déjà en cours", "already running");
+      return no != null ? no : I18n.t("alreadyRunning");
     }
     new Thread(
             new Runnable() {
@@ -92,7 +88,7 @@ public final class GeofabrikZones {
             },
             "geofabrik")
         .start();
-    return GfNames.title(stem) + I18n.t(" : téléchargement lancé", ": download started");
+    return GfNames.title(stem) + I18n.t("downloadStarted");
   }
 
   private void fetchAndRead(String url, String stem) {
@@ -102,9 +98,9 @@ public final class GeofabrikZones {
       mkdir();
       Http.download(url, f, MAX_FILE, job.transfer(DOWNLOAD));
       log.log(
-          I18n.t("Geofabrik : ", "Geofabrik: ")
+          I18n.t("geofabrik")
               + stem
-              + I18n.t(" téléchargé (", " downloaded (")
+              + I18n.t("downloaded")
               + ZoneFiles.mb(f.length())
               + ", "
               + (System.currentTimeMillis() - t0) / 1000
@@ -127,7 +123,7 @@ public final class GeofabrikZones {
     String no = check(len);
     String stem = GfNames.stem(fileName);
     if (no != null || !job.begin(RECEIVE, GfNames.title(stem))) {
-      return no != null ? no : I18n.t("déjà en cours", "already running");
+      return no != null ? no : I18n.t("alreadyRunning");
     }
     File f = new File(dir, "envoi.osm.pbf.tmp");
     try {
@@ -136,7 +132,7 @@ public final class GeofabrikZones {
     } catch (IOException e) {
       clean(f);
       failed(GfNames.title(stem), e);
-      return I18n.t("fichier incomplet : ", "incomplete file: ") + e.getMessage();
+      return I18n.t("incompleteFile") + e.getMessage();
     }
     readLater(f, stem);
     return null;
@@ -145,11 +141,11 @@ public final class GeofabrikZones {
   private String check(long len) {
     String no = refusal();
     if (no == null && (len <= 0 || len > MAX_FILE)) {
-      no = I18n.t("taille de fichier non valable", "invalid file size");
+      no = I18n.t("invalidFileSize");
     }
     long free = dir.getUsableSpace();
     if (no == null && free > 0 && free < len + MIN_FREE) {
-      no = I18n.t("place insuffisante sur le relais", "not enough space on the relay");
+      no = I18n.t("notEnoughSpaceRelay");
     }
     return no;
   }
@@ -160,7 +156,7 @@ public final class GeofabrikZones {
       got = Http.copy(in, o, len, len, job.transfer(RECEIVE));
     }
     if (got != len) {
-      throw new IOException(got + " / " + len + I18n.t(" octets reçus", " bytes received"));
+      throw new IOException(got + " / " + len + I18n.t("bytesReceived"));
     }
   }
 
@@ -196,7 +192,7 @@ public final class GeofabrikZones {
     job.rename(regionName);
     LimitZone z = PbfLimits.read(f, code, regionName, job.steps(PASS, f.length()));
     if (z.ways() == 0) {
-      throw new IOException(I18n.t("aucune limite dans ce fichier", "no limit in this file"));
+      throw new IOException(I18n.t("noLimitFile"));
     }
     long bytes = target.install(z);
     log.log(
@@ -204,40 +200,31 @@ public final class GeofabrikZones {
             + regionName
             + " ("
             + code
-            + I18n.t(", Geofabrik) : ", ", Geofabrik): ")
+            + I18n.t("geofabrikColon")
             + z.ways()
-            + I18n.t(" tronçons, ", " segments, ")
+            + I18n.t("segments")
             + ZoneFiles.mb(bytes)
-            + I18n.t(", lecture ", ", read in ")
+            + I18n.t("read")
             + (System.currentTimeMillis() - t0) / 1000
             + " s");
-    job.end(regionName + I18n.t(" : zone prête", ": zone ready"), true);
+    job.end(regionName + I18n.t("zoneReady"), true);
   }
 
   private void failed(String regionName, Exception e) {
-    String why = job.cancelled() ? I18n.t("annulé", "cancelled") : String.valueOf(e.getMessage());
-    log.log(
-        I18n.t("Geofabrik : ", "Geofabrik: ")
-            + regionName
-            + I18n.t(" : échec : ", ": failed: ")
-            + why);
-    job.end(regionName + I18n.t(" : échec : ", ": failed: ") + why, false);
+    String why = job.cancelled() ? I18n.t("cancelled") : String.valueOf(e.getMessage());
+    log.log(I18n.t("geofabrik") + regionName + I18n.t("failed") + why);
+    job.end(regionName + I18n.t("failed") + why, false);
   }
 
   private void mkdir() throws IOException {
     if (!dir.isDirectory() && !dir.mkdirs()) {
-      throw new IOException(I18n.t("dossier des zones non créé", "zones folder not created"));
+      throw new IOException(I18n.t("zonesFolderNotCreated"));
     }
   }
 
   private void clean(File f) {
     if (f.exists() && !f.delete()) {
-      log.log(
-          I18n.t(
-                  "Geofabrik : fichier temporaire non supprimé (",
-                  "Geofabrik: temporary file not deleted (")
-              + f.getName()
-              + ")");
+      log.log(I18n.t("geofabrikTemporaryFileNot") + f.getName() + ")");
     }
   }
 }

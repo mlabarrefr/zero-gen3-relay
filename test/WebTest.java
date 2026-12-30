@@ -1,3 +1,5 @@
+import com.zerogen3.relay.web.PageLang;
+import com.zerogen3.relay.web.Request;
 import com.zerogen3.relay.web.Router;
 import com.zerogen3.relay.model.Access;
 import com.zerogen3.relay.model.Backup;
@@ -45,13 +47,13 @@ public class WebTest {
     TLS = new Tls(new java.io.File(System.getProperty("zg.work", "/tmp") + "/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
     final BikeState st = new BikeState(); final int[] JN = {1}, JCALLS = {0}; final String[] EXT = {"{\"on\":false,\"name\":\"\",\"at\":0,\"bad\":0,\"denied\":false}"};
     { st.bkDir = true; st.bkAt = System.currentTimeMillis() - 3600000L; }
-    st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de l'Exemple, Ville-exemple"; st.navDestM=18200; st.navEtaMin=27;
+    st.link="connected"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de l'Exemple, Ville-exemple"; st.navDestM=18200; st.navEtaMin=27;
     Proto.apply(st, new Proto.Frame(18, hx("52 41 49 4e 00 00 00 00 00 00 00 00 52 00 00 29 23 32 03 01 02 01 45 43 4f 00 00 00 00 00 00 00 00 00 47 00 14 64 64 00 01 01 01 01 53 54 41 4e 44 41 52 44 00 00 00 00 55 00 3c 29 37 4d 01 01 04 01 53 50 4f 52 54 00 00 00 00 00 00 00 58 00 64 2f 28 64 02 01 03 01 4d 4c 00 00 00 00 00 00 00 00 00 00 58 00 64 36 64 64 01 01 05 01 00 04")));
     Proto.apply(st, new Proto.Frame(21, hx("01 00 5a 00 00 00 00 00")));
     byte[] s=new byte[72]; byte[] mk="Zero Motorcycles".getBytes(); System.arraycopy(mk,0,s,18,mk.length); s[35]='S'; s[53]=1; s[54]=1; s[55]=77; s[66]=13; s[68]=75;
     Proto.apply(st, new Proto.Frame(3, s));
     byte[] l=new byte[40]; int odo=52260; l[0]=(byte)odo; l[1]=(byte)(odo>>8); l[38]=77; Proto.apply(st, new Proto.Frame(22, l));
-    final byte[] page = Files.readAllBytes(Paths.get("assets/index.html"));
+    final PageLang page = new PageLang(n -> Files.readAllBytes(Paths.get("assets/" + n)), Arrays.asList("fr", "en"));
     final Map<String,String> mem = new HashMap<String,String>();
     final java.io.File pf = new java.io.File(System.getProperty("zg.work", "/tmp") + "/webtest-access.properties"); final Properties pr = new Properties();
     if (pf.exists()) try (java.io.FileInputStream in = new java.io.FileInputStream(pf)) { pr.load(in); }
@@ -90,8 +92,7 @@ public class WebTest {
           try { if (path.endsWith(".mobileconfig")) return new WebServer.Resp(200, "application/x-apple-aspen-config", TLS.mobileconfig().getBytes("UTF-8"));
                 if (path.endsWith(".crt")) return new WebServer.Resp(200, "application/x-x509-ca-cert", TLS.ca().getEncoded()); } catch (Exception e) {}
           return new WebServer.Resp(200, "text/html; charset=utf-8", "<h1>Installation</h1>".getBytes()); }
-        if (path.equals("/")) return new WebServer.Resp(200, "text/html; charset=utf-8", page);
-        if (path.equals("/sw.js")) { try { return new WebServer.Resp(200, "application/javascript; charset=utf-8", Files.readAllBytes(Paths.get("assets/sw.js"))); } catch (Exception e) { return null; } }
+        try { WebServer.Resp pg = page.serve(new Request(m, path, p, h, f, secure), "fr"); if (pg != null) return pg; } catch (java.io.IOException e) { return null; }
         if (path.equals("/icon-180.png") || path.equals("/apple-touch-icon.png")) { try { return new WebServer.Resp(200, "image/png", Files.readAllBytes(Paths.get("assets/icon-180.png"))); } catch (Exception e) { return null; } }
         // mêmes règles de méthode que le vrai relais (table des routes de Router)
         if (path.startsWith("/api/") && !path.startsWith("/api/x/") && !path.equals("/api/unpair") && !path.equals("/api/pair")) {

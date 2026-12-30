@@ -105,10 +105,7 @@ final class ZoneAreas {
   static String near(double lat, double lon, Set<String> have) throws Exception {
     List<Area> found = areas(Overpass.post(areasQuery(lat, lon), SMALL_READ_MS).body);
     if (found.isEmpty()) {
-      throw new IOException(
-          I18n.t(
-              "aucune zone codée (ISO 3166-2) à cet endroit dans OpenStreetMap",
-              "no coded area (ISO 3166-2) at this place in OpenStreetMap"));
+      throw new IOException(I18n.t("noCodedAreaIso"));
     }
     Area here = found.get(0);
     Area region = null;

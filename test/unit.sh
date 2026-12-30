@@ -2,7 +2,7 @@
 # Tests unitaires de l'appli (./build.sh déjà lancé) : un résultat par classe, code 1 au moindre échec.
 cd "$(dirname "$0")/.."
 W=${ZGR_WORK:-$PWD/build/test}
-CP=build/obj:libs/bcprov-1.85.jar:libs/bcutil-1.85.jar:libs/bcpkix-1.85.jar:/usr/lib/android-sdk/platforms/android-23/android.jar
+CP=.:build/obj:libs/bcprov-1.85.jar:libs/bcutil-1.85.jar:libs/bcpkix-1.85.jar:/usr/lib/android-sdk/platforms/android-23/android.jar
 rm -rf "$W/classes"; mkdir -p "$W/classes"
 javac -nowarn -encoding UTF-8 -cp $CP -d "$W/classes" test/*.java 2>&1 | grep -E "error|erreur" && exit 1
 total=0

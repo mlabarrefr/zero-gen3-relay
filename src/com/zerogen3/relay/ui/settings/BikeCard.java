@@ -14,11 +14,11 @@ import com.zerogen3.relay.ui.Ui;
 final class BikeCard extends Card {
   BikeCard(Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("MOTO MÉMORISÉE", "SAVED BIKE")));
+    root.addView(Ui.label(a, t("savedBike")));
     root.addView(
         Ui.button(
             activity,
-            t("Oublier la moto…", "Forget the bike…"),
+            t("forgetBike"),
             false,
             new View.OnClickListener() {
               @Override
@@ -30,18 +30,11 @@ final class BikeCard extends Card {
 
   private void confirmForget() {
     new AlertDialog.Builder(activity)
-        .setTitle(t("Oublier la moto ?", "Forget the bike?"))
-        .setMessage(
-            t(
-                "Le relais oubliera la moto mémorisée, supprimera son appairage Bluetooth dans"
-                    + " Android, puis la recherchera à nouveau (contact mis, à proximité). Le code"
-                    + " affiché sur le tableau de bord sera demandé.",
-                "The relay will forget the saved bike, remove its Bluetooth pairing in Android,"
-                    + " then search again (ignition on, nearby). The code shown on the dashboard"
-                    + " will be requested."))
-        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setTitle(t("forgetBikeLabel"))
+        .setMessage(t("relayWillForgetSaved"))
+        .setNegativeButton(t("cancel"), null)
         .setPositiveButton(
-            t("Oublier", "Forget"),
+            t("forget"),
             new DialogInterface.OnClickListener() {
               @Override
               public void onClick(DialogInterface d, int w) {

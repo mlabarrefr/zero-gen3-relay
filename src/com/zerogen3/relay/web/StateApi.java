@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Journal;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.service.BackupStore;
 import com.zerogen3.relay.service.BikeRecorder;
 import com.zerogen3.relay.service.Checks;
@@ -84,7 +85,7 @@ final class StateApi {
     st.appMode = Checks.mode(svc);
     st.client = Checks.client(svc);
     st.dashUnit = I18n.mph ? "mph" : "kmh";
-    st.dashLang = I18n.en ? I18n.EN : I18n.FR;
+    st.dashLang = Lang.now();
     st.autoStopSec = svc.autoStop().delaySec();
     st.measure = svc.guidance().measure();
     st.keepaliveSec = svc.guidance().keepaliveSec();
@@ -117,8 +118,7 @@ final class StateApi {
     st.radarsState = radars.state();
     st.radarsFileDate = radars.fileDate();
     st.radarsCheckedAt = radars.checkedAt();
-    st.radarsMsg = radars.messages().fr;
-    st.radarsMsgEn = radars.messages().en;
+    st.radarsMsg = radars.messages();
     st.gfJson = svc.zones().geofabrik().json();
   }
 

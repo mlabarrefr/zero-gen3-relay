@@ -35,6 +35,17 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
 
+### v0.13.0 – Textes dans des fichiers de langue
+
+- Rien de nouveau à l'écran : cette version prépare l'ajout d'autres langues. Le français et l'anglais restent les deux seules.
+- Tous les textes sont sortis du code : `assets/lang/page.xx.json` pour la page (737 textes), `app.xx.json` pour l'appli du relais (761). Le code ne contient que des clés : `tr('odometer')`, `t("connected")`. Ajouter une langue demande ces deux fichiers et la page d'installation, sans changer le code.
+- Le relais garde toutes les langues ; le téléphone n'en reçoit qu'une, déjà mise dans la page (`PageLang`), y compris dans sa copie hors ligne. Changer de langue télécharge l'autre fichier depuis le relais ; hors de portée du relais, le changement est refusé avec un message.
+- Langue servie : celle déjà choisie sur ce téléphone (cookie `zgLang`), sinon celle du téléphone, sinon l'anglais.
+- Contrôle bloquant (`qa/textes.py`) : la compilation échoue si une clé manque dans une langue, si une clé ne sert plus ou si un texte affiché est écrit dans le code.
+- Vérification : 49 écrans de la page, en français et en anglais, sur deux tailles, comparés avant et après (`test/page/ecrans.py`) ; les 711 textes de l'appli du relais comparés un par un.
+- Corrigé en anglais : noms lus à voix haute, textes simulés du mode démo, quelques messages d'erreur (fichiers radars, zones, sauvegarde), message « page pas encore enregistrée », nombres et tailles de fichier du journal (« 1.5 MB »), date et heure d'association.
+- Reste en français : les lignes du diagnostic des notifications Maps, dans le journal du relais.
+
 ### v0.12.7 – Unités impériales, traduction anglaise, adresse fixe au choix
 
 - Distances de Google Maps (`MapsDistance`) : yards lus (« 300 yd » = 274 m), séparateur de milliers compris (« 1,000 ft » = 304 m, au lieu de 0), espaces insécables acceptées. Le problème venait des unités, pas de la langue : les distances métriques sont lues comme avant.

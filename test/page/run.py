@@ -14,7 +14,7 @@ from pathlib import Path
 import env
 
 HERE = Path(__file__).parent
-TOOLS = {"env", "journaux", "run", "traces"}
+TOOLS = {"ecrans", "env", "journaux", "run", "traces"}
 LIMIT_S = 400
 
 

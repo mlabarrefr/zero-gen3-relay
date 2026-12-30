@@ -159,11 +159,11 @@ public final class BackupStore {
               "application/octet-stream",
               name);
       if (doc == null) {
-        throw new IOException(I18n.t("création du fichier refusée", "file creation refused"));
+        throw new IOException(I18n.t("fileCreationRefused"));
       }
       OutputStream o = r.openOutputStream(doc);
       if (o == null) {
-        throw new IOException(I18n.t("écriture refusée", "write refused"));
+        throw new IOException(I18n.t("writeRefusedWord"));
       }
       try {
         o.write(bytes(c));
@@ -224,7 +224,7 @@ public final class BackupStore {
   public static byte[] readUri(Context c, Uri u) throws IOException {
     InputStream in = c.getContentResolver().openInputStream(u);
     if (in == null) {
-      throw new IOException(I18n.t("lecture refusée", "read refused"));
+      throw new IOException(I18n.t("readRefused"));
     }
     try {
       return readStream(in, 64 * 1024 * 1024);
@@ -271,8 +271,7 @@ public final class BackupStore {
     if (old != null && hasTls(s)) {
       for (File f : old) {
         if (f.isFile() && !f.delete()) {
-          throw new IOException(
-              I18n.t("ancien certificat non supprimé", "old certificate not deleted"));
+          throw new IOException(I18n.t("oldCertificateNotDeleted"));
         }
       }
     }
@@ -283,7 +282,7 @@ public final class BackupStore {
       }
       File parent = dest.getParentFile();
       if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
-        throw new IOException(I18n.t("dossier non créé", "folder not created"));
+        throw new IOException(I18n.t("folderNotCreated"));
       }
       FileOutputStream o = new FileOutputStream(dest);
       try {
@@ -345,7 +344,7 @@ public final class BackupStore {
     while ((n = in.read(buf)) > 0) {
       b.write(buf, 0, n);
       if (b.size() > max) {
-        throw new IOException("fichier trop gros");
+        throw new IOException(I18n.t("fileTooLarge"));
       }
     }
     return b.toByteArray();

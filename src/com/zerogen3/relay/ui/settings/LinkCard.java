@@ -21,24 +21,20 @@ final class LinkCard extends Card {
     release =
         Ui.button(
             a,
-            t("Libérer la moto", "Release the bike"),
+            t("releaseBike"),
             false,
             new View.OnClickListener() {
               @Override
               public void onClick(View v) {
                 local("/api/release");
-                banner(
-                    t(
-                        "Moto libérée : l'appli Zero officielle peut s'y connecter",
-                        "Bike released: the official Zero app can connect"),
-                    Banner.OK);
+                banner(t("bikeReleasedOfficialZero"), Banner.OK);
               }
             });
     root.addView(release);
     resume =
         Ui.button(
             a,
-            t("Reprendre la connexion", "Reconnect"),
+            t("reconnect"),
             true,
             new View.OnClickListener() {
               @Override
@@ -51,14 +47,7 @@ final class LinkCard extends Card {
 
   private void addTitle() {
     root.addView(
-        Ui.withTip(
-            activity,
-            Ui.label(activity, t("LIAISON MOTO", "BIKE LINK")),
-            t(
-                "« Libérer » laisse la place à l'appli Zero officielle ou à Bluefy : la moto"
-                    + " n'accepte qu'une connexion à la fois.",
-                "“Release” makes room for the official Zero app or Bluefy: the bike accepts only"
-                    + " one connection at a time.")));
+        Ui.withTip(activity, Ui.label(activity, t("bikeLink")), t("releaseMakesRoomOfficial")));
   }
 
   private void local(String path) {

@@ -115,35 +115,35 @@ public final class SpeedLimit {
    * @param alert texte d'alerte (ex. « Radar 80 · 300 m »), null si aucune
    */
   public static String layout(int kmh, String street, String alert) {
-    return layout(kmh, street, alert, false, false);
+    return layout(kmh, street, alert, Lang.FR, false);
   }
 
   /**
    * Libellé de la limite : « Limit. : 50 km/h » (français) ou « Limit: 31 mph » (anglais) ; 16 car.
    * max : tient sur une ligne de 19. UNKNOWN : « - km/h » ; 0 : pas de ligne.
    */
-  public static String limitLabel(int kmh, boolean en, boolean mph) {
+  public static String limitLabel(int kmh, String lang, boolean mph) {
     if (kmh == 0 || kmh < UNKNOWN) {
       return "";
     }
     String n = kmh == UNKNOWN ? "-" : String.valueOf(mph ? Math.round(kmh / 1.609344) : kmh);
     String v = n + (mph ? " mph" : " km/h");
-    return (en ? "Limit: " : "Limit. : ") + v;
+    return Lang.in(lang, "limit") + v;
   }
 
   /** Vitesse GPS non affichée (option « Vitesse GPS sur le tableau de bord » décochée). */
   public static final int NO_GPS = Integer.MIN_VALUE;
 
   /** Même mise en page, avec la langue et l'unité choisies sur le relais. */
-  public static String layout(int kmh, String street, String alert, boolean en, boolean mph) {
-    return layout(kmh, NO_GPS, street, alert, en, mph);
+  public static String layout(int kmh, String street, String alert, String lang, boolean mph) {
+    return layout(kmh, NO_GPS, street, alert, lang, mph);
   }
 
   /** Mise en page avec la vitesse GPS (gps en km/h, -1 inconnue, NO_GPS non affichée). */
   public static String layout(
-      int kmh, int gps, String street, String alert, boolean en, boolean mph) {
+      int kmh, int gps, String street, String alert, String lang, boolean mph) {
     String a = alert == null ? "" : Proto.fitLine(Proto.dashText(alert).replace('\n', ' '), LINE);
-    String lim = SpeedLine.label(kmh, gps, en, mph);
+    String lim = SpeedLine.label(kmh, gps, lang, mph);
     String st = Proto.dashText(street == null ? "" : street).replace('\n', ' ');
     if (a.isEmpty() && lim.isEmpty()) {
       return Proto.dashText(st);
@@ -170,7 +170,7 @@ public final class SpeedLimit {
     return layout(kmh, street, null);
   }
 
-  public static String prefix(int kmh, String street, boolean en, boolean mph) {
-    return layout(kmh, street, null, en, mph);
+  public static String prefix(int kmh, String street, String lang, boolean mph) {
+    return layout(kmh, street, null, lang, mph);
   }
 }

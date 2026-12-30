@@ -30,7 +30,7 @@ final class SetupCard extends Card {
     root.addView(
         Ui.button(
             a,
-            t("Relancer l'assistant", "Run setup again"),
+            t("runSetupAgain"),
             false,
             new View.OnClickListener() {
               @Override
@@ -96,7 +96,7 @@ final class SetupCard extends Card {
 
   @Override
   String summary() {
-    return done + "/" + total + (alert() ? "" : t(" : tout est prêt", ": all ready"));
+    return done + "/" + total + (alert() ? "" : t("allReady"));
   }
 
   @Override

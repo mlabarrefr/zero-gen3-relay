@@ -5,8 +5,11 @@ import static com.zerogen3.relay.ui.I18n.t;
 import android.app.Activity;
 import android.widget.LinearLayout;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.ui.I18n;
 import com.zerogen3.relay.ui.Ui;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Affichage en mode autonome : langue, thème, unités, taille. Piloté par un téléphone client, tout
@@ -16,50 +19,46 @@ final class DisplayCard extends Card {
   DisplayCard(final Activity a, LinearLayout col) {
     super(a, col);
     addTitle();
+    choice(t("language"), languages(true), languages(false), I18n.lang(a), "lang");
     choice(
-        t("Langue", "Language"),
-        new String[] {"Auto", "Français", "English"},
-        new String[] {I18n.AUTO, I18n.FR, I18n.EN},
-        I18n.lang(a),
-        "lang");
-    choice(
-        t("Thème", "Theme"),
-        new String[] {"Auto", t("Clair", "Light"), t("Sombre", "Dark")},
+        t("theme"),
+        new String[] {"Auto", t("light"), t("dark")},
         new String[] {I18n.AUTO, I18n.LIGHT, I18n.DARK},
         I18n.theme(a),
         "theme");
     choice(
-        t("Distance", "Distance"),
+        t("distance"),
         new String[] {"km, km/h", "miles, mph"},
         new String[] {I18n.KMH, I18n.MPH},
         I18n.unit(a),
         "unit");
     choice(
-        t("Température", "Temperature"),
+        t("temperature"),
         new String[] {"°C", "°F"},
         new String[] {I18n.CELSIUS, I18n.FAHRENHEIT},
         I18n.temp(a),
         "temp");
     choice(
-        t("Taille d'affichage (écran moto)", "Display size (bike screen)"),
-        new String[] {
-          t("Normale", "Normal"), t("Grande", "Large"), t("Très grande", "Extra large")
-        },
+        t("displaySizeBikeScreen"),
+        new String[] {t("normal"), t("large"), t("extraLarge")},
         new String[] {"100", "115", "130"},
         I18n.size(a),
         "size");
   }
 
+  /** « Auto », puis chaque langue fournie : son nom ou son code. */
+  private static String[] languages(boolean names) {
+    List<String> out = new ArrayList<String>();
+    out.add(names ? t("auto") : I18n.AUTO);
+    for (String l : Lang.known()) {
+      out.add(names ? Lang.in(l, "langName") : l);
+    }
+    return out.toArray(new String[0]);
+  }
+
   private void addTitle() {
     root.addView(
-        Ui.withTip(
-            activity,
-            Ui.label(activity, t("AFFICHAGE", "DISPLAY")),
-            t(
-                "« Auto » suit la langue et le thème du téléphone. La langue et l'unité choisies"
-                    + " ici s'appliquent aussi au texte affiché sur le tableau de bord de la moto.",
-                "“Auto” follows the phone's language and theme. The language and unit chosen here"
-                    + " also apply to the text shown on the bike's dashboard.")));
+        Ui.withTip(activity, Ui.label(activity, t("display")), t("autoFollowsPhonesLanguage")));
   }
 
   private void choice(String title, String[] labels, String[] values, String current, String key) {

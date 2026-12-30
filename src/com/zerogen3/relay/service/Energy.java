@@ -43,16 +43,13 @@ public final class Energy {
   static String modeName(int m) {
     switch (m) {
       case MODE_FULL:
-        return I18n.t("Plein régime (alimenté)", "Full (powered)");
+        return I18n.t("fullPowered");
       case MODE_ECO:
-        return I18n.t(
-            "Éco (sur batterie, lecture toutes les 60 s)", "Eco (on battery, read every 60 s)");
+        return I18n.t("ecoBatteryReadEvery");
       case MODE_SLEEP:
-        return I18n.t(
-            "Veille (sur batterie, essai toutes les 5 min)",
-            "Standby (on battery, one try every 5 min)");
+        return I18n.t("standbyBatteryOneTry");
       default:
-        return I18n.t("Arrêt (batterie du téléphone < 20 %)", "Off (phone battery < 20 %)");
+        return I18n.t("offPhoneBattery20");
     }
   }
 
@@ -195,10 +192,7 @@ public final class Energy {
     boolean was = plugged;
     readBattery(i);
     if (was != plugged) {
-      log.log(
-          plugged
-              ? I18n.t("Alimentation USB présente (contact mis)", "USB power on (ignition on)")
-              : I18n.t("Alimentation USB coupée (contact coupé)", "USB power off (ignition off)"));
+      log.log(plugged ? I18n.t("usbPowerIgnition") : I18n.t("usbPowerOffIgnition"));
       listener.powerChanged(plugged);
     }
     update();
@@ -239,7 +233,7 @@ public final class Energy {
     }
     mode = m;
     ble.setPowered(m == MODE_FULL);
-    log.log(I18n.t("Mode : ", "Mode: ") + modeName(m));
+    log.log(I18n.t("mode") + modeName(m));
     alarms.cancel(alarmPi);
     if (m == MODE_FULL || m == MODE_ECO) {
       awake(m);
@@ -275,10 +269,7 @@ public final class Energy {
     if (wifiLock != null && wifiLock.isHeld()) {
       wifiLock.release();
     }
-    ble.sleep(
-        m == MODE_OFF
-            ? "Arrêt : batterie du téléphone faible"
-            : "Veille : contact coupé, moto injoignable");
+    ble.sleep(m == MODE_OFF ? "stoppedPhoneBatteryLow" : "standbyIgnitionOffBike");
     if (m == MODE_SLEEP) {
       scheduleAlarm();
     }
@@ -314,7 +305,7 @@ public final class Energy {
     if (mode != MODE_SLEEP) {
       return;
     }
-    log.log(I18n.t("Veille : tentative de connexion", "Standby: trying to connect"));
+    log.log(I18n.t("standbyTryingConnect"));
     ble.wake();
     handler.postDelayed(
         new Runnable() {
@@ -334,7 +325,7 @@ public final class Energy {
       update();
       return;
     }
-    ble.sleep("Veille : contact coupé, moto injoignable");
+    ble.sleep("standbyIgnitionOffBike");
     scheduleAlarm();
     if (wake.isHeld()) {
       wake.release();

@@ -46,7 +46,7 @@ public final class Http {
       while ((n = in.read(buf)) > 0) {
         out.write(buf, 0, n);
         if (out.size() > max) {
-          throw new IOException("trop gros");
+          throw new IOException(I18n.t("fileTooLarge"));
         }
       }
     } finally {
@@ -60,7 +60,7 @@ public final class Http {
     HttpURLConnection c = open(url, "GET"); // même ouverture que les téléchargements (0.11.10)
     if (c.getContentLength() > HTTP_MAX) {
       c.disconnect();
-      throw new Exception(I18n.t("fichier trop gros", "file too large"));
+      throw new Exception(I18n.t("fileTooLarge"));
     }
     byte[] b = readAll(c.getInputStream(), HTTP_MAX);
     c.disconnect();
@@ -87,8 +87,7 @@ public final class Http {
     int code = c.getResponseCode();
     if (code != 200) {
       c.disconnect();
-      throw new Exception(
-          redirected(c) ? I18n.t("trop de redirections", "too many redirects") : "HTTP " + code);
+      throw new Exception(redirected(c) ? I18n.t("tooManyRedirects") : "HTTP " + code);
     }
     return c;
   }
@@ -100,7 +99,7 @@ public final class Http {
 
   private static HttpURLConnection connect(String u, String method) throws Exception {
     if (!u.toLowerCase(Locale.ROOT).startsWith("https://")) {
-      throw new Exception(I18n.t("adresse non sécurisée refusée", "insecure address refused"));
+      throw new Exception(I18n.t("insecureAddressRefused"));
     }
     HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
     c.setConnectTimeout(CONNECT_MS);
@@ -121,7 +120,7 @@ public final class Http {
     }
     if (total > max) {
       c.disconnect();
-      throw new Exception(I18n.t("fichier trop gros", "file too large"));
+      throw new Exception(I18n.t("fileTooLarge"));
     }
     try (InputStream in = c.getInputStream();
         OutputStream o = new BufferedOutputStream(new FileOutputStream(out))) {
@@ -145,7 +144,7 @@ public final class Http {
       o.write(buf, 0, n);
       done += n;
       if (t.cancelled()) {
-        throw new IOException(I18n.t("annulé", "cancelled"));
+        throw new IOException(I18n.t("cancelled"));
       }
       if (done - last >= STEP) {
         t.at(done, total);

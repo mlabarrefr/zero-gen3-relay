@@ -4,6 +4,7 @@ import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.SpeedLimit;
 import com.zerogen3.relay.service.AddressSearch;
 import com.zerogen3.relay.service.MapsBridge;
@@ -104,25 +105,22 @@ final class NavApi {
 
   private WebServer.Resp geocode(String q, boolean wide) {
     if (q == null || q.trim().length() < MIN_QUERY) {
-      return Json.error(400, "Adresse trop courte", "Address too short");
+      return Json.error(400, "addressTooShort");
     }
     if (q.length() > MAX_QUERY) {
-      return Json.error(400, "Adresse trop longue", "Address too long");
+      return Json.error(400, "addressTooLong");
     }
     double[] pos = svc.location().current(svc.state(), System.currentTimeMillis(), false);
     try {
       return WebServer.Resp.json(200, AddressSearch.search(svc, q.trim(), pos, wide));
     } catch (Exception e) {
-      return Json.error(502, I18n.t("Recherche impossible : ", "Search failed: ") + e.getMessage());
+      return Json.refused(502, I18n.t("searchFailed") + e.getMessage());
     }
   }
 
   private WebServer.Resp navigate(Request q) {
     if (svc.perf().on()) {
-      return Json.error(
-          409,
-          "Indisponible pendant une mesure de performance",
-          "Unavailable during a performance measurement");
+      return Json.error(409, "unavailableDuringPerformanceMeasurement");
     }
     double lat;
     double lon;
@@ -130,21 +128,14 @@ final class NavApi {
       lat = Double.parseDouble(q.params.get("lat"));
       lon = Double.parseDouble(q.params.get("lon"));
     } catch (Exception e) {
-      return Json.error(400, "Coordonnées invalides", "Invalid coordinates");
+      return Json.error(400, "invalidCoordinates");
     }
     int res = svc.maps().navigate(lat, lon, q.param("label", ""));
     if (res == MapsBridge.NO_OVERLAY) {
-      return WebServer.Resp.json(
-          409,
-          "{\"error\":\"Autoriser « Afficher par-dessus les autres apps » pour Zero Gen3 Relay sur"
-              + " l'Android\",\"errorEn\":\"Allow “Display over other apps” for Zero Gen3 Relay on"
-              + " the Android phone\",\"stage\":\"maps\"}");
+      return Json.error(409, "allowDisplayOverOther", "maps");
     }
     if (res == MapsBridge.NO_MAPS) {
-      return WebServer.Resp.json(
-          500,
-          "{\"error\":\"Google Maps introuvable sur l'Android\","
-              + "\"errorEn\":\"Google Maps not found on the Android phone\",\"stage\":\"maps\"}");
+      return Json.error(500, "googleMapsNotFound", "maps");
     }
     return WebServer.Resp.json(200, "{\"ok\":true,\"maps\":true}");
   }
@@ -155,13 +146,13 @@ final class NavApi {
    */
   private WebServer.Resp test(int man) {
     long eta = System.currentTimeMillis() + TEST_ETA_MS;
-    String text = SpeedLimit.layout(TEST_LIMIT, "Rue du Centre", null, I18n.en, I18n.mph);
+    String text = SpeedLimit.layout(TEST_LIMIT, "Rue du Centre", null, Lang.now(), I18n.mph);
     ZeroBle ble = svc.ble();
     boolean ready = ble.isReady();
     BikeState st = svc.state();
     synchronized (st) {
       if (st.navActive) {
-        return Json.error(409, "Indisponible pendant un guidage", "Unavailable during guidance");
+        return Json.error(409, "unavailableDuringGuidance");
       }
       st.prevText = text;
       st.prevManeuver = man;
@@ -171,15 +162,12 @@ final class NavApi {
       st.prevSent = ready;
     }
     if (!ready) {
-      return Json.error(409, "Moto non connectée", "Bike not connected");
+      return Json.error(409, "bikeNotConnected");
     }
     ble.sendNav(
         Proto.frame(Proto.T_NAV, Proto.navPayload(man, TEST_DIST_M, text, "", TEST_DEST_M, eta)),
         0);
-    svc.log(
-        I18n.t("Test d'affichage envoyé (pictogramme ", "Display test sent (icon ")
-            + man
-            + I18n.t(", une trame)", ", one frame)"));
+    svc.log(I18n.t("displayTestSentIcon") + man + I18n.t("oneFrame"));
     return Json.ok();
   }
 }

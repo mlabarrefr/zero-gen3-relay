@@ -26,52 +26,50 @@ public final class SensorReport {
   public double gyroMax;
 
   /** Texte court : GPS 1,0 Hz · accéléromètre 200 Hz · gyroscope 200 Hz. */
-  public String brief(boolean en) {
+  public String brief(String lang) {
     return "GPS "
-        + RateStats.hzText(gps.hz(), en)
+        + RateStats.hzText(gps.hz(), lang)
         + " · "
-        + sensor(en ? "accelerometer" : "accéléromètre", accel, accelMax, en, false)
+        + sensor(Lang.in(lang, "accelerometer"), accel, accelMax, lang, false)
         + " · "
-        + sensor("gyroscope", gyro, gyroMax, en, false);
+        + sensor(Lang.in(lang, "gyroscope"), gyro, gyroMax, lang, false);
   }
 
   /** Texte complet pour le journal. */
-  public String full(boolean en) {
-    StringBuilder s = new StringBuilder("GPS ").append(RateStats.hzText(gps.hz(), en));
+  public String full(String lang) {
+    StringBuilder s = new StringBuilder("GPS ").append(RateStats.hzText(gps.hz(), lang));
     s.append(" (")
         .append(gps.count())
-        .append(en ? " fixes in " : " positions en ")
+        .append(Lang.in(lang, "fixes"))
         .append(gpsSeconds)
         .append(" s");
     if (gps.count() >= 2) {
-      s.append(en ? ", interval " : ", intervalle ")
-          .append(RateStats.secText(gps.minS(), en))
-          .append(en ? " to " : " à ")
-          .append(RateStats.secText(gps.maxS(), en))
+      s.append(Lang.in(lang, "interval"))
+          .append(RateStats.secText(gps.minS(), lang))
+          .append(Lang.in(lang, "to"))
+          .append(RateStats.secText(gps.maxS(), lang))
           .append(" s");
     }
     s.append(')');
     if (accN > 0) {
-      s.append(en ? ", accuracy " : Lang.tr(", précision ", ", accuracy "))
-          .append(Math.round(accSum / accN))
-          .append(" m");
+      s.append(Lang.in(lang, "accuracy")).append(Math.round(accSum / accN)).append(" m");
     }
     if (sats >= 0) {
-      s.append(", ").append(sats).append(" satellites");
+      s.append(", ").append(sats).append(Lang.in(lang, "satellites"));
     }
-    String acc = en ? "accelerometer" : "accéléromètre";
-    s.append(" · ").append(sensor(acc, accel, accelMax, en, true));
-    s.append(" · ").append(sensor("gyroscope", gyro, gyroMax, en, true));
+    String acc = Lang.in(lang, "accelerometer");
+    s.append(" · ").append(sensor(acc, accel, accelMax, lang, true));
+    s.append(" · ").append(sensor(Lang.in(lang, "gyroscope"), gyro, gyroMax, lang, true));
     return s.toString();
   }
 
-  private static String sensor(String name, RateStats r, double max, boolean en, boolean detail) {
+  private static String sensor(String name, RateStats r, double max, String lang, boolean detail) {
     if (max < 0) {
-      return name + " absent";
+      return name + Lang.in(lang, "absent");
     }
-    String txt = name + " " + RateStats.hzText(r.hz(), en);
+    String txt = name + " " + RateStats.hzText(r.hz(), lang);
     if (detail && max > 0) {
-      txt += (en ? " (rated " : " (annoncé ") + RateStats.hzText(max, en) + " max)";
+      txt += Lang.in(lang, "rated") + RateStats.hzText(max, lang) + " max)";
     }
     return txt;
   }

@@ -85,14 +85,7 @@ public final class Checks {
       }
     } catch (Exception ignored) {
     }
-    android.widget.Toast.makeText(
-            a,
-            I18n.t(
-                "Toucher 7 fois « Numéro de version » (souvent dans Infos sur le logiciel), puis"
-                    + " revenir ici",
-                "Tap “Build number” 7 times (often under Software information), then come back"
-                    + " here"),
-            android.widget.Toast.LENGTH_LONG)
+    android.widget.Toast.makeText(a, I18n.t("tapBuildNumber7"), android.widget.Toast.LENGTH_LONG)
         .show();
     a.startActivity(
         new android.content.Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS));
@@ -210,13 +203,9 @@ public final class Checks {
   public static String locationText(Context c) {
     String how =
         !fineLocation(c)
-            ? I18n.t("refusée", "denied")
-            : backgroundLocation(c)
-                ? I18n.t("toujours autorisée", "allowed all the time")
-                : I18n.t("seulement si l'appli est utilisée", "only while using the app");
-    return I18n.t("Localisation : ", "Location: ")
-        + how
-        + (providerOn(c) ? "" : I18n.t(" ; position désactivée", "; location off"));
+            ? I18n.t("denied")
+            : backgroundLocation(c) ? I18n.t("allowedAllTime") : I18n.t("onlyWhileUsingApp");
+    return I18n.t("location") + how + (providerOn(c) ? "" : I18n.t("locationOff"));
   }
 
   private static boolean providerOn(Context c) {
@@ -284,28 +273,28 @@ public final class Checks {
     java.util.List<String> m = new java.util.ArrayList<String>();
     boolean local = MODE_LOCAL.equals(mode(c));
     if (!locationOk(c)) {
-      m.add(I18n.t("Localisation", "Location"));
+      m.add(I18n.t("locationLabel"));
     }
     if (!notifOk(c)) {
-      m.add(I18n.t("Accès aux notifications", "Notification access"));
+      m.add(I18n.t("notificationAccessLabel"));
     }
     if (!overlayOk(c)) {
-      m.add(I18n.t("Affichage par-dessus les apps", "Display over other apps"));
+      m.add(I18n.t("displayOverOtherApps"));
     }
     if (!batteryOk(c)) {
-      m.add(I18n.t("Batterie non optimisée", "Battery not optimized"));
+      m.add(I18n.t("batteryNotOptimized"));
     }
     if (stayAwakeNeeded() && !stayAwakeOk(c)) {
-      m.add(I18n.t("Écran toujours allumé", "Screen always on"));
+      m.add(I18n.t("screenAlways"));
     }
     if (!local && lockSecure(c)) {
-      m.add(I18n.t("Aucun verrouillage d'écran", "No screen lock"));
+      m.add(I18n.t("noScreenLock"));
     }
     if (dimWanted(c) && !writeSettingsOk(c)) {
-      m.add(I18n.t("Modifier les paramètres système", "Modify system settings"));
+      m.add(I18n.t("modifySystemSettings"));
     }
     if (!local && firstIp().length() == 0) {
-      m.add(I18n.t("Wi-Fi", "Wi-Fi"));
+      m.add(I18n.t("wiFi"));
     }
     return m;
   }

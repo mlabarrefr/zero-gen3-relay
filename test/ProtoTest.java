@@ -52,12 +52,12 @@ public class ProtoTest {
     // 8. limitations OpenStreetMap
     ok(SpeedLimit.parse("50")==50 && SpeedLimit.parse("FR:urban")==50 && SpeedLimit.parse("FR:rural")==80 && SpeedLimit.parse("FR:motorway")==130
        && SpeedLimit.parse("30 mph")==48 && SpeedLimit.parse("90;70")==90 && SpeedLimit.parse("none")==0 && SpeedLimit.parse(null)==0, "valeurs maxspeed OSM");
-    ok(SpeedLimit.limitLabel(50,false,false).equals("Limit. : 50 km/h") && SpeedLimit.limitLabel(50,true,false).equals("Limit: 50 km/h")
-       && SpeedLimit.limitLabel(48,true,true).equals("Limit: 30 mph") && SpeedLimit.limitLabel(130,true,true).equals("Limit: 81 mph")
-       && SpeedLimit.limitLabel(0,true,true).equals(""), "libellé de limite FR / EN, km/h / mph");
-    String lEn = SpeedLimit.layout(113, "Avenue de la République", "Radar 80", true, true);
+    ok(SpeedLimit.limitLabel(50,"fr",false).equals("Limit. : 50 km/h") && SpeedLimit.limitLabel(50,"en",false).equals("Limit: 50 km/h")
+       && SpeedLimit.limitLabel(48,"en",true).equals("Limit: 30 mph") && SpeedLimit.limitLabel(130,"en",true).equals("Limit: 81 mph")
+       && SpeedLimit.limitLabel(0,"en",true).equals(""), "libellé de limite FR / EN, km/h / mph");
+    String lEn = SpeedLimit.layout(113, "Avenue de la République", "Radar 80", "en", true);
     ok(lEn.endsWith("Limit: 70 mph") && lEn.length() <= 53 && lEn.split("\n").length <= 5, "mise en page EN mph : " + lEn.replace("\n","|"));
-    ok(SpeedLimit.layout(50, "Rue des Lilas", null).equals(SpeedLimit.layout(50, "Rue des Lilas", null, false, false)), "mise en page FR inchangée");
+    ok(SpeedLimit.layout(50, "Rue des Lilas", null).equals(SpeedLimit.layout(50, "Rue des Lilas", null, "fr", false)), "mise en page FR inchangée");
     MapsDecoder.Result z = MapsDecoder.parse("0 m", "22 min · 19 km · Arrivée : 21:42", "Rue de test");
     ok(z != null && z.distM == 0 && z.etaMin == 22 && z.destM == 19000 && z.next.equals("Rue de test"), "Maps « 0 m » à l'arrêt accepté (vu sur Galaxy J5)");
     ok(MapsDecoder.parse("0 m", null, "Rue de test") == null && MapsDecoder.why("0 m", null, "Rue de test").equals("distance 0 sans durée lisible"), "« 0 m » sans durée refusé, raison journalisée");
@@ -80,9 +80,9 @@ public class ProtoTest {
     String t3 = SpeedLimit.layout(50, "Avenue du Général de Gaulle prolongée", null);
     ok(t3.equals("Avenue du Général de Gaulle\n\nLimit. : 50 km/h"), "sans alerte, rue sur 2 lignes : « "+t3.replace("\n","⏎")+" »");
     ok(SpeedLimit.layout(0, "Rue exemple", null).equals("Rue exemple"), "sans limite : rue seule");
-    ok(SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,false,false).equals("Limit. : - km/h")
-       && SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,true,true).equals("Limit: - mph")
-       && SpeedLimit.limitLabel(-5,false,false).equals(""), "limite inconnue : tiret");
+    ok(SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,"fr",false).equals("Limit. : - km/h")
+       && SpeedLimit.limitLabel(SpeedLimit.UNKNOWN,"en",true).equals("Limit: - mph")
+       && SpeedLimit.limitLabel(-5,"fr",false).equals(""), "limite inconnue : tiret");
     ok(SpeedLimit.layout(SpeedLimit.UNKNOWN, "Rue exemple", null).equals("Rue exemple\n\nLimit. : - km/h"), "limite inconnue : ligne gardée");
     String tu = SpeedLimit.layout(SpeedLimit.UNKNOWN, "Avenue du Maréchal de Lattre de Tassigny", "Radar 80 · 300 m");
     ok(tu.endsWith("Radar 80 · 300 m\nLimit. : - km/h") && tu.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 53, "limite inconnue + alerte : 53 octets max");

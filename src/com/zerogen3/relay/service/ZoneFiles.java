@@ -1,5 +1,6 @@
 package com.zerogen3.relay.service;
 
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.LimitZone;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.ui.I18n;
@@ -11,7 +12,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** Fichiers des zones hors ligne (0.9.33) : un fichier compact « FR-33.zgl » par zone. */
 final class ZoneFiles {
@@ -37,9 +37,9 @@ final class ZoneFiles {
         out.add(LimitZone.read(in));
       } catch (IOException e) {
         log.log(
-            I18n.t("Zone hors ligne illisible (", "Offline zone unreadable (")
+            I18n.t("offlineZoneUnreadable")
                 + fs[i].getName()
-                + I18n.t(") : ", "): ")
+                + I18n.t("separatorColon")
                 + e.getMessage());
       }
     }
@@ -49,7 +49,7 @@ final class ZoneFiles {
   /** Fichier temporaire de la réponse Overpass. */
   File response(String code) throws IOException {
     if (!dir.isDirectory() && !dir.mkdirs()) {
-      throw new IOException(I18n.t("dossier des zones non créé", "zones folder not created"));
+      throw new IOException(I18n.t("zonesFolderNotCreated"));
     }
     return new File(dir, code + ".json.tmp");
   }
@@ -62,7 +62,7 @@ final class ZoneFiles {
     }
     File dest = file(z.code);
     if (!part.renameTo(dest)) {
-      throw new IOException(I18n.t("fichier de zone non enregistré", "zone file not saved"));
+      throw new IOException(I18n.t("zoneFileNotSaved"));
     }
     return dest.length();
   }
@@ -81,10 +81,7 @@ final class ZoneFiles {
   /** Supprime un fichier temporaire. */
   void clean(File tmp) {
     if (tmp != null && tmp.exists() && !tmp.delete()) {
-      log.log(
-          I18n.t("Zone : fichier temporaire non supprimé (", "Zone: temporary file not deleted (")
-              + tmp.getName()
-              + ")");
+      log.log(I18n.t("zoneTemporaryFileNot") + tmp.getName() + ")");
     }
   }
 
@@ -93,6 +90,6 @@ final class ZoneFiles {
   }
 
   static String mb(long bytes) {
-    return String.format(Locale.FRANCE, "%.1f Mo", bytes / 1048576.0);
+    return String.format(Lang.locale(), I18n.t("mb"), bytes / 1048576.0);
   }
 }

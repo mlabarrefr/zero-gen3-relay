@@ -10,6 +10,7 @@ import com.zerogen3.relay.model.BikeState;
 import com.zerogen3.relay.model.Danger;
 import com.zerogen3.relay.model.Geo;
 import com.zerogen3.relay.model.GuideRun;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.Logger;
 import com.zerogen3.relay.model.Parking;
 import com.zerogen3.relay.model.SpeedLimit;
@@ -103,14 +104,14 @@ public final class Guidance {
     }
     String[] p = l.split("\\|");
     log.log(
-        I18n.t("Trajet guidé : ", "Guided trip: ")
+        I18n.t("guidedTrip")
             + p[1]
-            + I18n.t(" min prévues par Maps, ", " min forecast by Maps, ")
+            + I18n.t("minForecastMaps")
             + p[3]
-            + I18n.t(" min réelles, ", " min actual, ")
+            + I18n.t("minActual")
             + p[2]
             + " km"
-            + (ok ? "" : I18n.t(" (arrivée non détectée)", " (arrival not detected)")));
+            + (ok ? "" : I18n.t("arrivalNotDetected")));
   }
 
   /** Zones de danger (alerte en fin de texte). */
@@ -172,12 +173,7 @@ public final class Guidance {
       st.navEtaMin = r.etaMin;
       if (st.navWaiting) {
         st.navWaiting = false;
-        log.log(
-            I18n.t("Guidage : détecté (", "Guidance: detected (")
-                + r.etaMin
-                + " min, "
-                + r.destM
-                + " m)");
+        log.log(I18n.t("guidanceDetected") + r.etaMin + " min, " + r.destM + " m)");
       }
     }
     ble.setFast(true);
@@ -195,7 +191,7 @@ public final class Guidance {
     }
     runEnd(false);
     ble.setFast(false);
-    log.log(I18n.t("Guidage Google Maps terminé", "Google Maps guidance over"));
+    log.log(I18n.t("googleMapsGuidanceOver"));
   }
 
   /** Oublie le guidage en cours (sans toucher au reste de l'état). */
@@ -269,7 +265,12 @@ public final class Guidance {
     boolean alert = danger != null && danger.inside();
     String text =
         SpeedLimit.layout(
-            lim, gpsForDash(now), r.next, alert ? Danger.label(I18n.en) : null, I18n.en, I18n.mph);
+            lim,
+            gpsForDash(now),
+            r.next,
+            alert ? Danger.label(Lang.now()) : null,
+            Lang.now(),
+            I18n.mph);
     preview(r, text, eta);
     if (ble.isReady()) {
       send(Proto.navPayload(r.maneuver, r.distM, text, "", r.destM, eta), text);
@@ -305,7 +306,7 @@ public final class Guidance {
     if (dest && ok) {
       long d = Math.round(Geo.dist(f.lat(), f.lon(), la, lo));
       return d <= ARRIVAL_M
-          ? "GPS " + d + I18n.t(" m, précision ", " m, accuracy ") + Math.round(f.accuracy()) + " m"
+          ? "GPS " + d + I18n.t("mAccuracy") + Math.round(f.accuracy()) + " m"
           : null;
     }
     return r.destM > 0 && r.destM <= ARRIVAL_M ? "Maps " + r.destM + " m" : null;
@@ -321,10 +322,10 @@ public final class Guidance {
     String dest = Proto.dashText(label == null ? "" : label).replace('\n', ' ');
     arrivalText =
         Proto.dashText(
-            (I18n.en ? "You have arrived" : "Vous êtes arrivé")
+            I18n.t("youHaveArrived")
                 + (dest.isEmpty() ? "" : "\n" + Proto.fitLine(dest, SpeedLimit.LINE)));
     arrivalPayload = Proto.navPayload(PICTO_ARRIVAL, 0, arrivalText, "", 0, eta);
-    log.log(I18n.t("Guidage : arrivée (", "Guidance: arrival (") + why + ")");
+    log.log(I18n.t("guidanceArrival") + why + ")");
     runEnd(true);
   }
 

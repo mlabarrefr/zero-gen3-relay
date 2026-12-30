@@ -12,10 +12,7 @@ public final class SensorSteps {
   /** Aide de l'étape. */
   public static String help() {
     return t(
-          "Fréquence du GPS (10 s), de l'accéléromètre et du gyroscope (5 s chacun). En"
-              + " extérieur, téléphone immobile, hors guidage.",
-          "GPS (10 s), accelerometer and gyroscope (5 s each) rates. Outdoors, phone still, no"
-              + " guidance.");
+          "gps10SAccelerometer");
   }
 
   private SensorSteps() {}
@@ -32,7 +29,7 @@ public final class SensorSteps {
       return msg; // dernière mesure arrêtée : sa raison
     }
     if (last.length() > 0 && SensorProbe.gpsMaxS(c) < 0) {
-      return t("À refaire (nécessaire depuis la 0.11.0)", "To redo (needed since 0.11.0)");
+      return t("redoNeededSince0");
     }
     return last.length() > 0 ? last : help();
   }
@@ -41,7 +38,7 @@ public final class SensorSteps {
   public static void run(Activity a) {
     String no = SensorProbe.start(a);
     if (no == null) {
-      Banner.show(a, t("Mesure des capteurs lancée", "Sensor measurement started"), Banner.INFO);
+      Banner.show(a, t("sensorMeasurementStarted"), Banner.INFO);
     } else {
       Banner.show(a, no, Banner.WARN);
     }

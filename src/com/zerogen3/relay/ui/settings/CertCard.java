@@ -23,30 +23,28 @@ final class CertCard extends Card {
 
   CertCard(final Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(Ui.label(a, t("CERTIFICAT HTTPS", "HTTPS CERTIFICATE")));
+    root.addView(Ui.label(a, t("httpsCertificate")));
     certTxt = text("", 13, false, Ui.TXT);
     certTxt.setTypeface(Typeface.MONOSPACE);
     root.addView(certTxt);
     root.addView(
         Ui.toggle(
             a,
-            t("Ancienne page HTTP (secours, moins sûre)", "Old HTTP page (fallback, less secure)"),
+            t("oldHttpPageFallback"),
             Checks.prefs(a).getBoolean("legacyHttp", false),
             new Ui.Pick() {
               @Override
               public void on(String v) {
                 Checks.prefs(a).edit().putBoolean("legacyHttp", "1".equals(v)).apply();
                 log(
-                    I18n.t("HTTP 8080 : ancienne page ", "HTTP 8080: old page ")
-                        + ("1".equals(v)
-                            ? I18n.t("autorisée (secours)", "allowed (fallback)")
-                            : I18n.t("désactivée", "off")));
+                    I18n.t("http8080OldPage")
+                        + ("1".equals(v) ? I18n.t("allowedFallback") : I18n.t("offLabel")));
               }
             }));
     root.addView(
         Ui.button(
             a,
-            t("Régénérer l'autorité…", "Regenerate the authority…"),
+            t("regenerateAuthority"),
             false,
             new View.OnClickListener() {
               @Override
@@ -58,18 +56,11 @@ final class CertCard extends Card {
 
   private void confirm() {
     new AlertDialog.Builder(activity)
-        .setTitle(t("Régénérer l'autorité ?", "Regenerate the authority?"))
-        .setMessage(
-            t(
-                "Le certificat installé sur le téléphone client ne sera plus reconnu : il faudra"
-                    + " installer le"
-                    + " nouveau (http://…:8080) et supprimer l'ancien profil.",
-                "The certificate installed on the client phone will no longer be recognised:"
-                    + " install the"
-                    + " new one (http://…:8080) and remove the old profile."))
-        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setTitle(t("regenerateAuthorityLabel"))
+        .setMessage(t("certificateInstalledClientPhone"))
+        .setNegativeButton(t("cancel"), null)
         .setPositiveButton(
-            t("Régénérer", "Regenerate"),
+            t("regenerate"),
             new DialogInterface.OnClickListener() {
               @Override
               public void onClick(DialogInterface d, int w) {
@@ -86,13 +77,13 @@ final class CertCard extends Card {
   void update(RelayService s, Snapshot n) {
     Tls tls = s.https().tls();
     if (tls.ca() == null) {
-      certTxt.setText(t("Certificat en préparation…", "Certificate being prepared…"));
+      certTxt.setText(t("certificateBeingPrepared"));
       return;
     }
     certTxt.setText(
-        t("Empreinte de l'autorité (SHA-256) :\n", "Authority fingerprint (SHA-256):\n")
+        t("authorityFingerprintSha256")
             + tls.caFingerprint()
-            + t("\nAutorité valable jusqu'au ", "\nAuthority valid until ")
+            + t("authorityValidUntil")
             + Dates.day(tls.ca().getNotAfter().getTime())
             + leaf(tls));
   }
@@ -101,11 +92,9 @@ final class CertCard extends Card {
     if (tls.leaf() == null) {
       return "";
     }
-    return t("\nCertificat serveur jusqu'au ", "\nServer certificate until ")
+    return t("serverCertificateUntil")
         + Dates.day(tls.leaf().getNotAfter().getTime())
-        + t(
-            " (renouvelé automatiquement)\nAdresses couvertes : ",
-            " (renewed automatically)\nAddresses covered: ")
+        + t("renewedAutomaticallyAddressesCovered")
         + TextUtils.join(", ", tls.sanIps());
   }
 }

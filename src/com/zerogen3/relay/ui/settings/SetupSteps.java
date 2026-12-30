@@ -44,7 +44,7 @@ final class SetupSteps {
   }
 
   private SetupStep location() {
-    return new SetupStep(t("Localisation", "Location"), LocationStep.why()) {
+    return new SetupStep(t("locationLabel"), LocationStep.why()) {
       @Override
       boolean done() {
         return Checks.locationOk(activity);
@@ -58,9 +58,7 @@ final class SetupSteps {
   }
 
   private SetupStep notifications() {
-    return new SetupStep(
-        t("Accès aux notifications", "Notification access"),
-        t("Pour lire le guidage Google Maps", "To read Google Maps guidance")) {
+    return new SetupStep(t("notificationAccessLabel"), t("readGoogleMapsGuidance")) {
       @Override
       boolean done() {
         return Checks.notifOk(activity);
@@ -75,14 +73,7 @@ final class SetupSteps {
 
   private SetupStep overlay() {
     return new SetupStep(
-        t("Affichage par-dessus les apps", "Display over other apps"),
-        local
-            ? t(
-                "Pour lancer Google Maps quand l'appli est en arrière-plan",
-                "To start Google Maps while the app is in the background")
-            : t(
-                "Pour lancer Google Maps depuis le téléphone client",
-                "To start Google Maps from the client phone")) {
+        t("displayOverOtherApps"), local ? t("startGoogleMapsWhile") : t("startGoogleMapsClient")) {
       @Override
       boolean done() {
         return Checks.overlayOk(activity);
@@ -96,9 +87,7 @@ final class SetupSteps {
   }
 
   private SetupStep battery() {
-    return new SetupStep(
-        t("Batterie non optimisée", "Battery not optimized"),
-        t("Pour qu'Android ne coupe pas le relais", "So Android does not stop the relay")) {
+    return new SetupStep(t("batteryNotOptimized"), t("soAndroidDoesNotStop")) {
       @Override
       boolean done() {
         return Checks.batteryOk(activity);
@@ -112,13 +101,7 @@ final class SetupSteps {
   }
 
   private SetupStep stayAwake() {
-    return new SetupStep(
-        t("Écran toujours allumé", "Screen always on"),
-        t(
-            "Options de développement → « Rester activé » : sans lui, le guidage ne marche pas"
-                + " écran éteint",
-            "Developer options → “Stay awake”: without it, guidance does not work with the screen"
-                + " off")) {
+    return new SetupStep(t("screenAlways"), t("developerOptionsStayAwakeWithout")) {
       @Override
       boolean done() {
         return Checks.stayAwakeOk(activity);
@@ -132,13 +115,7 @@ final class SetupSteps {
   }
 
   private SetupStep noLock() {
-    return new SetupStep(
-        t("Aucun verrouillage d'écran", "No screen lock"),
-        t(
-            "Réglages → Écran de verrouillage → Aucun : avec un code, le relais ne peut pas"
-                + " réveiller le téléphone pour le guidage",
-            "Settings → Lock screen → None: with a PIN, the relay cannot wake the phone for"
-                + " guidance")) {
+    return new SetupStep(t("noScreenLock"), t("settingsLockScreenNone")) {
       @Override
       boolean done() {
         return local || !Checks.lockSecure(activity);
@@ -156,12 +133,7 @@ final class SetupSteps {
   }
 
   private SetupStep usage() {
-    return new SetupStep(
-        t("Accès aux données d'utilisation (facultatif)", "Usage access (optional)"),
-        t(
-            "Pour vérifier que Google Maps a bien démarré au démarrage du téléphone (et le rouvrir"
-                + " s'il plante)",
-            "To check Google Maps started when the phone boots (and reopen it if it crashes)")) {
+    return new SetupStep(t("usageAccessOptional"), t("checkGoogleMapsStarted")) {
       @Override
       boolean optional() {
         return true; // hors du total depuis la 0.11.7
@@ -180,9 +152,7 @@ final class SetupSteps {
   }
 
   private SetupStep writeSettings() {
-    return new SetupStep(
-        t("Modifier les paramètres système", "Modify system settings"),
-        t("Pour mettre la luminosité au minimum", "To set the brightness to minimum")) {
+    return new SetupStep(t("modifySystemSettings"), t("setBrightnessMinimum")) {
       @Override
       boolean done() {
         return !Checks.dimWanted(activity) || Checks.writeSettingsOk(activity);
@@ -197,12 +167,8 @@ final class SetupSteps {
 
   private SetupStep wifi() {
     return new SetupStep(
-        iphone
-            ? t("Wi-Fi de l'iPhone", "iPhone Wi-Fi")
-            : t("Wi-Fi du téléphone client", "Client phone Wi-Fi"),
-        iphone
-            ? t("Partage de connexion de l'iPhone", "iPhone Personal Hotspot")
-            : t("Point d'accès du téléphone client", "Client phone hotspot")) {
+        iphone ? t("iphoneWiFi") : t("clientPhoneWiFi"),
+        iphone ? t("iphonePersonalHotspotLabel") : t("clientPhoneHotspot")) {
       @Override
       boolean done() {
         return local || Checks.firstIp().length() > 0;
@@ -217,7 +183,7 @@ final class SetupSteps {
 
   /** Capteurs (0.10.3) : fréquence du GPS, de l'accéléromètre et du gyroscope ; refaisable. */
   private SetupStep sensors() {
-    return new SetupStep(t("Capteurs", "Sensors"), SensorSteps.help()) {
+    return new SetupStep(t("sensorsLabel"), SensorSteps.help()) {
       @Override
       boolean done() {
         return !SensorProbe.busy()
@@ -232,7 +198,7 @@ final class SetupSteps {
 
       @Override
       String action() {
-        return t("Mesurer", "Measure");
+        return t("measure");
       }
 
       @Override

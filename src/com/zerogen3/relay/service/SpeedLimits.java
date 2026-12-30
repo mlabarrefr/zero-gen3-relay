@@ -155,10 +155,7 @@ public final class SpeedLimits {
       freshAt = now;
       if (failed || !r.server.equals(server)) {
         String why = r.skipped.isEmpty() ? "" : " (" + r.skipped + ")";
-        log.log(
-            I18n.t("Limite de vitesse : réponse de ", "Speed limit: reply from ")
-                + shown(r.server)
-                + why);
+        log.log(I18n.t("speedLimitReply") + shown(r.server) + why);
       }
       server = r.server;
       failed = false;
@@ -167,15 +164,10 @@ public final class SpeedLimits {
       }
     } catch (Exception e) {
       if (verbose && failed) {
-        log.log(
-            I18n.t("Limite de vitesse (détail) : échec : ", "Speed limit (details): failed: ")
-                + e.getMessage());
+        log.log(I18n.t("speedLimitDetailsFailed") + e.getMessage());
       }
       if (!failed) {
-        log.log(
-            I18n.t("Limite de vitesse indisponible : ", "Speed limit unavailable: ")
-                + e.getMessage()
-                + I18n.t(" (nouvel essai toutes les 30 s)", " (trying again every 30 s)"));
+        log.log(I18n.t("speedLimitUnavailable") + e.getMessage() + I18n.t("tryingAgainEvery30"));
       }
       error = String.valueOf(e.getMessage());
       failed = true;
@@ -183,12 +175,12 @@ public final class SpeedLimits {
   }
 
   private static String detail(SpeedLimitFetcher.Result r) {
-    return I18n.t("Limite de vitesse (détail) : ", "Speed limit (details): ")
+    return I18n.t("speedLimitDetails")
         + r.trace
         + " ; "
         + r.ways
-        + I18n.t(" voie(s), ", " road(s), ")
-        + (r.kmh > 0 ? r.kmh + " km/h" : I18n.t("aucune limite", "no limit"));
+        + I18n.t("roadS")
+        + (r.kmh > 0 ? r.kmh + " km/h" : I18n.t("noLimit"));
   }
 
   /** État pour la page ; active : relais en plein régime (recherche permise). */
@@ -237,13 +229,13 @@ public final class SpeedLimits {
     String line = stateLine(state, v);
     if (line != null) {
       String src = S_OK.equals(state) && !server.isEmpty() ? " (" + shown(server) + ")" : "";
-      log.log(I18n.t("Limite de vitesse : ", "Speed limit: ") + line + src);
+      log.log(I18n.t("speedLimit") + line + src);
     }
   }
 
   /** Source affichée dans le journal (le nom interne des zones hors ligne reste en français). */
   private static String shown(String server) {
-    return LimitZones.SOURCE.equals(server) ? I18n.t(server, "offline zone") : server;
+    return LimitZones.SOURCE.equals(server) ? I18n.t("offlineZone") : server;
   }
 
   static String stateLine(String state, int v) {
@@ -251,15 +243,11 @@ public final class SpeedLimits {
       return v + " km/h";
     }
     if (S_NONE.equals(state)) {
-      return I18n.t("pas de limite renseignée pour cette voie", "no limit recorded for this road");
+      return I18n.t("noLimitRecordedRoad");
     }
     if (S_GPS.equals(state)) {
-      return I18n.t(
-          "en attente de position (aucune source depuis 60 s)",
-          "waiting for a position (no source for 60 s)");
+      return I18n.t("waitingPositionNoSource");
     }
-    return S_OFF.equals(state)
-        ? I18n.t("suspendue (relais sur batterie)", "suspended (relay on battery)")
-        : null;
+    return S_OFF.equals(state) ? I18n.t("suspendedRelayBattery") : null;
   }
 }

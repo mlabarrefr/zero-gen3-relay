@@ -223,7 +223,7 @@ public final class Ui {
                 pick.on(values[i]);
               }
             })
-        .setNegativeButton(I18n.t("Annuler", "Cancel"), null)
+        .setNegativeButton(I18n.t("cancel"), null)
         .show();
   }
 

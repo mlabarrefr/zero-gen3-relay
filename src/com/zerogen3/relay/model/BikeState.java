@@ -16,7 +16,7 @@ public final class BikeState {
   }
 
   // Liaison
-  public String link = "Démarrage"; // texte d'état lisible
+  public String link = "starting"; // clé du texte d'état (Lang.spec)
   public boolean connected = false;
   public boolean bikeStuck = false; // la moto ne répond plus (cycle du contact conseillé)
   public boolean released = false; // moto « libérée » à la demande de l'iPhone
@@ -133,11 +133,8 @@ public final class BikeState {
   /** Date du fichier des radars (JJ/MM/AAAA). */
   public String radarsFileDate = "";
 
-  /** Dernier message des données radars, en français (0.11.16). */
-  public String radarsMsg = "";
-
-  /** Le même en anglais. */
-  public String radarsMsgEn = "";
+  /** Dernier message des données radars, dans chaque langue. */
+  public Translated radarsMsg = Translated.NONE;
 
   /** Traitement Geofabrik en cours (objet JSON de GfJob), pour la pastille d'accueil (0.10.2). */
   public String gfJson = "";
@@ -180,7 +177,7 @@ public final class BikeState {
   public synchronized String toJson(boolean includeGps) {
     StringBuilder s = new StringBuilder(1024);
     s.append('{');
-    kv(s, "link", link);
+    kv(s, "link", Translated.spec(link));
     kv(s, "connected", connected);
     kv(s, "released", released);
     kv(s, "bikeStuck", bikeStuck);
@@ -284,7 +281,6 @@ public final class BikeState {
     kv(s, "radarsFileDate", radarsFileDate);
     kv(s, "radarsCheckedAt", radarsCheckedAt);
     kv(s, "radarsMsg", radarsMsg);
-    kv(s, "radarsMsgEn", radarsMsgEn);
     s.append("\"gf\":").append(gfJson.isEmpty() ? "null" : gfJson).append(',');
     s.append("\"perf\":").append(perfJson.isEmpty() ? "null" : perfJson).append(',');
     kv(s, "sensorsAt", sensorsAt);
@@ -335,6 +331,13 @@ public final class BikeState {
 
   public static void kv(StringBuilder s, String k, String v) {
     put(s, k, q(v));
+  }
+
+  /** Texte dans chaque langue : k en français, kEn en anglais. */
+  public static void kv(StringBuilder s, String k, Translated v) {
+    for (String l : Lang.known()) {
+      kv(s, Translated.field(k, l), v.in(l));
+    }
   }
 
   public static void kv(StringBuilder s, String k, boolean v) {

@@ -36,15 +36,9 @@ final class TripsApi {
 
   private WebServer.Resp record() {
     if (!svc.recorder().journal().recordNow(System.currentTimeMillis())) {
-      return Json.error(
-          409,
-          "Contact coupé, ou trajet déjà enregistré",
-          "Ignition off, or trip already being recorded");
+      return Json.error(409, "ignitionOffTripAlready");
     }
-    svc.log(
-        I18n.t(
-            "Trajet : enregistrement demandé depuis la page",
-            "Trip: recording requested from the page"));
+    svc.log(I18n.t("tripRecordingRequestedPage"));
     return Json.ok();
   }
 
@@ -52,7 +46,7 @@ final class TripsApi {
     long at = Json.num(start);
     String gpx = at < 0 ? null : svc.recorder().traceGpx(at);
     if (gpx == null) {
-      return Json.error(404, "pas de trace pour ce trajet", "no track for this trip");
+      return Json.error(404, "noTrackTrip");
     }
     return new WebServer.Resp(200, "application/gpx+xml; charset=utf-8", gpx.getBytes(Proto.UTF8));
   }

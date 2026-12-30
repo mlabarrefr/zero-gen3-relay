@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 30/12/2026, version 0.12.7. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 30/12/2026, version 0.13.0. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
@@ -12,6 +12,7 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.7. Ce qui est déjà livré e
 - Carte SIM dans le relais (0.12.6) : adresse du partage affichée, arrêt automatique du guidage. Nom de l'interface mobile à confirmer sur le XCover 5 et d'autres marques.
 - Adresse fixe (0.12.7) : étape verte avec l'adresse choisie sur le XCover 5, orange en « DHCP ».
 - Google Maps en unités impériales (0.12.7) : distances en pieds, yards et miles sur une vraie notification et sur le tableau de bord. Corrigé d'après des textes écrits à la main.
+- Fichiers de langue (0.13.0) : après la mise à jour, page et appli du relais comme avant ; passer la page en anglais puis revenir au français ; relais éteint, le changement est refusé avec un message.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
@@ -27,6 +28,7 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.7. Ce qui est déjà livré e
 - Radars, Espagne en plus de la France : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
+- Espagnol, puis allemand (30/12) : deux fichiers de textes chacun, page d'installation, README. À vérifier avant : lecture des durées et des mots de Google Maps en allemand, longueur et accents sur le tableau de bord, zones de danger coupées par défaut en allemand, relecture par une personne de la langue.
 - Tailles, arrondis et marges de la page : en réduire le nombre, écran par écran. Cela se verra : à décider.
 
 ## 3. Prochaines versions (dans l'ordre)
@@ -79,7 +81,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 ### 7. Refonte de la page, puis réduction des alertes qualité
 
 - Page découpée par rôle (proposée, reportée) ; retrait des doublons entre « dernier état connu » et mode hors ligne.
-- Ensuite baisse des alertes du contrôle qualité (référence 1 567).
+- Ensuite baisse des alertes du contrôle qualité (référence 1 555).
 
 ### 8. Pression des pneus
 

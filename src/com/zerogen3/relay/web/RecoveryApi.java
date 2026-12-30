@@ -2,6 +2,7 @@ package com.zerogen3.relay.web;
 
 import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.model.Recovery;
+import com.zerogen3.relay.model.Translated;
 import com.zerogen3.relay.ui.I18n;
 
 /** Code de secours (0.11.9) : état, et choix unique ; code d'accès donné au client (0.11.17). */
@@ -48,13 +49,10 @@ final class RecoveryApi {
           public WebServer.Resp handle(Request q) {
             String no = Recovery.set(store(), q.params.get("code"), System.currentTimeMillis());
             if (no != null) {
-              return Json.error(409, no);
+              return Json.refused(409, no);
             }
-            svc.log(
-                I18n.t(
-                    "Code de secours choisi depuis la page (définitif)",
-                    "Recovery code chosen from the page (final)"));
-            return Json.msg("Code de secours enregistré", "Recovery code saved");
+            svc.log(I18n.t("recoveryCodeChosenPage"));
+            return Json.msg(Translated.key("recoveryCodeSaved"));
           }
         });
   }

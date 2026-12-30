@@ -6,9 +6,9 @@ import android.content.res.Configuration;
 import com.zerogen3.relay.model.Dates;
 import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.service.Checks;
-import java.util.HashMap;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Langue, thème et unités de l'appli Android (réglages propres à ce téléphone). Langue et thème : «
@@ -18,8 +18,6 @@ public final class I18n {
   private I18n() {}
 
   public static final String AUTO = "auto",
-      FR = "fr",
-      EN = "en",
       LIGHT = "light",
       DARK = "dark",
       KMH = "kmh",
@@ -27,22 +25,7 @@ public final class I18n {
       CELSIUS = "c",
       FAHRENHEIT = "f";
 
-  /** Langue effective (mise à jour par load()). */
-  public static volatile boolean en = !"fr".equals(Locale.getDefault().getLanguage());
-
   public static volatile boolean mph = false;
-
-  /** Langue imposée le temps d'un Bilingual.of(), sinon celle de l'appli. */
-  private static final ThreadLocal<Boolean> FORCED = new ThreadLocal<Boolean>();
-
-  /** Impose l'anglais (vrai), le français (faux) ou rien (null) au fil en cours. */
-  static void force(Boolean english) {
-    if (english == null) {
-      FORCED.remove();
-    } else {
-      FORCED.set(english);
-    }
-  }
 
   private static SharedPreferences p(Context c) {
     return Checks.prefs(c);
@@ -78,8 +61,8 @@ public final class I18n {
    */
   public static boolean follow(Context c, String key, String v) {
     boolean lang = "lang".equals(key);
-    boolean known = lang ? FR.equals(v) || EN.equals(v) : KMH.equals(v) || MPH.equals(v);
-    if (!known || v.equals(lang ? (en ? EN : FR) : (mph ? MPH : KMH))) {
+    boolean known = lang ? Lang.known().contains(v) : KMH.equals(v) || MPH.equals(v);
+    if (!known || v.equals(lang ? Lang.now() : (mph ? MPH : KMH))) {
       return false;
     }
     set(c, key, v);
@@ -91,11 +74,18 @@ public final class I18n {
     load(c);
   }
 
-  public static void load(Context c) {
-    String l = lang(c);
-    en = AUTO.equals(l) ? !"fr".equals(Locale.getDefault().getLanguage()) : EN.equals(l);
-    Lang.en = en;
-    Dates.use(Dates.styleOf(en, Locale.getDefault()));
+  public static void load(final Context c) {
+    if (Lang.known().isEmpty()) {
+      Lang.load(
+          new Lang.Source() {
+            @Override
+            public InputStream open(String name) throws IOException {
+              return c.getAssets().open(name);
+            }
+          });
+    }
+    Lang.use(lang(c), Locale.getDefault());
+    Dates.use(Locale.getDefault());
     mph = MPH.equals(unit(c));
   }
 
@@ -111,10 +101,9 @@ public final class I18n {
         == Configuration.UI_MODE_NIGHT_YES;
   }
 
-  /** Texte dans la langue effective. */
-  public static String t(String fr, String english) {
-    Boolean forced = FORCED.get();
-    return (forced == null ? en : forced) ? english : fr;
+  /** Texte d'une clé dans la langue de l'appli (assets/lang/app.xx.json). */
+  public static String t(String key, Object... values) {
+    return Lang.tr(key, values);
   }
 
   /** Vitesse affichée selon l'unité choisie (entrée en km/h). */
@@ -122,39 +111,8 @@ public final class I18n {
     return mph ? Math.round(kmh / 1.609344) + " mph" : kmh + " km/h";
   }
 
-  // Messages d'état produits par la liaison Bluetooth (en français dans le code, traduits à
-  // l'affichage)
-  private static final Map<String, String> LINK = new HashMap<String, String>();
-
-  static {
-    LINK.put("Moto libérée (reprise à la demande)", "Bike released (resume on request)");
-    LINK.put("Pas de Bluetooth sur ce téléphone", "No Bluetooth on this phone");
-    LINK.put("Bluetooth désactivé", "Bluetooth is off");
-    LINK.put("Recherche de la moto (ZERO_…)", "Searching for the bike (ZERO_…)");
-    LINK.put("Moto introuvable, nouvel essai", "Bike not found, retrying");
-    LINK.put("Connexion à la moto…", "Connecting to the bike…");
-    LINK.put("Moto hors de portée, nouvel essai", "Bike out of range, retrying");
-    LINK.put("Moto injoignable, nouvel essai", "Bike unreachable, retrying");
-    LINK.put(
-        "Service FEFB absent (ce n'est pas une Zero Gen3 ?)",
-        "FEFB service missing (not a Zero Gen3?)");
-    LINK.put(
-        "Appairage requis : saisir le code affiché sur le tableau de bord",
-        "Pairing required: enter the code shown on the dashboard");
-    LINK.put("Appairage échoué ou refusé", "Pairing failed or refused");
-    LINK.put("Arrêt : batterie du téléphone faible", "Stopped: phone battery low");
-    LINK.put("Veille : contact coupé, moto injoignable", "Standby: ignition off, bike unreachable");
-    LINK.put("Connectée", "Connected");
-    LINK.put("Démarrage…", "Starting…");
-  }
-
-  public static String link(String fr) {
-    if (!en || fr == null) {
-      return fr;
-    }
-    String e = LINK.get(fr);
-    return e != null
-        ? e
-        : fr.replace("La moto refuse ce téléphone (statut", "The bike refuses this phone (status");
+  /** État de la liaison moto (clé et valeurs) dans la langue de l'appli. */
+  public static String link(String spec) {
+    return Lang.spec(spec);
   }
 }

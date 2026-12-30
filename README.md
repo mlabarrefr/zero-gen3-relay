@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="Zero Gen3 Relay icon"></p>
 
-<h1 align="center">Zero Gen3 Relay – v0.12.7</h1>
+<h1 align="center">Zero Gen3 Relay – v0.13.0</h1>
 
 <p align="center"><b><a href="#english">English</a> · <a href="#français">Français</a></b></p>
 
@@ -91,7 +91,7 @@ Zero's own app had guidance on the dash too, as a beta feature, [discontinued in
 - **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival. The arrival time does not take traffic into account; once you ride, Google Maps does.
 - **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. The latest GPS tracks are kept too (2 MB at most). You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
 - **Fault codes:** read every 5 minutes while the bike is connected, or on request. A new code shows on the home page. The bike does answer, but a reply containing an actual code has not been checked yet.
-- French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
+- French and English (the other language is downloaded from the relay when you change it), km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
 
 > ⚠️ **Speed camera alerts and the law.** The rules differ from country to country. Switzerland bans these alerts, and Germany bans drivers from using them. Showing a zone instead of a position may not be enough there. Check the law where you ride, and turn danger zones off if in doubt (Settings → Danger zones). This is not legal advice.
 
@@ -305,7 +305,7 @@ L'appli de Zero proposait aussi le guidage sur le tableau de bord, en version b�
 - **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée. L'heure d'arrivée ne tient pas compte de la circulation ; une fois en route, Google Maps le fait.
 - **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Les tracés GPS les plus récents sont gardés aussi (2 Mo au maximum). Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
 - **Codes défaut :** lus toutes les 5 minutes moto connectée, ou à la demande. Un nouveau code s'affiche sur l'accueil. La moto répond bien, mais une réponse contenant un vrai code n'a pas encore été vérifiée.
-- Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
+- Français et anglais (l'autre langue est téléchargée depuis le relais au moment du changement), km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
 
 > ⚠️ **Alertes radars et loi.** Les règles changent selon le pays. La Suisse interdit ces alertes, et l'Allemagne interdit au conducteur de les utiliser. Afficher une zone plutôt qu'une position peut ne pas y suffire. Vérifiez la loi du pays où vous roulez et, dans le doute, désactivez les zones de danger (Réglages → Zones de danger). Ceci n'est pas un avis juridique.
 

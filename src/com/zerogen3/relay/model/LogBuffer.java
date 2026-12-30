@@ -15,7 +15,7 @@ public final class LogBuffer {
 
   /** Ajoute une ligne précédée de l'heure (HH:mm:ss). */
   public void add(String line) {
-    String time = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(new Date());
+    String time = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
     synchronized (lines) {
       lines.addLast(time + "  " + line);
       while (lines.size() > MAX_LINES) {

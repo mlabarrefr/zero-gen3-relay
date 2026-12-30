@@ -99,7 +99,7 @@ public final class Overpass {
         trace.append(" (").append(ms(t0)).append(" ms)");
       }
     }
-    throw new Exception(why.length() == 0 ? "aucun serveur" : why.toString());
+    throw new Exception(why.length() == 0 ? I18n.t("noServer") : why.toString());
   }
 
   private static StringBuilder sep(StringBuilder b) {
@@ -169,7 +169,7 @@ public final class Overpass {
       t = t.substring(e);
     }
     if (t.isEmpty()) {
-      return I18n.t("réponse vide", "empty reply");
+      return I18n.t("emptyReply");
     }
     return t.length() > 90 ? t.substring(0, 90) + "…" : t;
   }

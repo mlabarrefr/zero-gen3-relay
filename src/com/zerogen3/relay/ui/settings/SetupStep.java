@@ -40,6 +40,6 @@ abstract class SetupStep {
 
   /** Texte du bouton. */
   String action() {
-    return t("Autoriser", "Allow");
+    return t("allow");
   }
 }

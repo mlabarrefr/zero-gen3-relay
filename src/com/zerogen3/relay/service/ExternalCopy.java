@@ -95,12 +95,9 @@ public final class ExternalCopy {
       try {
         DocumentsContract.deleteDocument(r, doc); // fichier vide que le sélecteur vient de créer
       } catch (Exception e) {
-        log(I18n.t("Copie externe : fichier vide laissé", "External copy: empty file left"));
+        log(I18n.t("externalCopyEmptyFile"));
       }
-      throw new IOException(
-          I18n.t(
-              "ce fichier serait sur le relais, choisir un service en ligne (Google Drive…)",
-              "this file would be on the relay, choose an online service (Google Drive…)"));
+      throw new IOException(I18n.t("fileWouldRelayChoose"));
     }
     if (!doc.toString().equals(Checks.prefs(c).getString(K_URI, null))) {
       stop(c);
@@ -131,7 +128,7 @@ public final class ExternalCopy {
       try {
         c.getContentResolver().releasePersistableUriPermission(Uri.parse(old), FLAGS);
       } catch (SecurityException e) {
-        log(I18n.t("Copie externe : accès déjà retiré", "External copy: access already removed"));
+        log(I18n.t("externalCopyAccessAlready"));
       }
     }
     SharedPreferences.Editor ed = Checks.prefs(c).edit();
@@ -188,12 +185,7 @@ public final class ExternalCopy {
           .remove(K_BAD)
           .remove(K_DENIED)
           .commit();
-      log(
-          I18n.t("Copie externe : remise à ", "External copy: handed to ")
-              + name(c)
-              + " ("
-              + ZoneFiles.mb(data.length)
-              + ")");
+      log(I18n.t("externalCopyHanded") + name(c) + " (" + ZoneFiles.mb(data.length) + ")");
       return true;
     } catch (Exception e) {
       failed(c, e);
@@ -204,7 +196,7 @@ public final class ExternalCopy {
   private static void put(Context c, Uri doc, byte[] data) throws IOException {
     try (OutputStream o = c.getContentResolver().openOutputStream(doc, "wt")) {
       if (o == null) {
-        throw new IOException(I18n.t("écriture refusée", "write refused"));
+        throw new IOException(I18n.t("writeRefusedWord"));
       }
       o.write(data);
     }
@@ -212,11 +204,11 @@ public final class ExternalCopy {
     try {
       back = BackupStore.readUri(c, doc);
     } catch (IOException e) {
-      log(I18n.t("Copie externe : relecture impossible", "External copy: cannot read back"));
+      log(I18n.t("externalCopyCannotRead"));
       return; // écriture acceptée par le service : pas un échec
     }
     if (!Arrays.equals(data, back)) {
-      throw new IOException(I18n.t("relecture différente", "read back differs"));
+      throw new IOException(I18n.t("readBackDiffers"));
     }
   }
 
@@ -229,7 +221,7 @@ public final class ExternalCopy {
         .putBoolean(K_DENIED, no)
         .commit();
     log(
-        I18n.t("Copie externe en échec : ", "External copy failed: ")
+        I18n.t("externalCopyFailed")
             + e.getClass().getSimpleName()
             + (e instanceof SecurityException ? "" : " " + e.getMessage()));
   }

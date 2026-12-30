@@ -85,7 +85,7 @@ public class WizardActivity extends RelayActivity {
     bBack =
         Ui.button(
             this,
-            t("Retour", "Back"),
+            t("back"),
             false,
             new View.OnClickListener() {
               public void onClick(View v) {
@@ -95,7 +95,7 @@ public class WizardActivity extends RelayActivity {
     bNext =
         Ui.button(
             this,
-            t("Suivant", "Next"),
+            t("next"),
             true,
             new View.OnClickListener() {
               public void onClick(View v) {
@@ -183,8 +183,8 @@ public class WizardActivity extends RelayActivity {
         p == 0 || (p == 1 && Checks.MODE_RELAY.equals(mode)); // pages à boutons « Choisir »
     bBack.setVisibility(p == 0 ? View.INVISIBLE : View.VISIBLE);
     bNext.setVisibility(choosing ? View.GONE : View.VISIBLE);
-    bNext.setText(p + 1 >= f.length ? t("Terminer", "Finish") : t("Suivant", "Next"));
-    progress.setText(p == 0 ? "" : t("Étape ", "Step ") + p + " / " + (f.length - 1));
+    bNext.setText(p + 1 >= f.length ? t("finish") : t("next"));
+    progress.setText(p == 0 ? "" : t("step") + p + " / " + (f.length - 1));
     for (Runnable r : live) {
       r.run();
     }
@@ -192,32 +192,18 @@ public class WizardActivity extends RelayActivity {
 
   // ---------- Pages ----------
   private void pageRestore() {
-    title(
-        t("Restaurer une sauvegarde ?", "Restore a backup?"),
-        t(
-            "Si vous avez une sauvegarde de Zero Gen3 Relay (carte SD, Téléchargements,"
-                + " Drive…), restaurez-la : réglages, journaux, destinations, radars et certificat"
-                + " reviennent tels quels.",
-            "If you have a Zero Gen3 Relay backup (SD card, Downloads, Drive…), restore it:"
-                + " settings, logs, destinations, speed cameras and certificate come back as they"
-                + " were."));
+    title(t("restoreBackupLabel"), t("ifYouHaveZero"));
     choice(
-        t("Restaurer une sauvegarde", "Restore a backup"),
-        t(
-            "Choisissez le fichier, puis saisissez le mot de passe affiché sur le téléphone client"
-                + " (Admin →"
-                + " Sauvegarde).",
-            "Choose the file, then enter the password shown on the client phone (Admin → Backup)."),
+        t("restoreBackup2"),
+        t("chooseFileThenEnter"),
         new Runnable() {
           public void run() {
             RestoreUi.pickFile(WizardActivity.this);
           }
         });
     choice(
-        t("Nouvelle installation", "New installation"),
-        t(
-            "Aucune sauvegarde : on configure le relais pas à pas.",
-            "No backup: set up the relay step by step."),
+        t("newInstallation"),
+        t("noBackupSetUp"),
         new Runnable() {
           public void run() {
             offerRestore = false;
@@ -256,23 +242,11 @@ public class WizardActivity extends RelayActivity {
   }
 
   private void pageChoice() {
-    title(
-        t("Bienvenue", "Welcome"),
-        t(
-            "Comment voulez-vous utiliser Zero Gen3 Relay ? Vous pourrez changer plus tard dans"
-                + " les Réglages.",
-            "How do you want to use Zero Gen3 Relay? You can change this later in Settings."));
+    title(t("welcome"), t("howDoYouWant"));
     choice(
-        t("Relais pour un autre téléphone", "Relay for another phone"),
-        t("Recommandé", "Recommended"),
-        t(
-            "Ce téléphone reste dans le coffre réservoir, branché à la moto. Tout se pilote depuis"
-                + " un iPhone ou un autre Android, par son partage de connexion.\n\nTéléphone dédié"
-                + " : compte Google séparé, pas de carte SIM, pas de verrouillage d'écran.",
-            "This phone stays in the tank storage compartment, plugged into the bike. Everything is"
-                + " controlled from an iPhone or another Android phone, through its"
-                + " hotspot.\n\nDedicated phone: separate Google account, no SIM card, no screen"
-                + " lock."),
+        t("relayAnotherPhone"),
+        t("recommendedLabel"),
+        t("phoneStaysTankStorage"),
         new Runnable() {
           public void run() {
             mode = Checks.MODE_RELAY;
@@ -280,13 +254,9 @@ public class WizardActivity extends RelayActivity {
           }
         });
     choice(
-        t("Sur ce téléphone", "On this phone"),
-        t("Mode de test", "Test mode"),
-        t(
-            "Ce téléphone Android sert d'écran, avec sa propre connexion internet. Pour essayer"
-                + " l'appli, pas pour rouler au quotidien.",
-            "This Android phone is the screen, with its own internet connection. To try the app,"
-                + " not for everyday riding."),
+        t("phone"),
+        t("testMode"),
+        t("androidPhoneScreenOwn"),
         new Runnable() {
           public void run() {
             confirmLocal();
@@ -297,17 +267,11 @@ public class WizardActivity extends RelayActivity {
   /** « Sur ce téléphone » : mode de test, confirmé avant de continuer (0.12.6). */
   private void confirmLocal() {
     Ui.dialog(this)
-        .setTitle(t("Mode de test", "Test mode"))
-        .setMessage(
-            t(
-                "Ce mode sert uniquement aux tests et n'a jamais été essayé en roulant. Si le"
-                    + " téléphone se verrouille, le guidage et le suivi peuvent s'arrêter."
-                    + " Continuer ?",
-                "This mode is for tests only and has never been tried on a real ride. If the phone"
-                    + " locks, guidance and tracking may stop. Continue?"))
-        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setTitle(t("testMode"))
+        .setMessage(t("modeTestsOnlyHas"))
+        .setNegativeButton(t("cancel"), null)
         .setPositiveButton(
-            t("Continuer", "Continue"),
+            t("continue"),
             new DialogInterface.OnClickListener() {
               @Override
               public void onClick(DialogInterface d, int w) {
@@ -320,16 +284,10 @@ public class WizardActivity extends RelayActivity {
   }
 
   private void pageClient() {
-    title(
-        t("Quel téléphone pilote le relais ?", "Which phone controls the relay?"),
-        t(
-            "Les étapes de connexion dépendent du téléphone utilisé au quotidien.",
-            "The connection steps depend on the phone you use every day."));
+    title(t("whichPhoneControlsRelay"), t("connectionStepsDependPhone"));
     choice(
         "iPhone",
-        t(
-            "Page dans Safari, par le partage de connexion de l'iPhone.",
-            "Page in Safari, through the iPhone's Personal Hotspot."),
+        t("pageSafariThroughIphones"),
         new Runnable() {
           public void run() {
             client = Checks.CLIENT_IPHONE;
@@ -338,9 +296,7 @@ public class WizardActivity extends RelayActivity {
         });
     choice(
         "Android",
-        t(
-            "Page dans Chrome, par le point d'accès Wi-Fi de ce téléphone Android.",
-            "Page in Chrome, through that Android phone's Wi-Fi hotspot."),
+        t("pageChromeThroughAndroid"),
         new Runnable() {
           public void run() {
             client = Checks.CLIENT_ANDROID;
@@ -364,7 +320,7 @@ public class WizardActivity extends RelayActivity {
     c.addView(
         Ui.button(
             this,
-            t("Choisir", "Choose"),
+            t("choose"),
             true,
             new View.OnClickListener() {
               public void onClick(View v) {
@@ -376,65 +332,29 @@ public class WizardActivity extends RelayActivity {
   private void pageHotspot() {
     LinearLayout c;
     if (iphone()) {
-      title(
-          t("Sur l'iPhone : partage de connexion", "On the iPhone: Personal Hotspot"),
-          t(
-              "Le relais et l'iPhone communiquent par le Wi-Fi du partage de connexion de"
-                  + " l'iPhone.",
-              "The relay and the iPhone talk over the iPhone's Personal Hotspot Wi-Fi."));
+      title(t("iphonePersonalHotspot"), t("relayIphoneTalkOver"));
       c = Ui.card(this, body);
       steps(
           c,
-          t("Réglages → Partage de connexion.", "Settings → Personal Hotspot."),
-          t("Activer « Autoriser d'autres utilisateurs ».", "Turn on “Allow Others to Join”."),
-          t("Noter le mot de passe Wi-Fi affiché.", "Note the Wi-Fi password shown."),
-          t(
-              "Si l'option « Maximiser la compatibilité » existe, l'activer : elle facilite la"
-                  + " connexion des téléphones Android anciens.",
-              "If “Maximize Compatibility” is available, turn it on: it helps older Android phones"
-                  + " connect."),
-          t(
-              "Laisser cet écran ouvert sur l'iPhone le temps de connecter ce téléphone (étape"
-                  + " suivante).",
-              "Keep this screen open on the iPhone while connecting this phone (next step)."));
+          t("settingsPersonalHotspot"),
+          t("turnAllowOthersJoin"),
+          t("noteWiFiPassword"),
+          t("ifMaximizeCompatibilityAvailable"),
+          t("keepScreenOpenIphone"));
     } else {
-      title(
-          t("Sur l'Android client : point d'accès", "On the client Android: hotspot"),
-          t(
-              "Le relais et le téléphone client communiquent par le point d'accès Wi-Fi du"
-                  + " téléphone client.",
-              "The relay and the client phone talk over the client phone's Wi-Fi hotspot."));
+      title(t("clientAndroidHotspot"), t("relayClientPhoneTalk"));
       c = Ui.card(this, body);
       steps(
           c,
-          t(
-              "Paramètres → Point d'accès et partage de connexion (le nom varie selon la marque).",
-              "Settings → Hotspot & tethering (the name varies by brand)."),
-          t(
-              "Activer le point d'accès Wi-Fi ; noter son nom et son mot de passe.",
-              "Turn on the Wi-Fi hotspot; note its name and password."),
-          t(
-              "Si l'option « Désactiver automatiquement le point d'accès » existe, la couper :"
-                  + " sinon il s'arrête quand aucun appareil n'est connecté.",
-              "If “Turn off hotspot automatically” is available, disable it: otherwise it stops"
-                  + " when no device is connected."),
-          t(
-              "Garder les données mobiles actives : le relais s'en sert pour Google Maps et la"
-                  + " recherche d'adresse.",
-              "Keep mobile data on: the relay uses it for Google Maps and address search."));
+          t("settingsHotspotTetheringName"),
+          t("turnWiFiHotspot"),
+          t("ifTurnOffHotspot"),
+          t("keepMobileDataRelay"));
     }
   }
 
   private void pageWifi() {
-    title(
-        iphone()
-            ? t(
-                "Sur ce téléphone : rejoindre le Wi-Fi de l'iPhone",
-                "On this phone: join the iPhone's Wi-Fi")
-            : t("Sur ce téléphone : rejoindre le point d'accès", "On this phone: join the hotspot"),
-        t(
-            "Choisir le réseau du téléphone client et saisir le mot de passe noté.",
-            "Pick the client phone's network and enter the password you noted."));
+    title(iphone() ? t("phoneJoinIphonesWi") : t("phoneJoinHotspot"), t("pickClientPhonesNetwork"));
     LinearLayout c = Ui.card(this, body);
     wifiButton(c, true);
     final TextView st = status(c);
@@ -448,16 +368,10 @@ public class WizardActivity extends RelayActivity {
                   st,
                   ok,
                   ok
-                      ? t(
-                              "Connecté au partage de connexion de l'iPhone (",
-                              "Connected to the iPhone's hotspot (")
-                          + ip
-                          + ")"
+                      ? t("connectedIphonesHotspot") + ip + ")"
                       : ip.length() > 0
-                          ? t("Connecté à un autre réseau (", "Connected to another network (")
-                              + ip
-                              + t(") : choisir celui de l'iPhone", "): pick the iPhone's")
-                          : t("Pas encore connecté", "Not connected yet"));
+                          ? t("connectedAnotherNetwork") + ip + t("pickIphones")
+                          : t("notConnectedYet"));
             } else {
               boolean ok =
                   ip.length()
@@ -466,59 +380,25 @@ public class WizardActivity extends RelayActivity {
               mark(
                   st,
                   ok,
-                  ok
-                      ? t("Connecté en Wi-Fi (", "Connected to Wi-Fi (")
-                          + ip
-                          + t(
-                              ") : vérifier que c'est le point d'accès du client",
-                              "): check it is the client's hotspot")
-                      : t("Pas encore connecté", "Not connected yet"));
+                  ok ? t("connectedWiFi") + ip + t("checkClientsHotspot") : t("notConnectedYet"));
             }
           }
         });
   }
 
   private void pageStatic() {
-    title(
-        t("Adresse fixe (nécessaire)", "Fixed address (required)"),
-        t(
-            "L'icône de l'écran d'accueil s'ouvre à cette adresse. Sans adresse fixe, l'iPhone peut"
-                + " en donner une autre à la connexion suivante, et l'icône ne trouve plus le"
-                + " relais.",
-            "The home screen icon opens this address. Without a fixed address, the iPhone can give"
-                + " another one at the next connection, and the icon no longer finds the relay."));
+    title(t("fixedAddressRequired"), t("homeScreenIconOpens"));
     LinearLayout c = Ui.card(this, body);
     steps(
         c,
-        t(
-            "Réglages Wi-Fi → appui long (ou ⚙) sur le réseau de l'iPhone → Modifier.",
-            "Wi-Fi settings → long press (or ⚙) on the iPhone's network → Modify."),
-        t(
-            "Options avancées → Paramètres IP : Statique.",
-            "Advanced options → IP settings: Static."),
-        t(
-                "Adresse IP : celle de votre choix, libre sur ce réseau. Exemple : ",
-                "IP address: the one you choose, free on this network. Example: ")
-            + Checks.EXAMPLE_IP,
-        t(
-            "Passerelle : l'adresse de l'iPhone. Exemple : 172.20.10.1",
-            "Gateway: the iPhone's address. Example: 172.20.10.1"),
-        t("Longueur du préfixe réseau. Exemple : 28", "Network prefix length. Example: 28"),
-        t(
-            "DNS 1 : en général, comme la passerelle. Exemple : 172.20.10.1",
-            "DNS 1: usually the same as the gateway. Example: 172.20.10.1"),
-        t("Enregistrer, puis se reconnecter si besoin.", "Save, then reconnect if needed."));
-    c.addView(
-        Ui.text(
-            this,
-            t(
-                "Les noms des menus varient selon les téléphones. Si la connexion échoue, revenir"
-                    + " en « DHCP » et passer cette étape.",
-                "Menu names vary between phones. If the connection fails, go back to “DHCP” and"
-                    + " skip this step."),
-            12,
-            false,
-            Ui.MUT));
+        t("wiFiSettingsLong"),
+        t("advancedOptionsIpSettings"),
+        t("ipAddressOneYou") + Checks.EXAMPLE_IP,
+        t("gatewayIphonesAddressExample"),
+        t("networkPrefixLengthExample"),
+        t("dns1UsuallySame"),
+        t("saveThenReconnectIf"));
+    c.addView(Ui.text(this, t("menuNamesVaryBetween"), 12, false, Ui.MUT));
     wifiButton(c, false);
     final TextView st = status(c);
     live.add(
@@ -534,31 +414,23 @@ public class WizardActivity extends RelayActivity {
   private String addressState(int kind) {
     String ip = Checks.iphoneIp();
     if (ip.length() == 0) {
-      return t("Pas connecté au partage de l'iPhone", "Not connected to the iPhone's hotspot");
+      return t("notConnectedIphonesHotspot");
     }
     if (kind == WifiAddress.FIXED) {
-      return t("Adresse fixe active : ", "Fixed address active: ") + ip;
+      return t("fixedAddressActive") + ip;
     }
-    String now = t("Adresse actuelle : ", "Current address: ") + ip;
+    String now = t("currentAddress") + ip;
     return kind == WifiAddress.AUTOMATIC
-        ? now + t(" (donnée par l'iPhone, à fixer)", " (given by the iPhone, to be fixed)")
-        : now
-            + t(
-                " (Android n'indique pas si elle est fixe : vérifier « Statique »)",
-                " (Android does not say if it is fixed: check “Static”)");
+        ? now + t("givenIphoneFixed")
+        : now + t("androidDoesNotSay");
   }
 
   private void pagePerms() {
-    title(
-        t("Autorisations", "Permissions"),
-        t(
-            "À accorder une seule fois. Chaque bouton ouvre le bon réglage Android ; revenir"
-                + " ensuite ici.",
-            "Grant once. Each button opens the right Android setting; then come back here."));
+    title(t("permissions"), t("grantOnceEachButton"));
     LinearLayout c = Ui.card(this, body);
     perm(
         c,
-        t("Localisation", "Location"),
+        t("locationLabel"),
         LocationStep.why(),
         new Check() {
           public boolean ok() {
@@ -573,8 +445,8 @@ public class WizardActivity extends RelayActivity {
     sensors(c);
     perm(
         c,
-        t("Accès aux notifications", "Notification access"),
-        t("Pour lire le guidage Google Maps", "To read Google Maps guidance"),
+        t("notificationAccessLabel"),
+        t("readGoogleMapsGuidance"),
         new Check() {
           public boolean ok() {
             return Checks.notifOk(WizardActivity.this);
@@ -587,10 +459,8 @@ public class WizardActivity extends RelayActivity {
         });
     perm(
         c,
-        t("Affichage par-dessus les apps", "Display over other apps"),
-        t(
-            "Pour lancer Google Maps quand l'appli est en arrière-plan",
-            "To start Google Maps while the app is in the background"),
+        t("displayOverOtherApps"),
+        t("startGoogleMapsWhile"),
         new Check() {
           public boolean ok() {
             return Checks.overlayOk(WizardActivity.this);
@@ -606,8 +476,8 @@ public class WizardActivity extends RelayActivity {
         });
     perm(
         c,
-        t("Batterie non optimisée", "Battery not optimized"),
-        t("Pour qu'Android ne coupe pas l'appli", "So Android does not stop the app"),
+        t("batteryNotOptimized"),
+        t("soAndroidDoesNot"),
         new Check() {
           public boolean ok() {
             return Checks.batteryOk(WizardActivity.this);
@@ -624,11 +494,8 @@ public class WizardActivity extends RelayActivity {
     if (Checks.stayAwakeNeeded()) { // option absente sous Android 14 (0.11.1)
       perm(
           c,
-          t("Écran toujours allumé", "Screen always on"),
-          t(
-              "Options de développement → « Rester activé » (si elles sont masquées : 7 appuis"
-                  + " sur « Numéro de version »)",
-              "Developer options → “Stay awake” (if hidden: tap “Build number” 7 times)"),
+          t("screenAlways"),
+          t("developerOptionsStayAwake"),
           new Check() {
             public boolean ok() {
               return Checks.stayAwakeOk(WizardActivity.this);
@@ -642,10 +509,8 @@ public class WizardActivity extends RelayActivity {
     }
     perm(
         c,
-        t("Accès aux données d'utilisation (facultatif)", "Usage access (optional)"),
-        t(
-            "Pour vérifier que Google Maps démarre bien (et le rouvrir s'il plante)",
-            "To check Google Maps starts (and reopen it if it crashes)"),
+        t("usageAccessOptional"),
+        t("checkGoogleMapsStarts"),
         new Check() {
           public boolean ok() {
             return Checks.usageOk(WizardActivity.this);
@@ -658,10 +523,8 @@ public class WizardActivity extends RelayActivity {
         });
     perm(
         c,
-        t("Modifier les paramètres système", "Modify system settings"),
-        t(
-            "Pour mettre la luminosité au minimum (réglable dans ⚙)",
-            "To set brightness to minimum (can be changed in ⚙)"),
+        t("modifySystemSettings"),
+        t("setBrightnessMinimumCan"),
         new Check() {
           public boolean ok() {
             return !Checks.dimWanted(WizardActivity.this)
@@ -685,34 +548,9 @@ public class WizardActivity extends RelayActivity {
       return;
     }
     LinearLayout x = Ui.card(this, body);
-    x.addView(
-        Ui.text(
-            this,
-            t("Message « Paramètre restreint » ?", "“Restricted setting” message?"),
-            16,
-            true,
-            Ui.WARN));
-    x.addView(
-        Ui.text(
-            this,
-            t(
-                "Android bloque l'accès aux notifications des applis installées hors d'un magasin.",
-                "Android blocks notification access for apps installed outside a store."),
-            12,
-            false,
-            Ui.MUT));
-    steps(
-        x,
-        t(
-            "Toucher « Autoriser » ci-dessus et essayer une fois : le message s'affiche. Le"
-                + " fermer.",
-            "Tap “Allow” above and try once: the message appears. Close it."),
-        t(
-            "Infos de l'appli → ⋮ en haut à droite → « Autoriser les paramètres restreints ». Ce"
-                + " menu n'apparaît qu'après le message.",
-            "App info → ⋮ at the top right → “Allow restricted settings”. This menu only appears"
-                + " after the message."),
-        t("Revenir ici et réessayer.", "Come back here and try again."));
+    x.addView(Ui.text(this, t("restrictedSettingMessage"), 16, true, Ui.WARN));
+    x.addView(Ui.text(this, t("androidBlocksNotificationAccess"), 12, false, Ui.MUT));
+    steps(x, t("tapAllowAboveTry"), t("appInfoTopRight"), t("comeBackHereTry"));
     x.addView(appInfo());
     untilNotifOk(x);
   }
@@ -731,38 +569,16 @@ public class WizardActivity extends RelayActivity {
   /** Réglages propres aux téléphones Xiaomi, non vérifiables. */
   private void xiaomi() {
     LinearLayout x = Ui.card(this, body);
-    x.addView(
-        Ui.text(
-            this,
-            t("Téléphone Xiaomi / Redmi / Poco", "Xiaomi / Redmi / Poco phone"),
-            16,
-            true,
-            Ui.WARN));
-    steps(
-        x,
-        t(
-            "Paramètres → Applications → Permissions → Démarrage automatique : autoriser Zero"
-                + " Gen3 Relay.",
-            "Settings → Apps → Permissions → Autostart: allow Zero Gen3 Relay."),
-        t(
-            "Infos de l'appli → Économiseur de batterie : « Aucune restriction ».",
-            "App info → Battery saver: “No restrictions”."));
-    x.addView(
-        Ui.text(
-            this,
-            t(
-                "Ces deux réglages ne peuvent pas être vérifiés automatiquement.",
-                "These two settings cannot be checked automatically."),
-            12,
-            false,
-            Ui.MUT));
+    x.addView(Ui.text(this, t("xiaomiRedmiPocoPhone"), 16, true, Ui.WARN));
+    steps(x, t("settingsAppsPermissionsAutostart"), t("appInfoBatterySaver"));
+    x.addView(Ui.text(this, t("theseTwoSettingsCannot"), 12, false, Ui.MUT));
     x.addView(appInfo());
   }
 
   private View appInfo() {
     return Ui.button(
         this,
-        t("Ouvrir les infos de l'appli", "Open app info"),
+        t("openAppInfo"),
         false,
         new View.OnClickListener() {
           @Override
@@ -777,73 +593,29 @@ public class WizardActivity extends RelayActivity {
 
   private void pageOpen() {
     title(
-        iphone()
-            ? t("Sur l'iPhone : ouvrir la page", "On the iPhone: open the page")
-            : t("Sur l'Android client : ouvrir la page", "On the client Android: open the page"),
-        iphone()
-            ? t(
-                "Dernière étape, à faire dans Safari sur l'iPhone.",
-                "Last step, in Safari on the iPhone.")
-            : t(
-                "Dernière étape, à faire dans Chrome sur le téléphone client.",
-                "Last step, in Chrome on the client phone."));
+        iphone() ? t("iphoneOpenPage") : t("clientAndroidOpenPage"),
+        iphone() ? t("lastStepSafariIphone") : t("lastStepChromeClient"));
     LinearLayout c = Ui.card(this, body);
-    c.addView(Ui.label(this, t("ADRESSE À OUVRIR", "ADDRESS TO OPEN")));
+    c.addView(Ui.label(this, t("addressOpen")));
     final TextView url = Ui.text(this, "…", 19, true, Ui.OK);
     url.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
     c.addView(url);
-    c.addView(Ui.label(this, t("CODE", "CODE")));
+    c.addView(Ui.label(this, t("code")));
     final TextView pin = Ui.text(this, "····", 34, true, Ui.TXT);
     pin.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
     pin.setLetterSpacing(0.3f);
     c.addView(pin);
     LinearLayout s = Ui.card(this, body);
     if (iphone()) {
-      steps(
-          s,
-          t(
-              "Dans Safari, ouvrir l'adresse ci-dessus et toucher « Télécharger le certificat »,"
-                  + " puis Autoriser.",
-              "In Safari, open the address above and tap “Download the certificate”, then Allow."),
-          t(
-              "Dans l'app Réglages de l'iPhone (roue dentée, pas dans Safari) : « Profil téléchargé"
-                  + " » tout en haut → Installer ; puis Général → Informations → Réglages des"
-                  + " certificats → activer « Zero Gen3 Relay CA ».",
-              "In the iPhone Settings app (gear icon, not in Safari): “Profile Downloaded” at the"
-                  + " top → Install; then General → About → Certificate Trust Settings → turn on"
-                  + " “Zero Gen3 Relay CA”."),
-          t(
-              "Dans Safari, ouvrir le lien https de la page, sans saisir le code : Partager → « Sur"
-                  + " l'écran d'accueil », avec « Ouvrir comme app web » activé. Ouvrir la nouvelle"
-                  + " icône et y saisir le code si elle le demande.",
-              "In Safari, open the page's https link without entering the code: Share → “Add to"
-                  + " Home Screen”, with “Open as Web App” on. Open the new icon and enter the code"
-                  + " there if it asks for it."));
+      steps(s, t("safariOpenAddressAbove"), t("iphoneSettingsAppGear"), t("safariOpenPagesHttps"));
     } else {
-      steps(
-          s,
-          t(
-              "Ouvrir l'adresse dans Chrome, installer le certificat du relais (fichier .crt), puis"
-                  + " ouvrir le lien https et saisir le code.",
-              "Open the address in Chrome, install the relay certificate (.crt file), then open the"
-                  + " https link and enter the code."),
-          t(
-              "Menu ⋮ → « Ajouter à l'écran d'accueil » : la page devient une icône.",
-              "Menu ⋮ → “Add to Home screen”: the page becomes an icon."),
-          t(
-              "L'adresse peut changer d'une connexion à l'autre : elle reste affichée dans les"
-                  + " Réglages de cette appli.",
-              "The address may change between connections: it is always shown in this app's"
-                  + " Settings."));
+      steps(s, t("openAddressChromeInstall"), t("menuAddHomeScreen"), t("addressMayChangeBetween"));
     }
     live.add(
         new Runnable() {
           public void run() {
             String ip = iphone() && Checks.onIphoneHotspot() ? Checks.iphoneIp() : Checks.firstIp();
-            url.setText(
-                ip.length() == 0
-                    ? t("— (pas de Wi-Fi)", "— (no Wi-Fi)")
-                    : "http://" + ip + ":" + RelayService.PORT);
+            url.setText(ip.length() == 0 ? t("noWiFi") : "http://" + ip + ":" + RelayService.PORT);
             RelayService r = RelayService.instance;
             if (r != null) {
               pin.setText(r.pin());
@@ -853,26 +625,9 @@ public class WizardActivity extends RelayActivity {
   }
 
   private void pageReady() {
-    title(
-        t("C'est prêt", "All set"),
-        t(
-            "L'écran moto va s'ouvrir. Mettre le contact : l'appli recherche la moto et s'y"
-                + " connecte (appairage demandé la première fois).",
-            "The bike screen will open. Turn the ignition on: the app finds the bike and connects"
-                + " (pairing is requested the first time)."));
+    title(t("allSet"), t("bikeScreenWillOpen"));
     LinearLayout c = Ui.card(this, body);
-    steps(
-        c,
-        t(
-            "La moto n'accepte qu'une connexion Bluetooth à la fois : fermer l'appli Zero"
-                + " officielle avant.",
-            "The bike accepts only one Bluetooth connection at a time: close the official Zero app"
-                + " first."),
-        t(
-            "Le bouton ⚙ en bas à droite ouvre les Réglages (autorisations, journal, langue, thème,"
-                + " changement de mode).",
-            "The ⚙ button at the bottom right opens Settings (permissions, log, language, theme,"
-                + " mode change)."));
+    steps(c, t("bikeAcceptsOnlyOne"), t("buttonBottomRightOpens"));
   }
 
   // ---------- Éléments ----------
@@ -927,7 +682,7 @@ public class WizardActivity extends RelayActivity {
     c.addView(
         Ui.button(
             this,
-            t("Ouvrir les réglages Wi-Fi", "Open Wi-Fi settings"),
+            t("openWiFiSettings"),
             primary,
             new View.OnClickListener() {
               @Override
@@ -944,7 +699,7 @@ public class WizardActivity extends RelayActivity {
     final TextView btn =
         Ui.pill(
             this,
-            t("Autoriser", "Allow"),
+            t("allow"),
             new View.OnClickListener() {
               public void onClick(View v) {
                 fix.run();
@@ -967,11 +722,11 @@ public class WizardActivity extends RelayActivity {
   private void sensors(LinearLayout c) {
     final TextView m = Ui.text(this, "–", 18, true, Ui.MUT);
     final TextView sub = Ui.text(this, SensorSteps.help(), 12, false, Ui.MUT);
-    LinearLayout row = stepRow(m, t("Capteurs (facultatif)", "Sensors (optional)"), sub);
+    LinearLayout row = stepRow(m, t("sensorsOptional"), sub);
     final TextView btn =
         Ui.pill(
             this,
-            t("Mesurer", "Measure"),
+            t("measure"),
             new View.OnClickListener() {
               @Override
               public void onClick(View v) {

@@ -52,7 +52,7 @@ public final class OsmJson {
       } else {
         Object v = value();
         if ("remark".equals(key) && v != null) {
-          throw new IOException(Lang.tr("Overpass : ", "Overpass: ") + v);
+          throw new IOException(Lang.tr("overpass") + v);
         }
       }
       if (sep('}')) {
@@ -87,10 +87,7 @@ public final class OsmJson {
       return true;
     }
     if (c != ',') {
-      throw new IOException(
-          Lang.tr("JSON : « , » ou « ", "JSON: “,” or “")
-              + end
-              + Lang.tr(" » attendu", "” expected"));
+      throw new IOException(Lang.tr("json") + end + Lang.tr("expected"));
     }
     return false;
   }
@@ -194,19 +191,14 @@ public final class OsmJson {
     try {
       return Double.valueOf(s);
     } catch (NumberFormatException e) {
-      throw new IOException(
-          Lang.tr("JSON : valeur inattendue « ", "JSON: unexpected value “")
-              + s
-              + Lang.tr(" »", "”"),
-          e);
+      throw new IOException(Lang.tr("jsonUnexpectedValue") + s + Lang.tr("separator"), e);
     }
   }
 
   private void expect(char want) throws IOException {
     skipWs();
     if (next() != want) {
-      throw new IOException(
-          Lang.tr("JSON : « ", "JSON: “") + want + Lang.tr(" » attendu", "” expected"));
+      throw new IOException(Lang.tr("jsonTitle") + want + Lang.tr("expected"));
     }
   }
 
@@ -236,7 +228,7 @@ public final class OsmJson {
   private int raw() throws IOException {
     int c = next();
     if (c == -1) {
-      throw new IOException(Lang.tr("JSON : réponse coupée", "JSON: truncated reply"));
+      throw new IOException(Lang.tr("jsonTruncatedReply"));
     }
     return c;
   }

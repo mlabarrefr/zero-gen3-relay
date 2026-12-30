@@ -5,51 +5,33 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Formats de date affichés, communs à tout le relais : français, anglais UK ou anglais US. Le
- * style suit la langue choisie et la langue du téléphone (anglais US seulement si le téléphone est
- * en anglais des États-Unis). Les noms de fichiers gardent leur format technique (2026-12-13).
+ * Formats de date affichés, communs à tout le relais : ceux du fichier de la langue choisie, ou
+ * anglais US si le téléphone est en anglais des États-Unis. Les noms de fichiers gardent leur
+ * format technique (2026-12-13).
  */
 public final class Dates {
-  public static final int FR = 0;
-  public static final int UK = 1;
-  public static final int US = 2;
-
-  /** Style courant, mis à jour par I18n.load(). */
-  private static volatile int style = FR;
+  /** Téléphone relais en anglais des États-Unis. */
+  private static volatile boolean usa;
 
   private Dates() {}
 
-  /** Style pour une langue (anglais ou non) et la langue du téléphone. */
-  public static int styleOf(boolean en, Locale sys) {
-    if (!en) {
-      return FR;
-    }
-    boolean us =
-        sys != null && "en".equals(sys.getLanguage()) && "US".equals(sys.getCountry());
-    return us ? US : UK;
+  /** Langue et pays du téléphone relais, donnés par I18n.load(). */
+  public static void use(Locale phone) {
+    usa = "en".equals(phone.getLanguage()) && "US".equals(phone.getCountry());
   }
 
-  /** Choisit le style courant (FR, UK ou US). */
-  public static void use(int s) {
-    style = s;
+  private static boolean american() {
+    return usa && Lang.EN.equals(Lang.current());
   }
 
-  /** Style courant. */
-  public static int style() {
-    return style;
-  }
-
-  /** 13/12/2026 (FR, UK) ou 12/13/2026 (US). */
+  /** 13/12/2026, ou 12/13/2026 aux États-Unis. */
   public static String day(long t) {
-    return fmt(style == US ? "MM/dd/yyyy" : "dd/MM/yyyy", t);
+    return fmt(american() ? "MM/dd/yyyy" : Lang.tr("datePattern"), t);
   }
 
   /** 13/12/2026 à 14:20, 13/12/2026 at 14:20 ou 12/13/2026 at 2:20 PM. */
   public static String dayTime(long t) {
-    if (style == US) {
-      return fmt("MM/dd/yyyy 'at' h:mm a", t);
-    }
-    return fmt(style == UK ? "dd/MM/yyyy 'at' HH:mm" : "dd/MM/yyyy 'à' HH:mm", t);
+    return fmt(american() ? "MM/dd/yyyy 'at' h:mm a" : Lang.tr("dateTimePattern"), t);
   }
 
   /** décembre 2026 ou December 2026. */
@@ -63,14 +45,14 @@ public final class Dates {
       return v;
     }
     try {
-      return day(new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE).parse(v).getTime());
+      return day(new SimpleDateFormat("dd/MM/yyyy", Locale.ROOT).parse(v).getTime());
     } catch (java.text.ParseException e) {
       return v;
     }
   }
 
   private static String fmt(String pattern, long t) {
-    Locale l = style == FR ? Locale.FRANCE : style == US ? Locale.US : Locale.UK;
+    Locale l = american() ? Locale.US : Lang.locale();
     return new SimpleDateFormat(pattern, l).format(new Date(t));
   }
 }

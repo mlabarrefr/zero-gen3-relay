@@ -2,9 +2,10 @@ package com.zerogen3.relay.web;
 
 import android.content.res.AssetManager;
 import com.zerogen3.relay.ble.Proto;
+import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.service.Http;
 import com.zerogen3.relay.service.HttpsServers;
-import com.zerogen3.relay.ui.I18n;
+import java.io.IOException;
 
 /**
  * Pages servies sans code : page d'installation (HTTP 8080), certificat de l'autorité, page iPhone,
@@ -15,11 +16,27 @@ public final class Pages {
 
   private final AssetManager assets;
   private final Tls tls;
+  private final PageLang lang;
+
+  /** Fichiers livrés avec l'appli. */
+  private static final class AppFiles implements PageLang.Source {
+    private final AssetManager assets;
+
+    AppFiles(AssetManager assets) {
+      this.assets = assets;
+    }
+
+    @Override
+    public byte[] read(String name) throws IOException {
+      return Http.readAll(assets.open(name));
+    }
+  }
 
   /** Fichiers de l'appli (assets) et certificats du relais. */
   public Pages(AssetManager assets, Tls tls) {
     this.assets = assets;
     this.tls = tls;
+    this.lang = new PageLang(new AppFiles(assets), Lang.known());
   }
 
   /** Réponse pour une page ou un fichier connu, sinon null. */
@@ -31,28 +48,27 @@ public final class Pages {
     if (path.equals("/relais.mobileconfig") || path.equals("/relais-ca.crt")) {
       return certificate(path);
     }
-    return file(path);
+    return file(r);
   }
 
-  /** Page iPhone, service worker, icône ; null sinon. */
-  private WebServer.Resp file(String path) {
-    if (path.equals("/") || path.equals("/index.html")) {
-      return asset("index.html", HTML);
-    }
-    if (path.equals("/sw.js")) {
-      return asset("sw.js", "application/javascript; charset=utf-8"); // mode hors ligne (HTTPS)
-    }
+  /** Page, service worker, textes d'une langue, icône ; null sinon. */
+  private WebServer.Resp file(Request r) {
+    String path = r.path;
     if (path.equals("/icon-180.png")
         || path.equals("/apple-touch-icon.png")
         || path.equals("/apple-touch-icon-precomposed.png")) {
       return asset("icon-180.png", "image/png"); // icône de l'écran d'accueil
     }
-    return null;
+    try {
+      return lang.serve(r, Lang.now());
+    } catch (IOException e) {
+      return null;
+    }
   }
 
   private WebServer.Resp certificate(String path) {
     if (tls == null || tls.ca() == null) {
-      return Json.error(503, "certificat en préparation", "certificate being prepared");
+      return Json.error(503, "certificateBeingPreparedWord");
     }
     try {
       if (path.endsWith(".crt")) {
@@ -61,7 +77,7 @@ public final class Pages {
       return new WebServer.Resp(
           200, "application/x-apple-aspen-config", tls.mobileconfig().getBytes(Proto.UTF8));
     } catch (Exception e) {
-      return Json.error(500, "certificat", "certificate");
+      return Json.error(500, "certificate");
     }
   }
 
@@ -82,7 +98,7 @@ public final class Pages {
     String h = host == null ? "" : host.replaceAll(":\\d+$", "");
     String https = "https://" + h + ":" + HttpsServers.PORT_TLS + "/";
     String fp = tls == null || tls.ca() == null ? "…" : tls.caFingerprint();
-    WebServer.Resp page = asset(I18n.en ? "install-en.html" : "install-fr.html", HTML);
+    WebServer.Resp page = asset("install-" + Lang.now() + ".html", HTML);
     if (page == null) {
       return null;
     }

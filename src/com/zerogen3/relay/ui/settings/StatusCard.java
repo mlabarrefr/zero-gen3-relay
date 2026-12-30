@@ -22,7 +22,7 @@ final class StatusCard extends Card {
     dot = text("●", 18, false, Ui.MUT);
     dot.setPadding(0, 0, dp(8), 0);
     r1.addView(dot);
-    linkTxt = text(t("Démarrage…", "Starting…"), 18, true, Ui.TXT);
+    linkTxt = text(t("starting"), 18, true, Ui.TXT);
     r1.addView(linkTxt, half());
     socTxt = text("", 30, true, Ui.TXT);
     r1.addView(socTxt);
@@ -33,7 +33,7 @@ final class StatusCard extends Card {
 
   /** Service pas encore démarré. */
   void starting() {
-    linkTxt.setText(t("Démarrage du relais…", "Starting the relay…"));
+    linkTxt.setText(t("startingRelay"));
   }
 
   @Override
@@ -42,9 +42,9 @@ final class StatusCard extends Card {
     linkTxt.setText(linkText(n));
     socTxt.setText(n.soc >= 0 && n.connected ? n.soc + " %" : "");
     subTxt.setText(
-        t("Relais : ", "Relay: ")
+        t("relayColon")
             + modeLabel(n.mode)
-            + (n.phoneBatt >= 0 ? t(" · téléphone ", " · phone ") + n.phoneBatt + " %" : ""));
+            + (n.phoneBatt >= 0 ? t("phoneDot") + n.phoneBatt + " %" : ""));
   }
 
   private static int color(Snapshot n) {
@@ -59,28 +59,26 @@ final class StatusCard extends Card {
 
   private static String linkText(Snapshot n) {
     if (n.stuck) {
-      return t(
-          "La moto ne répond plus : couper puis remettre le contact",
-          "The bike stopped responding: switch the ignition off and on");
+      return t("bikeStoppedRespondingSwitch");
     }
     if (n.connected) {
-      return t("Moto connectée", "Bike connected");
+      return t("bikeConnected");
     }
-    return n.released ? t("Moto libérée", "Bike released") : I18n.link(n.link);
+    return n.released ? t("bikeReleased") : I18n.link(n.link);
   }
 
   private static String modeLabel(String m) {
     if ("FULL".equals(m)) {
-      return t("plein régime (contact mis)", "full power (ignition on)");
+      return t("fullPowerIgnition");
     }
     if ("ECO".equals(m)) {
-      return t("éco (contact coupé)", "eco (ignition off)");
+      return t("ecoIgnitionOff");
     }
     if ("SLEEP".equals(m)) {
-      return t("veille", "standby");
+      return t("standby");
     }
     if ("OFF".equals(m)) {
-      return t("arrêt (batterie faible)", "stopped (low battery)");
+      return t("stoppedLowBattery");
     }
     return m == null || m.length() == 0 ? "–" : m;
   }

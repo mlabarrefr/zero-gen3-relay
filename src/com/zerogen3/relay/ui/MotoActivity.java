@@ -11,6 +11,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import com.zerogen3.relay.RelayService;
+import com.zerogen3.relay.model.Lang;
 
 /**
  * Usage local : la même page que sur l'iPhone, affichée sur ce téléphone (http://127.0.0.1:8080,
@@ -85,7 +86,7 @@ public class MotoActivity extends RelayActivity {
     return "http://127.0.0.1:"
         + RelayService.PORT
         + "/?app=1&lang="
-        + (I18n.en ? "en" : "fr")
+        + Lang.now()
         + "&theme="
         + (Ui.dark ? "dark" : "light")
         + "&unit="

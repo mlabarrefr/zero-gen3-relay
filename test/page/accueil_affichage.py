@@ -139,6 +139,7 @@ with sync_playwright() as p:
     ck("thème sombre", pg.evaluate("document.documentElement.dataset.theme") == "dark")
     pg.screenshot(path=env.W + "/v12-aff-s.png")
     pg.select_option("#dspLang", "en")
+    pg.wait_for_timeout(400)
     ck(
         "anglais, options traduites",
         pg.locator("#dspTheme option").all_inner_texts() == ["Auto", "Light", "Dark"] and pg.input_value("#dspTheme") == "dark",

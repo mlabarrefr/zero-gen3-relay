@@ -87,7 +87,7 @@ public final class Tariff {
         return c;
       }
     }
-    throw new IllegalArgumentException(Lang.tr("monnaie", "currency"));
+    throw new IllegalArgumentException(Lang.tr("currency"));
   }
 
   /** Monnaie d'une charge d'après ses prix enregistrés (euro si rien n'est précisé). */
@@ -168,7 +168,7 @@ public final class Tariff {
     String[] p = v.trim().split(":");
     int h = Integer.parseInt(p[0]), m = p.length > 1 ? Integer.parseInt(p[1]) : 0;
     if (h < 0 || h > 24 || m < 0 || m > 59) {
-      throw new IllegalArgumentException("heure");
+      throw new IllegalArgumentException(Lang.tr("time"));
     }
     return (h % 24) * 60 + m;
   }

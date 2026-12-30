@@ -132,21 +132,21 @@ public final class HttpsServers {
       tlsIps = cur;
       if (note.length() > 0 || webTls == null) {
         if (note.length() > 0) {
-          log.log(I18n.t("HTTPS : ", "HTTPS: ") + note);
+          log.log(I18n.t("https") + note);
         }
         boolean first = webTls == null;
         restart();
         if (first) {
           log.log(
-              I18n.t("HTTPS : page sur le port ", "HTTPS: page on port ")
+              I18n.t("httpsPagePort")
                   + PORT_TLS
-                  + I18n.t(" (autorité ", " (authority ")
+                  + I18n.t("authority")
                   + tls.caFingerprint().substring(0, FINGERPRINT_SHOWN)
                   + "…)");
         }
       }
     } catch (Throwable e) {
-      log.log(I18n.t("HTTPS indisponible : ", "HTTPS unavailable: ") + e);
+      log.log(I18n.t("httpsUnavailable") + e);
     }
   }
 
@@ -160,15 +160,10 @@ public final class HttpsServers {
               synchronized (HttpsServers.this) {
                 tls.regenerateCa(new ArrayList<String>(ipSet()), System.currentTimeMillis());
               }
-              log.log(
-                  I18n.t(
-                      "HTTPS : nouvelle autorité créée, à réinstaller sur le téléphone client",
-                      "HTTPS: new authority created, to be installed again on the client phone"));
+              log.log(I18n.t("httpsNewAuthorityCreated"));
               restart();
             } catch (Throwable e) {
-              log.log(
-                  I18n.t("HTTPS : régénération impossible : ", "HTTPS: could not regenerate: ")
-                      + e);
+              log.log(I18n.t("httpsCouldNotRegenerate") + e);
             }
           }
         });

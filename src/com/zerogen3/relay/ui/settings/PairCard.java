@@ -20,21 +20,13 @@ final class PairCard extends Card {
 
   PairCard(Activity a, LinearLayout col) {
     super(a, col);
-    root.addView(
-        Ui.withTip(
-            a,
-            Ui.label(a, t("TÉLÉPHONE ASSOCIÉ", "PAIRED PHONE")),
-            t(
-                "Un seul téléphone a accès au relais. Pour en changer : saisir le code sur le"
-                    + " nouveau, qui prend la place de l'ancien.",
-                "Only one phone can access the relay. To change it: enter the code on the new"
-                    + " one, which replaces the old one.")));
+    root.addView(Ui.withTip(a, Ui.label(a, t("pairedPhone")), t("onlyOnePhoneCan")));
     pairTxt = text("", 14, false, Ui.TXT);
     root.addView(pairTxt);
     unpair =
         Ui.button(
             a,
-            t("Dissocier le téléphone…", "Unpair the phone…"),
+            t("unpairPhone"),
             false,
             new View.OnClickListener() {
               @Override
@@ -47,23 +39,18 @@ final class PairCard extends Card {
 
   private void confirm() {
     new AlertDialog.Builder(activity)
-        .setTitle(t("Dissocier le téléphone ?", "Unpair the phone?"))
-        .setMessage(
-            t(
-                "Le téléphone associé perd l'accès au relais. Le prochain appareil qui saisira le"
-                    + " code sera associé à sa place.",
-                "The paired phone loses access to the relay. The next device that enters the code"
-                    + " will be paired instead."))
-        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setTitle(t("unpairPhoneLabel"))
+        .setMessage(t("pairedPhoneLosesAccess"))
+        .setNegativeButton(t("cancel"), null)
         .setPositiveButton(
-            t("Dissocier", "Unpair"),
+            t("unpair"),
             new DialogInterface.OnClickListener() {
               @Override
               public void onClick(DialogInterface d, int w) {
                 RelayService s = service();
                 if (s != null) {
                   s.unpair();
-                  banner(t("Téléphone dissocié", "Phone unpaired"), Banner.OK);
+                  banner(t("phoneUnpaired"), Banner.OK);
                 }
               }
             })
@@ -72,9 +59,7 @@ final class PairCard extends Card {
 
   @Override
   String summary() {
-    return paired
-        ? t("Téléphone associé", "Phone paired")
-        : t("Aucun téléphone associé", "No paired phone");
+    return paired ? t("phonePaired") : t("noPairedPhone");
   }
 
   @Override
@@ -86,12 +71,7 @@ final class PairCard extends Card {
   void update(RelayService s, Snapshot n) {
     String pi = s.pairedInfo();
     paired = pi.length() > 0;
-    pairTxt.setText(
-        paired
-            ? pi
-            : t(
-                "Aucun : le premier appareil qui saisira le code sera associé.",
-                "None: the first device that enters the code will be paired."));
+    pairTxt.setText(paired ? pi : t("noneFirstDeviceEnters"));
     pairTxt.setTextColor(paired ? Ui.TXT : Ui.WARN);
     unpair.setVisibility(paired ? View.VISIBLE : View.GONE);
   }

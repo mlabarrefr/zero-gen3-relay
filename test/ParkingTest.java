@@ -48,9 +48,9 @@ public class ParkingTest {
     q.ride(s(47.01, 3.01, t + 900000), 9, null, s(47, 3, 0), t + 900000);
     ck("GPS retrouvé après l'arrivée : il remplace la destination", has(q, "47.01") && has(q, "gps"));
     M.put("parkPos", "abc"); ck("valeur abîmée : oubliée", new P().json().isEmpty());
-    I18n.en = false;
-    Bilingual b = Bilingual.of(new Bilingual.Text() { public String get() { return I18n.t("Arrêt", "Off"); } });
-    ck("texte dans les deux langues, langue de l'appli inchangée", b.fr.equals("Arrêt") && b.en.equals("Off") && I18n.t("a", "b").equals("a"));
+    com.zerogen3.relay.model.Lang.use("fr", java.util.Locale.FRANCE);
+    Translated b = Translated.of(new Translated.Text() { public String get() { return I18n.t("connected"); } });
+    ck("texte dans les deux langues, langue de l'appli inchangée", b.in("fr").equals("Connectée") && b.in("en").equals("Connected") && I18n.t("connected").equals("Connectée"));
     if (ko > 0) { System.out.println("ParkingTest : " + ko + " ÉCHEC"); System.exit(1); }
     System.out.println("ParkingTest : OK");
   }
