@@ -69,12 +69,20 @@ public final class HttpsServers {
     }
   }
 
-  /** Adresses IPv4 du téléphone, séparées par des virgules. */
+  /**
+   * Interface du réseau mobile, d'après son nom (Qualcomm et Samsung, MediaTek, Unisoc, anciens
+   * modems) : son adresse ne sert jamais à joindre le relais (0.12.6).
+   */
+  public static boolean mobile(String name) {
+    return name.matches("(v4-)?(rmnet|ccmni|seth|sipa|pdp|ppp).*");
+  }
+
+  /** Adresses IPv4 du téléphone, sans celles du réseau mobile, séparées par des virgules. */
   public static String ips() {
     StringBuilder sb = new StringBuilder();
     try {
       for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-        if (!ni.isUp() || ni.isLoopback()) {
+        if (!ni.isUp() || ni.isLoopback() || mobile(ni.getName())) {
           continue;
         }
         for (InetAddress a : Collections.list(ni.getInetAddresses())) {

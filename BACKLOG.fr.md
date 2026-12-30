@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-Ce qui reste à faire, au 30/12/2026, version 0.12.5. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
+Ce qui reste à faire, au 30/12/2026, version 0.12.6. Ce qui est déjà livré est dans [DETAILS.fr.md](DETAILS.fr.md). Ordre validé le 11/12/2026, revu le 28/12/2026. **[English version](BACKLOG.md)**
 
 ## 1. À vérifier en réel
 
@@ -8,6 +8,8 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.5. Ce qui est déjà livré e
 - Vitesse GPS sur le tableau de bord : toujours « GPS - » le 28/12 au soir (0.12.4), aucune position de la puce GPS reçue. Localisation autorisée « lorsque l'appli est utilisée » : à revoir au prochain trajet avec « Toujours autoriser », et « Mesurer les envois » pour la précision dans le coffre réservoir.
 - Localisation (0.12.5) : étape verte avec « Toujours autoriser » sur le XCover 5, orange avec l'autre choix ; ligne « Localisation : toujours autorisée » au journal à la mise du contact.
 - Cartes des trajets loin du relais (0.12.5) : tracés visibles sur l'iPhone, fond de carte avec internet.
+- Assistant (0.12.6) : premier écran sur un vrai téléphone, avec la confirmation du mode de test.
+- Carte SIM dans le relais (0.12.6) : adresse du partage affichée, arrêt automatique du guidage. Nom de l'interface mobile à confirmer sur le XCover 5 et d'autres marques.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
@@ -20,18 +22,12 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.5. Ce qui est déjà livré e
 
 - Tracé plus précis pendant un guidage (28/12) : aujourd'hui un point par minute, soit environ 900 m entre deux points. Noter la position du GPS du relais toutes les 10 s, sans rien demander de plus à la moto. À faire une fois ce GPS confirmé sur la moto.
 - Assistant iPhone, adresse au choix (28/12) : présenter les valeurs (IP, passerelle, préfixe, DNS) comme des exemples, et passer au vert avec n'importe quelle adresse fixe, pas seulement `172.20.10.14`. À vérifier avant : Android permet-il à l'appli de savoir si l'adresse est fixe.
-- Assistant iPhone, adresse fixe nécessaire (28/12) : ne plus écrire « recommandé » ni « étape facultative » ; garder la possibilité de passer si la connexion échoue.
-- Carte SIM dans le relais (28/12) : ignorer l'adresse du réseau mobile. Aujourd'hui, elle peut être affichée à la place de celle du partage, et empêcher l'arrêt automatique du guidage.
-- Copie externe : phrase d'aide sous « Choisir un fichier… » rappelant que Google Drive doit être installé, activé et connecté à un compte sur le relais.
 - Recherche du Wi-Fi forcée au branchement USB, seulement si les essais du partage de l'iPhone échouent encore : recherche et reconnexion immédiates ; rien après 20 s, Wi-Fi coupé puis rallumé une seule fois ; ensuite une recherche toutes les 30 s pendant 2 min. Rien si le Wi-Fi est connecté ou coupé par l'utilisateur. Étapes au journal, sans nom de réseau. À vérifier avant : limites de recherche d'Android 14 en arrière-plan, coupure du Wi-Fi acceptée sur le XCover 5.
 - Google Maps en anglais (essai du 26/12 sur des textes écrits à la main, format réel à confirmer) : « 300 yd » lu 300 m, « 1,000 ft » lu 0 m, « 1,250 km » lu 1,25 km. Correction dans `MapsDecoder.java`, fichier figé : accord à demander.
 - Radars, Espagne en plus de la France : données officielles de la DGT ; choix des pays à cocher, mise à jour par pays. Aujourd'hui, un fichier importé remplace les radars français : il devra s'y ajouter. À vérifier avant : format, licence et adresse de téléchargement.
 - Zones de danger coupées automatiquement en Suisse et en Allemagne : pays d'après la position GPS, sans noter la position au journal. À vérifier avant : textes de loi à jour, détection du pays hors ligne, message affiché.
 - Consommation des trajets guidés : pendant un guidage, un seul relevé par minute, donc jamais « mesurée ». Relever plus souvent chargerait la liaison Bluetooth : à décider.
 - Tailles, arrondis et marges de la page : en réduire le nombre, écran par écran. Cela se verra : à décider.
-- Mode « Sur ce téléphone » (30/12) : mode de test uniquement. Dans l'assistant : « Relais pour un autre téléphone » en premier ; « Sur ce téléphone » en second, marqué « Mode de test », avec une confirmation ; rappel que le relais est un téléphone dédié (compte Google séparé, pas de carte SIM, pas de verrouillage d'écran) ; « Comment veux-tu » remplacé par « Comment voulez-vous ». Jamais testé, la mise en veille du téléphone peut poser problème.
-- Modes de conduite hors ligne (29/12) : quand la page passe « Hors ligne », les boutons pour voir les infos des autres modes sont grisés. À laisser utilisables, les données sont déjà sur le téléphone.
-- Départ décalé (29/12) : écrire « sans circulation » à côté de « Arrivée vers » ; la durée est la même à toute heure.
 
 ## 3. Prochaines versions (dans l'ordre)
 
@@ -118,7 +114,7 @@ Déjà livré : batterie estimée avant l'envoi d'après l'itinéraire OpenStree
 
 | Sujet | Décision | Raison |
 |---|---|---|
-| Mode « Sur ce téléphone » (30/12) | Mode de test uniquement ; l'usage prévu est un téléphone dédié sur la moto | L'appli est un relais, comme son nom l'indique ; mode jamais testé en roulant |
+| Mode « Sur ce téléphone » (30/12, fait en 0.12.6) | Mode de test uniquement, pas une solution pérenne ; l'usage prévu est un téléphone dédié sur la moto | Si le téléphone se verrouille, le guidage et le suivi peuvent s'arrêter ; mode jamais testé en roulant |
 | Tracés gardés sur le téléphone (0.12.5) | Les plus récents, 2 Mo au maximum ; export GPX toujours depuis le relais | Une limite en taille s'adapte à la longueur des trajets ; environ 3 Ko pour 20 km |
 | Langue, distance et arrêt automatique (0.12.4) | Choisis sur la page seulement ; le relais et le tableau de bord suivent. Mode autonome : dans l'appli | Un seul endroit pour chaque réglage |
 | Liaison iPhone ↔ relais | On garde le partage de connexion de l'iPhone (Wi-Fi) | Déjà en place ; le Bluetooth demanderait Bluefy ou une appli iPhone dédiée |

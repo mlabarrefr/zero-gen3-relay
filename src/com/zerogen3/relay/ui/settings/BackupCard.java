@@ -24,6 +24,7 @@ final class BackupCard extends Card {
   private final TextView sdPick;
   private final TextView sdChange;
   private final TextView extTxt;
+  private final TextView extHelp;
   private final TextView extPick;
   private final TextView extChange;
   private final TextView extStop;
@@ -36,7 +37,9 @@ final class BackupCard extends Card {
     sdPick = act(t("Choisir le dossier…", "Choose folder…"), true, dir());
     sdChange = act(t("Changer de dossier…", "Change folder…"), false, dir());
     extTxt = part(t("Copie externe", "External copy"));
+    extHelp = text(driveHelp(), 13, false, Ui.MUT);
     extPick = act(t("Choisir un fichier…", "Choose a file…"), true, copy());
+    root.addView(extHelp);
     extChange = act(t("Changer de fichier…", "Change file…"), false, copy());
     extStop =
         act(
@@ -65,6 +68,15 @@ final class BackupCard extends Card {
             RestoreUi.pickFile(activity);
           }
         });
+  }
+
+  /** Rappel sous « Choisir un fichier… » (0.12.6). */
+  private static String driveHelp() {
+    return t(
+        "Google Drive : l'appli doit être installée, activée et connectée à un compte sur ce"
+            + " relais.",
+        "Google Drive: the app must be installed, turned on and signed in to an account on this"
+            + " relay.");
   }
 
   private static String tip() {
@@ -144,6 +156,7 @@ final class BackupCard extends Card {
     extTxt.setTextColor(extBad ? Ui.ERR : Ui.MUT);
     boolean pick = !on || ExternalCopy.denied(activity);
     show(extPick, pick);
+    show(extHelp, pick);
     show(extChange, !pick);
     show(extStop, on);
   }

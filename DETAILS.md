@@ -23,7 +23,7 @@ Kept as a record of the design choices. Several points have changed since, for e
 - **Route restrictions** (v0.3): two boxes on the GPS screen, “Avoid tolls” and “Avoid motorways and expressways”, ticked by default and stored on the Android phone. They are passed to Google Maps when guidance starts (parameter `avoid=t` / `avoid=h`). Google decides what counts as a motorway: expressways that are not motorways may not be avoided (to be checked on a real trip).
 - **Android screen** (v0.3): same style as the iPhone page. From top to bottom: bike state (coloured dot, battery, relay mode); “On the iPhone” with the address to open (tap to copy) and the code in large type; card for the current guidance; “Setup” in 5 steps ticked automatically, with an “Allow” button on each missing step (folded when everything is ready); bike actions (Release / Resume depending on the state, Forget with confirmation); folded log with Share / Copy and the last 15 lines. The log can also be exported from the iPhone (“…” → Export the log). The destination entered is not written to the log.
 - **Checks before and after sending** (v0.3): 1) full address and OpenStreetMap mini-map (loaded by the iPhone) + “View in Apple Maps” link; 2) “View the route in Google Maps” link on the iPhone, with the same destination and restrictions (the route may differ with traffic); 3) from the first Google Maps notification on the Android phone, the iPhone shows the duration, distance and arrival time chosen, with “OK” or “Cancel guidance” (stops the display on the bike; Google Maps carries on on the Android phone). With no notification after 45 s, a message asks you to check the Android phone.
-- **Two uses** (v0.4): on first launch, an assistant offers “On this phone” or “Relay for iPhone”.
+- **Two uses** (v0.4): on first launch, an assistant offers “On this phone” or “Relay for iPhone”. Since 0.12.6, “On this phone” is a test mode only.
   - *On this phone*: the app shows the same page as the iPhone directly (no code), on the handlebar or in your pocket, using the phone's own internet connection. The ⚙ button opens the Settings. Map and Google Maps links open in the phone's apps.
   - *Relay for iPhone*: guided steps with live checks (iPhone hotspot, Wi-Fi connection, fixed address 172.20.10.14, permissions, Xiaomi advice), then the address and code to enter in Safari.
   - The assistant can be run again from the Settings (“Run the assistant again”). The code is never asked for by the page shown inside the app itself (127.0.0.1); it remains mandatory for any other device.
@@ -34,6 +34,18 @@ Kept as a record of the design choices. Several points have changed since, for e
 ## Version history
 
 Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
+
+### v0.12.6 – Relay first, “On this phone” as a test mode
+
+- Assistant: “Relay for another phone” first, marked “Recommended”, with the reminder of the dedicated phone (separate Google account, no SIM card, no screen lock).
+- Assistant: “On this phone” second, marked “Test mode”. A confirmation warns that guidance and tracking may stop if the phone locks. Existing installations keep their mode.
+- iPhone assistant: the fixed address is shown as required, with the reason, no longer “recommended” or “optional”. The step can still be skipped if the connection fails.
+- SIM card in the relay: mobile network address ignored, based on the interface name (`rmnet`, `ccmni`, `seth`, `sipa`, `pdp`, `ppp`). It is no longer shown, no longer counts as a hotspot for the automatic stop, and the page no longer answers on it.
+- External copy: reminder under “Choose a file…” that Google Drive must be installed, turned on and signed in to an account on the relay.
+- Page, riding modes: buttons of the other modes usable offline. They were greyed out as soon as the page went “Offline”.
+- Page, GPS: “Arrival around (without traffic)”; in French, one word for traffic everywhere.
+- Formal wording fixed on the first screen of the assistant (French).
+- Tests: `IpsTest` added.
 
 ### v0.12.5 – Trip maps offline, “Allow all the time” checked
 

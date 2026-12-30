@@ -23,7 +23,7 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 - **Restrictions d'itinéraire** (v0.3) : deux cases dans l'écran GPS, « Éviter les péages » et « Éviter les autoroutes et voies rapides », cochées par défaut et mémorisées sur l'Android. Elles sont transmises à Google Maps au lancement du guidage (paramètre `avoid=t` / `avoid=h`). Google décide lui-même de ce qu'il considère comme une autoroute : les voies rapides non autoroutières ne sont peut-être pas évitées (à vérifier sur un trajet réel).
 - **Écran Android** (v0.3) : même style que la page iPhone. De haut en bas : état de la moto (pastille de couleur, batterie, mode du relais) ; « Sur l'iPhone » avec l'adresse à ouvrir (toucher pour copier) et le code en grand ; carte du guidage en cours ; « Préparation » en 5 étapes cochées automatiquement, avec un bouton « Autoriser » sur chaque étape manquante (repliée quand tout est prêt) ; actions moto (Libérer / Reprendre selon l'état, Oublier avec confirmation) ; journal replié avec Partager / Copier et les 15 dernières lignes. Le journal s'exporte aussi depuis l'iPhone (« … » → Exporter le journal). La destination saisie n'est pas écrite dans le journal.
 - **Vérifications avant et après l'envoi** (v0.3) : 1) adresse complète et mini-carte OpenStreetMap (chargée par l'iPhone) + lien « Voir sur Plans » ; 2) lien « Voir l'itinéraire dans Google Maps » sur l'iPhone, avec la même destination et les mêmes restrictions (le trajet peut différer selon la circulation) ; 3) dès la première notification Google Maps sur l'Android, l'iPhone affiche durée, distance et heure d'arrivée retenues, avec « C'est bon » ou « Annuler le guidage » (arrête l'affichage sur la moto ; Google Maps continue sur l'Android). Sans notification après 45 s, un message invite à vérifier l'Android.
-- **Deux usages** (v0.4) : au premier lancement, un assistant propose « Sur ce téléphone » ou « Relais pour iPhone ».
+- **Deux usages** (v0.4) : au premier lancement, un assistant propose « Sur ce téléphone » ou « Relais pour iPhone ». Depuis la 0.12.6, « Sur ce téléphone » est un mode de test uniquement.
   - *Sur ce téléphone* : l'appli affiche directement la même page que l'iPhone (sans code), au guidon ou dans la poche, avec la connexion internet du téléphone. Le bouton ⚙ ouvre les Réglages. Les liens carte et Google Maps s'ouvrent dans les applis du téléphone.
   - *Relais pour iPhone* : étapes guidées avec vérification en direct (partage de connexion de l'iPhone, connexion Wi-Fi, adresse fixe 172.20.10.14, autorisations, conseils Xiaomi), puis adresse et code à saisir dans Safari.
   - L'assistant se relance depuis les Réglages (« Relancer l'assistant »). Le code n'est jamais demandé à la page affichée dans l'appli elle-même (127.0.0.1) ; il reste obligatoire pour tout autre appareil.
@@ -34,6 +34,18 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 ## Historique des versions
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
+
+### v0.12.6 – Relais d'abord, « Sur ce téléphone » en mode de test
+
+- Assistant : « Relais pour un autre téléphone » en premier, marqué « Recommandé », avec le rappel du téléphone dédié (compte Google séparé, pas de carte SIM, pas de verrouillage d'écran).
+- Assistant : « Sur ce téléphone » en second, marqué « Mode de test ». Une confirmation prévient que le guidage et le suivi peuvent s'arrêter si le téléphone se verrouille. Les installations existantes gardent leur mode.
+- Assistant iPhone : l'adresse fixe est indiquée comme nécessaire, avec la raison, et non plus « recommandée » ni « facultative ». L'étape peut toujours être passée si la connexion échoue.
+- Carte SIM dans le relais : adresse du réseau mobile ignorée, d'après le nom de l'interface (`rmnet`, `ccmni`, `seth`, `sipa`, `pdp`, `ppp`). Elle n'est plus affichée, ne compte plus comme un partage de connexion pour l'arrêt automatique, et la page n'y répond plus.
+- Copie externe : rappel sous « Choisir un fichier… » que Google Drive doit être installé, activé et connecté à un compte sur le relais.
+- Page, modes de conduite : boutons des autres modes utilisables hors ligne. Ils étaient grisés dès que la page passait « Hors ligne ».
+- Page, GPS : « Arrivée vers (sans circulation) » ; « sans trafic » devient « sans circulation ».
+- Vouvoiement corrigé sur le premier écran de l'assistant.
+- Tests : `IpsTest` ajouté.
 
 ### v0.12.5 – Cartes des trajets hors ligne, « Toujours autoriser » vérifié
 

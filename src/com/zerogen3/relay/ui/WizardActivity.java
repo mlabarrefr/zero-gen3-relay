@@ -2,6 +2,7 @@ package com.zerogen3.relay.ui;
 
 import static com.zerogen3.relay.ui.I18n.t;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -257,37 +258,64 @@ public class WizardActivity extends RelayActivity {
     title(
         t("Bienvenue", "Welcome"),
         t(
-            "Comment veux-tu utiliser Zero Gen3 Relay ? Tu pourras changer plus tard dans les"
-                + " Réglages.",
+            "Comment voulez-vous utiliser Zero Gen3 Relay ? Vous pourrez changer plus tard dans"
+                + " les Réglages.",
             "How do you want to use Zero Gen3 Relay? You can change this later in Settings."));
     choice(
-        t("Sur ce téléphone", "On this phone"),
-        t(
-            "Ce téléphone Android sert d'écran : état de la moto, recherche d'adresse, guidage sur"
-                + " le tableau de bord. Au guidon ou dans la poche, avec sa propre connexion"
-                + " internet.",
-            "This Android phone is the screen: bike status, address search, guidance on the"
-                + " dashboard. On the handlebar or in a pocket, with its own internet connection."),
-        new Runnable() {
-          public void run() {
-            mode = Checks.MODE_LOCAL;
-            client = "";
-            go(1);
-          }
-        });
-    choice(
         t("Relais pour un autre téléphone", "Relay for another phone"),
+        t("Recommandé", "Recommended"),
         t(
-            "Ce téléphone reste dans le coffre, branché à la moto. Tout se pilote depuis un iPhone"
-                + " ou un autre Android, par son partage de connexion.",
-            "This phone stays in the storage compartment, plugged into the bike. Everything is"
-                + " controlled from an iPhone or another Android phone, through its hotspot."),
+            "Ce téléphone reste dans le coffre réservoir, branché à la moto. Tout se pilote depuis"
+                + " un iPhone ou un autre Android, par son partage de connexion.\n\nTéléphone dédié"
+                + " : compte Google séparé, pas de carte SIM, pas de verrouillage d'écran.",
+            "This phone stays in the tank storage compartment, plugged into the bike. Everything is"
+                + " controlled from an iPhone or another Android phone, through its"
+                + " hotspot.\n\nDedicated phone: separate Google account, no SIM card, no screen"
+                + " lock."),
         new Runnable() {
           public void run() {
             mode = Checks.MODE_RELAY;
             go(1);
           }
         });
+    choice(
+        t("Sur ce téléphone", "On this phone"),
+        t("Mode de test", "Test mode"),
+        t(
+            "Ce téléphone Android sert d'écran, avec sa propre connexion internet. Pour essayer"
+                + " l'appli, pas pour rouler au quotidien.",
+            "This Android phone is the screen, with its own internet connection. To try the app,"
+                + " not for everyday riding."),
+        new Runnable() {
+          public void run() {
+            confirmLocal();
+          }
+        });
+  }
+
+  /** « Sur ce téléphone » : mode de test, confirmé avant de continuer (0.12.6). */
+  private void confirmLocal() {
+    Ui.dialog(this)
+        .setTitle(t("Mode de test", "Test mode"))
+        .setMessage(
+            t(
+                "Ce mode sert uniquement aux tests et n'a jamais été essayé en roulant. Si le"
+                    + " téléphone se verrouille, le guidage et le suivi peuvent s'arrêter."
+                    + " Continuer ?",
+                "This mode is for tests only and has never been tried on a real ride. If the phone"
+                    + " locks, guidance and tracking may stop. Continue?"))
+        .setNegativeButton(t("Annuler", "Cancel"), null)
+        .setPositiveButton(
+            t("Continuer", "Continue"),
+            new DialogInterface.OnClickListener() {
+              @Override
+              public void onClick(DialogInterface d, int w) {
+                mode = Checks.MODE_LOCAL;
+                client = "";
+                go(1);
+              }
+            })
+        .show();
   }
 
   private void pageClient() {
@@ -320,9 +348,17 @@ public class WizardActivity extends RelayActivity {
         });
   }
 
-  private void choice(String tt, String d, final Runnable r) {
+  private void choice(String tt, String d, Runnable r) {
+    choice(tt, "", d, r);
+  }
+
+  /** Choix en carte ; tag : mention sous le titre (« Recommandé »…), vide pour aucune. */
+  private void choice(String tt, String tag, String d, final Runnable r) {
     LinearLayout c = Ui.card(this, body);
     c.addView(Ui.text(this, tt, 18, true, Ui.TXT));
+    if (tag.length() > 0) {
+      c.addView(Ui.text(this, tag, 14, true, Ui.TXT));
+    }
     c.addView(Ui.text(this, d, 14, false, Ui.MUT));
     c.addView(
         Ui.button(
@@ -443,12 +479,13 @@ public class WizardActivity extends RelayActivity {
 
   private void pageStatic() {
     title(
-        t("Adresse fixe (recommandé)", "Fixed address (recommended)"),
+        t("Adresse fixe (nécessaire)", "Fixed address (required)"),
         t(
-            "Le partage de connexion peut donner une adresse différente à chaque connexion. Une"
-                + " adresse fixe évite de devoir la retrouver.",
-            "The hotspot may give a different address at each connection. A fixed address saves"
-                + " looking it up."));
+            "L'icône de l'écran d'accueil s'ouvre à cette adresse. Sans adresse fixe, l'iPhone peut"
+                + " en donner une autre à la connexion suivante, et l'icône ne trouve plus le"
+                + " relais.",
+            "The home screen icon opens this address. Without a fixed address, the iPhone can give"
+                + " another one at the next connection, and the icon no longer finds the relay."));
     LinearLayout c = Ui.card(this, body);
     steps(
         c,
@@ -489,7 +526,7 @@ public class WizardActivity extends RelayActivity {
                     ? t("Adresse fixe active : ", "Fixed address active: ") + Checks.STATIC_IP
                     : t("Adresse actuelle : ", "Current address: ")
                         + (ip.length() > 0 ? ip : t("aucune", "none"))
-                        + t(" (étape facultative)", " (optional step)"));
+                        + t(" (adresse fixe nécessaire)", " (fixed address required)"));
           }
         });
   }

@@ -199,14 +199,19 @@ public final class Ui {
     return row;
   }
 
-  /** Liste des choix : un appui choisit et referme. */
-  private static void openChoice(
-      Context c, String title, String[] labels, final String[] values, int at, final Pick pick) {
+  /** Boîte de dialogue au thème de l'appli, clair ou sombre. */
+  public static AlertDialog.Builder dialog(Context c) {
     int theme =
         dark
             ? android.R.style.Theme_Material_Dialog_Alert
             : android.R.style.Theme_Material_Light_Dialog_Alert;
-    new AlertDialog.Builder(c, theme)
+    return new AlertDialog.Builder(c, theme);
+  }
+
+  /** Liste des choix : un appui choisit et referme. */
+  private static void openChoice(
+      Context c, String title, String[] labels, final String[] values, int at, final Pick pick) {
+    dialog(c)
         .setTitle(title)
         .setSingleChoiceItems(
             labels,

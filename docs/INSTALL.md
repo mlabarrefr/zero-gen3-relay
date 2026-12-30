@@ -83,6 +83,7 @@ For a first ride, choose a road you know and set the destination before leaving.
 | “App blocked to protect your device” when installing | Google Play Protect blocks the app because of notification access | See “App blocked” in step 1 of the README |
 | The relay does not join the iPhone hotspot when you leave | The hotspot can be visible for a short time only, especially when turned on from Control Center | Ignition on first, wait about 10 seconds, then turn the hotspot on (or off and on again). Otherwise, stay on Settings → Personal Hotspot until the relay is connected. On the relay, check that auto reconnect is on for this network |
 | No page at the `http` address | Your phone and the relay are not on the same network | Check the hotspot and the address shown by the relay. SIM card in the relay: remove it or turn mobile data off |
+| Guidance or tracking stops, with a single Android phone | “On this phone” is a test mode: the phone locked itself or went to sleep | Use a dedicated relay: see “A relay first” in the README |
 | “Not private” on the `https` link | Certificate not installed, or not turned on (iPhone) | Section 1, step 5 on iPhone, step 3 on Android |
 | The icon opens a page with the Safari bar | “Open as Web App” turned off | Delete the icon and create it again |
 | Test 4 is greyed out | Bike not connected, or guidance running | Turn the ignition on, or stop guidance |

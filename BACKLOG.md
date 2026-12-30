@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 30 December 2026, version 0.12.5. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 30 December 2026, version 0.12.6. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -8,6 +8,8 @@ What is left to do, as of 30 December 2026, version 0.12.5. What is already deli
 - GPS speed on the dash: still “GPS -” on the evening of 28 December (0.12.4), no position received from the GPS chip. Location was allowed “while using the app”: to be checked on the next ride with “Allow all the time”, and “Measure the sends” for the accuracy inside the tank storage compartment.
 - Location (0.12.5): step green with “Allow all the time” on the XCover 5, orange with the other choice; line “Location: allowed all the time” in the log when the ignition is turned on.
 - Trip maps away from the relay (0.12.5): tracks visible on the iPhone, map background with internet.
+- Assistant (0.12.6): first screen on a real phone, with the confirmation of the test mode.
+- SIM card in the relay (0.12.6): hotspot address shown, automatic guidance stop. Name of the mobile interface to be confirmed on the XCover 5 and other brands.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -20,18 +22,12 @@ What is left to do, as of 30 December 2026, version 0.12.5. What is already deli
 
 - More precise track during guidance (28 December): today one point a minute, about 900 m between two points. Record the relay's GPS position every 10 s, without asking the bike for anything more. To be done once this GPS is confirmed on the bike.
 - iPhone assistant, address of your choice (28 December): show the values (IP, gateway, prefix, DNS) as examples, and turn green with any fixed address, not only `172.20.10.14`. To check first: whether Android lets the app know that the address is fixed.
-- iPhone assistant, fixed address needed (28 December): no longer say “recommended” or “optional step”; keep a way to skip it if the connection fails.
-- SIM card in the relay (28 December): ignore the mobile network address. Today it can be shown instead of the hotspot address, and prevent the automatic guidance stop.
-- External copy: help text under “Choose a file…”, saying that Google Drive must be installed, enabled and signed in to an account on the relay.
 - Forced Wi-Fi search when USB power comes on, only if the iPhone hotspot tests still fail: immediate search and reconnection; nothing after 20 s, Wi-Fi turned off and on once; then one search every 30 s for 2 min. Nothing if Wi-Fi is connected, or turned off by the user. Steps in the log, without any network name. To check first: Android 14 limits on background searches, turning Wi-Fi off accepted on the XCover 5.
 - Google Maps in English (test of 26 December on hand-written texts, real format to be confirmed): “300 yd” read as 300 m, “1,000 ft” read as 0 m, “1,250 km” read as 1.25 km. Fix in `MapsDecoder.java`, a frozen file: approval needed.
 - Speed cameras, Spain in addition to France: official DGT data; tick boxes to choose countries, update per country. Today an imported file replaces the French data: it will have to be added instead. To check first: format, licence and download address.
 - Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
 - Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
 - Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
-- “On this phone” mode (30 December): a test mode only. In the assistant: “Relay for another phone” first; “On this phone” second, marked “Test mode”, with a confirmation; reminder that the relay is a dedicated phone (separate Google account, no SIM card, no screen lock); in French, formal wording for the question. Never tested, the phone going to sleep may be a problem.
-- Riding modes offline (29 December): when the page goes “Offline”, the buttons that show the other modes are greyed out. To be kept usable, the data is already on the phone.
-- Delayed departure (29 December): write “without traffic” next to “Arrival around”; the duration is the same at any time.
 
 ## 3. Next versions (in order)
 
@@ -118,7 +114,7 @@ Already delivered: battery estimated before sending, from the OpenStreetMap rout
 
 | Subject | Decision | Reason |
 |---|---|---|
-| “On this phone” mode (30 December) | A test mode only; the intended use is a dedicated phone on the bike | The app is a relay, as its name says; mode never tested on a real ride |
+| “On this phone” mode (30 December, done in 0.12.6) | A test mode only, not a lasting solution; the intended use is a dedicated phone on the bike | If the phone locks, guidance and tracking may stop; mode never tested on a real ride |
 | Tracks kept on the phone (0.12.5) | The latest ones, 2 MB at most; GPX export always from the relay | A size limit adapts to the length of the trips; about 3 KB for 20 km |
 | Language, distance and automatic stop (0.12.4) | Chosen on the page only; the relay and the dash follow. Standalone mode: in the app | One place for each setting |
 | iPhone ↔ relay link | Keep the iPhone hotspot (Wi-Fi) | Already in place; Bluetooth would need Bluefy or a dedicated iPhone app |

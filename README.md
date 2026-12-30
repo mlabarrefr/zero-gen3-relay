@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="Zero Gen3 Relay icon"></p>
 
-<h1 align="center">Zero Gen3 Relay – v0.12.5</h1>
+<h1 align="center">Zero Gen3 Relay – v0.12.6</h1>
 
 <p align="center"><b><a href="#english">English</a> · <a href="#français">Français</a></b></p>
 
@@ -62,18 +62,23 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 - **Your phone is the client.** It opens that page in its browser, with nothing to install from a store. Added to the home screen, the page also opens offline, with the last known data.
 - **Your phone's hotspot is the network between them.** The relay joins it over Wi-Fi, and your phone opens the relay's local address on it, for example `https://172.20.10.14:8443`. This address must stay the same: see [step 1 of the installation](#1-on-the-relay-phone-android). The page is not on the internet, and no server is needed in between.
 
-> 📵 **No SIM card in the relay.** It needs neither a SIM card nor a data plan: its internet access comes from your phone's hotspot. Leave the SIM slot empty, or turn mobile data off. Otherwise the relay also gets a mobile network address: it may show that one instead of the hotspot address, and the automatic guidance stop may not work.
+> 📵 **No SIM card in the relay.** It needs neither a SIM card nor a data plan: its internet access comes from your phone's hotspot. Leave the SIM slot empty, or turn mobile data off. Before version 0.12.6, a SIM card could make the relay show the wrong address and prevent the automatic guidance stop. The app now ignores the mobile network address.
 
 ### A relay first, not a phone app
 
 This project is built around **a phone that stays on the bike all the time**. USB power tells it when the ignition is turned on or off. It connects by itself, and records trips and charges even when your own phone is not there. Without your phone's hotspot, it has no internet: the logs still fill up, but guidance, weather and address search need a connection.
 
-The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It is meant for bike status, address search and guidance on the dash, but it is **a test mode only: not what the project was designed for, and never tested on a real ride**. The phone going to sleep may be a problem. With the phone in your pocket, not powered by the bike:
+**“On this phone” is a test mode, not a lasting solution.** The app can run on a single Android phone (“On this phone” in the assistant). This lets you try the app: bike status, address search, guidance on the dash. It is not meant for riding, and has never been tested on a real ride:
 
+- **The phone can lock itself or go to sleep.** Android can then slow the app down or stop it: guidance can freeze or be abandoned, and so can tracking in general (bike status, trips, charges).
 - **Ignition:** not detected, so trips are not recorded automatically.
 - **Charges:** followed only while the phone stays within Bluetooth range.
 - **Speed limit, danger zones and GPS speed on the dash:** not available, because the phone's GPS is only used when it is powered.
 - **Bike status:** refreshed once a minute instead of every 5 seconds.
+
+A dedicated relay avoids this: powered by the bike, without a screen lock, it stays awake and does nothing else.
+
+Zero's own app had guidance on the dash too, as a beta feature, [discontinued in version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (December 2023). Zero gives no reason there. The author's guess, not a fact: a phone in a pocket, which locks itself, is not reliable enough for this.
 
 ### Features
 
@@ -83,7 +88,7 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 - **Bike status:** battery, estimated range, riding mode, charging.
 - **Logs:** trips (energy, weather, optional GPS track with GPX export), charges with cost, standing-start performance runs. Month calendar, year view, CSV export.
 - **Where is my bike?** Last known position, with its source and time, kept on the relay and on your phone only.
-- **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival.
+- **Before you leave:** rain forecast along the route, delayed departure, estimated battery on arrival. The arrival time does not take traffic into account; once you ride, Google Maps does.
 - **Works offline, away from the bike:** opened from its icon, the page shows the last known bike status and your past trips, charges and performance runs, with the date of the copy. The latest GPS tracks are kept too (2 MB at most). You can also prepare the next ride: search for an address or pick a recent one, check the route and the rain (your phone's internet is needed). Once sent, the destination waits for the relay up to 15 minutes, with the page kept open.
 - **Fault codes:** read every 5 minutes while the bike is connected, or on request. A new code shows on the home page. The bike does answer, but a reply containing an actual code has not been checked yet.
 - French and English, km/h and mph, °C and °F, prices in €, £, $ or CHF, light and dark themes, demo mode with simulated data.
@@ -104,12 +109,12 @@ Two phones are involved: the **relay** (Android only) and **your phone** (iPhone
 
 > ⚠️ **Do not install the relay on your everyday phone.** The app is not designed for a phone that holds your main Google account, your messages and your photos. The relay phone has no screen lock and stays on the bike. The app needs notification access, which covers all the notifications of the phone, even if it only reads those of Google Maps and Waze. Play Protect may even block the installation. Use a spare Android phone, with a Google account created for it.
 
-Only one Android phone? “On this phone” exists in step 1 (then skip step 2), but it is a **test mode only**, never tested on a real ride, and at your own risk: [A relay first, not a phone app](#a-relay-first-not-a-phone-app).
+Only one Android phone? “On this phone” in step 1 lets you try the app (then skip step 2). It is a **test mode, not a lasting solution**: if the phone locks, guidance and tracking may stop. Why: [A relay first, not a phone app](#a-relay-first-not-a-phone-app).
 
 #### 1. On the relay phone (Android)
 
 1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept. “App blocked” message? See the note at the end of this step.
-2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
+2. Open the app, choose **Relay for another phone** (recommended), then **iPhone** or **Android**.
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
 
    **Location: “Allow all the time” is needed.** Android 10 or later: Settings → Apps → Zero Gen3 Relay → Permissions → Location → **Allow all the time**, with precise location on. With “Allow only while using the app”, the relay can lose its position as soon as its app is no longer on screen: no GPS speed on the dash, arrival not detected. Since version 0.12.5, the step turns green only with this choice.
@@ -124,7 +129,7 @@ Only one Android phone? “On this phone” exists in step 1 (then skip step 2),
 
 5. The last screen shows the **address to open** and a **4-digit code**.
 
-> **Why a fixed address?** The home screen icon points to it. Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. In version 0.12.4, the assistant only ticks this step with the address of the example; with another one, everything works all the same. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
+> **Why a fixed address?** The home screen icon points to it. Without it, the page works the first time, but the iPhone can give the relay another address at the next connection. The icon then no longer finds the relay. For now, the assistant only ticks this step with the address of the example; with another one, everything works all the same. No connection with your values? Go back to “DHCP” and open the address shown by the relay.
 >
 > Android hotspot: the assistant has no such step, because the values depend on the phone. If the address changes, create the icon again with the new one.
 
@@ -181,6 +186,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 
 ### Known limits
 
+- On a single phone (“On this phone”), for tests only: guidance and tracking may stop if the phone locks.
 - Speed limits depend on OpenStreetMap, which is incomplete.
 - Turn arrows depend on Google Maps notification icons, which Google can change.
 - Heat and constant charging wear the relay phone's battery: limit its charge to 80% if it allows it.
@@ -267,18 +273,23 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 - **Votre téléphone est le client.** Il ouvre cette page dans son navigateur, sans rien installer depuis un magasin d'applications. Ajoutée à l'écran d'accueil, la page s'ouvre aussi hors ligne, avec les dernières données connues.
 - **Le partage de connexion de votre téléphone est le réseau entre les deux.** Le relais le rejoint en Wi-Fi, et votre téléphone y ouvre l'adresse locale du relais, par exemple `https://172.20.10.14:8443`. Cette adresse ne doit pas changer : voir l'[étape 1 de l'installation](#1-sur-le-téléphone-relais-android). La page n'est pas sur internet, et aucun serveur intermédiaire n'est nécessaire.
 
-> 📵 **Pas de carte SIM dans le relais.** Il n'a besoin ni de carte SIM ni de forfait : son accès à internet vient du partage de connexion de votre téléphone. Laisser l'emplacement SIM vide, ou couper les données mobiles. Sinon, le relais reçoit aussi une adresse du réseau mobile : il peut l'afficher à la place de celle du partage, et l'arrêt automatique du guidage peut ne pas fonctionner.
+> 📵 **Pas de carte SIM dans le relais.** Il n'a besoin ni de carte SIM ni de forfait : son accès à internet vient du partage de connexion de votre téléphone. Laisser l'emplacement SIM vide, ou couper les données mobiles. Avant la version 0.12.6, une carte SIM pouvait faire afficher la mauvaise adresse et empêcher l'arrêt automatique du guidage. L'appli ignore maintenant l'adresse du réseau mobile.
 
 ### Un relais avant tout, pas une appli de téléphone
 
 Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. L'alimentation USB lui dit quand le contact est mis ou coupé. Il se connecte seul, et enregistre les trajets et les charges même quand votre téléphone n'est pas là. Sans le partage de connexion de votre téléphone, il n'a pas internet : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
 
-L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle vise l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais c'est **un mode de test uniquement : le projet n'est pas conçu pour cet usage, jamais testé en roulant**. La mise en veille du téléphone peut poser problème. Téléphone dans la poche, non alimenté par la moto :
+**« Sur ce téléphone » est un mode de test, pas une solution pérenne.** L'appli peut fonctionner sur un unique téléphone Android (« Sur ce téléphone » dans l'assistant). Cela permet de l'essayer : état de la moto, recherche d'adresses, guidage sur le tableau de bord. Ce mode n'est pas fait pour rouler, et n'a jamais été testé en roulant :
 
+- **Le téléphone peut se verrouiller ou se mettre en veille.** Android peut alors ralentir l'appli ou l'arrêter : le guidage peut se bloquer ou être abandonné, comme le suivi en général (état de la moto, trajets, charges).
 - **Contact :** non détecté, donc pas d'enregistrement automatique des trajets.
 - **Charges :** suivies seulement tant que le téléphone reste à portée Bluetooth.
 - **Limite de vitesse, zones de danger et vitesse GPS sur le tableau de bord :** indisponibles, car le GPS du téléphone n'est utilisé que s'il est alimenté.
 - **État de la moto :** actualisé une fois par minute au lieu de toutes les 5 secondes.
+
+Un relais dédié évite cela : alimenté par la moto, sans verrouillage d'écran, il reste éveillé et ne fait rien d'autre.
+
+L'appli de Zero proposait aussi le guidage sur le tableau de bord, en version bêta, [arrêtée dans la version 2.9.0](https://apps.apple.com/us/app/zero-motorcycles-nextgen/id1354186695) (décembre 2023). Zero n'en donne pas la raison. L'hypothèse de l'auteur, pas un fait : un téléphone dans la poche, qui se verrouille, n'est pas assez fiable pour cela.
 
 ### Fonctions
 
@@ -288,7 +299,7 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 - **État de la moto :** batterie, autonomie estimée, mode de conduite, charge.
 - **Journaux :** trajets (énergie, météo, trace GPS en option avec export GPX), charges avec leur coût, mesures de départ arrêté. Calendrier du mois, vue année, export CSV.
 - **Où est ma moto ?** Dernière position connue, avec son origine et son heure, gardée seulement sur le relais et sur votre téléphone.
-- **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée.
+- **Avant de partir :** pluie prévue sur l'itinéraire, départ différé, batterie estimée à l'arrivée. L'heure d'arrivée ne tient pas compte de la circulation ; une fois en route, Google Maps le fait.
 - **Utilisable hors ligne, loin de la moto :** ouverte par son icône, la page montre le dernier état connu de la moto et vos trajets, charges et performances passés, avec la date de la copie. Les tracés GPS les plus récents sont gardés aussi (2 Mo au maximum). Vous pouvez aussi préparer la prochaine sortie : chercher une adresse ou en reprendre une récente, vérifier l'itinéraire et la pluie (internet nécessaire sur votre téléphone). Une fois envoyée, la destination attend le relais 15 minutes au plus, page gardée ouverte.
 - **Codes défaut :** lus toutes les 5 minutes moto connectée, ou à la demande. Un nouveau code s'affiche sur l'accueil. La moto répond bien, mais une réponse contenant un vrai code n'a pas encore été vérifiée.
 - Français et anglais, km/h et mph, °C et °F, prix en €, £, $ ou CHF, thèmes clair et sombre, mode démo avec données simulées.
@@ -309,12 +320,12 @@ Deux téléphones sont utilisés : le **relais** (Android seulement) et **votre 
 
 > ⚠️ **N'installez pas le relais sur votre téléphone de tous les jours.** L'appli n'est pas conçue pour un téléphone qui contient votre compte Google principal, vos messages et vos photos. Le téléphone relais n'a pas de verrouillage d'écran et reste sur la moto. L'appli a besoin de l'accès aux notifications, qui couvre toutes celles du téléphone, même si elle ne lit que celles de Google Maps et de Waze. Play Protect peut même bloquer l'installation. Utilisez un téléphone Android de côté, avec un compte Google créé pour lui.
 
-Un seul téléphone Android ? « Sur ce téléphone » existe à l'étape 1 (sauter alors l'étape 2), mais c'est un **mode de test uniquement**, jamais testé en roulant, et à vos risques : [Un relais avant tout, pas une appli de téléphone](#un-relais-avant-tout-pas-une-appli-de-téléphone).
+Un seul téléphone Android ? « Sur ce téléphone », à l'étape 1, permet d'essayer l'appli (sauter alors l'étape 2). C'est un **mode de test, pas une solution pérenne** : si le téléphone se verrouille, le guidage et le suivi peuvent s'arrêter. Pourquoi : [Un relais avant tout, pas une appli de téléphone](#un-relais-avant-tout-pas-une-appli-de-téléphone).
 
 #### 1. Sur le téléphone relais (Android)
 
 1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter. Message « Application bloquée » ? Voir la note à la fin de cette étape.
-2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
+2. Ouvrir l'appli, choisir **Relais pour un autre téléphone** (recommandé), puis **iPhone** ou **Android**.
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
 
    **Localisation : « Toujours autoriser » est nécessaire.** Android 10 ou plus récent : Paramètres → Applications → Zero Gen3 Relay → Autorisations → Position → **Toujours autoriser**, avec la position exacte activée. Avec « Seulement si l'appli est utilisée », le relais peut perdre sa position dès que son appli n'est plus à l'écran : pas de vitesse GPS sur le tableau de bord, arrivée non détectée. Depuis la version 0.12.5, l'étape ne passe au vert qu'avec ce choix.
@@ -329,7 +340,7 @@ Un seul téléphone Android ? « Sur ce téléphone » existe à l'étape 1 (sau
 
 5. Le dernier écran affiche l'**adresse à ouvrir** et un **code à 4 chiffres**.
 
-> **Pourquoi une adresse fixe ?** L'icône de l'écran d'accueil pointe dessus. Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Dans la version 0.12.4, l'assistant ne coche cette étape qu'avec l'adresse de l'exemple ; avec une autre, tout fonctionne quand même. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
+> **Pourquoi une adresse fixe ?** L'icône de l'écran d'accueil pointe dessus. Sans elle, la page fonctionne la première fois, mais l'iPhone peut donner une autre adresse au relais à la connexion suivante. L'icône ne trouve alors plus le relais. Pour l'instant, l'assistant ne coche cette étape qu'avec l'adresse de l'exemple ; avec une autre, tout fonctionne quand même. Pas de connexion avec vos valeurs ? Revenir en « DHCP » et ouvrir l'adresse affichée par le relais.
 >
 > Partage depuis un Android : l'assistant n'a pas cette étape, car les valeurs dépendent du téléphone. Si l'adresse change, recréer l'icône avec la nouvelle.
 
@@ -386,6 +397,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 
 ### Limites connues
 
+- Sur un seul téléphone (« Sur ce téléphone »), pour des tests uniquement : le guidage et le suivi peuvent s'arrêter si le téléphone se verrouille.
 - Les limites de vitesse dépendent d'OpenStreetMap, qui est incomplet.
 - Les flèches dépendent des icônes des notifications de Google Maps, que Google peut changer.
 - La chaleur et la charge permanente usent la batterie du téléphone relais : limiter sa charge à 80 % s'il le permet.

@@ -419,7 +419,7 @@ __SPLASH__
       </div>
       <div id="depBox" class="wz" hidden><div id="depWheel" class="wh" tabindex="0" role="listbox" aria-label="Heure de départ" data-en-aria="Departure time"></div><i></i></div>
       <div class="btw g8" id="arrRow" hidden>
-        <div><div class="k" data-en="Arrival around">Arrivée vers</div><div class="t15 w6" id="arrTxt"></div></div>
+        <div><div class="k" data-en="Arrival around (without traffic)">Arrivée vers (sans circulation)</div><div class="t15 w6" id="arrTxt"></div></div>
         <div class="tr" id="arrBox" hidden><div class="k" data-en="Battery on arrival">Batterie à l’arrivée</div><div class="t15 w6" id="arrPct"></div><div id="arrOld" class="sub" hidden></div></div>
       </div>
       <div id="arrLow" class="tl r" hidden><span data-icn="battery-charging"></span><div data-en="Charging needed">Recharge nécessaire</div></div>
@@ -1459,7 +1459,7 @@ function openMode(i, quiet) {
     `<div class="btw t14"><span>${ic('road')}${tr('Contrôle de traction', 'Traction control')}</span><b>${ETC[m.etc] || m.etc}</b></div>` +
     `<div class="btw t14"><span>${ic('shield-check')}ABS</span><b>${m.abs ? tr('Activé', 'On') : tr('Désactivé', 'Off')}</b></div>`;
   $('shChips').innerHTML = '';
-  S.modes.forEach((o, j) => { if (j === i) return; const b = document.createElement('button'); b.className = 'pill';
+  S.modes.forEach((o, j) => { if (j === i) return; const b = document.createElement('button'); b.className = 'pill nv';
     b.style.color = MODE_COLORS[o.color] || MODE_COLORS[0]; b.textContent = o.name; b.onclick = () => openMode(j); $('shChips').append(b); });
   if (!quiet) setAcc(true);
 }
@@ -1962,7 +1962,7 @@ async function routeFetch(from, to) {
   return { pts: decodeShape(trip.legs[0].shape), km: trip.summary.length, min: trip.summary.time / 60 };
 }
 function routeText(rt, relay) {
-  const est = tr('estimation OpenStreetMap, sans trafic', 'OpenStreetMap estimate, without traffic');
+  const est = tr('estimation OpenStreetMap, sans circulation', 'OpenStreetMap estimate, without traffic');
   return `≈ ${kmRound(rt.km)} · ${Math.round(rt.min)} min · ${est}` + (relay ? tr(' · depuis le relais', ' · from the relay') : '');
 }
 // Départ du tracé : position de l'iPhone (5 s au plus, valable 1 min), sinon celle du relais s'il répond
