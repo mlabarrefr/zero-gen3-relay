@@ -4,7 +4,7 @@ import com.zerogen3.relay.ble.Proto;
 import java.io.File;
 public class CaptureTest {
   public static void main(String[] a) throws Exception {
-    File f = new File("/tmp/cap-test.csv"); f.delete();
+    File f = new File(System.getProperty("zg.work", "/tmp") + "/cap-test.csv"); f.delete();
     Capture c = new Capture(f); BikeState st = new BikeState(); st.soc = 55; st.charging = true; st.plugged = true; st.chargePowerW = 3300;
     byte[] s = new byte[72]; for (int i = 0; i < 72; i++) s[i] = (byte) i; s[0] = 'V';
     byte[] l = new byte[40]; l[5] = 0x1f;

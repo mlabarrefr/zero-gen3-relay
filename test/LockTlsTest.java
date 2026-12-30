@@ -9,7 +9,7 @@ public class LockTlsTest {
     if (c != null && c.matches("\\d{6}")) ok++; else ko++;
     if (!c.equals(Access.lockCode("autre-jeton"))) ok++; else ko++;
     // certificat serveur jamais après la fin de l'autorité
-    File d = new File("/tmp/locktls"); for (File f : d.listFiles() == null ? new File[0] : d.listFiles()) f.delete();
+    File d = new File(System.getProperty("zg.work", "/tmp") + "/locktls"); for (File f : d.listFiles() == null ? new File[0] : d.listFiles()) f.delete();
     Tls t = new Tls(d); long DAY = 86400000L, t0 = System.currentTimeMillis();
     t.ensure(Tls.list("192.168.1.10"), t0);
     long caEnd = t.ca().getNotAfter().getTime();

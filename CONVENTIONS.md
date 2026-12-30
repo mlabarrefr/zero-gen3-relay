@@ -43,6 +43,7 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 - Aucun secret dans les sources : le mot de passe du keystore est dans `relay.jks.pass`, hors du zip sources.
 - Après chaque build : README (version, français et anglais), `DETAILS.md` et `DETAILS.fr.md` (un titre par version, la plus récente en haut, mêmes lignes dans les deux langues), notes de version et backlog à jour.
 - Tests : tout nouveau calcul ou format dans `model/` a son test unitaire dans `test/`.
+- Tests de la page : dans `test/page/` (Playwright), un fichier par sujet. Un écran ajouté ou modifié a son test. Avant chaque livraison : `./test/unit.sh` puis `python3 test/page/run.py`, tout doit passer. Aucun chemin ni numéro de version écrit en dur : voir `test/page/env.py`.
 
 ## Contrôle qualité bloquant
 

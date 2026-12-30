@@ -42,7 +42,7 @@ public class WebTest {
   static byte[] hx(String s){ String[] p=s.trim().split("\\s+"); byte[] b=new byte[p.length]; for(int i=0;i<p.length;i++) b[i]=(byte)Integer.parseInt(p[i],16); return b; }
   static Tls TLS;
   public static void main(String[] a) throws Exception {
-    TLS = new Tls(new java.io.File("/tmp/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
+    TLS = new Tls(new java.io.File(System.getProperty("zg.work", "/tmp") + "/webtest-tls")); TLS.ensure(new ArrayList<String>(Arrays.asList(System.getProperty("ips","").split(","))), System.currentTimeMillis());
     final BikeState st = new BikeState(); final int[] JN = {1}, JCALLS = {0}; final String[] EXT = {"{\"on\":false,\"name\":\"\",\"at\":0,\"bad\":0,\"denied\":false}"};
     { st.bkDir = true; st.bkAt = System.currentTimeMillis() - 3600000L; }
     st.link="Connectée"; st.connected=true; st.relayIps="172.20.10.5"; st.speedLimit=50; st.phoneBatt=81; st.phoneTempC=33.5f; st.phonePlugged=true; st.version="0.2"; st.navShown="50 km/h · Rue exemple"; st.navActive=true; st.navSource="Google Maps"; st.navNext="Rue exemple"; st.navManeuver=6; st.navDistM=250; st.mFramesMin=9; st.mBytesMin=1206; st.mCreditsMin=9; st.mFramesTotal=41; st.inDanger=true; st.radarsState="none"; st.navDestLabel="Place de l'Exemple, Ville-exemple"; st.navDestM=18200; st.navEtaMin=27;
@@ -53,7 +53,7 @@ public class WebTest {
     byte[] l=new byte[40]; int odo=52260; l[0]=(byte)odo; l[1]=(byte)(odo>>8); l[38]=77; Proto.apply(st, new Proto.Frame(22, l));
     final byte[] page = Files.readAllBytes(Paths.get("assets/index.html"));
     final Map<String,String> mem = new HashMap<String,String>();
-    final java.io.File pf = new java.io.File("/tmp/webtest-access.properties"); final Properties pr = new Properties();
+    final java.io.File pf = new java.io.File(System.getProperty("zg.work", "/tmp") + "/webtest-access.properties"); final Properties pr = new Properties();
     if (pf.exists()) try (java.io.FileInputStream in = new java.io.FileInputStream(pf)) { pr.load(in); }
     final Access ac = new Access(new Access.Store(){ public String get(String k){return pr.getProperty(k);}
       public void put(String k,String v){ if(v==null) pr.remove(k); else pr.setProperty(k,v); try (java.io.FileOutputStream o = new java.io.FileOutputStream(pf)) { pr.store(o, null); } catch (Exception e) {} } });

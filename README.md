@@ -214,6 +214,8 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 
 No Gradle: Debian/Ubuntu Android tools (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), then `./build.sh`. The page generator also needs the [Tabler](https://github.com/tabler/tabler-icons) outline icons: set their folder at the top of `tools_page.py`. The build runs a blocking quality check (`qa/qa.sh`); `SKIP_QA=1 ./build.sh` skips it. A signing key is created on the first build: keep `relay.jks` and `relay.jks.pass` safe and never commit them. Without that key, updates cannot be installed over an existing app.
 
+Tests, after a build: `./test/unit.sh` for the app, `python3 test/page/run.py` for the page (Python, Playwright and Chromium; about 25 minutes).
+
 Technical details and version history: [DETAILS.md](DETAILS.md). What is left to do: [BACKLOG.md](BACKLOG.md). Coding rules (in French): [CONVENTIONS.md](CONVENTIONS.md).
 
 ## Français
@@ -425,6 +427,8 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 ### Compilation
 
 Sans Gradle : outils Android de Debian/Ubuntu (`android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange proguard-cli`), puis `./build.sh`. Le générateur de la page a aussi besoin des icônes [Tabler](https://github.com/tabler/tabler-icons) (série « outline ») : indiquer leur dossier en haut de `tools_page.py`. La compilation lance un contrôle qualité bloquant (`qa/qa.sh`) ; `SKIP_QA=1 ./build.sh` le saute. Une clé de signature est créée à la première compilation : garder `relay.jks` et `relay.jks.pass` en lieu sûr et ne jamais les mettre dans le dépôt. Sans cette clé, aucune mise à jour ne s'installe sur une appli existante.
+
+Tests, après une compilation : `./test/unit.sh` pour l'appli, `python3 test/page/run.py` pour la page (Python, Playwright et Chromium ; environ 25 minutes).
 
 Détails techniques et historique des versions : [DETAILS.fr.md](DETAILS.fr.md). Ce qui reste à faire : [BACKLOG.fr.md](BACKLOG.fr.md). Règles de code (en français) : [CONVENTIONS.md](CONVENTIONS.md).
 
