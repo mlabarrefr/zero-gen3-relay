@@ -106,7 +106,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 
 #### 1. On the relay phone (Android)
 
-1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept.
+1. Download the APK from the [Releases](../../releases) page and open it. Android asks to allow installation from this source: accept. “App blocked” message? See the note at the end of this step.
 2. Open the app, choose **Relay for another phone**, then **iPhone** or **Android**.
 3. Follow the assistant: turn on the hotspot of your phone, join it from the relay, then grant the permissions. Each step turns green when it is done.
 
@@ -127,6 +127,13 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 > Android hotspot: the assistant has no such step, because the values depend on the phone. If the address changes, create the icon again with the new one.
 
 > **Android 13 or later: “Restricted setting” message?** Android blocks notification access for apps installed outside a store. Close the message, then open Settings → Apps → Zero Gen3 Relay → ⋮ → **Allow restricted settings**, and try again. The ⋮ menu only appears after the message has been shown once. The assistant repeats these steps on its permissions screen.
+
+> **“App blocked to protect your device” message?** This comes from Google Play Protect, before the installation. In some countries, it blocks apps downloaded from a browser, a messaging app or a file manager when they ask for notification access. The relay needs this access to read the Google Maps directions. Two ways to try, neither confirmed yet on a blocked phone (please [open an issue](../../issues) to tell what happened):
+>
+> 1. **From a computer:** turn on USB debugging on the phone, plug it in, then run `adb install` followed by the name of the APK file. Turn USB debugging off afterwards.
+> 2. **Without a computer:** Play Store → your profile picture → Play Protect → ⚙ → turn off app scanning, install the APK, then **turn scanning back on at once**. The phone is less protected in the meantime: only do this on a phone dedicated to the relay, with the APK from this repository.
+>
+> Google's explanation: [Play Protect warnings](https://developers.google.com/android/play-protect/warning-dev-guidance).
 
 #### 2a. On your phone: iPhone
 
@@ -300,7 +307,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 
 #### 1. Sur le téléphone relais (Android)
 
-1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter.
+1. Télécharger l'APK depuis la page [Releases](../../releases) et l'ouvrir. Android demande d'autoriser l'installation depuis cette source : accepter. Message « Application bloquée » ? Voir la note à la fin de cette étape.
 2. Ouvrir l'appli, choisir **Relais pour un autre téléphone**, puis **iPhone** ou **Android**.
 3. Suivre l'assistant : activer le partage de connexion de votre téléphone, s'y connecter depuis le relais, puis accorder les autorisations. Chaque étape passe au vert quand elle est faite.
 
@@ -321,6 +328,13 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 > Partage depuis un Android : l'assistant n'a pas cette étape, car les valeurs dépendent du téléphone. Si l'adresse change, recréer l'icône avec la nouvelle.
 
 > **Android 13 ou plus récent : message « Paramètre restreint » ?** Android bloque l'accès aux notifications des applis installées hors d'un magasin. Fermer le message, puis ouvrir Paramètres → Applications → Zero Gen3 Relay → ⋮ → **Autoriser les paramètres restreints**, et réessayer. Le menu ⋮ n'apparaît qu'après avoir vu ce message une fois. L'assistant rappelle ces étapes sur son écran des autorisations.
+
+> **Message « Application bloquée pour protéger votre appareil » ?** Il vient de Google Play Protect, avant l'installation. Dans certains pays, il bloque les applis téléchargées par un navigateur, une messagerie ou un gestionnaire de fichiers quand elles demandent l'accès aux notifications. Le relais a besoin de cet accès pour lire le guidage de Google Maps. Deux solutions à essayer, pas encore confirmées sur un téléphone bloqué (merci d'[ouvrir une issue](../../issues) pour dire ce que cela donne) :
+>
+> 1. **Depuis un ordinateur :** activer le débogage USB du téléphone, le brancher, puis lancer `adb install` suivi du nom du fichier APK. Couper ensuite le débogage USB.
+> 2. **Sans ordinateur :** Play Store → votre photo de profil → Play Protect → ⚙ → couper l'analyse des applis, installer l'APK, puis **rallumer l'analyse aussitôt**. Le téléphone est moins protégé pendant ce temps : à faire seulement sur un téléphone dédié au relais, avec l'APK de ce dépôt.
+>
+> L'explication de Google : [avertissements de Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance).
 
 #### 2a. Sur votre téléphone : iPhone
 
