@@ -189,7 +189,7 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 - On a single phone (“On this phone”), for tests only: guidance and tracking may stop if the phone locks.
 - Speed limits depend on OpenStreetMap, which is incomplete.
 - Turn arrows depend on Google Maps notification icons, which Google can change.
-- Distances from Google Maps in English (feet, yards, miles) are read since version 0.12.7, but not checked yet on a real ride.
+- Google Maps distances in imperial units (feet, yards, miles) are read correctly since version 0.12.7, but not checked yet on a real ride.
 - Heat and constant charging wear the relay phone's battery: limit its charge to 80% if it allows it.
 - Google Maps no longer gets updates on Android 8 and 9: guidance may stop working there. Never tested on these versions.
 - Installation on Android 15 or later has not been checked.
@@ -401,7 +401,7 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 - Sur un seul téléphone (« Sur ce téléphone »), pour des tests uniquement : le guidage et le suivi peuvent s'arrêter si le téléphone se verrouille.
 - Les limites de vitesse dépendent d'OpenStreetMap, qui est incomplet.
 - Les flèches dépendent des icônes des notifications de Google Maps, que Google peut changer.
-- Les distances de Google Maps en anglais (pieds, yards, miles) sont lues depuis la version 0.12.7, mais pas encore vérifiées en roulant.
+- Les distances de Google Maps en unités impériales (pieds, yards, miles) sont bien lues depuis la version 0.12.7, mais pas encore vérifiées en roulant.
 - La chaleur et la charge permanente usent la batterie du téléphone relais : limiter sa charge à 80 % s'il le permet.
 - Google Maps n'est plus mis à jour sur Android 8 et 9 : le guidage peut cesser d'y fonctionner. Jamais testé sur ces versions.
 - Installation non vérifiée sur Android 15 et plus récents.

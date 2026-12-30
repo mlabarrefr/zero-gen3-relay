@@ -11,7 +11,7 @@ What is left to do, as of 30 December 2026, version 0.12.7. What is already deli
 - Assistant (0.12.6): first screen on a real phone, with the confirmation of the test mode.
 - SIM card in the relay (0.12.6): hotspot address shown, automatic guidance stop. Name of the mobile interface to be confirmed on the XCover 5 and other brands.
 - Fixed address (0.12.7): step green with the chosen address on the XCover 5, orange with “DHCP”.
-- Google Maps in English (0.12.7): distances in feet, yards and miles on a real notification and on the dash. Fixed from hand-written texts.
+- Google Maps in imperial units (0.12.7): distances in feet, yards and miles on a real notification and on the dash. Fixed from hand-written texts.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.

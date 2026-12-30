@@ -11,7 +11,7 @@ Ce qui reste à faire, au 30/12/2026, version 0.12.7. Ce qui est déjà livré e
 - Assistant (0.12.6) : premier écran sur un vrai téléphone, avec la confirmation du mode de test.
 - Carte SIM dans le relais (0.12.6) : adresse du partage affichée, arrêt automatique du guidage. Nom de l'interface mobile à confirmer sur le XCover 5 et d'autres marques.
 - Adresse fixe (0.12.7) : étape verte avec l'adresse choisie sur le XCover 5, orange en « DHCP ».
-- Google Maps en anglais (0.12.7) : distances en pieds, yards et miles sur une vraie notification et sur le tableau de bord. Corrigé d'après des textes écrits à la main.
+- Google Maps en unités impériales (0.12.7) : distances en pieds, yards et miles sur une vraie notification et sur le tableau de bord. Corrigé d'après des textes écrits à la main.
 - Langue et distance (0.12.4) : page passée en anglais ou en miles, le tableau de bord doit suivre au guidage suivant.
 - Appli du relais (0.12.4) : nouveaux Réglages en rubriques, jamais vus sur un vrai téléphone.
 - Codes défaut : la moto répond à la trame 12 (« aucun code », 28/12). Reste à voir une réponse avec un vrai code, à comparer avec le menu Données → Erreurs de la moto.
