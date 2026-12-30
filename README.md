@@ -133,7 +133,7 @@ Only one Android phone? Choose “On this phone” in step 1: the app runs alone
 > 1. **From a computer:** turn on USB debugging on the phone, plug it in, then run `adb install` followed by the name of the APK file. Turn USB debugging off afterwards. Not confirmed yet on a blocked phone.
 > 2. **Without a computer:** Play Store → your profile picture → Play Protect → ⚙ → turn off app scanning, install the APK, then **turn scanning back on at once**. This is how the author installed it on his own relay. The phone is less protected in the meantime: only do this on a phone dedicated to the relay, with the APK from this repository.
 >
-> This is one more reason to use a **dedicated phone with a separate Google account**: nothing personal is exposed on it.
+> This is one more reason to use a **dedicated phone with a separate Google account**: your main account, photos and messages are not on it.
 >
 > Google's explanation: [Play Protect warnings](https://developers.google.com/android/play-protect/warning-dev-guidance).
 
@@ -336,7 +336,7 @@ Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l
 > 1. **Depuis un ordinateur :** activer le débogage USB du téléphone, le brancher, puis lancer `adb install` suivi du nom du fichier APK. Couper ensuite le débogage USB. Pas encore confirmé sur un téléphone bloqué.
 > 2. **Sans ordinateur :** Play Store → votre photo de profil → Play Protect → ⚙ → couper l'analyse des applis, installer l'APK, puis **rallumer l'analyse aussitôt**. C'est ainsi que l'auteur l'a installée sur son propre relais. Le téléphone est moins protégé pendant ce temps : à faire seulement sur un téléphone dédié au relais, avec l'APK de ce dépôt.
 >
-> C'est une raison de plus d'utiliser un **téléphone dédié avec un compte Google séparé** : rien de personnel n'y est exposé.
+> C'est une raison de plus d'utiliser un **téléphone dédié avec un compte Google séparé** : votre compte principal, vos photos et vos messages n'y sont pas.
 >
 > L'explication de Google : [avertissements de Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance).
 
