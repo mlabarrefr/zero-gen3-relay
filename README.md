@@ -68,7 +68,7 @@ This lowers the risk, it does not remove it: whoever holds the phone holds an un
 
 This project is built around **a phone that stays on the bike all the time**. USB power tells it when the ignition is turned on or off. It connects by itself, and records trips and charges even when your own phone is not there. Without your phone's hotspot, it has no internet: the logs still fill up, but guidance, weather and address search need a connection.
 
-The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It works for bike status, address search and guidance on the dash, but it is not what the project was designed for. With the phone in your pocket, not powered by the bike:
+The app can also run **on its own, on a single Android phone** (“On this phone” in the assistant). It is meant for bike status, address search and guidance on the dash, but it is **not what the project was designed for, and it has never been tested on a real ride**. The phone going to sleep may be a problem. With the phone in your pocket, not powered by the bike:
 
 - **Ignition:** not detected, so trips are not recorded automatically.
 - **Charges:** followed only while the phone stays within Bluetooth range.
@@ -93,8 +93,8 @@ The app can also run **on its own, on a single Android phone** (“On this phone
 ### Requirements
 
 - A **Zero Gen3** motorcycle. Tested on a single bike, a 2025 Zero S.
-- An **Android phone, Android 8 or later (10 or later recommended)**, with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike. **No SIM card** (see [How it works](#how-it-works)).
-- A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. Tested on an iPhone 17 Pro (iOS 27.3.1). The app can also run alone on a single Android phone.
+- An **Android phone dedicated to the relay, with its own Google account**, Android 8 or later (10 or later recommended), with **Bluetooth 5.0 or later**, Google Maps and Google services. Tested on a Galaxy XCover 5 (Android 14, Bluetooth 5.0). A Galaxy J5 (Android 7.1, Bluetooth 4.1) was refused by the bike. **No SIM card** (see [How it works](#how-it-works)).
+- A phone to control it: iPhone (Safari) or Android (Chrome), with its hotspot on. Tested on an iPhone 17 Pro (iOS 27.3.1).
 
 ### Installation
 
@@ -102,7 +102,9 @@ Two phones are involved: the **relay** (Android only) and **your phone** (iPhone
 
 **[Detailed guide: certificate, home screen icon, tests, troubleshooting](docs/INSTALL.md)**
 
-Only one Android phone? Choose “On this phone” in step 1: the app runs alone, skip step 2.
+> ⚠️ **Do not install the relay on your everyday phone.** The app is not designed for a phone that holds your main Google account, your messages and your photos. The relay phone has no screen lock and stays on the bike. The app needs notification access, which covers all the notifications of the phone, even if it only reads those of Google Maps and Waze. Play Protect may even block the installation. Use a spare Android phone, with a Google account created for it.
+
+Only one Android phone? “On this phone” exists in step 1 (then skip step 2), but this mode has never been tested, and is at your own risk: [A relay first, not a phone app](#a-relay-first-not-a-phone-app).
 
 #### 1. On the relay phone (Android)
 
@@ -271,7 +273,7 @@ Le risque est réduit, pas supprimé : celui qui a le téléphone en main a un a
 
 Le projet est conçu autour d'**un téléphone qui reste en permanence sur la moto**. L'alimentation USB lui dit quand le contact est mis ou coupé. Il se connecte seul, et enregistre les trajets et les charges même quand votre téléphone n'est pas là. Sans le partage de connexion de votre téléphone, il n'a pas internet : les journaux continuent de se remplir, mais le guidage, la météo et la recherche d'adresses ont besoin d'une connexion.
 
-L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle convient pour l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais ce n'est pas l'usage prévu au départ. Téléphone dans la poche, non alimenté par la moto :
+L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« Sur ce téléphone » dans l'assistant). Elle vise l'état de la moto, la recherche d'adresses et le guidage sur le tableau de bord, mais **le projet n'est pas conçu pour cet usage, jamais testé en roulant**. La mise en veille du téléphone peut poser problème. Téléphone dans la poche, non alimenté par la moto :
 
 - **Contact :** non détecté, donc pas d'enregistrement automatique des trajets.
 - **Charges :** suivies seulement tant que le téléphone reste à portée Bluetooth.
@@ -296,8 +298,8 @@ L'appli peut aussi fonctionner **seule, sur un unique téléphone Android** (« 
 ### Prérequis
 
 - Une moto **Zero Gen3**. Testé sur une seule moto, une Zero S de 2025.
-- Un **téléphone sous Android 8 ou plus récent (10 ou plus recommandé)**, avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto. **Sans carte SIM** (voir [Principe](#principe)).
-- Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. Testé sur un iPhone 17 Pro (iOS 27.3.1). L'appli peut aussi fonctionner seule, sur un unique téléphone Android.
+- Un **téléphone Android dédié au relais, avec son propre compte Google**, sous Android 8 ou plus récent (10 ou plus recommandé), avec **Bluetooth 5.0 minimum**, Google Maps et les services Google. Testé sur un Galaxy XCover 5 (Android 14, Bluetooth 5.0). Un Galaxy J5 (Android 7.1, Bluetooth 4.1) a été refusé par la moto. **Sans carte SIM** (voir [Principe](#principe)).
+- Un téléphone pour le piloter : iPhone (Safari) ou Android (Chrome), partage de connexion activé. Testé sur un iPhone 17 Pro (iOS 27.3.1).
 
 ### Installation
 
@@ -305,7 +307,9 @@ Deux téléphones sont utilisés : le **relais** (Android seulement) et **votre 
 
 **[Guide détaillé : certificat, icône sur l'écran d'accueil, tests, dépannage](docs/INSTALL.fr.md)**
 
-Un seul téléphone Android ? Choisir « Sur ce téléphone » à l'étape 1 : l'appli fonctionne seule, sauter l'étape 2.
+> ⚠️ **N'installez pas le relais sur votre téléphone de tous les jours.** L'appli n'est pas conçue pour un téléphone qui contient votre compte Google principal, vos messages et vos photos. Le téléphone relais n'a pas de verrouillage d'écran et reste sur la moto. L'appli a besoin de l'accès aux notifications, qui couvre toutes celles du téléphone, même si elle ne lit que celles de Google Maps et de Waze. Play Protect peut même bloquer l'installation. Utilisez un téléphone Android de côté, avec un compte Google créé pour lui.
+
+Un seul téléphone Android ? « Sur ce téléphone » existe à l'étape 1 (sauter alors l'étape 2), mais ce mode n'a jamais été testé, et reste à vos risques : [Un relais avant tout, pas une appli de téléphone](#un-relais-avant-tout-pas-une-appli-de-téléphone).
 
 #### 1. Sur le téléphone relais (Android)
 
