@@ -184,6 +184,20 @@ On the home page, the bike shows **Connected** and the battery level appears. Th
 | The relay does not find the hotspot | **Ignition on first**, wait about 10 seconds, then turn the hotspot on. Details: [guide, section 4](docs/INSTALL.md#4-troubleshooting) |
 | No directions on the dash | Notification access on the relay (step 1), destination sent from the page |
 
+### Updating
+
+**From your phone (easiest)**
+
+1. Download the new APK from the [Releases](../../releases) page, on your phone.
+2. Switch the bike off. No guidance or performance measurement running.
+3. On the page, **Relay** tab → **App** → **Update the app…**, then choose the `.apk` file.
+4. Confirm on the relay screen. The first time, turn on “Allow from this source”.
+5. The relay restarts and the page reconnects by itself. If **Update** appears at the top of the page, tap it to reload the page.
+
+**From the relay phone:** download the APK from Releases and open it, as for the first installation.
+
+Do not uninstall the old version: settings, pairing and logs would be lost. The relay refuses a file that is older or signed with another key.
+
 ### Known limits
 
 - On a single phone (“On this phone”), for tests only: guidance and tracking may stop if the phone locks.
@@ -397,6 +411,20 @@ Sur l'accueil de la page, la moto est **Connectée** et le niveau de batterie s'
 | « Non sécurisé » ou erreur de certificat | iPhone : étape 2a.4. Android : étape 2b.3 |
 | Le relais ne trouve pas le partage de connexion | **Mettre d'abord le contact**, attendre une dizaine de secondes, puis activer le partage. Détails : [guide, section 4](docs/INSTALL.fr.md#4-en-cas-de-problème) |
 | Rien sur le tableau de bord | Accès aux notifications sur le relais (étape 1), destination envoyée depuis la page |
+
+### Mettre à jour
+
+**Depuis votre téléphone (le plus simple)**
+
+1. Télécharger le nouvel APK depuis la page [Releases](../../releases), sur votre téléphone.
+2. Couper le contact de la moto. Aucun guidage ni mesure de performance en cours.
+3. Sur la page, onglet **Relais** → **Appli** → **Mettre à jour l'appli…**, puis choisir le fichier `.apk`.
+4. Confirmer sur l'écran du relais. La première fois, activer « Autoriser depuis cette source ».
+5. Le relais redémarre et la page se reconnecte seule. Si **Mettre à jour** apparaît en haut de la page, appuyer dessus pour la recharger.
+
+**Depuis le téléphone relais :** télécharger l'APK depuis Releases et l'ouvrir, comme à la première installation.
+
+Ne pas désinstaller l'ancienne version : les réglages, l'association et les journaux seraient perdus. Le relais refuse un fichier plus ancien ou signé avec une autre clé.
 
 ### Limites connues
 

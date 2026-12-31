@@ -102,7 +102,21 @@ Le **journal du relais** note chaque étape de connexion : page → Réglages �
 - **Compte Google :** en utiliser un réservé au relais, avec votre numéro ou votre e-mail personnel en récupération.
 - **Restaurer :** appli du relais → Réglages → Sauvegarde → **Restaurer…**, choisir le fichier, puis saisir le mot de passe.
 
-## 6. Tout retirer
+## 6. Mettre à jour
+
+**Depuis votre téléphone (le plus simple)**
+
+1. Télécharger le nouvel APK depuis la page [Releases](https://github.com/mlabarrefr/zero-gen3-relay/releases), sur votre téléphone.
+2. Couper le contact de la moto. Aucun guidage ni mesure de performance en cours.
+3. Sur la page, onglet **Relais** → **Appli** → **Mettre à jour l'appli…**, puis choisir le fichier `.apk`.
+4. Confirmer sur l'écran du relais. La première fois, activer « Autoriser depuis cette source ».
+5. Le relais redémarre et la page se reconnecte seule. Si **Mettre à jour** apparaît en haut de la page, appuyer dessus pour la recharger.
+
+**Depuis le téléphone relais :** télécharger l'APK depuis Releases et l'ouvrir, comme à la première installation.
+
+Ne pas désinstaller l'ancienne version : les réglages, l'association et les journaux seraient perdus. Le relais refuse un fichier plus ancien ou signé avec une autre clé.
+
+## 7. Tout retirer
 
 - **iPhone :** Réglages → Général → VPN et gestion de l'appareil → le profil du relais → Supprimer. Puis supprimer l'icône.
 - **Android :** Paramètres → Sécurité → Chiffrement et identifiants → certificats de l'utilisateur → supprimer « Zero Gen3 Relay CA ». Puis supprimer l'icône.

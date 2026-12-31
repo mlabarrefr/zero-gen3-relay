@@ -102,7 +102,21 @@ The **relay log** records each connection step: page → Settings → Diagnostic
 - **Google account:** use one kept for the relay, with your own number or email for recovery.
 - **Restore:** relay app → Settings → Backup → **Restore…**, choose the file, then enter the password.
 
-## 6. Remove everything
+## 6. Update
+
+**From your phone (easiest)**
+
+1. Download the new APK from the [Releases](https://github.com/mlabarrefr/zero-gen3-relay/releases) page, on your phone.
+2. Switch the bike off. No guidance or performance measurement running.
+3. On the page, **Relay** tab → **App** → **Update the app…**, then choose the `.apk` file.
+4. Confirm on the relay screen. The first time, turn on “Allow from this source”.
+5. The relay restarts and the page reconnects by itself. If **Update** appears at the top of the page, tap it to reload the page.
+
+**From the relay phone:** download the APK from Releases and open it, as for the first installation.
+
+Do not uninstall the old version: settings, pairing and logs would be lost. The relay refuses a file that is older or signed with another key.
+
+## 7. Remove everything
 
 - **iPhone:** Settings → General → VPN & Device Management → the relay profile → Remove. Then delete the icon.
 - **Android:** Settings → Security → Encryption & credentials → user certificates → remove “Zero Gen3 Relay CA”. Then delete the icon.
