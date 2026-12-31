@@ -9,6 +9,13 @@ $ (USD)
 /kWh)
 1 place de l’Exemple, 00000 Ville-exemple
 <button class="pl   nv" role="listitem" data-id=" "${x.detail ?
+A à â ç B
+A ä ö ü ß B
+A é è ê ë B
+A î ï ô ù û B
+A ñ å ø æ B
+A ł š ž ň B
+A œ B
 Aucune notification Google Maps affichée
 CHF
 GPS
@@ -36,6 +43,7 @@ __LANG_OPTS__
 __SPLASH__
 arrivée
 arrêter
+cand wait
 color-mix(in srgb,   45%, white)
 color-mix(in srgb,   70%, white)
 distance 0 sans durée lisible

@@ -1,6 +1,6 @@
 # Zero Gen3 Relay – Backlog
 
-What is left to do, as of 30 December 2026, version 0.13.0. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
+What is left to do, as of 31 December 2026, version 0.13.1. What is already delivered is in [DETAILS.md](DETAILS.md). Order agreed on 11 December 2026, revised on 28 December 2026. **[Version française](BACKLOG.fr.md)**
 
 ## 1. To check on a real bike or phone
 
@@ -13,6 +13,8 @@ What is left to do, as of 30 December 2026, version 0.13.0. What is already deli
 - Fixed address (0.12.7): step green with the chosen address on the XCover 5, orange with “DHCP”.
 - Google Maps in imperial units (0.12.7): distances in feet, yards and miles on a real notification and on the dash. Fixed from hand-written texts.
 - Language files (0.13.0): after the update, page and relay app as before; switch the page to English then back to French; relay off, the change is refused with a message.
+- Loading and map (0.13.1): the map sequence on the iPhone, with a real connection. If it does not please: a plain grey block.
+- Letters on the dash (0.13.1): Settings, “Dashboard display test”, “Text” list, the seven groups of letters one by one, at a standstill. A letter that is missing or that blanks the text will go to the tables.
 - Language and distance (0.12.4): page switched to English or miles, the dash must follow at the next guidance.
 - Relay app (0.12.4): new Settings in sections, never seen on a real phone.
 - Fault codes: the bike answers frame 12 (“no code”, 28 December). A reply with an actual code is still to be seen, and compared with the Data → Errors menu of the bike.
@@ -28,7 +30,7 @@ What is left to do, as of 30 December 2026, version 0.13.0. What is already deli
 - Speed cameras, Spain in addition to France: official DGT data; tick boxes to choose countries, update per country. Today an imported file replaces the French data: it will have to be added instead. To check first: format, licence and download address.
 - Danger zones turned off automatically in Switzerland and Germany: country from the GPS position, without writing the position to the log. To check first: current wording of the laws, detecting the country offline, message shown.
 - Consumption of guided trips: during guidance, the bike is read once a minute only, so consumption is never “measured”. Reading more often would load the Bluetooth link: to be decided.
-- Spanish, then German (30 Dec): two text files each, installation page, README. To check first: reading of Google Maps durations and words in German, length and accents on the dash, danger zones off by default in German, proofreading by a native speaker.
+- Spanish, then German (30 Dec): three files each (page, app, letters of the dash), installation page, README. To check first: reading of Google Maps durations and words in German, length and accents on the dash, danger zones off by default in German, proofreading by a native speaker.
 - Sizes, corner radii and margins of the page: use fewer of them, screen by screen. It will be visible: to be decided.
 
 ## 3. Next versions (in order)

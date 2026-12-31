@@ -1,6 +1,7 @@
 package com.zerogen3.relay.ble;
 
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.DashLetters;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -66,12 +67,18 @@ public final class Proto {
    */
   public static byte[] navPayload(
       int maneuver, int distM, String next, String cur, int destTotalM, long etaMillis) {
+    return navRaw(maneuver, distM, dashText(next), destTotalM, etaMillis);
+  }
+
+  /** Même trame, texte envoyé tel quel : essai des lettres sur la moto (0.13.1). */
+  public static byte[] navRaw(
+      int maneuver, int distM, String text, int destTotalM, long etaMillis) {
     byte[] p = new byte[127];
     int i = 0;
     p[i++] = (byte) maneuver;
     putU32(p, i, Math.max(0, distM));
     i += 4;
-    i = putText(p, i, dashText(next));
+    i = putText(p, i, text);
     i = putText(p, i, "");
     p[i++] = 0; // limite de vitesse : non affichée par le tableau de bord (testé)
     // La moto affiche ce champ tel quel et tronque à 2 décimales : distance totale + 5 m (validé :
@@ -95,17 +102,18 @@ public final class Proto {
   /**
    * Texte compatible avec le tableau de bord (tests sur la moto, page v36–v40) : - accents, « · »,
    * « – », « ! » s'affichent ; ▲ ● ■ et ⚠ en fin n'apparaissent pas ; ⚠ en tête fait disparaître
-   * tout le texte -> on ne garde que Latin-1 et « – » ; ’ devient ' ; le reste est supprimé ; - les
-   * sauts de ligne LF et CR LF fonctionnent, lignes vides comprises -> conservés (en LF) ; - un mot
-   * de 16 caractères s'affiche, un « mot » de 20 caractères n'affiche rien -> mots coupés à 16 ; -
-   * 53 caractères avec espaces s'affichent en entier (v43) -> 53 caractères / 53 octets max, coupés
-   * entre deux mots ; - 5 lignes s'affichent, 7 non (v43).
+   * tout le texte -> on ne garde que Latin-1 ; ’ devient ' ; les autres lettres sont remplacées
+   * (DashLetters), le reste est supprimé ; - les sauts de ligne LF et CR LF fonctionnent, lignes
+   * vides comprises -> conservés (en LF) ; - un mot de 16 caractères s'affiche, un « mot » de 20
+   * caractères n'affiche rien -> mots coupés à 16 ; - 53 caractères avec espaces s'affichent en
+   * entier (v43) -> 53 caractères / 53 octets max, coupés entre deux mots ; - 5 lignes s'affichent,
+   * 7 non (v43).
    */
   public static String dashText(String s) {
     if (s == null) {
       return "";
     }
-    s = s.replace("\r\n", "\n").replace('\r', '\n');
+    s = DashLetters.fold(s.replace("\r\n", "\n").replace('\r', '\n'));
     StringBuilder out = new StringBuilder();
     String[] lines = s.split("\n", -1);
     boolean full = false;

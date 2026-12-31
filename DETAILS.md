@@ -35,6 +35,16 @@ Kept as a record of the design choices. Several points have changed since, for e
 
 Most recent version first. Versions 0.2 to 0.4 are described in “First versions”.
 
+### v0.13.1 – Visible loading, animated map, letters on the dash
+
+- Route (GPS tab): as soon as you tap, grey bars replace the rain, arrival, battery and distance. Before, the old value stayed on screen for about 5 s.
+- Map: grey streets as soon as you tap, then start and destination framed, a dotted line with a moving dot during the calculation, and finally the track drawn from start to end in 0.8 s. New calculation: the old track is dimmed. Nothing moves if the phone is set to “Reduce motion”.
+- Faster calculation: position requested from the address search on, reused for a new calculation (5 min). Calculation limited to 10 s, then “Route unavailable”.
+- Grey bars also for: address search, recent destinations without a copy, nearby zones, fault codes, recovery code, relay log, trip map. A sheen crosses all the bars.
+- Dash: one table of letters per language (`assets/lang/dash.xx.json`, 30 letters from the Unicode CLDR) replaces those it does not show, “œ” becomes “oe”. Before, “œ” was removed: “Sacré-Cur”. The letters é, ç, ß, ä, ñ, å, ø, æ are sent as they are, until tested on the bike (`DashLetters`).
+- Settings, “Dashboard display test”: “Text” list, with seven groups of letters sent without replacement, to see which ones the bike shows.
+- Rule written in `CONVENTIONS.md`: during a call, never an old value nor an empty area. Tests: `test/page/chargements.py` slows down each call; `qa/textes.py` checks that the tables of letters are complete.
+
 ### v0.13.0 – Texts in language files
 
 - Nothing new on screen: this version prepares for more languages. French and English are still the only two.

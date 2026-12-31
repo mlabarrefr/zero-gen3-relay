@@ -35,6 +35,16 @@ Gardées comme trace des choix de conception. Plusieurs points ont changé depui
 
 La version la plus récente en premier. Les versions 0.2 à 0.4 sont décrites dans « Premières versions ».
 
+### v0.13.1 – Chargements visibles, carte animée, lettres du tableau de bord
+
+- Itinéraire (onglet GPS) : dès l'appui, des barres grises prennent la place de la pluie, de l'arrivée, de la batterie et de la distance. Avant, l'ancienne valeur restait affichée environ 5 s.
+- Carte : rues grises dès l'appui, puis départ et destination cadrés, pointillés avec un point qui avance pendant le calcul, enfin le tracé dessiné du départ à l'arrivée en 0,8 s. Nouveau calcul : l'ancien tracé est estompé. Rien ne bouge si le téléphone est réglé sur « Réduire les animations ».
+- Calcul plus rapide : position demandée dès la recherche d'adresse, réutilisée pour un nouveau calcul (5 min). Calcul limité à 10 s, puis « Itinéraire indisponible ».
+- Barres grises aussi pour : recherche d'adresse, destinations récentes sans copie, zones proches, codes défaut, code de secours, journal du relais, carte d'un trajet. Un reflet traverse toutes les barres.
+- Tableau de bord : une table de lettres par langue (`assets/lang/dash.xx.json`, 30 lettres du CLDR d'Unicode) remplace celles qu'il n'affiche pas, « œ » devient « oe ». Avant, « œ » était supprimé : « Sacré-Cur ». Les lettres é, ç, ß, ä, ñ, å, ø, æ sont envoyées telles quelles, en attendant l'essai sur la moto (`DashLetters`).
+- Réglages, « Test affichage sur le tableau de bord » : liste « Texte », avec sept groupes de lettres envoyés sans remplacement, pour voir lesquelles la moto affiche.
+- Règle écrite dans `CONVENTIONS.md` : pendant un appel, jamais d'ancienne valeur ni de zone vide. Tests : `test/page/chargements.py` ralentit chaque appel ; `qa/textes.py` vérifie que les tables de lettres sont complètes.
+
 ### v0.13.0 – Textes dans des fichiers de langue
 
 - Rien de nouveau à l'écran : cette version prépare l'ajout d'autres langues. Le français et l'anglais restent les deux seules.

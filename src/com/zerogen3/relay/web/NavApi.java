@@ -4,6 +4,7 @@ import com.zerogen3.relay.RelayService;
 import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.ble.ZeroBle;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.DashLetters;
 import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.SpeedLimit;
 import com.zerogen3.relay.service.AddressSearch;
@@ -67,7 +68,7 @@ final class NavApi {
         new Route() {
           @Override
           public WebServer.Resp handle(Request q) {
-            return test(Json.num(q.params.get("maneuver"), 1));
+            return test(Json.num(q.params.get("maneuver"), 1), q.params.get("letters"));
           }
         });
     r.post(
@@ -144,9 +145,14 @@ final class NavApi {
    * Test d'affichage : une seule trame, valeurs fixes (250 m, « Rue du Centre », limite 50, 3 km,
    * arrivée +10 min) ; le tableau de bord la masque seul (~15 s).
    */
-  private WebServer.Resp test(int man) {
+  private WebServer.Resp test(int man, String letters) {
+    boolean raw = letters != null && !letters.isEmpty();
+    if (raw && !DashLetters.testable(letters)) {
+      return Json.error(400, "displayTestLettersOnly");
+    }
     long eta = System.currentTimeMillis() + TEST_ETA_MS;
-    String text = SpeedLimit.layout(TEST_LIMIT, "Rue du Centre", null, Lang.now(), I18n.mph);
+    String text =
+        raw ? letters : SpeedLimit.layout(TEST_LIMIT, "Rue du Centre", null, Lang.now(), I18n.mph);
     ZeroBle ble = svc.ble();
     boolean ready = ble.isReady();
     BikeState st = svc.state();
@@ -165,9 +171,8 @@ final class NavApi {
       return Json.error(409, "bikeNotConnected");
     }
     ble.sendNav(
-        Proto.frame(Proto.T_NAV, Proto.navPayload(man, TEST_DIST_M, text, "", TEST_DEST_M, eta)),
-        0);
-    svc.log(I18n.t("displayTestSentIcon") + man + I18n.t("oneFrame"));
+        Proto.frame(Proto.T_NAV, Proto.navRaw(man, TEST_DIST_M, text, TEST_DEST_M, eta)), 0);
+    svc.log(I18n.t("displayTestSentIcon") + man + (raw ? " · " + text : "") + I18n.t("oneFrame"));
     return Json.ok();
   }
 }

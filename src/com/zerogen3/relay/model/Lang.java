@@ -31,6 +31,8 @@ public final class Lang {
 
   private static volatile Map<String, Map<String, String>> packs =
       new HashMap<String, Map<String, String>>();
+  private static volatile Map<String, Map<String, String>> dash =
+      new HashMap<String, Map<String, String>>();
   private static volatile List<String> known = new ArrayList<String>();
   private static volatile String now = EN;
 
@@ -54,12 +56,15 @@ public final class Lang {
   public static void load(Source files) {
     try {
       Map<String, Map<String, String>> read = new HashMap<String, Map<String, String>>();
+      Map<String, Map<String, String>> letters = new HashMap<String, Map<String, String>>();
       List<String> codes = new ArrayList<String>();
       for (String code : text(files.open(LIST)).trim().split("\\s+")) {
         codes.add(code);
         read.put(code, LangFile.parse(text(files.open("lang/app." + code + ".json"))));
+        letters.put(code, LangFile.parse(text(files.open("lang/dash." + code + ".json"))));
       }
       packs = read;
+      dash = letters;
       known = codes;
     } catch (IOException e) {
       known = new ArrayList<String>(packs.keySet());
@@ -78,6 +83,12 @@ public final class Lang {
       }
       return out.toString("UTF-8");
     }
+  }
+
+  /** Équivalent d'une lettre pour le tableau de bord dans la langue de l'appli, ou null. */
+  static String dash(char c) {
+    Map<String, String> table = dash.get(now);
+    return table == null ? null : table.get(String.valueOf(c));
   }
 
   /** Langues fournies avec l'appli, français d'abord. */

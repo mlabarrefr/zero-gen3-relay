@@ -312,8 +312,6 @@
   "lastKnownValues": "Last known values",
   "openstreetmapEstimateWithoutTraffic": "OpenStreetMap estimate, without traffic",
   "fromRelay": " · from the relay",
-  "recalculating": "Recalculating…",
-  "computingRoute": "Computing the route…",
   "positionUnknownNoRoute": "Position unknown: no route",
   "routeUnavailable": "Route unavailable",
   "clockTime": "{2}:{1}",
@@ -470,7 +468,6 @@
   "newFaultCodes": " new fault codes",
   "faultCode": "Fault code ",
   "colon": ": ",
-  "reading": "Reading…",
   "bikeDidNotAnswer": "The bike did not answer this request (3 tries)",
   "answerNotUnderstoodRelay": "Answer not understood: it is in the relay log",
   "bikeNotConnectedTurn": "Bike not connected: turn the key on",
@@ -555,7 +552,6 @@
   "timeTo": "to",
   "startWord": "start",
   "longTripSimplifiedTrack": "Long trip: simplified track; all points are in the GPX export.",
-  "loadingMap": "Loading the map…",
   "trackNotKeptPhone": "Track not kept on this phone: map available when the relay is in reach",
   "emptyTrack": "Empty track",
   "offPeak": "off-peak",
@@ -737,5 +733,6 @@
   "demoNoMaps": "Google Maps not found on the Android phone",
   "demoLink": "Demo: simulated data, nothing is sent",
   "demoPowerMode": "Full (powered)",
-  "demoNoRelay": "Demo mode: no relay"
+  "demoNoRelay": "Demo mode: no relay",
+  "testText": "Text"
 }

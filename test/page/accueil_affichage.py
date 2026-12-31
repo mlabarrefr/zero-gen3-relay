@@ -89,7 +89,7 @@ with sync_playwright() as p:
     fl("wait", "", 0, "true")
     pg.click("#bFl")
     pg.wait_for_timeout(500)
-    ck("lecture en cours, bouton inactif", "Lecture en cours" in tx("#flOut") and pg.is_disabled("#bFl"), tx("#flOut"))
+    ck("lecture en cours : barres, bouton inactif", pg.locator("#flOut .sk").count() == 2 and pg.is_disabled("#bFl"), tx("#flOut"))
     fl("", "25,41,18,70,300", N, "true")
     pg.wait_for_timeout(1500)
     o = tx("#flOut")

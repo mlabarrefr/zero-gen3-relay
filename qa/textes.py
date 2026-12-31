@@ -122,6 +122,19 @@ def check_page(s):
         errors.append(f"page.html : texte écrit dans le code : « {plain[:70]} »")
 
 
+def dash():
+    """Tables de lettres : les mêmes lettres dans chaque langue, équivalents simples."""
+    files = packs("dash")
+    ref = files["dash.fr.json"]
+    if len(files) != len(packs("app")):
+        errors.append("table de lettres dash.xx.json absente pour une langue")
+    for name, table in files.items():
+        errors.extend(f"{name} : lettre « {k} » absente" for k in set(ref) - set(table))
+        poor = [k for k, v in table.items() if not v or not v.isascii()]
+        errors.extend(f"{name} : « {k} » sans équivalent simple" for k in poor)
+
+
+dash()
 compare(packs("app"), java())
 compare(packs("page"), page())
 for e in sorted(set(errors)):

@@ -57,8 +57,17 @@ Règles validées le 10/12/2026. Elles s'appliquent à tout code nouveau ou modi
 - Aucun texte affiché dans le code, même provisoire : une clé, `tr('cle')` ou `data-i="cle"` dans la page, `t("cle")` dans l'appli du relais. Le texte va dans `assets/lang`, dans chaque langue : `page.xx.json` ou `app.xx.json`.
 - Une valeur dans une phrase : `{0}`, `{1}`… dans le texte, jamais une phrase coupée en morceaux (l'ordre des mots change d'une langue à l'autre). Singulier et pluriel : deux clés.
 - Nombres et dates : format de la langue (`nf`, `Dates`, `Lang.locale()`), jamais écrit en dur.
-- Ajouter une langue : les deux fichiers et `install-xx.html`. Contrôle bloquant : `qa/textes.py` ; les rares exceptions (noms propres, états échangés, exemples) sont dans `qa/textes-permis.txt`.
+- Ajouter une langue : les trois fichiers (`page`, `app`, `dash`) et `install-xx.html`. Contrôle bloquant : `qa/textes.py` ; les rares exceptions (noms propres, états échangés, exemples) sont dans `qa/textes-permis.txt`.
 - Changement interne sans effet visible demandé : photos avant et après avec `test/page/ecrans.py`.
+
+- Tableau de bord : `dash.xx.json` donne l'équivalent des lettres qu'il n'affiche pas, une table par langue, avec les mêmes lettres partout (source : CLDR d'Unicode).
+
+## Chargements (0.13.1)
+- Pendant un appel, jamais d'ancienne valeur ni de zone vide : barres grises (`putSk`, `skRows`) à la place exacte du résultat, dès l'appui. Une copie datée affichée comme telle n'a pas besoin de barres.
+- Une action avec bandeau de progression (mise à jour, fichier, sauvegarde) garde son bandeau.
+- Une limite de temps pour chaque appel, puis un message ; aucune barre ne reste.
+- Animations coupées avec « Réduire les animations ».
+- Nouveau chargement : l'ajouter à `test/page/chargements.py`, qui ralentit l'appel et vérifie les barres.
 
 ## Styles de la page (0.11.14)
 - Aucun `style="…"` ni `cssText` fixe : une classe existante d'abord, sinon une nouvelle. Seule une valeur calculée par le script reste en ligne.

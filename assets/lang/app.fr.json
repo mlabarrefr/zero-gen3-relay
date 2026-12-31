@@ -761,5 +761,6 @@
   "frameRefused": "trame refusée",
   "unknownPositionTryAgain": "position inconnue : réessayer dehors ou avec la localisation",
   "zonesAroundMeOverpass": "Zones autour de moi : échec Overpass (",
-  "overpassUnavailableTryAgain": "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)"
+  "overpassUnavailableTryAgain": "Overpass indisponible : réessayez plus tard (détail dans le journal du relais)",
+  "displayTestLettersOnly": "Test d'affichage : lettres et espaces seulement"
 }

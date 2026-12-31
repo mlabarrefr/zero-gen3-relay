@@ -1,4 +1,6 @@
+import com.zerogen3.relay.ble.Proto;
 import com.zerogen3.relay.model.BikeState;
+import com.zerogen3.relay.model.DashLetters;
 import com.zerogen3.relay.model.Lang;
 import com.zerogen3.relay.model.Translated;
 import com.zerogen3.relay.web.PageLang;
@@ -49,6 +51,25 @@ public class LangTest {
     ok("réponse dans chaque langue : " + s, s.toString().startsWith("\"link\":\"Connectée\",\"linkEn\":\"Connected\","));
     ok("nombres selon la langue", String.format(Lang.locale("fr"), "%.1f", 1.5).equals("1,5") && String.format(Lang.locale("en"), "%.1f", 1.5).equals("1.5"));
 
+    ok("Sacré-Cœur, Œuvre, ŒUVRE", Proto.dashText("Sacré-Cœur").equals("Sacré-Coeur") && Proto.dashText("Œuvre ŒUVRE").equals("Oeuvre OEUVRE"));
+    ok("Łódź Plzeň", Proto.dashText("Łódź Plzeň").equals("Lódz Plzen"));
+    ok("lettres à essayer sur la moto : inchangées", Proto.dashText("ß ä ö ü ñ å ø æ é ç").equals("ß ä ö ü ñ å ø æ é ç"));
+    ok("accent séparé de sa lettre : réuni", Proto.dashText("e\u0301t\u0065\u0301").equals("été"));
+    ok("symboles toujours retirés", Proto.dashText("⚠ Radar ▲").equals("Radar"));
+    StringBuilder lost = new StringBuilder();
+    for (String l : Lang.known()) {
+      Lang.use(l, Locale.FRANCE);
+      for (char c = 0x100; c < 0x180; c++) {
+        String to = DashLetters.fold(String.valueOf(c));
+        if (to.isEmpty() || to.charAt(0) > 'z') lost.append(c);
+      }
+    }
+    Lang.use("fr", Locale.FRANCE);
+    ok("aucune lettre européenne perdue " + lost, lost.length() == 0);
+    byte[] raw = Proto.navRaw(1, 300, "A œ B", 5000, 0), plain = Proto.navPayload(1, 300, "A œ B", "", 5000, 0);
+    ok("essai : texte envoyé tel quel", new String(raw, 6, raw[5], "UTF-8").equals("A œ B") && new String(plain, 6, plain[5], "UTF-8").equals("A oe B"));
+    ok("essai : lettres seulement", DashLetters.testable("A œ B") && !DashLetters.testable("⚠ A") && !DashLetters.testable("A\nB") && !DashLetters.testable(""));
+
     ok("page : adresse d'abord", pick("en", "zgLang=fr", "fr-FR").equals("en"));
     ok("page : puis langue retenue", pick(null, "a=1; zgLang=en", "fr-FR").equals("en") && pick("de", "zgLang=zz", "fr-FR").equals("fr"));
     ok("page : puis téléphone", pick(null, null, "fr-FR,fr;q=0.9").equals("fr") && pick(null, null, "pt-PT").equals("en"));
@@ -62,7 +83,7 @@ public class LangTest {
     String sw = body(page, "/sw.js", "zgLang=en");
     ok("message hors ligne dans la langue", sw.contains("Relay out of reach") && !sw.contains("Relais hors") && !sw.contains("__T_"));
     ok("fichier de langue seul", body(page, "/lang/page.en.json", null).startsWith("{") && page.serve(ask("/lang/page.zz.json", null, null, null), "fr") == null);
-    ok("textes de l'appli jamais envoyés", page.serve(ask("/lang/app.fr.json", null, null, null), "fr") == null);
+    ok("textes de l'appli jamais envoyés", page.serve(ask("/lang/app.fr.json", null, null, null), "fr") == null && page.serve(ask("/lang/dash.fr.json", null, null, null), "fr") == null);
     System.out.println("LangTest : " + fails + " échec(s)");
     if (fails > 0) System.exit(1);
   }

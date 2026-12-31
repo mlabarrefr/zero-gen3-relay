@@ -761,5 +761,6 @@
   "frameRefused": "frame refused",
   "unknownPositionTryAgain": "unknown position: try again outdoors or with location on",
   "zonesAroundMeOverpass": "Zones around me: Overpass failed (",
-  "overpassUnavailableTryAgain": "Overpass unavailable: try again later (details in the relay log)"
+  "overpassUnavailableTryAgain": "Overpass unavailable: try again later (details in the relay log)",
+  "displayTestLettersOnly": "Display test: letters and spaces only"
 }

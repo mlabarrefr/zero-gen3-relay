@@ -312,10 +312,8 @@
   "lastKnownValues": "Dernières valeurs connues",
   "openstreetmapEstimateWithoutTraffic": "estimation OpenStreetMap, sans circulation",
   "fromRelay": " · depuis le relais",
-  "recalculating": "Recalcul…",
-  "computingRoute": "Calcul du tracé…",
   "positionUnknownNoRoute": "Position inconnue : tracé impossible",
-  "routeUnavailable": "Tracé indisponible",
+  "routeUnavailable": "Itinéraire indisponible",
   "clockTime": "{0} h {1}",
   "earlyTrip": "en début de trajet",
   "halfway": "à mi-parcours",
@@ -470,7 +468,6 @@
   "newFaultCodes": " nouveaux codes défaut",
   "faultCode": "Code défaut ",
   "colon": " : ",
-  "reading": "Lecture en cours…",
   "bikeDidNotAnswer": "La moto n’a pas répondu à cette demande (3 essais)",
   "answerNotUnderstoodRelay": "Réponse de la moto non comprise : elle est notée dans le journal du relais",
   "bikeNotConnectedTurn": "Moto non connectée : mettre le contact",
@@ -555,7 +552,6 @@
   "timeTo": "à",
   "startWord": "départ",
   "longTripSimplifiedTrack": "Long trajet : tracé simplifié ; tous les points sont dans l’export GPX.",
-  "loadingMap": "Chargement de la carte…",
   "trackNotKeptPhone": "Tracé non gardé sur ce téléphone : carte disponible quand le relais est à portée",
   "emptyTrack": "Trace vide",
   "offPeak": "HC",
@@ -737,5 +733,6 @@
   "demoNoMaps": "Google Maps introuvable sur l’Android",
   "demoLink": "Démo : données simulées, rien n’est envoyé",
   "demoPowerMode": "Plein régime (alimenté)",
-  "demoNoRelay": "Mode démo : aucun relais"
+  "demoNoRelay": "Mode démo : aucun relais",
+  "testText": "Texte"
 }
